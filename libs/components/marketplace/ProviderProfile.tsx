@@ -528,9 +528,10 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
                       className="block h-full w-full min-h-0 object-cover object-center"
                       src={getImageUrl(provider.avatar)}
                       onError={(e) => {
-                        // Fallback to placeholder if image fails
+                        // Fallback to an initials avatar if the logo fails. Stop if the fallback itself fails.
                         const target = e.target as HTMLImageElement;
-                        target.src = 'https://via.placeholder.com/160';
+                        if (target.src.includes('ui-avatars.com')) return;
+                        target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(provider.name || 'Org')}&background=4F46E5&color=fff&size=160`;
                       }}
                     />
                   ) : (
