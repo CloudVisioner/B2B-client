@@ -160,6 +160,7 @@ export const Header: React.FC<HeaderProps> = ({ title, subtitle }) => {
                 src={userImage}
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
+                  target.onerror = null;
                   target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=4F46E5&color=fff`;
                 }}
               />

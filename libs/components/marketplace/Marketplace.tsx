@@ -11,6 +11,7 @@ import { CategoryId, ServiceCategory, Provider } from '../../types/index';
 import { GET_PROVIDERS_BY_CATEGORY, GET_PROVIDERS_SORTED } from '../../../apollo/user/query';
 import { mapBackendProviderToList, mapSortOption, mapCategoryToBackend, mapSubCategoryToBackend, mapSubCategoryFromBackend } from '../../utils/providerMapper';
 import { GRAPHQL_URL } from '@/config/urls';
+import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 
 /** Lower bound of a budget string for "max $/hr" filtering (e.g. "4000-8000" → 4000, not 40008000). */
 function parseBudgetRangeLowerBound(raw: string): number | null {
@@ -937,18 +938,7 @@ const Marketplace: React.FC<MarketplaceProps> = ({
                             src={imageUrl} 
                             alt={provider.name}
                             className="block h-full w-full min-h-0 object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                            onError={(e) => {
-                              // Fallback to icon if image fails to load
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = 'none';
-                              const parent = target.parentElement;
-                              if (parent && !parent.querySelector('.fallback-icon')) {
-                                const fallback = document.createElement('div');
-                                fallback.className = `w-full h-full ${provider.color} flex items-center justify-center fallback-icon`;
-                                fallback.innerHTML = `<svg class="w-16 h-16 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" /></svg>`;
-                                parent.appendChild(fallback);
-                              }
-                            }}
+                            onError={(e) => showInitialsOnError(e, provider.name)}
                           />
                         ) : (
                           <div className={`w-full h-full ${provider.color} flex items-center justify-center`}>

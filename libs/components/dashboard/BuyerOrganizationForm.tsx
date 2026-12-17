@@ -6,6 +6,7 @@ import { GET_BUYER_ORGANIZATION } from '../../../apollo/user/query';
 import { getHeaders } from '../../../apollo/utils';
 import { uploadOrganizationImage } from '../../utils/uploadOrganizationImage';
 import { GRAPHQL_URL } from '@/config/urls';
+import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 
 export function BuyerOrganizationForm() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -348,9 +349,7 @@ export function BuyerOrganizationForm() {
                     alt="Organization logo" 
                     className="block h-full w-full min-h-0 object-cover object-center"
                     onError={(e) => {
-                      console.error('Image failed to load:', logoPreview);
-                      // Fallback to initials if image fails to load
-                      e.currentTarget.style.display = 'none';
+                      showInitialsOnError(e, formData.orgName);
                     }}
                   />
                   {isUploadingLogo && (

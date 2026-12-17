@@ -18,6 +18,7 @@ import {
 import { uploadOrganizationImage } from '../libs/utils/uploadOrganizationImage';
 import { GRAPHQL_URL } from '@/config/urls';
 import { getUploadErrorMessage } from '@/libs/utils/uploadError';
+import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 
 /* ═══════════════════════════════════════════════════════════
    Tab definitions
@@ -25,7 +26,6 @@ import { getUploadErrorMessage } from '@/libs/utils/uploadError';
 const TABS = [
   { id: 'organization', label: 'Organization', icon: 'business' },
   { id: 'profile', label: 'Profile', icon: 'person' },
-  { id: 'billing', label: 'Billing', icon: 'credit_card' },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -320,9 +320,7 @@ function OrganizationTab() {
                     alt="Company logo" 
                     className="block h-full w-full min-h-0 object-cover object-center"
                     onError={(e) => {
-                      console.error('Image failed to load:', logoPreview);
-                      // Fallback to initials if image fails to load
-                      e.currentTarget.style.display = 'none';
+                      showInitialsOnError(e, formData.orgName);
                     }}
                   />
                   {isUploadingLogo && (
@@ -1145,170 +1143,6 @@ function ToggleSwitch({
 }
 
 
-/* ═══════════════════════════════════════════════════════════
-   Billing Tab
-   ═══════════════════════════════════════════════════════════ */
-function BillingTab() {
-  return (
-    <div className="space-y-8">
-      {/* Billing Summary */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-2xl p-6 shadow-xl border border-indigo-500/20">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-sm font-bold text-white/80 uppercase tracking-wider">This Month</span>
-            <div className="w-10 h-10 rounded-lg bg-white/20 backdrop-blur-sm flex items-center justify-center">
-              <span className="material-symbols-outlined text-white text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>receipt_long</span>
-            </div>
-          </div>
-          <p className="text-3xl font-bold text-white mb-1">$2,450.00</p>
-          <p className="text-xs text-white/70 font-medium">Total billed</p>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Next Billing</span>
-            <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center">
-              <span className="material-symbols-outlined text-emerald-600 text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>calendar_today</span>
-            </div>
-          </div>
-          <p className="text-3xl font-bold text-slate-900 mb-1">Jan 15, 2024</p>
-          <p className="text-xs text-slate-500 font-medium">Auto-renewal date</p>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Current Plan</span>
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center">
-              <span className="material-symbols-outlined text-indigo-600 text-xl" style={{ fontVariationSettings: "'FILL' 1" }}>workspace_premium</span>
-            </div>
-          </div>
-          <p className="text-2xl font-bold text-slate-900 mb-1">Professional</p>
-          <p className="text-xs text-slate-500 font-medium">$99/month</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Payment Method */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h3 className="text-lg font-bold text-slate-900 mb-1">Payment Method</h3>
-              <p className="text-sm text-slate-500">Your default payment method</p>
-            </div>
-            <button className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors">
-              Edit
-            </button>
-          </div>
-
-          <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-6 shadow-lg border border-slate-700">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-8 rounded bg-white/10 backdrop-blur-sm flex items-center justify-center">
-                  <span className="text-white text-xs font-bold">VISA</span>
-                </div>
-                <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 uppercase tracking-wider">
-                  Default
-                </span>
-              </div>
-            </div>
-            <div className="mb-4">
-              <p className="text-2xl font-bold text-white tracking-wider mb-2">•••• •••• •••• 4242</p>
-              <div className="flex items-center gap-4 text-white/70 text-sm">
-                <span>John Doe</span>
-                <span>•</span>
-                <span>Expires 12/25</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Billing Address */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h3 className="text-lg font-bold text-slate-900 mb-1">Billing Address</h3>
-              <p className="text-sm text-slate-500">Where invoices are sent</p>
-            </div>
-            <button className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors">
-              Edit
-            </button>
-          </div>
-
-          <div className="space-y-1">
-            <p className="text-sm font-bold text-slate-900">ABC Corporation</p>
-            <p className="text-sm text-slate-600">123 Business Street</p>
-            <p className="text-sm text-slate-600">Suite 400</p>
-            <p className="text-sm text-slate-600">New York, NY 10001</p>
-            <p className="text-sm text-slate-600 mt-2">United States</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Recent Invoices */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h3 className="text-lg font-bold text-slate-900 mb-1">Recent Invoices</h3>
-            <p className="text-sm text-slate-500">Download and review past invoices</p>
-          </div>
-          <button className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors flex items-center gap-2">
-            <span className="material-symbols-outlined text-lg">download</span>
-            Export All
-          </button>
-        </div>
-
-        <div className="overflow-hidden rounded-xl border border-slate-100">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-slate-50/80">
-                <th className="px-6 py-4 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Invoice</th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Date</th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Amount</th>
-                <th className="px-6 py-4 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">Status</th>
-                <th className="px-6 py-4 text-right text-xs font-bold text-slate-400 uppercase tracking-wider">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50">
-              {[
-                { id: 'INV-2024-001', date: 'Dec 15, 2023', amount: '$99.00', status: 'Paid', statusColor: 'emerald' },
-                { id: 'INV-2023-098', date: 'Nov 15, 2023', amount: '$99.00', status: 'Paid', statusColor: 'emerald' },
-                { id: 'INV-2023-087', date: 'Oct 15, 2023', amount: '$99.00', status: 'Paid', statusColor: 'emerald' },
-                { id: 'INV-2023-076', date: 'Sep 15, 2023', amount: '$99.00', status: 'Paid', statusColor: 'emerald' },
-              ].map((inv) => (
-                <tr key={inv.id} className="hover:bg-slate-50/50 transition-colors">
-                  <td className="px-6 py-4">
-                    <p className="text-sm font-bold text-slate-900">{inv.id}</p>
-                  </td>
-                  <td className="px-6 py-4">
-                    <p className="text-sm text-slate-600 font-medium">{inv.date}</p>
-                  </td>
-                  <td className="px-6 py-4">
-                    <p className="text-sm font-bold text-slate-900">{inv.amount}</p>
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className={`px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider ${
-                      inv.statusColor === 'emerald'
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-                        : 'bg-amber-50 text-amber-700 border border-amber-100'
-                    }`}>
-                      {inv.status}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <button className="text-[var(--primary)] font-semibold text-sm hover:underline flex items-center gap-1.5 ml-auto inline-flex">
-                      <span className="material-symbols-outlined text-base">download</span>
-                      PDF
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /* ═══════════════════════════════════════════════════════════
    Settings Page
@@ -1347,7 +1181,6 @@ export default function SettingsPage() {
     switch (activeTab) {
       case 'organization': return <OrganizationTab />;
       case 'profile': return <ProfileTab />;
-      case 'billing': return <BillingTab />;
     }
   };
 

@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { FileText, MessageSquare, ShieldCheck, Search, Send, Landmark } from 'lucide-react';
+import { FileText, MessageSquare, ShieldCheck, Search, Send, CheckCircle } from 'lucide-react';
 
 const stepCardHover =
   'group relative flex flex-col items-start overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-8 shadow-[0_2px_8px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.06)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-slate-300 hover:shadow-[0_20px_50px_rgba(0,0,0,0.1),0_8px_24px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-slate-900 dark:shadow-[0_2px_8px_rgba(0,0,0,0.25)] dark:hover:border-white/40 dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.45),0_12px_32px_rgba(0,0,0,0.35)]';
@@ -90,9 +90,9 @@ const HowItWorks: React.FC = () => {
               color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
             />
             <StepCard 
-              icon={Landmark} 
-              title="Start Earning" 
-              description="Get paid on time with our automated billing and payment escort service."
+              icon={CheckCircle} 
+              title="Deliver the Work" 
+              description="Deliver the work, and the buyer confirms it is completed."
               color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
             />
           </div>

@@ -10,6 +10,7 @@ import { CREATE_PROVIDER_ORG_PROF, UPDATE_PROVIDER_ORG_PROF } from '../../apollo
 import { GET_PROVIDER_ORGANIZATION } from '../../apollo/user/query';
 import { GRAPHQL_URL } from '@/config/urls';
 import { getUploadErrorMessage } from '@/libs/utils/uploadError';
+import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 
 /* ═══════════════════════════════════════════════════════════
    Category and SubCategory Options
@@ -554,9 +555,7 @@ export default function ProviderOrganizationsPage() {
                         alt="Organization Logo" 
                         className="block h-full w-full min-h-0 object-cover object-center"
                         onError={(e) => {
-                          console.error('Image failed to load:', imagePreview || formData.organizationImage);
-                          // Fallback to initials if image fails to load
-                          e.currentTarget.style.display = 'none';
+                          showInitialsOnError(e, formData.organizationName);
                         }}
                       />
                       {isUploadingImage && (

@@ -9,10 +9,8 @@ interface QuickLink {
 }
 
 const ALL_QUICK_LINKS: QuickLink[] = [
-  { icon: 'send', label: 'Send Quote', href: '/provider/quotes/new' },
-  { icon: 'support_agent', label: 'Support', href: '/provider/support' },
-  { icon: 'cloud_upload', label: 'Documents', href: '/provider/documents' },
-  { icon: 'analytics', label: 'Analytics', href: '/provider/analytics' },
+  { icon: 'work', label: 'Find Jobs', href: '/provider/jobs' },
+  { icon: 'support_agent', label: 'Support', href: '/provider/help-support' },
   { icon: 'settings', label: 'Settings', href: '/provider/settings' },
 ];
 

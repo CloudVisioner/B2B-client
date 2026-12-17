@@ -18,6 +18,7 @@ import {
 } from '../../libs/utils';
 import { GRAPHQL_URL } from '@/config/urls';
 import { getUploadErrorMessage } from '@/libs/utils/uploadError';
+import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 
 /* ═══════════════════════════════════════════════════════════
    Tab definitions
@@ -25,7 +26,6 @@ import { getUploadErrorMessage } from '@/libs/utils/uploadError';
 const TABS = [
   { id: 'organization', label: 'Organization', icon: 'business' },
   { id: 'profile', label: 'Profile', icon: 'person' },
-  { id: 'billing', label: 'Billing', icon: 'credit_card' },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -556,9 +556,7 @@ function OrganizationTab() {
                     alt="Organization Logo" 
                     className="block h-full w-full min-h-0 object-cover object-center"
                     onError={(e) => {
-                      console.error('Image failed to load:', imagePreview || formData.organizationImage);
-                      // Fallback to initials if image fails to load
-                      e.currentTarget.style.display = 'none';
+                      showInitialsOnError(e, formData.organizationName);
                     }}
                   />
                   {isUploadingImage && (
@@ -1393,68 +1391,6 @@ function ProfileTab() {
 }
 
 
-/* ═══════════════════════════════════════════════════════════
-   Billing Tab
-   ═══════════════════════════════════════════════════════════ */
-function BillingTab() {
-  const [paymentMethods, setPaymentMethods] = useState([
-    { id: 1, type: 'card', last4: '4242', brand: 'Visa', expiry: '12/25', isDefault: true },
-  ]);
-
-  return (
-    <div className="space-y-8">
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8">
-        <div className="mb-6">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white">Payment Methods</h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Manage your payment methods</p>
-        </div>
-
-        <div className="space-y-4">
-          {paymentMethods.map((method) => (
-            <div key={method.id} className="flex items-center justify-between p-4 border border-slate-200 dark:border-slate-700 rounded-lg">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/20 rounded-lg flex items-center justify-center">
-                  <span className="material-symbols-outlined text-indigo-600 dark:text-indigo-400">credit_card</span>
-                </div>
-                <div>
-                  <p className="font-semibold text-slate-900 dark:text-white">
-                    {method.brand} •••• {method.last4}
-                  </p>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">Expires {method.expiry}</p>
-                </div>
-                {method.isDefault && (
-                  <span className="px-2 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 rounded">
-                    Default
-                  </span>
-                )}
-              </div>
-              <button className="text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
-                Edit
-              </button>
-            </div>
-          ))}
-        </div>
-
-        <button className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 dark:hover:bg-slate-800 border border-indigo-200 dark:border-slate-700 transition-colors">
-          <span className="material-symbols-outlined text-lg">add</span>
-          Add Payment Method
-        </button>
-      </div>
-
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8">
-        <div className="mb-6">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white">Billing History</h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">View your past transactions</p>
-        </div>
-
-        <div className="text-center py-12">
-          <span className="material-symbols-outlined text-4xl text-slate-400 mb-4">receipt_long</span>
-          <p className="text-slate-500 dark:text-slate-400">No billing history yet</p>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /* ═══════════════════════════════════════════════════════════
    Main Settings Page
@@ -1497,8 +1433,6 @@ export default function ProviderSettingsPage() {
         return <OrganizationTab />;
       case 'profile':
         return <ProfileTab />;
-      case 'billing':
-        return <BillingTab />;
       default:
         return <OrganizationTab />;
     }

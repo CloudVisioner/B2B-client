@@ -224,7 +224,7 @@ export default function AdminDashboardPage() {
               <h3 className="text-lg font-bold text-slate-900 mb-6">Quick Actions</h3>
               <div className="flex flex-wrap items-center gap-4">
                 <button
-                  onClick={() => router.push('/admin/articles/new')}
+                  onClick={() => router.push('/admin/articles')}
                   className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2"
                 >
                   <span className="material-symbols-outlined text-lg">add</span>

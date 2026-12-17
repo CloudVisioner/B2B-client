@@ -78,7 +78,6 @@ interface FormData {
   budgetRange: string;
   deadline: string;
   description: string;
-  attachments: string[];
   skills: string[];
   urgency: 'normal' | 'urgent' | 'critical';
 }
@@ -90,7 +89,6 @@ const INITIAL: FormData = {
   budgetRange: '',
   deadline: '',
   description: '',
-  attachments: [],
   skills: [],
   urgency: 'normal',
 };
@@ -774,23 +772,6 @@ export default function PostJobPage() {
                           <p className="text-sm text-slate-400">Pick a category to see suggested skills</p>
                         </div>
                       )}
-                    </div>
-
-                    {/* Attachments placeholder */}
-                    <div className="bg-white border border-slate-200 rounded-xl p-8">
-                      <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
-                        <span className="material-symbols-outlined text-[var(--primary)]">attach_file</span>
-                        Attachments
-                      </h3>
-                      <p className="text-sm text-slate-500 mb-6">Upload any supporting documents, briefs, or references</p>
-
-                      <div className="border-2 border-dashed border-slate-200 rounded-xl p-8 flex flex-col items-center justify-center text-center hover:border-indigo-300 hover:bg-indigo-50/30 transition-all cursor-pointer">
-                        <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
-                          <span className="material-symbols-outlined text-slate-400 text-2xl">cloud_upload</span>
-                        </div>
-                        <p className="text-sm font-bold text-slate-700">Drop files here or click to upload</p>
-                        <p className="text-xs text-slate-400 mt-1">PDF, DOC, PNG, JPG up to 10MB each</p>
-                      </div>
                     </div>
                   </>
                 )}
