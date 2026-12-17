@@ -5,6 +5,7 @@ import { ApolloProvider } from '@apollo/client';
 import { useApollo } from '../apollo/client';
 import { ThemeProvider } from '../libs/contexts/ThemeContext';
 import { ChatWidgets } from '../libs/components/chat/ChatWidgets';
+import ToastHost from '../libs/components/common/ToastHost';
 import { shouldShowMarketingNavbar } from '../libs/utils/shouldShowMarketingNavbar';
 import '../styles/globals.css';
 import '../scss/app.scss';
@@ -35,6 +36,7 @@ export default function App({ Component, pageProps }: AppProps) {
           <Component {...pageProps} />
         </AppShell>
 <ChatWidgets />
+        <ToastHost />
       </ThemeProvider>
     </ApolloProvider>
   );

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { showToast, toastError } from '../../libs/utils/toast';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
@@ -142,7 +143,7 @@ export default function ProviderJobsPage() {
       await refetchQuotes();
     },
     onError: (err) => {
-      alert(err?.graphQLErrors?.[0]?.message || err.message || 'Failed to submit quote');
+      toastError(err, 'We could not send your quote. Please try again.');
     },
   });
 
@@ -158,7 +159,7 @@ export default function ProviderJobsPage() {
       await refetchQuotes();
     },
     onError: (err) => {
-      alert(err?.graphQLErrors?.[0]?.message || err.message || 'Failed to update quote');
+      toastError(err, 'We could not update your quote. Please try again.');
     },
   });
 
@@ -169,7 +170,7 @@ export default function ProviderJobsPage() {
       await refetchQuotes();
     },
     onError: (err) => {
-      alert(err?.graphQLErrors?.[0]?.message || err.message || 'Failed to delete quote');
+      toastError(err, 'We could not delete your quote. Please try again.');
     },
   });
 
@@ -710,7 +711,7 @@ export default function ProviderJobsPage() {
             if (!providerOrgId || !quoteTarget) return;
             // Disallow quoting if request is not OPEN
             if (quoteTarget.reqStatus !== 'OPEN') {
-              alert('This request is not open for quotes.');
+              showToast('This request is not open for quotes.', 'error');
               return;
             }
             // Check if quote already exists
@@ -746,7 +747,7 @@ export default function ProviderJobsPage() {
                 },
               });
             } else if (existingQuote && existingQuote.quoteStatus === 'ACCEPTED') {
-              alert('You already have an accepted quote for this request. You cannot submit a new quote.');
+              showToast('You already have an accepted quote for this request.', 'error');
               return;
             } else {
               // Create new quote (no existing quote or first time submitting)

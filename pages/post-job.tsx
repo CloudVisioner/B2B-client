@@ -1,6 +1,7 @@
 
 
 import React, { useState, useEffect } from 'react';
+import { showToast, toastError } from '../libs/utils/toast';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useMutation, useQuery } from '@apollo/client';
 import { userVar } from '../apollo/store';
@@ -268,7 +269,7 @@ export default function PostJobPage() {
     onError: (error) => {
       setIsSubmitting(false);
       console.error('Error creating service request:', error);
-      alert(`Failed to create service request: ${error.message || 'Please try again'}`);
+      toastError(error, 'We could not post your job. Please try again.');
     },
   });
 
@@ -357,30 +358,30 @@ export default function PostJobPage() {
 
   const handleSubmit = async (status: 'DRAFT' | 'PUBLISHED') => {
     if (!organizationId) {
-      alert('Please create an organization first before posting a service request.');
+      showToast('Please create an organization first before posting a service request.', 'error');
       router.push('/organizations');
       return;
     }
 
     // Validate required fields
     if (!form.title.trim()) {
-      alert('Please enter a title for your service request.');
+      showToast('Please enter a title for your service request.', 'error');
       return;
     }
     if (!form.description.trim()) {
-      alert('Please enter a description for your service request.');
+      showToast('Please enter a description for your service request.', 'error');
       return;
     }
     if (!form.category) {
-      alert('Please select a category.');
+      showToast('Please select a category.', 'error');
       return;
     }
     if (!form.budgetRange.trim()) {
-      alert('Please enter a budget range.');
+      showToast('Please enter a budget range.', 'error');
       return;
     }
     if (!form.deadline) {
-      alert('Please select a deadline.');
+      showToast('Please select a deadline.', 'error');
       return;
     }
 

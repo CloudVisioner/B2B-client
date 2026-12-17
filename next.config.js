@@ -24,6 +24,14 @@ function imageHostPattern() {
 
 const nextConfig = {
   reactStrictMode: true,
+  // Old mock pages were removed. Their addresses go to the provider dashboard.
+  async redirects() {
+    return [
+      { source: '/provider/projects', destination: '/provider/dashboard', permanent: false },
+      { source: '/provider/projects/:path*', destination: '/provider/dashboard', permanent: false },
+      { source: '/provider/billing', destination: '/provider/dashboard', permanent: false },
+    ];
+  },
   sassOptions: {
     includePaths: [path.join(__dirname, 'scss')],
   },

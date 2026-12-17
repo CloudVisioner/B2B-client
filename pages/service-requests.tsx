@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { showToast, toastError } from '../libs/utils/toast';
 import { friendlyError } from '../libs/utils/friendlyError';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
@@ -400,7 +401,7 @@ export default function ServiceRequestsPage() {
       // Success message could go here
     },
     onError: (error) => {
-      alert(error?.graphQLErrors?.[0]?.message || error?.message || 'Failed to accept quote');
+      toastError(error, 'We could not accept this quote. Please try again.');
     },
   });
 
@@ -476,8 +477,7 @@ export default function ServiceRequestsPage() {
     },
     onError: (error) => {
       console.error('Error updating service request:', error);
-      const errorMessage = error?.graphQLErrors?.[0]?.message || error?.message || 'Failed to update service request. Please try again.';
-      alert(errorMessage);
+      toastError(error, 'We could not save your changes. Please try again.');
     },
   });
 
@@ -504,8 +504,7 @@ export default function ServiceRequestsPage() {
     awaitRefetchQueries: true,
     onError: (error) => {
       console.error('Error updating service request status:', error);
-      const errorMessage = error?.graphQLErrors?.[0]?.message || error?.message || 'Failed to update service request status. Please try again.';
-      alert(errorMessage);
+      toastError(error, 'We could not update this request. Please try again.');
     },
   });
 
@@ -542,7 +541,7 @@ export default function ServiceRequestsPage() {
       } catch (error: any) {
         console.error('Failed to publish request:', error);
         // Show error to user
-        alert(error?.message || 'Failed to publish request. Please try again.');
+        toastError(error, 'We could not publish this request. Please try again.');
       }
       return;
     }
@@ -1694,7 +1693,7 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title.trim() || !formData.description.trim()) {
-      alert('Please fill in all required fields (Title and Description).');
+      showToast('Please fill in the title and the description.', 'error');
       return;
     }
     await onSave(formData);

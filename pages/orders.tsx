@@ -9,6 +9,7 @@ import { Header } from '../libs/components/dashboard/Header';
 import { ProviderSidebar } from '../libs/components/dashboard/ProviderSidebar';
 import { ProviderHeader } from '../libs/components/dashboard/ProviderHeader';
 import { GET_MY_ORDERS } from '../apollo/user/query';
+import { showToast, toastError } from '../libs/utils/toast';
 import { CANCEL_ORDER, COMPLETE_ORDER, DELIVER_ORDER, START_ORDER } from '../apollo/user/mutation';
 
 /**
@@ -101,7 +102,6 @@ export default function OrdersPage() {
   const [mounted, setMounted] = useState(false);
   const [filter, setFilter] = useState('ALL');
   const [page, setPage] = useState(1);
-  const [message, setMessage] = useState<{ type: 'error' | 'ok'; text: string } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -131,12 +131,11 @@ export default function OrdersPage() {
     if (kind === 'cancel' && !window.confirm('Cancel this order? The job will be closed and cannot be reopened.')) return;
     if (kind === 'complete' && !window.confirm('Confirm that the work is done and accepted?')) return;
     setBusyId(orderId);
-    setMessage(null);
     try {
       await mutate({ variables: { orderId }, context: { headers: getHeaders() } });
-      setMessage({ type: 'ok', text: 'Order updated.' });
+      showToast('Order updated.', 'success');
     } catch (e: any) {
-      setMessage({ type: 'error', text: e?.graphQLErrors?.[0]?.message || 'Could not update the order. Please try again.' });
+      toastError(e, 'We could not update this order. Please try again.');
     } finally {
       setBusyId(null);
       refetch();
@@ -183,17 +182,6 @@ export default function OrdersPage() {
                 </button>
               ))}
             </div>
-
-            {message && (
-              <div
-                className={
-                  'rounded-lg border px-4 py-3 text-sm ' +
-                  (message.type === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700')
-                }
-              >
-                {message.text}
-              </div>
-            )}
 
             {loading && !data && <p className="text-sm text-slate-500">Loading orders…</p>}
             {error && !data && <p className="text-sm text-red-600">Could not load your orders. Please try again later.</p>}

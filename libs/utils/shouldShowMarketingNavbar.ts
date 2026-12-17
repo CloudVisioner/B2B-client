@@ -1,12 +1,10 @@
 /** App routes under /provider that are dashboards/tools — not public provider profiles. */
 const PROVIDER_APP_SEGMENTS = new Set([
   'dashboard',
-  'billing',
   'settings',
   'jobs',
   'my-quotes',
   'organizations',
-  'projects',
   'help-support',
   'team',
 ]);

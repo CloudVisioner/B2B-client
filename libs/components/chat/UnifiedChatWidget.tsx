@@ -27,8 +27,7 @@ interface Message {
  * - Ask AI → Chatbase iframe widget
  * - Online Message → Real-time WebSocket public chat
  *
- * The previous Gemini-style AI chat UI is no longer shown; AI is handled
- * only by the Chatbase iframe.
+ * AI is handled only by the Chatbase iframe.
  */
 export const UnifiedChatWidget: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false); // controls right-side public chat window

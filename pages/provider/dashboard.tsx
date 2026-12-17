@@ -154,7 +154,7 @@ export default function ProviderDashboardPage() {
                             {activeOrders.slice(0, 2).map((order: any) => (
                               <div
                                 key={order._id}
-                                onClick={() => router.push(`/provider/projects?id=${order._id}`)}
+                                onClick={() => router.push('/orders')}
                                 className="p-2 bg-slate-50 rounded-lg hover:bg-slate-100 transition-all cursor-pointer"
                               >
                                 <p className="text-xs font-bold text-slate-900 truncate">

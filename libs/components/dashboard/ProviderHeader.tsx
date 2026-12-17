@@ -278,10 +278,10 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
                     <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Active Orders</p>
                     <p className="text-4xl font-black text-slate-900 dark:text-white mb-3">{activeOrders.length}</p>
                     <button
-                      onClick={() => router.push('/provider/projects')}
+                      onClick={() => router.push('/orders')}
                       className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center gap-1 group"
                     >
-                      View Projects
+                      View Orders
                       <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
                     </button>
                   </div>
