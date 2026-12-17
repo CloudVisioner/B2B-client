@@ -39,7 +39,11 @@ interface MessageHistoryPayload {
   }>;
 }
 
-type WebSocketPayload = InfoPayload | NotificationPayload | MessagePayload | MessageHistoryPayload;
+interface AuthenticatedPayload {
+  event: 'authenticated';
+}
+
+type WebSocketPayload = AuthenticatedPayload | InfoPayload | NotificationPayload | MessagePayload | MessageHistoryPayload;
 
 interface UseWebSocketOptions {
   onNotification?: (notification: Notification) => void;
@@ -67,20 +71,14 @@ export function useWebSocket({
     const token = getJwtToken();
     const wsHost = CHAT_WS_URL;
 
-    const wsUrl = token 
-      ? `${wsHost}?token=${encodeURIComponent(token)}`
-      : wsHost;
-    
-    console.log('🔌 Connecting to WebSocket:', wsUrl);
+    if (!token) return; // the server accepts only logged-in connections
 
     try {
-      const ws = new WebSocket(wsUrl);
+      const ws = new WebSocket(wsHost);
 
+      // The login token goes in the first message, never in the URL.
       ws.onopen = () => {
-        console.log('✅ WebSocket connected');
-        setConnected(true);
-        reconnectAttemptsRef.current = 0;
-        onConnectionChange?.(true);
+        ws.send(JSON.stringify({ event: 'auth', data: token }));
       };
 
       ws.onmessage = (event) => {
@@ -88,6 +86,13 @@ export function useWebSocket({
           const data: WebSocketPayload = JSON.parse(event.data);
 
           switch (data.event) {
+            case 'authenticated':
+              console.log('✅ WebSocket connected');
+              setConnected(true);
+              reconnectAttemptsRef.current = 0;
+              onConnectionChange?.(true);
+              break;
+
             case 'info':
               setTotalClients(data.totalClients);
               console.log(`User ${data.userData?.userNick || 'Guest'} ${data.action}`);
@@ -126,14 +131,14 @@ export function useWebSocket({
         onConnectionChange?.(false);
       };
 
-      ws.onclose = () => {
+      ws.onclose = (closeEvent) => {
         console.log('🔌 WebSocket disconnected');
         setConnected(false);
         onConnectionChange?.(false);
         wsRef.current = null;
 
         // Auto-reconnect logic
-        if (autoReconnect && reconnectAttemptsRef.current < maxReconnectAttempts) {
+        if (autoReconnect && closeEvent.code !== 4401 && reconnectAttemptsRef.current < maxReconnectAttempts) {
           reconnectAttemptsRef.current++;
           const delay = Math.min(1000 * Math.pow(2, reconnectAttemptsRef.current), 30000);
           console.log(`🔄 Reconnecting in ${delay}ms... (${reconnectAttemptsRef.current}/${maxReconnectAttempts})`);
@@ -164,7 +169,7 @@ export function useWebSocket({
 
   const sendMessage = useCallback((text: string) => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(text);
+      wsRef.current.send(JSON.stringify({ event: 'message', data: text }));
     } else {
       console.error('WebSocket is not open');
     }

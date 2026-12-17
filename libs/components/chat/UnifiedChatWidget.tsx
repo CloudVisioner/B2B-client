@@ -5,13 +5,9 @@ import { motion } from 'framer-motion';
 import { getJwtToken } from '../../auth';
 import { CHAT_WS_URL } from '@/config/urls';
 
-/** Raw JSON public chat must not use the GraphQL subscription URL (`/graphql` = graphql-ws protocol). */
-function getPublicChatWebSocketUrl(): string {
-  const wsHost = CHAT_WS_URL;
-
-  const token = getJwtToken();
-  return token ? `${wsHost}?token=${encodeURIComponent(token)}` : wsHost;
-}
+/** Raw JSON public chat must not use the GraphQL subscription URL (`/graphql` = graphql-ws protocol).
+ *  The login token is NOT in the URL. It is sent as the first message after connecting. */
+const WS_CLOSE_UNAUTHORIZED = 4401;
 
 interface Message {
   id: string;
@@ -41,6 +37,7 @@ export const UnifiedChatWidget: React.FC = () => {
   const sentMessages = useRef<Map<string, string>>(new Map()); // Track sent messages in this session
   const sentMessageTextsRef = useRef<Set<string>>(new Set()); // Persisted texts used to restore alignment after reload
   const hasConnectedOnceRef = useRef(false);
+  const onAuthenticatedRef = useRef<((ws: WebSocket) => void) | null>(null);
 
   // Restore previously sent message texts from localStorage (for alignment after reload)
   useEffect(() => {
@@ -103,7 +100,9 @@ export const UnifiedChatWidget: React.FC = () => {
       try {
         const data = JSON.parse(event.data);
 
-        if (data.event === 'message') {
+        if (data.event === 'authenticated') {
+          onAuthenticatedRef.current?.(ws);
+        } else if (data.event === 'message') {
           const messageText = data.text || data.data || JSON.stringify(data);
           const messageId = data.id || `msg-${Date.now()}-${Math.random()}`;
 
@@ -171,11 +170,13 @@ export const UnifiedChatWidget: React.FC = () => {
       if (cancelled) return;
       clearReconnect();
 
-      const url = getPublicChatWebSocketUrl();
-      if (!url) {
+      // Public chat is for logged-in users only. Without a token, wait and look again later.
+      const token = getJwtToken();
+      if (!token) {
         scheduleReconnect();
         return;
       }
+      const url = CHAT_WS_URL;
 
       try {
         ws = new WebSocket(url);
@@ -188,9 +189,15 @@ export const UnifiedChatWidget: React.FC = () => {
 
       attachSocketHandlers(ws);
 
+      // First message: the login token. The server answers { event: 'authenticated' }, or closes with 4401.
       ws.onopen = () => {
         if (cancelled) return;
-        console.log('✅ Public chat WebSocket connected', url.split('?')[0]);
+        ws!.send(JSON.stringify({ event: 'auth', data: token }));
+      };
+
+      onAuthenticatedRef.current = () => {
+        if (cancelled) return;
+        console.log('✅ Public chat WebSocket connected', url);
         attempt = 0;
         setIsConnected(true);
         socketRef.current = ws!;
@@ -224,11 +231,12 @@ export const UnifiedChatWidget: React.FC = () => {
         setIsConnected(false);
       };
 
-      ws.onclose = () => {
+      ws.onclose = (closeEvent) => {
         console.log('🔌 Public chat WebSocket closed');
         setIsConnected(false);
         socketRef.current = undefined;
-        if (!cancelled) {
+        // 4401 = the server did not accept our token. Do not hammer it with the same token.
+        if (!cancelled && closeEvent.code !== WS_CLOSE_UNAUTHORIZED) {
           scheduleReconnect();
         }
       };
