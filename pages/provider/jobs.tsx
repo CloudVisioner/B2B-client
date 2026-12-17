@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
 import { userVar } from '../../apollo/store';
 import { isLoggedIn } from '../../libs/auth';
+import { validUntilToIso } from '../../libs/utils/quoteDate';
 import { ProviderSidebar } from '../../libs/components/dashboard/ProviderSidebar';
 import { ProviderHeader } from '../../libs/components/dashboard/ProviderHeader';
 import { GET_SERVICE_REQUESTS, GET_PROVIDER_ORGANIZATION, GET_QUOTES_BY_REQUEST, GET_QUOTE_BY_ID } from '../../apollo/user/query';
@@ -726,7 +727,7 @@ export default function ProviderJobsPage() {
                     quoteId: existingQuote._id, // Use quoteId (not _id) as per API spec
                     quoteMessage: message.trim(),
                     quoteAmount: amount,
-                    quoteValidUntil: new Date(validUntil).toISOString(),
+                    quoteValidUntil: validUntilToIso(validUntil),
                   },
                 },
               });
@@ -740,7 +741,7 @@ export default function ProviderJobsPage() {
                     quoteServiceReqId: quoteTarget._id,
                     quoteMessage: message.trim(),
                     quoteAmount: amount,
-                    quoteValidUntil: new Date(validUntil).toISOString(),
+                    quoteValidUntil: validUntilToIso(validUntil),
                   },
                 },
               });
@@ -756,7 +757,7 @@ export default function ProviderJobsPage() {
                     quoteServiceReqId: quoteTarget._id,
                     quoteMessage: message.trim(),
                     quoteAmount: amount,
-                    quoteValidUntil: new Date(validUntil).toISOString(),
+                    quoteValidUntil: validUntilToIso(validUntil),
                   },
                 },
               });
