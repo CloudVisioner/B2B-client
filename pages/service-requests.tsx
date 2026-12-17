@@ -510,7 +510,7 @@ export default function ServiceRequestsPage() {
 
   useEffect(() => {
     setMounted(true);
-    if (!isLoggedIn()) router.push('/login');
+    if (!isLoggedIn()) router.push('/login?reason=login');
   }, [router]);
 
   // Handle escape key to close modal

@@ -67,7 +67,7 @@ export default function ProviderDashboardPage() {
   useEffect(() => {
     setMounted(true);
     if (!isLoggedIn()) {
-      router.push('/login');
+      router.push('/login?reason=login');
       return;
     }
 

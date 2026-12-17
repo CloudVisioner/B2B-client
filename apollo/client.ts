@@ -6,7 +6,7 @@ import { onError } from '@apollo/client/link/error';
 import { createUploadLink } from 'apollo-upload-client';
 import { getHeaders } from './utils';
 import { socketVar } from './store';
-import { getJwtToken } from '../libs/auth';
+import { getJwtToken, logOut } from '../libs/auth';
 import { GRAPHQL_URL, GRAPHQL_WS_URL } from '@/config/urls';
 
 let apolloClient: ApolloClient<any>;
@@ -88,6 +88,17 @@ if (typeof window !== 'undefined') {
 const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) => {
   if (graphQLErrors) {
     graphQLErrors.forEach(({ message, locations, path, extensions }) => {
+      // The server rejected our login token (old, changed secret, user blocked). Log out and ask to log in again.
+      // Wrong-role errors ("Allowed only for members with specific roles") are NOT handled here.
+      if (
+        typeof window !== 'undefined' &&
+        getJwtToken() &&
+        !/^\/(login|signup|admin\/login)/.test(window.location.pathname) &&
+        /jwt expired|invalid token|invalid signature|jwt malformed|not authenticated/i.test(message || '')
+      ) {
+        void logOut().then(() => window.location.assign('/login?reason=session'));
+        return;
+      }
       if (message && message.includes('Expected Iterable')) {
         console.warn(
           `[GraphQL warning]: Field ${path?.join('.') || 'unknown'} returned non-iterable value. This will be normalized to an empty array.`

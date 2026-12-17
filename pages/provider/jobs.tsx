@@ -204,7 +204,7 @@ export default function ProviderJobsPage() {
   useEffect(() => {
     setMounted(true);
     if (!isLoggedIn()) {
-      router.push('/login');
+      router.push('/login?reason=login');
       return;
     }
     const role = currentUser?.userRole;

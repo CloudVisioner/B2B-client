@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { CheckCircle } from 'lucide-react';
@@ -16,6 +16,13 @@ export default function LoginPage() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  // Message when another page sent us here (not logged in, or the server rejected the token).
+  useEffect(() => {
+    const reason = router.query.reason;
+    if (reason === 'login') setError('Please log in to see that page.');
+    else if (reason === 'session') setError('Your session ended. Please log in again.');
+  }, [router.query.reason]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;

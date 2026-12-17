@@ -33,7 +33,7 @@ export default function ProviderMyQuotesPage() {
   useEffect(() => {
     setMounted(true);
     if (!isLoggedIn()) {
-      router.push('/login');
+      router.push('/login?reason=login');
       return;
     }
     const role = currentUser?.userRole;
