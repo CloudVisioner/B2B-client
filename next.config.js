@@ -29,12 +29,11 @@ const nextConfig = {
   },
   images: {
     remotePatterns: [
-      // Image host comes from the environment (same names as config/urls.ts).
+      // Our own API host (old /uploads images), read from the environment (same names as config/urls.ts).
       imageHostPattern(),
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
+      // Uploaded images (Cloudinary) and the fallback avatar. No other hosts are allowed.
+      { protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/**' },
+      { protocol: 'https', hostname: 'ui-avatars.com', pathname: '/**' },
     ],
   },
 }
