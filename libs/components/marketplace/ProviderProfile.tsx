@@ -16,6 +16,7 @@ import { RATE_ORGANIZATION } from '../../../apollo/user/mutation';
 import { mapBackendProviderDetail } from '../../utils/providerMapper';
 import { getHeaders } from '../../../apollo/utils';
 import { isLoggedIn } from '../../auth';
+import { GRAPHQL_URL } from '@/config/urls';
 
 interface ProviderProfileProps {
   providerId: string | null;
@@ -174,7 +175,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
     if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
       return imagePath;
     }
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_GRAPHQL_URL || process.env.REACT_APP_API_GRAPHQL_URL || 'http://localhost:4001/graphql';
+    const apiUrl = GRAPHQL_URL;
     const baseUrl = apiUrl.replace('/graphql', '');
     const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
     return `${baseUrl}/${cleanPath}`;

@@ -16,6 +16,7 @@ import {
   PROFILE_USER_DESCRIPTION_MAX,
   PROFILE_USER_NICK_MAX,
 } from '../../libs/utils';
+import { GRAPHQL_URL } from '@/config/urls';
 
 /* ═══════════════════════════════════════════════════════════
    Tab definitions
@@ -330,7 +331,7 @@ function OrganizationTab() {
     if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
       return imagePath;
     }
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_GRAPHQL_URL || process.env.REACT_APP_API_GRAPHQL_URL || 'http://localhost:4001/graphql';
+    const apiUrl = GRAPHQL_URL;
     const baseUrl = apiUrl.replace('/graphql', '');
     const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
     return `${baseUrl}/${cleanPath}`;
@@ -339,7 +340,7 @@ function OrganizationTab() {
   const uploadImageToBackend = async (file: File): Promise<string> => {
     const formDataObj = new FormData();
     const token = getJwtToken();
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_GRAPHQL_URL || process.env.REACT_APP_API_GRAPHQL_URL || 'http://localhost:4001/graphql';
+    const apiUrl = GRAPHQL_URL;
     formDataObj.append('operations', JSON.stringify({
       query: `mutation UploadOrganizationImage($file: Upload!, $target: String!) {
         imageUploader(file: $file, target: $target)
@@ -828,10 +829,7 @@ function ProfileTab() {
     }
     // If it's a relative path, prepend the base URL (same logic as ProviderHeader)
     const apiUrl =
-      process.env.NEXT_PUBLIC_API_URL ||
-      process.env.NEXT_PUBLIC_API_GRAPHQL_URL ||
-      process.env.REACT_APP_API_GRAPHQL_URL ||
-      'http://localhost:3010/graphql';
+      GRAPHQL_URL;
     const baseUrl = apiUrl.replace('/graphql', '');
     const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
     return `${baseUrl}/${cleanPath}`;
@@ -969,7 +967,7 @@ function ProfileTab() {
   const uploadImageToBackend = async (file: File): Promise<string> => {
     const formData = new FormData();
     const token = getJwtToken();
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_GRAPHQL_URL || process.env.REACT_APP_API_GRAPHQL_URL || 'http://localhost:4001/graphql';
+    const apiUrl = GRAPHQL_URL;
     formData.append('operations', JSON.stringify({
       query: `mutation UploadProfileImage($file: Upload!, $target: String!) {
         imageUploader(file: $file, target: $target)

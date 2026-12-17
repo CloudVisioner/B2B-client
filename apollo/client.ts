@@ -7,6 +7,7 @@ import { createUploadLink } from 'apollo-upload-client';
 import { getHeaders } from './utils';
 import { socketVar } from './store';
 import { getJwtToken } from '../libs/auth';
+import { GRAPHQL_URL, GRAPHQL_WS_URL } from '@/config/urls';
 
 let apolloClient: ApolloClient<any>;
 
@@ -122,22 +123,14 @@ const authLink = new ApolloLink((operation, forward) => {
 });
 
 const httpLink = createUploadLink({
-  uri:
-    process.env.NEXT_PUBLIC_API_URL ||
-    process.env.NEXT_PUBLIC_API_GRAPHQL_URL ||
-    process.env.REACT_APP_API_GRAPHQL_URL ||
-    'http://localhost:4001/graphql',
+  uri: GRAPHQL_URL,
   credentials: 'include',
 });
 
 const wsLink = typeof window !== 'undefined'
   ? new GraphQLWsLink(
       createClient({
-        url:
-          process.env.NEXT_PUBLIC_API_WS ||
-          process.env.NEXT_PUBLIC_WS_URL ||
-          process.env.REACT_APP_API_WS ||
-          'ws://localhost:4001/graphql',
+        url: GRAPHQL_WS_URL,
         connectionParams: () => ({
           ...getHeaders(),
         }),

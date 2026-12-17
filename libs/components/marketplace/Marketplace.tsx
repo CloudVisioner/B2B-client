@@ -9,6 +9,7 @@ import {
 import { CategoryId, ServiceCategory, Provider } from '../../types/index';
 import { GET_PROVIDERS_BY_CATEGORY, GET_PROVIDERS_SORTED } from '../../../apollo/user/query';
 import { mapBackendProviderToList, mapSortOption, mapCategoryToBackend, mapSubCategoryToBackend, mapSubCategoryFromBackend } from '../../utils/providerMapper';
+import { GRAPHQL_URL } from '@/config/urls';
 
 /** Lower bound of a budget string for "max $/hr" filtering (e.g. "4000-8000" → 4000, not 40008000). */
 function parseBudgetRangeLowerBound(raw: string): number | null {
@@ -439,7 +440,7 @@ const Marketplace: React.FC<MarketplaceProps> = ({
     if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
       return imagePath;
     }
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_GRAPHQL_URL || process.env.REACT_APP_API_GRAPHQL_URL || 'http://localhost:4001/graphql';
+    const apiUrl = GRAPHQL_URL;
     const baseUrl = apiUrl.replace('/graphql', '');
     const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
     return `${baseUrl}/${cleanPath}`;

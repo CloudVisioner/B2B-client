@@ -8,6 +8,7 @@ import { ProviderSidebar } from '../../libs/components/dashboard/ProviderSidebar
 import { ProviderHeader } from '../../libs/components/dashboard/ProviderHeader';
 import { CREATE_PROVIDER_ORG_PROF, UPDATE_PROVIDER_ORG_PROF } from '../../apollo/user/mutation';
 import { GET_PROVIDER_ORGANIZATION } from '../../apollo/user/query';
+import { GRAPHQL_URL } from '@/config/urls';
 
 /* ═══════════════════════════════════════════════════════════
    Category and SubCategory Options
@@ -309,7 +310,7 @@ export default function ProviderOrganizationsPage() {
       return imagePath;
     }
     // If it's a relative path, prepend the base URL
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_GRAPHQL_URL || process.env.REACT_APP_API_GRAPHQL_URL || 'http://localhost:4001/graphql';
+    const apiUrl = GRAPHQL_URL;
     const baseUrl = apiUrl.replace('/graphql', '');
     // Remove leading slash from imagePath if present to avoid double slashes
     const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
@@ -319,7 +320,7 @@ export default function ProviderOrganizationsPage() {
   const uploadImageToBackend = async (file: File): Promise<string> => {
     const formDataObj = new FormData();
     const token = getJwtToken();
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_GRAPHQL_URL || process.env.REACT_APP_API_GRAPHQL_URL || 'http://localhost:4001/graphql';
+    const apiUrl = GRAPHQL_URL;
     formDataObj.append('operations', JSON.stringify({
       query: `mutation UploadOrganizationImage($file: Upload!, $target: String!) {
         imageUploader(file: $file, target: $target)

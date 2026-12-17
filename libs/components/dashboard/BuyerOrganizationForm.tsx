@@ -5,6 +5,7 @@ import { CREATE_ORGANIZATION } from '../../../apollo/user/mutation';
 import { GET_BUYER_ORGANIZATION } from '../../../apollo/user/query';
 import { getHeaders } from '../../../apollo/utils';
 import { uploadOrganizationImage } from '../../utils/uploadOrganizationImage';
+import { GRAPHQL_URL } from '@/config/urls';
 
 export function BuyerOrganizationForm() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -53,10 +54,7 @@ export function BuyerOrganizationForm() {
     }
     // If it's a relative path, prepend the base URL
     const apiUrl =
-      process.env.NEXT_PUBLIC_API_URL ||
-      process.env.NEXT_PUBLIC_API_GRAPHQL_URL ||
-      process.env.REACT_APP_API_GRAPHQL_URL ||
-      'http://localhost:4001/graphql';
+      GRAPHQL_URL;
     const baseUrl = apiUrl.replace('/graphql', '');
     // Remove leading slash from imagePath if present to avoid double slashes
     const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;

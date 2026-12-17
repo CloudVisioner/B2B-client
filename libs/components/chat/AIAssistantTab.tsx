@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { GRAPHQL_URL } from '@/config/urls';
 
 const AIAssistantTab: React.FC = () => {
   const [messages, setMessages] = useState<{ role: 'user' | 'ai'; text: string }[]>([]);
@@ -25,9 +26,7 @@ const AIAssistantTab: React.FC = () => {
 
     try {
       const baseUrl =
-        process.env.NEXT_PUBLIC_API_URL ||
-        process.env.NEXT_PUBLIC_API_GRAPHQL_URL ||
-        'http://localhost:4001/graphql';
+        GRAPHQL_URL;
       const apiBase = baseUrl.replace('/graphql', '');
       const response = await fetch(`${apiBase}/ai/chat`, {
         method: 'POST',

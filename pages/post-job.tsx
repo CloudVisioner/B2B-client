@@ -9,6 +9,7 @@ import { getHeaders } from '../apollo/utils';
 import { Sidebar } from '../libs/components/dashboard/Sidebar';
 import { CREATE_SERVICE_REQUEST } from '../apollo/user/mutation';
 import { GET_BUYER_ORGANIZATION } from '../apollo/user/query';
+import { GRAPHQL_URL } from '@/config/urls';
 
 interface CategoryData {
   icon: string;
@@ -114,7 +115,7 @@ function PreviewCard({ form, userOrganization }: { form: FormData; userOrganizat
       return imagePath;
     }
     // If it's a relative path, prepend the base URL
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_GRAPHQL_URL || process.env.REACT_APP_API_GRAPHQL_URL || 'http://localhost:4001/graphql';
+    const apiUrl = GRAPHQL_URL;
     const baseUrl = apiUrl.replace('/graphql', '');
     // Remove leading slash from imagePath if present to avoid double slashes
     const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
@@ -236,7 +237,7 @@ export default function PostJobPage() {
       return imagePath;
     }
     // If it's a relative path, prepend the base URL
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_GRAPHQL_URL || process.env.REACT_APP_API_GRAPHQL_URL || 'http://localhost:4001/graphql';
+    const apiUrl = GRAPHQL_URL;
     const baseUrl = apiUrl.replace('/graphql', '');
     // Remove leading slash from imagePath if present to avoid double slashes
     const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;

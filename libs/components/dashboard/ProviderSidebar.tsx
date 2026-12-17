@@ -6,6 +6,7 @@ import { userVar } from '../../../apollo/store';
 import { logOut, isLoggedIn } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
 import { GET_PROVIDER_ORGANIZATION } from '../../../apollo/user/query';
+import { GRAPHQL_URL } from '@/config/urls';
 
 const NAV_ITEMS = [
   { icon: 'dashboard', label: 'Dashboard', href: '/provider/dashboard' },
@@ -40,7 +41,7 @@ export const ProviderSidebar: React.FC = () => {
       return imagePath;
     }
     // If it's a relative path, prepend the base URL
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_GRAPHQL_URL || process.env.REACT_APP_API_GRAPHQL_URL || 'http://localhost:4001/graphql';
+    const apiUrl = GRAPHQL_URL;
     const baseUrl = apiUrl.replace('/graphql', '');
     // Remove leading slash from imagePath if present to avoid double slashes
     const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;

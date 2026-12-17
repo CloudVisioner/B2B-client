@@ -1,12 +1,10 @@
 import { getJwtToken } from '../auth';
+import { GRAPHQL_URL } from '@/config/urls';
 
 /** Same GraphQL HTTP endpoint as `apollo/client` `createUploadLink`. */
 function getGraphqlUri(): string {
   return (
-    process.env.NEXT_PUBLIC_API_URL ||
-    process.env.NEXT_PUBLIC_API_GRAPHQL_URL ||
-    process.env.REACT_APP_API_GRAPHQL_URL ||
-    'http://localhost:4001/graphql'
+    GRAPHQL_URL
   );
 }
 

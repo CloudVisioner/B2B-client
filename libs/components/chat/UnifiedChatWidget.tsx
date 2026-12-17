@@ -3,39 +3,11 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { getJwtToken } from '../../auth';
+import { CHAT_WS_URL } from '@/config/urls';
 
 /** Raw JSON public chat must not use the GraphQL subscription URL (`/graphql` = graphql-ws protocol). */
-function deriveWsBaseFromHttp(graphqlOrApiUrl: string): string {
-  return graphqlOrApiUrl
-    .replace(/\/graphql\/?$/i, '')
-    .replace(/\/$/, '')
-    .replace(/^http:\/\//, 'ws://')
-    .replace(/^https:\/\//, 'wss://');
-}
-
 function getPublicChatWebSocketUrl(): string {
-  const fromEnv =
-    process.env.NEXT_PUBLIC_PUBLIC_CHAT_WS_URL ||
-    process.env.NEXT_PUBLIC_WS_URL ||
-    process.env.NEXT_PUBLIC_API_WS ||
-    process.env.REACT_APP_API_WS;
-
-  let wsHost = (fromEnv || '').trim();
-
-  if (wsHost) {
-    wsHost = wsHost.replace(/\/graphql\/?$/i, '').replace(/\/$/, '');
-  } else {
-    const graphqlUrl =
-      process.env.NEXT_PUBLIC_API_URL ||
-      process.env.NEXT_PUBLIC_API_GRAPHQL_URL ||
-      process.env.REACT_APP_API_GRAPHQL_URL ||
-      'http://localhost:4001/graphql';
-    wsHost = deriveWsBaseFromHttp(graphqlUrl);
-  }
-
-  if (!wsHost && typeof window !== 'undefined') {
-    wsHost = window.location.protocol === 'https:' ? 'wss://localhost:3010' : 'ws://localhost:3010';
-  }
+  const wsHost = CHAT_WS_URL;
 
   const token = getJwtToken();
   return token ? `${wsHost}?token=${encodeURIComponent(token)}` : wsHost;

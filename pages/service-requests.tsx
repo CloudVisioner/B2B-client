@@ -10,6 +10,7 @@ import { NotificationToast } from '../libs/components/common/NotificationToast';
 import { GET_BUYER_SERVICE_REQUESTS, GET_QUOTES_BY_REQUEST, GET_QUOTE_BY_ID, GET_MY_PROFILE, GET_BUYER_ORGANIZATION } from '../apollo/user/query';
 import { UPDATE_SERVICE_REQUEST, UPDATE_SERVICE_REQUEST_STATUS, ACCEPT_QUOTE, REJECT_QUOTE } from '../apollo/user/mutation';
 import { getJwtToken, decodeJWT } from '../libs/auth';
+import { GRAPHQL_URL } from '@/config/urls';
 
 /* ─── Service Request Interface ─── */
 /* ✅ Using correct field names from backend */
@@ -266,10 +267,7 @@ export default function ServiceRequestsPage() {
       return imagePath;
     }
     const apiUrl =
-      process.env.NEXT_PUBLIC_API_URL ||
-      process.env.NEXT_PUBLIC_API_GRAPHQL_URL ||
-      process.env.REACT_APP_API_GRAPHQL_URL ||
-      'http://localhost:4001/graphql';
+      GRAPHQL_URL;
     const baseUrl = apiUrl.replace('/graphql', '');
     const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
     return `${baseUrl}/${cleanPath}`;

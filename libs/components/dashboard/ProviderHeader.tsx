@@ -7,6 +7,7 @@ import { GET_PROVIDER_ORGANIZATION, GET_QUOTES_BY_ORGANIZATION, GET_SERVICE_REQU
 import { getHeaders } from '../../../apollo/utils';
 import { isLoggedIn, getJwtToken, decodeJWT } from '../../auth';
 import { NotificationBell } from './NotificationBell';
+import { GRAPHQL_URL } from '@/config/urls';
 
 interface ProviderHeaderProps {
   title?: string;
@@ -78,7 +79,7 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
       return imagePath;
     }
     // If it's a relative path, prepend the base URL
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_GRAPHQL_URL || process.env.REACT_APP_API_GRAPHQL_URL || 'http://localhost:4001/graphql';
+    const apiUrl = GRAPHQL_URL;
     const baseUrl = apiUrl.replace('/graphql', '');
     // Remove leading slash from imagePath if present to avoid double slashes
     const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;

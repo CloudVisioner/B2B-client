@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { getJwtToken } from '../../libs/auth';
+import { CHAT_WS_URL } from '@/config/urls';
 
 interface Notification {
   _id: string;
@@ -64,26 +65,8 @@ export function useWebSocket({
     if (typeof window === 'undefined') return;
 
     const token = getJwtToken();
-    // Get WebSocket URL - check for dedicated WS URL first, then derive from GraphQL URL
-    let wsHost = process.env.NEXT_PUBLIC_WS_URL || process.env.NEXT_PUBLIC_API_WS;
-    
-    if (!wsHost) {
-      const graphqlUrl =
-        process.env.NEXT_PUBLIC_API_URL ||
-        process.env.NEXT_PUBLIC_API_GRAPHQL_URL ||
-        'http://localhost:4001/graphql';
-      // Remove /graphql and convert http to ws, https to wss
-      wsHost = graphqlUrl
-        .replace('/graphql', '')
-        .replace('http://', 'ws://')
-        .replace('https://', 'wss://');
-    }
-    
-    // Default fallback
-    if (!wsHost) {
-      wsHost = window.location.protocol === 'https:' ? 'wss://localhost:4001' : 'ws://localhost:4001';
-    }
-    
+    const wsHost = CHAT_WS_URL;
+
     const wsUrl = token 
       ? `${wsHost}?token=${encodeURIComponent(token)}`
       : wsHost;
