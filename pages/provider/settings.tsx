@@ -17,6 +17,7 @@ import {
   PROFILE_USER_NICK_MAX,
 } from '../../libs/utils';
 import { GRAPHQL_URL } from '@/config/urls';
+import { getUploadErrorMessage } from '@/libs/utils/uploadError';
 
 /* ═══════════════════════════════════════════════════════════
    Tab definitions
@@ -304,8 +305,8 @@ function OrganizationTab() {
     if (!isEditMode) return;
     const image = e.target.files?.[0];
     if (!image) return;
-    if (!image.type.match(/^image\/(jpg|jpeg|png)$/i)) {
-      alert('Please upload a valid image file (JPG, JPEG, or PNG)');
+    if (!image.type.match(/^image\/(jpg|jpeg|png|webp)$/i)) {
+      alert('Please upload a valid image file (JPG, PNG, or WebP)');
       return;
     }
     if (image.size > 5 * 1024 * 1024) {
@@ -358,7 +359,7 @@ function OrganizationTab() {
       body: formDataObj,
     });
     if (!response.ok) {
-      throw new Error(`Upload failed: ${response.statusText}`);
+      throw new Error(await getUploadErrorMessage(response));
     }
     const result = await response.json();
     if (result.errors) {
@@ -587,7 +588,7 @@ function OrganizationTab() {
                   hidden
                   id="organization-logo-input"
                   onChange={handleImageSelect}
-                  accept="image/jpg, image/jpeg, image/png"
+                  accept="image/jpg, image/jpeg, image/png, image/webp"
                   disabled={isUploadingImage}
                 />
                 <label
@@ -943,8 +944,8 @@ function ProfileTab() {
     if (!isEditMode) return;
     const image = e.target.files?.[0];
     if (!image) return;
-    if (!image.type.match(/^image\/(jpg|jpeg|png)$/i)) {
-      alert('Please upload a valid image file (JPG, JPEG, or PNG)');
+    if (!image.type.match(/^image\/(jpg|jpeg|png|webp)$/i)) {
+      alert('Please upload a valid image file (JPG, PNG, or WebP)');
       return;
     }
     if (image.size > 5 * 1024 * 1024) {
@@ -985,7 +986,7 @@ function ProfileTab() {
       body: formData,
     });
     if (!response.ok) {
-      throw new Error(`Upload failed: ${response.statusText}`);
+      throw new Error(await getUploadErrorMessage(response));
     }
     const result = await response.json();
     if (result.errors) {
@@ -1213,7 +1214,7 @@ function ProfileTab() {
                   </div>
                   {isEditMode && (
                     <>
-                <input ref={fileInputRef} type="file" hidden id="profile-image-input" onChange={handleImageSelect} accept="image/jpg, image/jpeg, image/png" disabled={isUploadingImage} />
+                <input ref={fileInputRef} type="file" hidden id="profile-image-input" onChange={handleImageSelect} accept="image/jpg, image/jpeg, image/png, image/webp" disabled={isUploadingImage} />
                 <label htmlFor="profile-image-input" className={`text-xs font-bold text-[var(--primary)] hover:underline cursor-pointer ${isUploadingImage ? 'opacity-50 cursor-not-allowed' : ''}`}>
                   {imageFile ? 'Change Photo' : imagePreview ? 'Change Photo' : 'Upload Photo'}
                       </label>

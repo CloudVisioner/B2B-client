@@ -251,7 +251,7 @@ export function BuyerOrganizationForm() {
     const image = e.target.files?.[0];
     if (!image) return;
 
-    if (!image.type.match(/^image\/(jpg|jpeg|png)$/i)) {
+    if (!image.type.match(/^image\/(jpg|jpeg|png|webp)$/i)) {
       console.warn('Buyer org logo: invalid file type');
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
@@ -371,7 +371,7 @@ export function BuyerOrganizationForm() {
               hidden
               id="buyer-logo-upload-input"
               onChange={handleLogoSelect}
-              accept="image/jpg, image/jpeg, image/png"
+              accept="image/jpg, image/jpeg, image/png, image/webp"
               disabled={isUploadingLogo || !isEditMode}
             />
             {isEditMode && (

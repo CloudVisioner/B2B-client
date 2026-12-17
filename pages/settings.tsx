@@ -17,6 +17,7 @@ import {
 } from '../libs/utils';
 import { uploadOrganizationImage } from '../libs/utils/uploadOrganizationImage';
 import { GRAPHQL_URL } from '@/config/urls';
+import { getUploadErrorMessage } from '@/libs/utils/uploadError';
 
 /* ═══════════════════════════════════════════════════════════
    Tab definitions
@@ -224,7 +225,7 @@ function OrganizationTab() {
     if (!isEditMode) return;
     const image = e.target.files?.[0];
     if (!image) return;
-    if (!image.type.match(/^image\/(jpg|jpeg|png)$/i)) {
+    if (!image.type.match(/^image\/(jpg|jpeg|png|webp)$/i)) {
       console.warn('Buyer org logo: invalid file type');
       if (fileInputRef.current) fileInputRef.current.value = '';
       return;
@@ -338,7 +339,7 @@ function OrganizationTab() {
             </div>
             {isEditMode && (
               <>
-                <input ref={fileInputRef} type="file" hidden id="logo-upload-input" onChange={handleLogoSelect} accept="image/jpg, image/jpeg, image/png" disabled={isUploadingLogo} />
+                <input ref={fileInputRef} type="file" hidden id="logo-upload-input" onChange={handleLogoSelect} accept="image/jpg, image/jpeg, image/png, image/webp" disabled={isUploadingLogo} />
                 <label htmlFor="logo-upload-input" className={`text-xs font-bold text-[var(--primary)] hover:underline cursor-pointer ${isUploadingLogo ? 'opacity-50 cursor-not-allowed' : ''}`}>
                   {logoFile ? 'Change Logo' : logoPreview ? 'Change Logo' : 'Upload Logo'}
                 </label>
@@ -651,8 +652,8 @@ function ProfileTab() {
     if (!isEditMode) return;
     const image = e.target.files?.[0];
     if (!image) return;
-    if (!image.type.match(/^image\/(jpg|jpeg|png)$/i)) {
-      alert('Please upload a valid image file (JPG, JPEG, or PNG)');
+    if (!image.type.match(/^image\/(jpg|jpeg|png|webp)$/i)) {
+      alert('Please upload a valid image file (JPG, PNG, or WebP)');
       return;
     }
     if (image.size > 5 * 1024 * 1024) {
@@ -694,7 +695,7 @@ function ProfileTab() {
       body: formData,
     });
     if (!response.ok) {
-      throw new Error(`Upload failed: ${response.statusText}`);
+      throw new Error(await getUploadErrorMessage(response));
     }
     const result = await response.json();
     if (result.errors) {
@@ -934,7 +935,7 @@ function ProfileTab() {
             </div>
             {isEditMode && (
               <>
-                <input ref={fileInputRef} type="file" hidden onChange={handleImageSelect} accept="image/jpg, image/jpeg, image/png" disabled={isUploadingImage} />
+                <input ref={fileInputRef} type="file" hidden onChange={handleImageSelect} accept="image/jpg, image/jpeg, image/png, image/webp" disabled={isUploadingImage} />
                 <button
                   onClick={handleRemoveImage}
                   className="text-xs font-bold text-red-500 hover:underline"

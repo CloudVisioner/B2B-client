@@ -9,6 +9,7 @@ import { ProviderHeader } from '../../libs/components/dashboard/ProviderHeader';
 import { CREATE_PROVIDER_ORG_PROF, UPDATE_PROVIDER_ORG_PROF } from '../../apollo/user/mutation';
 import { GET_PROVIDER_ORGANIZATION } from '../../apollo/user/query';
 import { GRAPHQL_URL } from '@/config/urls';
+import { getUploadErrorMessage } from '@/libs/utils/uploadError';
 
 /* ═══════════════════════════════════════════════════════════
    Category and SubCategory Options
@@ -281,8 +282,8 @@ export default function ProviderOrganizationsPage() {
     if (!isEditMode) return;
     const image = e.target.files?.[0];
     if (!image) return;
-    if (!image.type.match(/^image\/(jpg|jpeg|png)$/i)) {
-      alert('Please upload a valid image file (JPG, JPEG, or PNG)');
+    if (!image.type.match(/^image\/(jpg|jpeg|png|webp)$/i)) {
+      alert('Please upload a valid image file (JPG, PNG, or WebP)');
       return;
     }
     if (image.size > 5 * 1024 * 1024) {
@@ -338,7 +339,7 @@ export default function ProviderOrganizationsPage() {
       body: formDataObj,
     });
     if (!response.ok) {
-      throw new Error(`Upload failed: ${response.statusText}`);
+      throw new Error(await getUploadErrorMessage(response));
     }
     const result = await response.json();
     if (result.errors) {
@@ -590,7 +591,7 @@ export default function ProviderOrganizationsPage() {
                       hidden
                       id="organization-logo-input"
                       onChange={handleImageSelect}
-                      accept="image/jpg, image/jpeg, image/png"
+                      accept="image/jpg, image/jpeg, image/png, image/webp"
                       disabled={isUploadingImage}
                     />
                     <label
