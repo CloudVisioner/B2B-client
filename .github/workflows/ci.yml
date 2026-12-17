@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Public placeholder URLs only (they are not secrets). Real ones are set on the server.
+      NEXT_PUBLIC_API_GRAPHQL_URL: https://api.example.com/graphql
+      NEXT_PUBLIC_API_WS: wss://api.example.com
+      NEXT_PUBLIC_PUBLIC_CHAT_WS_URL: wss://api.example.com
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 25.4.0
+          cache: npm
+
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      # This project has no frontend tests yet.
+      - name: Build
+        run: npm run build
