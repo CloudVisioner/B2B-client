@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { friendlyError } from '../libs/utils/friendlyError';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
 import { userVar } from '../apollo/store';
@@ -726,7 +727,7 @@ export default function ServiceRequestsPage() {
             ) : error ? (
               <div className="bg-white border border-red-200 rounded-lg p-6 text-center">
                 <p className="text-red-600 font-bold">Error loading service requests</p>
-                <p className="text-sm text-red-500 mt-2">{error.message}</p>
+                <p className="text-sm text-red-500 mt-2">{friendlyError(error, 'your service requests')}</p>
               </div>
             ) : serviceRequests.length === 0 ? (
               <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">

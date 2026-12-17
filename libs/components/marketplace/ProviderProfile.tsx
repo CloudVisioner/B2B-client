@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { errorKind, friendlyError } from '../../utils/friendlyError';
 import { useRouter } from 'next/router';
 import { useQuery, useMutation } from '@apollo/client';
 import { 
@@ -275,47 +276,49 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
     );
   }
 
-  // Error state
+  // Error state: visitors never see raw GraphQL text. Details are only in the console.
   const hasCriticalError = error && !data?.getProviderDetail;
-  
+
   if (hasCriticalError) {
-    const errorMessage = error?.graphQLErrors?.[0]?.message || error?.networkError?.message || error?.message || 'Failed to load provider details.';
-    const errorDetails = error?.graphQLErrors?.[0]?.extensions || {};
-    
+    const notFound = errorKind(error) === 'not-found';
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 flex items-center justify-center px-4">
-        <div className="bg-white dark:bg-slate-800/50 backdrop-blur-xl border border-red-200/50 dark:border-red-800/50 rounded-3xl p-8 max-w-md shadow-2xl">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="w-12 h-12 rounded-2xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
-              <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
-            </div>
-            <h3 className="font-bold text-xl text-slate-900 dark:text-white">Error loading provider</h3>
+        <div className="bg-white dark:bg-slate-800/50 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 rounded-3xl p-8 max-w-md shadow-2xl text-center">
+          <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-5">
+            {notFound ? <Building2 className="w-8 h-8 text-slate-400" /> : <AlertCircle className="w-8 h-8 text-red-500" />}
           </div>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mb-2 leading-relaxed">
-            {errorMessage}
+          <h3 className="font-bold text-xl text-slate-900 dark:text-white mb-2">
+            {notFound ? 'Provider not found' : 'Could not load this provider'}
+          </h3>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
+            {notFound
+              ? "This provider doesn't exist or is no longer available."
+              : friendlyError(error, 'this provider')}
           </p>
-          {process.env.NODE_ENV === 'development' && (
-            <div className="text-xs text-slate-500 dark:text-slate-500 mb-4 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg">
-              <p><strong>Provider ID:</strong> {providerId || 'Not provided'}</p>
-              {error?.graphQLErrors?.[0] && (
-                <p><strong>GraphQL Error:</strong> {JSON.stringify(error.graphQLErrors[0], null, 2)}</p>
-              )}
-            </div>
-          )}
-          <button
-            onClick={() => {
-              setUseFallbackQuery(false);
-              refetch();
-            }}
-            className="w-full px-6 py-3.5 bg-gradient-to-r from-primary to-primary/80 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-primary/25 transition-all duration-300"
-          >
-            Try Again
-          </button>
+          <div className="flex flex-col gap-3">
+            {!notFound && (
+              <button
+                onClick={() => {
+                  setUseFallbackQuery(false);
+                  refetch();
+                }}
+                className="w-full px-6 py-3.5 bg-gradient-to-r from-primary to-primary/80 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-primary/25 transition-all duration-300"
+              >
+                Try Again
+              </button>
+            )}
+            <button
+              onClick={onBrowseServices}
+              className="w-full px-6 py-3.5 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-semibold rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+            >
+              Browse providers
+            </button>
+          </div>
         </div>
       </div>
     );
   }
-  
+
   if (error && data?.getProviderDetail) {
     console.warn('GraphQL field errors (non-critical):', error);
   }

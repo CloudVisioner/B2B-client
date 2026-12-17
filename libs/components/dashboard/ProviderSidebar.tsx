@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { icon: 'dashboard', label: 'Dashboard', href: '/provider/dashboard' },
   { icon: 'work', label: 'Find Jobs', href: '/provider/jobs' },
   { icon: 'request_quote', label: 'My Quotes', href: '/provider/my-quotes' },
+  { icon: 'assignment', label: 'Orders', href: '/orders' },
   { icon: 'notifications', label: 'Notifications', href: '/notifications' },
   { icon: 'corporate_fare', label: 'Organizations', href: '/provider/organizations' },
   { icon: 'group', label: 'Team Members', href: '/provider/team' },

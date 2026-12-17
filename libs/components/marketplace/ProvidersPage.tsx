@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { friendlyError } from '../../utils/friendlyError';
 import { useQuery } from '@apollo/client';
 import {
   Search, ChevronDown, Star, ArrowRight, CheckCircle, MapPin,
@@ -209,7 +210,7 @@ const ProvidersPage: React.FC<ProvidersPageProps> = ({ onSelectProvider }) => {
                   <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
                   <div>
                     <h3 className="font-bold text-red-900 dark:text-red-200 mb-1">Error loading organizations</h3>
-                    <p className="text-sm text-red-700 dark:text-red-300">{error.message}</p>
+                    <p className="text-sm text-red-700 dark:text-red-300">{friendlyError(error, 'the organizations')}</p>
                   </div>
                 </div>
                 <button

@@ -937,3 +937,42 @@ export const GET_MY_REVIEWS = gql`
     }
   }
 `;
+
+// ============================================
+// ORDERS
+// ============================================
+
+/** Orders of the logged-in buyer or provider (admin: all). The backend decides who sees what. */
+export const GET_MY_ORDERS = gql`
+  query GetMyOrders($input: OrderInquiry!) {
+    getMyOrders(input: $input) {
+      list {
+        _id
+        orderStatus
+        orderAmount
+        createdAt
+        updatedAt
+        orderBuyerOrgData {
+          _id
+          organizationName
+        }
+        orderProviderOrgData {
+          _id
+          organizationName
+        }
+        orderServiceReqData {
+          _id
+          reqTitle
+          reqStatus
+        }
+        orderQuoteData {
+          _id
+          quoteMessage
+        }
+      }
+      metaCounter {
+        total
+      }
+    }
+  }
+`;

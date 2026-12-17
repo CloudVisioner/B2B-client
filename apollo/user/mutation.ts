@@ -605,3 +605,43 @@ export const RATE_ORGANIZATION = gql`
     }
   }
 `;
+
+// ============================================
+// ORDER STEPS (NEW -> IN_PROGRESS -> DELIVERED -> COMPLETED, or NEW -> CANCELLED)
+// ============================================
+
+export const START_ORDER = gql`
+  mutation StartOrder($orderId: String!) {
+    startOrder(orderId: $orderId) {
+      _id
+      orderStatus
+    }
+  }
+`;
+
+export const DELIVER_ORDER = gql`
+  mutation DeliverOrder($orderId: String!) {
+    deliverOrder(orderId: $orderId) {
+      _id
+      orderStatus
+    }
+  }
+`;
+
+export const COMPLETE_ORDER = gql`
+  mutation CompleteOrder($orderId: String!) {
+    completeOrder(orderId: $orderId) {
+      _id
+      orderStatus
+    }
+  }
+`;
+
+export const CANCEL_ORDER = gql`
+  mutation CancelOrder($orderId: String!) {
+    cancelOrder(orderId: $orderId) {
+      _id
+      orderStatus
+    }
+  }
+`;

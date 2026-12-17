@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { friendlyError } from '../../utils/friendlyError';
 import { useQuery } from '@apollo/client';
 import { 
   Search, ChevronDown, Shield, Cloud, Network, 
@@ -875,23 +876,8 @@ const Marketplace: React.FC<MarketplaceProps> = ({
                     <div className="flex-1">
                       <h3 className="font-bold text-red-900 dark:text-red-200 mb-1">Error loading provider organizations</h3>
                       <p className="text-sm text-red-700 dark:text-red-300 mb-2">
-                        {error.graphQLErrors?.[0]?.message || error.networkError?.message || error.message || 'Failed to load provider organizations. Please check your connection and try again.'}
+                        {friendlyError(error, 'the providers')}
                       </p>
-                      {error.graphQLErrors?.[0] && (
-                        <details className="mt-2">
-                          <summary className="text-xs text-red-600 dark:text-red-400 cursor-pointer font-semibold">
-                            View Error Details
-                          </summary>
-                          <pre className="text-xs text-red-600 dark:text-red-400 font-mono mt-2 p-2 bg-red-100 dark:bg-red-900/40 rounded overflow-auto">
-                            {JSON.stringify(error.graphQLErrors[0], null, 2)}
-                          </pre>
-                        </details>
-                      )}
-                      {error.networkError && 'statusCode' in error.networkError && (
-                        <p className="text-xs text-red-600 dark:text-red-400 mt-2">
-                          Status Code: {error.networkError.statusCode}
-                        </p>
-                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-3 mt-4">
