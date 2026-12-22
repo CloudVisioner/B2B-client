@@ -8,7 +8,8 @@ import { userVar } from '../apollo/store';
 import { isLoggedIn } from '../libs/auth';
 import { getHeaders } from '../apollo/utils';
 import { Sidebar } from '../libs/components/dashboard/Sidebar';
-import { CREATE_SERVICE_REQUEST } from '../apollo/user/mutation';
+import { CREATE_SERVICE_REQUEST, AI_FILL_JOB_FORM } from '../apollo/user/mutation';
+import { AiAssistBox, AiProviders, AiResult } from '../libs/components/post-job/AiAssistBox';
 import { GET_BUYER_ORGANIZATION } from '../apollo/user/query';
 import { GRAPHQL_URL } from '@/config/urls';
 
@@ -67,6 +68,22 @@ const CATEGORY_MAP: Record<string, CategoryData> = {
 };
 
 const CATEGORY_NAMES = Object.keys(CATEGORY_MAP);
+
+/** Backend codes in the SAME order as CATEGORY_MAP and its subcategory lists (used to show what the AI returned). */
+const CATEGORY_CODES = ['IT_AND_SOFTWARE', 'BUSINESS_SERVICES', 'MARKETING_AND_SALES', 'DESIGN_AND_CREATIVE'];
+const SUBCATEGORY_CODES: string[][] = [
+  ['WEB_APP_DEVELOPMENT', 'DATA_AND_AI', 'SOFTWARE_TESTING_AND_QA', 'INFRASTRUCTURE_AND_CLOUD'],
+  ['ADMIN_AND_VIRTUAL_SUPPORT', 'FINANCIAL_AND_LEGAL', 'STRATEGY_AND_CONSULTING', 'HR_AND_OPERATIONS'],
+  ['DIGITAL_MARKETING', 'SOCIAL_MEDIA_MANAGEMENT', 'CONTENT_AND_COPYWRITING', 'SALES_AND_LEAD_GEN'],
+  ['VISUAL_IDENTITY_AND_BRANDING', 'UI_UX_AND_WEB_DESIGN', 'MOTION_AND_VIDEO', 'ILLUSTRATION_AND_PRINT'],
+];
+
+/** Messages written for people (from our backend). Anything else becomes the plain "AI is busy" text. */
+const AI_BUSY_TEXT = 'AI is busy, please fill the form yourself.';
+const aiErrorText = (error: any): string => {
+  const msg: string = error?.graphQLErrors?.[0]?.message || '';
+  return /^(AI is busy|The AI is over|You used|Please (describe|use at most))/.test(msg) ? msg : AI_BUSY_TEXT;
+};
 
 /* ═══════════════════════════════════════════════════════════
    Form state
@@ -256,6 +273,15 @@ export default function PostJobPage() {
   const userOrganization = orgData?.getBuyerOrganization;
   const organizationId = userOrganization?._id;
 
+  // ── AI assistant (suggests only; the buyer clicks Post) ──
+  const [aiText, setAiText] = useState('');
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiResult, setAiResult] = useState<AiResult | null>(null);
+  const [aiFilled, setAiFilled] = useState<Set<keyof FormData>>(new Set());
+  const [aiFillForm, { loading: aiLoading }] = useMutation(AI_FILL_JOB_FORM, {
+    context: { headers: isLoggedIn() ? getHeaders() : {} },
+  });
+
   const [createServiceRequest] = useMutation(CREATE_SERVICE_REQUEST, {
     context: {
       headers: isLoggedIn() ? getHeaders() : {},
@@ -306,8 +332,78 @@ export default function PostJobPage() {
     return null;
   }
 
-  const update = <K extends keyof FormData>(key: K, value: FormData[K]) =>
+  const clearHighlight = (key: keyof FormData) =>
+    setAiFilled((prev) => {
+      if (!prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
+
+  const update = <K extends keyof FormData>(key: K, value: FormData[K]) => {
+    clearHighlight(key);
     setForm((prev) => ({ ...prev, [key]: value }));
+  };
+
+  /** Highlight style for a field the AI filled. It disappears when the buyer edits that field. */
+  const hl = (key: keyof FormData) =>
+    aiFilled.has(key) ? 'rounded-xl ring-2 ring-violet-300 bg-violet-50/60 p-3 -m-3 transition-all' : '';
+
+  const handleAiFill = async () => {
+    if (!aiText.trim() || aiLoading) return;
+    setAiError(null);
+    try {
+      const { data } = await aiFillForm({ variables: { input: { text: aiText.trim() } } });
+      const r = data?.aiFillJobForm;
+      if (!r) throw new Error('empty');
+      const f = r.fields || {};
+      const filled = new Set<keyof FormData>();
+      setForm((prev) => {
+        // The AI may fill empty fields, or fields it filled before. It never overwrites what the buyer typed.
+        const canSet = (k: keyof FormData, isEmpty: boolean) => isEmpty || aiFilled.has(k);
+        const next = { ...prev };
+        if (f.title && canSet('title', !prev.title.trim())) { next.title = f.title; filled.add('title'); }
+        if (f.description && canSet('description', !prev.description.trim())) { next.description = f.description; filled.add('description'); }
+        const catIdx = f.category ? CATEGORY_CODES.indexOf(f.category) : -1;
+        if (catIdx >= 0 && canSet('category', !prev.category)) {
+          next.category = CATEGORY_NAMES[catIdx];
+          filled.add('category');
+          const subIdx = f.subCategory ? SUBCATEGORY_CODES[catIdx].indexOf(f.subCategory) : -1;
+          if (subIdx >= 0) { next.subcategory = CATEGORY_MAP[CATEGORY_NAMES[catIdx]].subcategories[subIdx]; filled.add('subcategory'); }
+          else next.subcategory = '';
+        } else if (catIdx >= 0 && prev.category === CATEGORY_NAMES[catIdx] && f.subCategory) {
+          const subIdx = SUBCATEGORY_CODES[catIdx].indexOf(f.subCategory);
+          if (subIdx >= 0 && canSet('subcategory', !prev.subcategory)) { next.subcategory = CATEGORY_MAP[prev.category].subcategories[subIdx]; filled.add('subcategory'); }
+        }
+        if (typeof f.budgetUsd === 'number' && canSet('budgetRange', !prev.budgetRange)) { next.budgetRange = String(f.budgetUsd); filled.add('budgetRange'); }
+        if (f.deadline && canSet('deadline', !prev.deadline)) { next.deadline = f.deadline; filled.add('deadline'); }
+        if (f.urgency && canSet('urgency', prev.urgency === 'normal')) {
+          next.urgency = f.urgency.toLowerCase() as FormData['urgency'];
+          if (f.urgency !== 'NORMAL') filled.add('urgency');
+        }
+        if (f.skills?.length && canSet('skills', prev.skills.length === 0)) { next.skills = f.skills; filled.add('skills'); }
+        return next;
+      });
+      setAiFilled(filled);
+      setAiResult({
+        questions: r.questions || [],
+        providers: r.providers || [],
+        providersMessage: r.providersMessage,
+        providersExplainedByAi: !!r.providersExplainedByAi,
+        location: r.location,
+      });
+    } catch (error) {
+      setAiResult(null);
+      setAiError(aiErrorText(error));
+    }
+  };
+
+  const handleAiClear = () => {
+    setAiText('');
+    setAiResult(null);
+    setAiError(null);
+    setAiFilled(new Set());
+  };
 
   const addSkill = (skill: string) => {
     const trimmed = skill.trim();
@@ -419,7 +515,7 @@ export default function PostJobPage() {
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <main className="flex-1 overflow-y-auto bg-dashboard-canvas">
-          <div className="max-w-6xl mx-auto px-10 py-10">
+          <div className="max-w-6xl mx-auto px-4 sm:px-10 py-6 sm:py-10">
 
             {/* ── Back + Title ─────────────────────── */}
             <div className="flex items-center justify-between mb-8">
@@ -478,13 +574,25 @@ export default function PostJobPage() {
             </div>
 
             {/* ── Two-Column Layout ────────────────── */}
-            <div className="grid grid-cols-12 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
               {/* LEFT — Form */}
-              <div className="col-span-8 space-y-6">
+              <div className="lg:col-span-8 space-y-6 min-w-0">
 
                 {step === 1 && (
                   <>
+                    {/* AI assistant */}
+                    <AiAssistBox
+                      text={aiText}
+                      onTextChange={setAiText}
+                      onSubmit={handleAiFill}
+                      onClear={handleAiClear}
+                      loading={aiLoading}
+                      error={aiError}
+                      result={aiResult}
+                      filledCount={aiFilled.size}
+                    />
+
                     {/* Organization */}
                     {userOrganization ? (
                       <div className="bg-white border border-slate-200 rounded-xl p-8">
@@ -549,7 +657,7 @@ export default function PostJobPage() {
                       <p className="text-sm text-slate-500 mb-6">Describe what you need from service providers</p>
 
                       <div className="space-y-6">
-                        <div>
+                        <div className={hl('title')}>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                             Request Title <span className="text-red-400">*</span>
                           </label>
@@ -563,7 +671,7 @@ export default function PostJobPage() {
                         </div>
 
                         {/* Category Selection */}
-                        <div>
+                        <div className={hl('category')}>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
                             Category <span className="text-red-400">*</span>
                           </label>
@@ -575,6 +683,8 @@ export default function PostJobPage() {
                                 <button
                                   key={cat}
                                   onClick={() => {
+                                    clearHighlight('category');
+                                    clearHighlight('subcategory');
                                     setForm((prev) => ({
                                       ...prev,
                                       category: cat,
@@ -611,7 +721,7 @@ export default function PostJobPage() {
 
                         {/* Subcategory Pills */}
                         {form.category && CATEGORY_MAP[form.category] && (
-                          <div>
+                          <div className={hl('subcategory')}>
                             <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
                               Subcategory <span className="text-red-400">*</span>
                             </label>
@@ -637,7 +747,7 @@ export default function PostJobPage() {
                         )}
 
                         {/* Urgency */}
-                        <div>
+                        <div className={hl('urgency')}>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                             Urgency
                           </label>
@@ -660,7 +770,7 @@ export default function PostJobPage() {
                           </div>
                         </div>
 
-                        <div>
+                        <div className={hl('description')}>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                             Description <span className="text-red-400">*</span>
                           </label>
@@ -685,7 +795,7 @@ export default function PostJobPage() {
                       <p className="text-sm text-slate-500 mb-6">Set your expected budget range and project deadline</p>
 
                       <div className="grid grid-cols-2 gap-6">
-                        <div>
+                        <div className={hl('budgetRange')}>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                             Budget Range <span className="text-red-400">*</span>
                           </label>
@@ -704,7 +814,7 @@ export default function PostJobPage() {
                           </div>
                           <p className="text-xs text-slate-400 mt-1.5">Enter numeric budget amount (e.g., 3500). $ will be added automatically.</p>
                         </div>
-                        <div>
+                        <div className={hl('deadline')}>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                             Deadline <span className="text-red-400">*</span>
                           </label>
@@ -719,7 +829,7 @@ export default function PostJobPage() {
                     </div>
 
                     {/* Skills / Tags — dynamic based on category */}
-                    <div className="bg-white border border-slate-200 rounded-xl p-8">
+                    <div className={`bg-white border rounded-xl p-8 ${aiFilled.has('skills') ? 'border-violet-300 ring-2 ring-violet-200' : 'border-slate-200'}`}>
                       <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
                         <span className="material-symbols-outlined text-[var(--primary)]">sell</span>
                         Required Skills
@@ -773,6 +883,8 @@ export default function PostJobPage() {
                         </div>
                       )}
                     </div>
+                    {/* 3 matching providers (AI suggests, the buyer decides) */}
+                    <AiProviders result={aiResult} loading={aiLoading} />
                   </>
                 )}
 
@@ -956,8 +1068,8 @@ export default function PostJobPage() {
               </div>
 
               {/* RIGHT — Sticky preview */}
-              <div className="col-span-4">
-                <div className="sticky top-10 space-y-6">
+              <div className="lg:col-span-4">
+                <div className="lg:sticky top-10 space-y-6">
                   <PreviewCard form={form} userOrganization={userOrganization} />
 
                   {/* Tips card */}

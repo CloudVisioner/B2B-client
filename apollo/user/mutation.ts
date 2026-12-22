@@ -645,3 +645,38 @@ export const CANCEL_ORDER = gql`
     }
   }
 `;
+
+/**
+ * AI request assistant (buyers only). Sends the buyer's short text, gets back only real post-job form fields,
+ * up to 3 questions and up to 3 matching providers. It never posts anything.
+ */
+export const AI_FILL_JOB_FORM = gql`
+  mutation AiFillJobForm($input: AiFillJobFormInput!) {
+    aiFillJobForm(input: $input) {
+      fields {
+        title
+        description
+        category
+        subCategory
+        budgetUsd
+        deadline
+        urgency
+        skills
+      }
+      questions
+      location
+      providersMessage
+      providersExplainedByAi
+      providers {
+        orgId
+        name
+        city
+        country
+        rating
+        reason
+        serviceTitle
+        avatar
+      }
+    }
+  }
+`;
