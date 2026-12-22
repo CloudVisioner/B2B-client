@@ -33,3 +33,5 @@ dist-ssr
 *.md
 # TypeScript build cache
 *.tsbuildinfo
+
+!README.md
