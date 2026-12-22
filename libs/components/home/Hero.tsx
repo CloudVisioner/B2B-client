@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import MovingLogos from './MovingLogos';
 
 interface HeroProps {
   onGetStarted: () => void;
@@ -104,9 +103,18 @@ const Hero: React.FC<HeroProps> = ({ onGetStarted, onWantToHire, onWantToWork })
           className="mt-16"
         >
           <p className="text-sm text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-widest mb-8">
-            Trusted by leading companies
+            Built with
           </p>
-          <MovingLogos />
+          <ul className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+            {['Next.js', 'NestJS', 'MongoDB', 'Cloudinary', 'Gemini'].map((name) => (
+              <li
+                key={name}
+                className="px-5 py-2 rounded-full border border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 text-base sm:text-lg font-semibold bg-white/60 dark:bg-slate-800/60"
+              >
+                {name}
+              </li>
+            ))}
+          </ul>
         </MotionDiv>
       </div>
     </section>
