@@ -1,161 +1,129 @@
-import React, { useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
+import Head from 'next/head';
 import Link from 'next/link';
 import { useQuery } from '@apollo/client';
+import { ArrowRight } from 'lucide-react';
 import Footer from '../../libs/components/layout/Footer';
 import { GET_PUBLISHED_ARTICLES } from '../../apollo/admin/query';
-import { getImageUrl } from '../../libs/utils';
+import ArticleCard from '../../libs/components/articles/ArticleCard';
+import {
+  ARTICLE_AUTHOR,
+  ARTICLE_CATEGORIES,
+  ArticleItem,
+  PAGE_CONTAINER,
+  articleCategory,
+  articleCover,
+  formatArticleDate,
+  readMinutes,
+  sortNewest,
+} from '../../libs/components/articles/articleDisplay';
 
 export default function ArticlesPage() {
-  const { data: articlesData, loading: articlesLoading, error: articlesError } = useQuery(GET_PUBLISHED_ARTICLES, {
-    variables: {
-      input: {
-        page: 1,
-        limit: 50,
-      },
-    },
-    fetchPolicy: 'network-only',
+  const [category, setCategory] = useState<string>('All');
+  const { data, loading, error } = useQuery(GET_PUBLISHED_ARTICLES, {
+    variables: { input: { page: 1, limit: 50 } },
+    fetchPolicy: 'cache-and-network',
     errorPolicy: 'all',
   });
 
-  // Debug logging
-  useEffect(() => {
-    if (articlesError) {
-      console.error('Articles query error:', articlesError);
-    }
-    console.log('Articles page state:', {
-      loading: articlesLoading,
-      error: articlesError,
-      data: articlesData,
-      articlesCount: articlesData?.getPublishedArticles?.list?.length || 0,
-    });
-  }, [articlesLoading, articlesError, articlesData]);
+  const all: ArticleItem[] = useMemo(() => sortNewest(data?.getPublishedArticles?.list || []), [data]);
+  const shown = category === 'All' ? all : all.filter((a) => articleCategory(a) === category);
+  const featured = shown[0];
+  const rest = shown.slice(1);
 
-  const articles = articlesData?.getPublishedArticles?.list || [];
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  };
+  const chip = (on: boolean) =>
+    `rounded-full border px-4 py-2 text-base font-semibold transition-all ${
+      on
+        ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
+        : 'border-slate-200 bg-white text-slate-600 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-indigo-300'
+    }`;
 
   return (
     <div className="app-container">
-      <main className="main-content bg-[#f6f6f8] dark:bg-slate-900 min-h-screen">
-        <div className="max-w-7xl mx-auto px-6 py-20">
-          {/* ── Section Title ── */}
-          <div className="mb-16 text-center">
-            <h1 className="text-sm font-bold tracking-[0.2em] text-indigo-600 dark:text-indigo-400 uppercase mb-4">
-              Resources & Articles
-            </h1>
-            <p className="text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-4">
-              Expert Insights & Best Practices
+      <Head>
+        <title>Articles | SME Connect</title>
+      </Head>
+      <main className="main-content min-h-screen bg-slate-50 dark:bg-slate-900">
+        <div className={`${PAGE_CONTAINER} pb-20 pt-32 sm:pt-36`}>
+          {/* Title */}
+          <header className="mb-10 max-w-3xl">
+            <p className="mb-3 text-base font-bold text-indigo-600 dark:text-indigo-400">Articles</p>
+            <h1 className="mb-4 text-4xl font-bold text-slate-900 dark:text-white sm:text-5xl">Guides for hiring with confidence</h1>
+            <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+              Practical advice for small business owners: how to describe a job, compare quotes, understand prices and work well
+              with providers.
             </p>
-            <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-              Discover valuable tips, guides, and strategies to help your business succeed
-            </p>
+          </header>
+
+          {/* Category chips */}
+          <div className="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+            {['All', ...ARTICLE_CATEGORIES].map((c) => (
+              <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)} className={chip(category === c)}>
+                {c}
+              </button>
+            ))}
           </div>
 
-          {/* ── Articles Grid ── */}
-          {articlesLoading ? (
-            <div className="text-center py-20">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+          {loading && all.length === 0 ? (
+            <div className="py-24 text-center">
+              <div className="inline-block h-12 w-12 animate-spin rounded-full border-b-2 border-indigo-600" />
               <p className="mt-4 text-slate-600 dark:text-slate-400">Loading articles...</p>
             </div>
-          ) : articlesError ? (
-            <div className="text-center py-20">
-              <div className="w-20 h-20 rounded-full bg-red-100 dark:bg-red-900/20 flex items-center justify-center mx-auto mb-4">
-                <span className="material-symbols-outlined text-4xl text-red-500">error</span>
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Error Loading Articles</h3>
-              <p className="text-slate-600 dark:text-slate-400">Something went wrong while loading articles.</p>
+          ) : error && all.length === 0 ? (
+            <div className="py-24 text-center">
+              <h2 className="mb-2 text-xl font-bold text-slate-900 dark:text-white">Could not load the articles</h2>
+              <p className="text-slate-600 dark:text-slate-400">Please try again in a moment.</p>
             </div>
-          ) : articles.length === 0 ? (
-            <div className="text-center py-20">
-              <div className="w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4">
-                <span className="material-symbols-outlined text-4xl text-slate-400">article</span>
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No Articles Yet</h3>
-              <p className="text-slate-600 dark:text-slate-400">Check back soon for new articles and resources.</p>
+          ) : shown.length === 0 ? (
+            <div className="py-24 text-center">
+              <h2 className="mb-2 text-xl font-bold text-slate-900 dark:text-white">No articles here yet</h2>
+              <p className="text-slate-600 dark:text-slate-400">Try another category.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
-              {articles.map((article: any) => (
+            <>
+              {/* Featured article */}
+              {featured && (
                 <Link
-                  key={article._id}
-                  href={`/articles/${article.slug}`}
-                  className="group bg-white dark:bg-slate-800 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden"
+                  href={`/articles/${featured.slug}`}
+                  className="group mb-12 grid overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500 hover:shadow-xl dark:border-slate-700 dark:bg-slate-800 lg:grid-cols-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
-                  {/* Cover Image — 4:3 area so the photo reads taller than the old fixed h-48 strip */}
-                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-slate-200 dark:bg-slate-700">
-                    {article.articleCoverImage || article.thumbnail ? (
+                  <div className="relative aspect-[16/10] overflow-hidden bg-slate-200 dark:bg-slate-700 lg:aspect-auto lg:min-h-[420px]">
+                    {articleCover(featured) && (
                       <img
-                        src={getImageUrl(article.articleCoverImage || article.thumbnail)}
-                        alt={article.title}
-                        className="absolute inset-0 h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          const parent = target.parentElement;
-                          if (parent) {
-                            target.style.display = 'none';
-                            if (!parent.querySelector('.fallback-icon')) {
-                              const fallback = document.createElement('div');
-                              fallback.className = 'w-full h-full flex items-center justify-center fallback-icon bg-slate-300 dark:bg-slate-600';
-                              fallback.innerHTML = '<span class="material-symbols-outlined text-6xl text-slate-400">image</span>';
-                              parent.appendChild(fallback);
-                            }
-                          }
-                        }}
+                        src={articleCover(featured)}
+                        alt=""
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                       />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-slate-300 dark:bg-slate-600">
-                        <span className="material-symbols-outlined text-6xl text-slate-400">image</span>
-                      </div>
                     )}
                   </div>
-
-                  {/* Content */}
-                  <div className="p-6">
-                    {/* Tags */}
-                    {article.tags && article.tags.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mb-3">
-                        {article.tags.map((tag: string, idx: number) => (
-                          <span
-                            key={idx}
-                            className="px-3 py-1.5 text-sm font-semibold text-purple-700 bg-purple-100 rounded-full"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Title */}
-                    <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-indigo-600 dark:group-hover:text-white transition-colors line-clamp-2">
-                      {article.title}
-                    </h2>
-
-                    {/* Description */}
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mb-4 line-clamp-3">
-                      {article.shortDescription}
+                  <div className="flex flex-col justify-center p-8 sm:p-12">
+                    <span className="mb-4 w-fit rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-200">
+                      {articleCategory(featured)}
+                    </span>
+                    <h2 className="mb-4 text-3xl font-bold leading-tight text-slate-900 dark:text-white sm:text-4xl">{featured.title}</h2>
+                    <p className="mb-6 text-lg leading-relaxed text-slate-600 dark:text-slate-300">{featured.shortDescription}</p>
+                    <p className="mb-6 text-base text-slate-500 dark:text-slate-400">
+                      {ARTICLE_AUTHOR} · {formatArticleDate(featured.publishedAt)} · {readMinutes(featured.body)} min read
                     </p>
-
-                    {/* Meta */}
-                    <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                      <span>{article.publishedAt ? formatDate(article.publishedAt) : 'Not published'}</span>
-                      <span className="flex items-center gap-1 font-semibold text-indigo-600 dark:text-indigo-400 group-hover:gap-2 transition-all">
-                        Read More
-                        <span className="material-symbols-outlined text-sm">arrow_forward</span>
-                      </span>
-                    </div>
+                    <span className="inline-flex items-center gap-2 text-base font-bold text-indigo-600 transition-all group-hover:gap-3 dark:text-indigo-300">
+                      Read article <ArrowRight className="h-5 w-5" />
+                    </span>
                   </div>
                 </Link>
-              ))}
-            </div>
+              )}
+
+              {/* Grid */}
+              {rest.length > 0 && (
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+                  {rest.map((article) => (
+                    <ArticleCard key={article._id} article={article} />
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
       </main>
-
       <Footer />
     </div>
   );

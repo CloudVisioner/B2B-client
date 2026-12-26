@@ -1,289 +1,205 @@
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
+import React, { useEffect, useMemo, useState } from 'react';
+import Head from 'next/head';
 import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { useQuery } from '@apollo/client';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import Footer from '../../libs/components/layout/Footer';
-import { GET_ARTICLE_BY_SLUG } from '../../apollo/admin/query';
-import { getImageUrl } from '../../libs/utils';
+import { GET_ARTICLE_BY_SLUG, GET_PUBLISHED_ARTICLES } from '../../apollo/admin/query';
+import ArticleCard from '../../libs/components/articles/ArticleCard';
+import {
+  ARTICLE_AUTHOR,
+  ArticleItem,
+  PAGE_CONTAINER,
+  articleCategory,
+  articleCover,
+  formatArticleDate,
+  readMinutes,
+  sortNewest,
+  withHeadingIds,
+} from '../../libs/components/articles/articleDisplay';
 
-// Legacy mock data fallback (will be removed once backend is ready)
-const getArticleBySlug = (slug: string) => {
-  const articles: Record<string, any> = {
-    'how-to-choose-right-service-provider': {
-      _id: '1',
-      title: 'How to Choose the Right Service Provider',
-      slug: 'how-to-choose-right-service-provider',
-      shortDescription: 'A comprehensive guide to finding and selecting the perfect service provider for your business needs.',
-      body: `
-        <h2>Introduction</h2>
-        <p>Choosing the right service provider is crucial for your business success. This guide will help you make informed decisions.</p>
-        
-        <h2>Key Factors to Consider</h2>
-        <ul>
-          <li><strong>Experience:</strong> Look for providers with proven track records in your industry</li>
-          <li><strong>Portfolio:</strong> Review their previous work and case studies</li>
-          <li><strong>Communication:</strong> Ensure they respond promptly and clearly</li>
-          <li><strong>Pricing:</strong> Compare quotes but don't sacrifice quality for price</li>
-        </ul>
-        
-        <h2>Questions to Ask</h2>
-        <p>Before making a decision, ask potential providers:</p>
-        <ol>
-          <li>How long have you been in business?</li>
-          <li>Can you provide references from similar projects?</li>
-          <li>What is your process for handling revisions?</li>
-          <li>How do you handle project timelines and deadlines?</li>
-        </ol>
-        
-        <h2>Conclusion</h2>
-        <p>Take your time to research and compare different providers. The right choice will save you time and money in the long run.</p>
-      `,
-      thumbnail: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200',
-      tags: ['Business', 'Tips', 'Guide'],
-      publishedAt: '2024-02-15T10:30:00Z',
-      author: 'Admin Team',
-    },
-    'maximizing-business-potential': {
-      _id: '3',
-      title: 'Maximizing Your Business Potential',
-      slug: 'maximizing-business-potential',
-      shortDescription: 'Discover strategies to unlock your business potential and achieve sustainable growth.',
-      body: `
-        <h2>Understanding Business Potential</h2>
-        <p>Every business has untapped potential waiting to be discovered. This article explores key strategies.</p>
-        
-        <h2>Growth Strategies</h2>
-        <p>Here are proven strategies to maximize your business potential:</p>
-        
-        <h3>1. Market Expansion</h3>
-        <p>Explore new markets and customer segments to grow your revenue base.</p>
-        
-        <h3>2. Innovation</h3>
-        <p>Continuously innovate your products and services to stay ahead of competitors.</p>
-        
-        <h3>3. Strategic Partnerships</h3>
-        <p>Form partnerships that complement your business and open new opportunities.</p>
-        
-        <blockquote>
-          <p>"The only way to do great work is to love what you do." - Steve Jobs</p>
-        </blockquote>
-        
-        <h2>Conclusion</h2>
-        <p>By implementing these strategies, you can unlock your business's full potential and achieve sustainable growth.</p>
-      `,
-      thumbnail: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200',
-      tags: ['Business', 'Growth', 'Strategy'],
-      publishedAt: '2024-02-10T09:15:00Z',
-      author: 'Admin Team',
-    },
-  };
-  return articles[slug] || null;
-};
+// 18px body text, about 70 characters per line (max-w-[70ch]), calm spacing
+const BODY_STYLE = [
+  'text-[18px] leading-[1.8] text-slate-700 dark:text-slate-300',
+  '[&_h2]:mt-12 [&_h2]:mb-4 [&_h2]:scroll-mt-28 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:leading-snug [&_h2]:text-slate-900 dark:[&_h2]:text-white',
+  '[&_h3]:mt-8 [&_h3]:mb-3 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-slate-900 dark:[&_h3]:text-white',
+  '[&_p]:mb-5',
+  '[&_ul]:mb-6 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-2 [&_li]:pl-1',
+  '[&_strong]:font-semibold [&_strong]:text-slate-900 dark:[&_strong]:text-white',
+  '[&_a]:text-indigo-600 [&_a]:underline dark:[&_a]:text-indigo-300',
+  '[&_blockquote]:my-6 [&_blockquote]:border-l-4 [&_blockquote]:border-indigo-400 [&_blockquote]:pl-5 [&_blockquote]:italic',
+].join(' ');
+
+const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="app-container">
+    <main className="main-content min-h-screen bg-slate-50 dark:bg-slate-900">{children}</main>
+    <Footer />
+  </div>
+);
 
 export default function ArticlePage() {
   const router = useRouter();
-  const { slug } = router.query;
+  const slug = typeof router.query.slug === 'string' ? router.query.slug : '';
 
-  const { data: articleData, loading: articleLoading, error: articleError } = useQuery(GET_ARTICLE_BY_SLUG, {
-    skip: !slug || typeof slug !== 'string',
-    variables: {
-      slug: slug as string,
-    },
-    fetchPolicy: 'network-only',
+  const { data, loading, error } = useQuery(GET_ARTICLE_BY_SLUG, {
+    skip: !slug,
+    variables: { slug },
+    fetchPolicy: 'cache-and-network',
+    errorPolicy: 'all',
+  });
+  const { data: listData } = useQuery(GET_PUBLISHED_ARTICLES, {
+    variables: { input: { page: 1, limit: 50 } },
+    fetchPolicy: 'cache-and-network',
     errorPolicy: 'all',
   });
 
-  if (!slug || typeof slug !== 'string') {
-    return (
-      <div className="app-container">
-        <main className="main-content bg-[#f6f6f8] min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-slate-900 mb-4">Article Not Found</h1>
-            <Link href="/articles" className="text-indigo-600 hover:text-indigo-700 font-semibold">
-              ← Back to Articles
-            </Link>
-          </div>
-        </main>
-        <Footer />
-      </div>
+  const article: ArticleItem | undefined = data?.getArticleBySlug;
+  const { html, headings } = useMemo(() => withHeadingIds(article?.body || ''), [article?.body]);
+
+  const related = useMemo(() => {
+    if (!article) return [];
+    const others = sortNewest((listData?.getPublishedArticles?.list || []) as ArticleItem[]).filter((a) => a.slug !== article.slug);
+    const cat = articleCategory(article);
+    // same category first, then the newest of the rest
+    return [...others.filter((a) => articleCategory(a) === cat), ...others.filter((a) => articleCategory(a) !== cat)].slice(0, 3);
+  }, [article, listData]);
+
+  // Table of contents: highlight the section being read
+  const [activeId, setActiveId] = useState('');
+  useEffect(() => {
+    if (headings.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActiveId(visible[0].target.id);
+      },
+      { rootMargin: '-100px 0px -65% 0px' },
     );
-  }
-
-  if (articleLoading) {
-    return (
-      <div className="app-container">
-        <main className="main-content bg-[#f6f6f8] min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mb-4"></div>
-            <p className="text-xl text-slate-600">Loading article...</p>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  const article = articleData?.getArticleBySlug;
-  
-  // Fallback to mock data if query fails (for development)
-  const finalArticle = article || getArticleBySlug(slug);
-
-  if (articleError && !finalArticle) {
-    return (
-      <div className="app-container">
-        <main className="main-content bg-[#f6f6f8] min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-slate-900 mb-4">Article Not Found</h1>
-            <p className="text-slate-600 mb-4">{articleError?.message || 'The article you are looking for does not exist.'}</p>
-            <Link href="/articles" className="text-indigo-600 hover:text-indigo-700 font-semibold">
-              ← Back to Articles
-            </Link>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!finalArticle) {
-    return (
-      <div className="app-container">
-        <main className="main-content bg-[#f6f6f8] min-h-screen flex items-center justify-center">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-slate-900 mb-4">Article Not Found</h1>
-            <Link href="/articles" className="text-indigo-600 hover:text-indigo-700 font-semibold">
-              ← Back to Articles
-            </Link>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  return renderArticle(finalArticle);
-}
-
-function renderArticle(article: any) {
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
+    headings.forEach((h) => {
+      const el = document.getElementById(h.id);
+      if (el) observer.observe(el);
     });
-  };
+    return () => observer.disconnect();
+  }, [headings]);
+
+  if (!slug || (loading && !article)) {
+    return (
+      <Shell>
+        <div className="flex min-h-[70vh] items-center justify-center">
+          <div className="inline-block h-12 w-12 animate-spin rounded-full border-b-2 border-indigo-600" />
+        </div>
+      </Shell>
+    );
+  }
+
+  if (!article) {
+    return (
+      <Shell>
+        <div className="flex min-h-[70vh] flex-col items-center justify-center px-6 text-center">
+          <h1 className="mb-3 text-3xl font-bold text-slate-900 dark:text-white">Article not found</h1>
+          <p className="mb-6 text-lg text-slate-600 dark:text-slate-300">
+            {error ? 'We could not load this article.' : 'The article you are looking for does not exist.'}
+          </p>
+          <Link href="/articles" className="font-semibold text-indigo-600 hover:underline dark:text-indigo-300">
+            Back to articles
+          </Link>
+        </div>
+      </Shell>
+    );
+  }
+
+  const cover = articleCover(article);
 
   return (
-    <div className="app-container">
-      <main className="main-content bg-white dark:bg-slate-900 min-h-screen">
-        <article className="max-w-4xl mx-auto px-6 py-12">
-          {/* Back Button */}
-          <Link
-            href="/articles"
-            className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 mb-8 font-medium transition-colors"
-          >
-            <span className="material-symbols-outlined text-lg">arrow_back</span>
-            Back to Articles
-          </Link>
+    <Shell>
+      <Head>
+        <title>{article.title} | SME Connect</title>
+        {article.shortDescription && <meta name="description" content={article.shortDescription} />}
+      </Head>
 
-          {/* Header */}
-          <header className="mb-8">
-            {/* Tags */}
-            {article.tags && article.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-4">
-                {article.tags.map((tag: string, idx: number) => (
-                  <span
-                    key={idx}
-                    className="px-3 py-1.5 text-sm font-semibold text-purple-700 bg-purple-100 rounded-full"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
+      <article className={`${PAGE_CONTAINER} pb-20 pt-32 sm:pt-36`}>
+        <Link
+          href="/articles"
+          className="mb-8 inline-flex items-center gap-2 text-base font-medium text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-300"
+        >
+          <ArrowLeft className="h-4 w-4" /> All articles
+        </Link>
 
-            {/* Title */}
-            <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 dark:text-white mb-4 tracking-tight">
-              {article.title}
-            </h1>
+        <header className="mb-10 max-w-3xl">
+          <span className="mb-4 inline-block rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-200">
+            {articleCategory(article)}
+          </span>
+          <h1 className="mb-5 text-4xl font-bold leading-tight text-slate-900 dark:text-white sm:text-5xl">{article.title}</h1>
+          <p className="mb-5 text-xl leading-relaxed text-slate-600 dark:text-slate-300">{article.shortDescription}</p>
+          <p className="text-base text-slate-500 dark:text-slate-400">
+            {ARTICLE_AUTHOR} · {formatArticleDate(article.publishedAt)} · {readMinutes(article.body)} min read
+          </p>
+        </header>
 
-            {/* Meta */}
-            <div className="flex items-center gap-4 text-sm text-slate-600 dark:text-slate-400">
-              <span>{formatDate(article.publishedAt)}</span>
-              {article.author && (
-                <>
-                  <span>•</span>
-                  <span>{article.author}</span>
-                </>
-              )}
+        {cover && (
+          <div className="mb-14 overflow-hidden rounded-3xl bg-slate-200 dark:bg-slate-700">
+            <img src={cover} alt="" className="h-[240px] w-full object-cover sm:h-[360px] lg:h-[440px]" />
+          </div>
+        )}
+
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,70ch)_260px] xl:gap-24">
+          <div>
+            <div className={BODY_STYLE} dangerouslySetInnerHTML={{ __html: html }} />
+
+            {/* Call to action */}
+            <div className="mt-16 rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 p-8 text-white shadow-lg shadow-indigo-500/20 sm:p-10">
+              <h2 className="mb-2 text-2xl font-bold sm:text-3xl">Ready to find a provider?</h2>
+              <p className="mb-6 max-w-xl text-lg text-white/90">
+                Describe your job, receive quotes from providers and compare them in one place.
+              </p>
+              <Link
+                href="/post-job"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#ffffff] px-6 py-3 text-base font-bold text-indigo-700 transition-all hover:-translate-y-0.5 hover:bg-indigo-50"
+              >
+                Post a job <ArrowRight className="h-5 w-5" />
+              </Link>
             </div>
-          </header>
-
-          {/* Cover Image */}
-          <div className="mb-8 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-700 min-h-[400px] max-h-[500px]">
-            {article.articleCoverImage || article.thumbnail ? (
-              <img
-                src={getImageUrl(article.articleCoverImage || article.thumbnail)}
-                alt={article.title}
-                className="w-full h-full object-cover"
-                style={{ maxHeight: '500px', objectFit: 'cover' }}
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  const parent = target.parentElement;
-                  if (parent) {
-                    target.style.display = 'none';
-                    if (!parent.querySelector('.fallback-icon')) {
-                      const fallback = document.createElement('div');
-                      fallback.className = 'w-full h-full min-h-[400px] flex items-center justify-center fallback-icon bg-slate-300 dark:bg-slate-600';
-                      fallback.innerHTML = '<span class="material-symbols-outlined text-8xl text-slate-400">image</span>';
-                      parent.appendChild(fallback);
-                    }
-                  }
-                }}
-              />
-            ) : (
-              <div className="w-full min-h-[400px] flex items-center justify-center bg-slate-300 dark:bg-slate-600">
-                <span className="material-symbols-outlined text-8xl text-slate-400">image</span>
-              </div>
-            )}
           </div>
 
-          {/* Article Content */}
-          <div
-            className="prose prose-slate dark:prose-invert max-w-none
-              [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:mt-8 [&_h1]:mb-4 [&_h1]:text-slate-900 [&_h1]:dark:text-white
-              [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mt-6 [&_h2]:mb-3 [&_h2]:text-slate-900 [&_h2]:dark:text-white
-              [&_h3]:text-xl [&_h3]:font-bold [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:text-slate-900 [&_h3]:dark:text-white
-              [&_p]:text-slate-700 [&_p]:dark:text-slate-300 [&_p]:mb-4 [&_p]:leading-relaxed
-              [&_ul]:list-disc [&_ul]:ml-6 [&_ul]:mb-4 [&_ul]:text-slate-700 [&_ul]:dark:text-slate-300
-              [&_ol]:list-decimal [&_ol]:ml-6 [&_ol]:mb-4 [&_ol]:text-slate-700 [&_ol]:dark:text-slate-300
-              [&_li]:mb-2 [&_li]:text-slate-700 [&_li]:dark:text-slate-300
-              [&_strong]:font-bold [&_strong]:text-slate-900 [&_strong]:dark:text-white
-              [&_em]:italic
-              [&_code]:bg-slate-100 [&_code]:dark:bg-slate-800 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-sm [&_code]:font-mono
-              [&_a]:text-indigo-600 [&_a]:dark:text-indigo-400 [&_a]:underline [&_a]:hover:text-indigo-700 [&_a]:dark:hover:text-indigo-300
-              [&_blockquote]:border-l-4 [&_blockquote]:border-slate-300 [&_blockquote]:dark:border-slate-600 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:my-4 [&_blockquote]:text-slate-600 [&_blockquote]:dark:text-slate-400
-              [&_img]:rounded-lg [&_img]:my-6 [&_img]:shadow-md
-              [&_pre]:bg-slate-100 [&_pre]:dark:bg-slate-800 [&_pre]:p-4 [&_pre]:rounded-lg [&_pre]:overflow-x-auto [&_pre]:my-4
-              [&_code_block]:text-sm [&_code_block]:font-mono"
-            dangerouslySetInnerHTML={{ __html: article.body || '' }}
-          />
+          {/* Table of contents (desktop) */}
+          {headings.length > 1 && (
+            <aside className="hidden lg:block">
+              <nav aria-label="Table of contents" className="sticky top-28">
+                <p className="mb-4 text-base font-bold text-slate-900 dark:text-white">In this article</p>
+                <ul className="space-y-1 border-l border-slate-200 dark:border-slate-700">
+                  {headings.map((h) => (
+                    <li key={h.id}>
+                      <a
+                        href={`#${h.id}`}
+                        className={`-ml-px block border-l-2 py-1.5 pl-4 text-[15px] leading-snug transition-colors ${
+                          activeId === h.id
+                            ? 'border-indigo-600 font-semibold text-indigo-600 dark:border-indigo-400 dark:text-indigo-300'
+                            : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                        }`}
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </aside>
+          )}
+        </div>
 
-          {/* Footer Actions */}
-          <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-700">
-            <Link
-              href="/articles"
-              className="inline-flex items-center gap-2 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-semibold transition-colors"
-            >
-              <span className="material-symbols-outlined text-lg">arrow_back</span>
-              View All Articles
-            </Link>
-          </div>
-        </article>
-      </main>
-
-      <Footer />
-    </div>
+        {/* Related articles */}
+        {related.length > 0 && (
+          <section className="mt-24">
+            <h2 className="mb-8 text-3xl font-bold text-slate-900 dark:text-white">Related articles</h2>
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+              {related.map((a) => (
+                <ArticleCard key={a._id} article={a} />
+              ))}
+            </div>
+          </section>
+        )}
+      </article>
+    </Shell>
   );
 }
