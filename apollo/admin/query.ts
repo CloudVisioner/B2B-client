@@ -615,3 +615,23 @@ export const GET_PLATFORM_SETTINGS = gql`
     }
   }
 `;
+
+/** Admin: messages sent from the public contact form */
+export const GET_SUPPORT_REQUESTS = gql`
+  query GetSupportRequests($page: Int, $limit: Int) {
+    getSupportRequests(page: $page, limit: $limit) {
+      list {
+        _id
+        name
+        email
+        topic
+        message
+        status
+        createdAt
+      }
+      metaCounter {
+        total
+      }
+    }
+  }
+`;

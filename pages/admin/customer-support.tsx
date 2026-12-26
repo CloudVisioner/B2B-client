@@ -5,7 +5,7 @@ import { userVar } from '../../apollo/store';
 import { isLoggedIn, normalizeRole, isAdminPortalRole } from '../../libs/auth';
 import { AdminSidebar } from '../../libs/components/admin/AdminSidebar';
 import { AdminHeader } from '../../libs/components/admin/AdminHeader';
-import { GET_CS_CENTER_CONTENT } from '../../apollo/admin/query';
+import { GET_CS_CENTER_CONTENT, GET_SUPPORT_REQUESTS } from '../../apollo/admin/query';
 import { CREATE_CS_FAQ, UPDATE_CS_FAQ, DELETE_CS_FAQ } from '../../apollo/admin/mutation';
 import { NotificationToast } from '../../libs/components/common/NotificationToast';
 
@@ -34,6 +34,13 @@ export default function AdminCustomerSupportPage() {
     skip: !mounted || !isLoggedIn(),
     fetchPolicy: 'network-only',
   });
+
+  const { data: supportData, loading: supportLoading } = useQuery(GET_SUPPORT_REQUESTS, {
+    variables: { page: 1, limit: 50 },
+    skip: !mounted || !isLoggedIn(),
+    fetchPolicy: 'network-only',
+  });
+  const supportRequests: any[] = supportData?.getSupportRequests?.list || [];
 
   const [createFAQ, { loading: creatingFAQ }] = useMutation(CREATE_CS_FAQ);
   const [updateFAQ, { loading: updatingFAQ }] = useMutation(UPDATE_CS_FAQ);
@@ -146,6 +153,35 @@ export default function AdminCustomerSupportPage() {
         <main className="flex-1 overflow-y-auto bg-[#F9FAFB]">
           <div className="max-w-7xl mx-auto px-8 py-10">
             <div className="space-y-6">
+              {/* Messages from the public contact form */}
+              <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm">
+                <h3 className="text-2xl font-black text-slate-900 mb-1" style={{ fontFamily: 'Inter, sans-serif' }}>
+                  Support requests
+                </h3>
+                <p className="text-sm text-slate-500 mb-6">Messages sent from the contact form on the Support page, newest first.</p>
+                {supportLoading ? (
+                  <p className="text-slate-500">Loading...</p>
+                ) : supportRequests.length === 0 ? (
+                  <p className="text-slate-500">No messages yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {supportRequests.map((r) => (
+                      <div key={r._id} className="rounded-lg border border-slate-200 p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                          <p className="font-bold text-slate-900">
+                            {r.name} <a className="font-medium text-indigo-600" href={`mailto:${r.email}`}>{r.email}</a>
+                          </p>
+                          <p className="text-sm text-slate-500">
+                            {r.topic} · {new Date(r.createdAt).toLocaleString()}
+                          </p>
+                        </div>
+                        <p className="text-slate-700 whitespace-pre-wrap">{r.message}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {/* FAQ Form */}
               <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm">
                 <h3 className="text-2xl font-black text-slate-900 mb-6" style={{ fontFamily: 'Inter, sans-serif' }}>

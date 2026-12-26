@@ -680,3 +680,12 @@ export const AI_FILL_JOB_FORM = gql`
     }
   }
 `;
+
+/** Public contact form on the Support page */
+export const CREATE_SUPPORT_REQUEST = gql`
+  mutation CreateSupportRequest($input: CreateSupportRequestInput!) {
+    createSupportRequest(input: $input) {
+      _id
+    }
+  }
+`;
