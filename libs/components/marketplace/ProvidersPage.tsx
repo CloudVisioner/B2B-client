@@ -7,6 +7,7 @@ import {
   Code, Palette, Megaphone,
 } from 'lucide-react';
 import { ALL_PROVIDERS, CATEGORIES, COUNTRIES } from './Marketplace';
+import ProviderCard from './ProviderCard';
 import { CategoryId, Provider } from '../../types/index';
 import { GET_PROVIDERS_BY_CATEGORY } from '../../../apollo/user/query';
 import { mapBackendProviderToList, mapCategoryToBackend } from '../../utils/providerMapper';
@@ -127,7 +128,7 @@ const ProvidersPage: React.FC<ProvidersPageProps> = ({ onSelectProvider }) => {
 
             {/* Category Filter */}
             <div className="space-y-4">
-              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Filter by Category</h4>
+              <h4 className="text-sm font-bold text-slate-500 dark:text-slate-400">Category</h4>
               <div className="flex flex-col gap-2">
                 <button
                   onClick={() => setActiveCat('all')}
@@ -158,7 +159,7 @@ const ProvidersPage: React.FC<ProvidersPageProps> = ({ onSelectProvider }) => {
 
             {/* Location Filter */}
             <div className="space-y-4">
-              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Location</h4>
+              <h4 className="text-sm font-bold text-slate-500 dark:text-slate-400">Country</h4>
               <div className="relative">
                 <select
                   value={selectedLocation}
@@ -232,86 +233,9 @@ const ProvidersPage: React.FC<ProvidersPageProps> = ({ onSelectProvider }) => {
 
             {/* ───── Organization Cards (Marketplace Style) ───── */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-              {paginatedProviders.map((p) => {
-                const IconComponent = getCategoryIcon(p);
-                const subCats = Array.isArray(p.subCategory) ? p.subCategory : [p.subCategory];
-                
-                // Use organization image or avatar, or fallback to a placeholder gradient
-                const imageUrl = p.avatar || p.icon;
-                const hasImage = imageUrl && typeof imageUrl === 'string' && imageUrl.startsWith('http');
-
-                return (
-                  <div
-                    key={p.id}
-                    className="group relative aspect-[3/4] overflow-hidden rounded-[4px] bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-white/10 shadow-sm hover:shadow-xl hover:scale-[1.01] transition-all duration-300 cursor-pointer"
-                    onClick={() => onSelectProvider(p.id)}
-                  >
-                    {/* Top 60% Image Area */}
-                    <div className="relative h-[60%] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
-                      {hasImage ? (
-                        <img 
-                          src={imageUrl} 
-                          alt={p.name}
-                          className="block h-full w-full min-h-0 object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className={`w-full h-full ${p.color || 'bg-indigo-50 text-indigo-600'} flex items-center justify-center`}>
-                          <IconComponent className="w-16 h-16 opacity-50" />
-                        </div>
-                      )}
-                      {/* Gradient Overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                      
-                      {/* Verified Badge - Top Right */}
-                      {(p.badges?.includes('VERIFIED') || p.orgVerified) && (
-                        <div className="absolute top-3 right-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-full p-1.5 shadow-sm">
-                          <CheckCircle className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Bottom 40% Content Area - Glass Effect */}
-                    <div className="h-[40%] p-5 flex flex-col justify-between bg-white dark:bg-slate-900/95 backdrop-blur-sm border-t border-slate-100 dark:border-white/5 relative z-10">
-                      <div className="space-y-2">
-                        {/* Organization Name */}
-                        <h3 className="line-clamp-2 break-words font-sans text-lg font-bold leading-snug tracking-normal text-slate-900 dark:text-white">
-                          {p.name}
-                        </h3>
-                        
-                        {/* Category + Rating Row */}
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="text-[11px] font-semibold tracking-wide text-slate-600 dark:text-slate-400 uppercase px-2 py-1 bg-slate-100 dark:bg-white/5 rounded backdrop-blur-sm">
-                            {subCats.filter(s => s)[0] || 'Provider'}
-                          </span>
-                          <div className="flex items-center gap-1.5">
-                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                              {(p.rating ?? 0).toFixed(1)}
-                            </span>
-                            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                              ({p.reviewsCount ?? 0})
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Pricing + CTA */}
-                      <div className="flex items-center justify-between w-full pt-2">
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Starting from</span>
-                            <span className="text-base font-bold text-slate-900 dark:text-white">
-                              ${p.startingRate ?? 0}
-                            </span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">/hr</span>
-                          </div>
-                        <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-                          See details →
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+              {paginatedProviders.map((p) => (
+                <ProviderCard key={p.id} provider={p} onSelect={onSelectProvider} />
+              ))}
             </div>
 
             {/* ───── Pagination ───── */}

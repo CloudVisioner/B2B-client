@@ -3,13 +3,14 @@ import { useRouter } from 'next/router';
 import Marketplace from '../libs/components/marketplace/Marketplace';
 import Footer from '../libs/components/layout/Footer';
 import { CategoryId } from '../libs/types';
+import { BUDGET_MAX } from '../libs/components/marketplace/providerDisplay';
 
 const MARKETPLACE_SORT_OPTIONS = ['Newest', 'Cheapest', 'Highest Rated'] as const;
 
 export default function MarketplacePage() {
   // ========== HOOKS & STATE ==========
   const router = useRouter();
-  const { category, subcategory, location, budget, sort, page, search } = router.query;
+  const { category, subcategory, location, budget, sort, page, search, chips } = router.query;
   const lastQueryRef = useRef<string>('');
 
   // ========== UTILITIES ==========
@@ -47,29 +48,36 @@ export default function MarketplacePage() {
     sort?: string;
     page?: number;
     search?: string;
+    chips?: string[];
   }) => {
     const query: Record<string, string | string[] | number> = {};
     
     if (filters.category) query.category = filters.category;
     if (filters.subcategory && filters.subcategory.length > 0) query.subcategory = filters.subcategory;
     if (filters.location && filters.location !== 'All Countries') query.location = filters.location;
-    if (filters.budget != null && filters.budget < 10000) query.budget = filters.budget.toString();
+    if (filters.budget != null && filters.budget < BUDGET_MAX) query.budget = filters.budget.toString();
     if (filters.sort && filters.sort !== 'Newest') query.sort = filters.sort;
     if (filters.page && filters.page > 1) query.page = filters.page.toString();
     if (filters.search) query.search = filters.search;
+    if (filters.chips && filters.chips.length > 0) query.chips = filters.chips.join(',');
 
     // Check if query actually changed to prevent unnecessary updates
     const queryString = JSON.stringify(query);
     if (queryString !== lastQueryRef.current) {
       lastQueryRef.current = queryString;
-      router.push({
+      router.replace({
         pathname: '/marketplace',
         query,
-      }, undefined, { shallow: true });
+      }, undefined, { shallow: true, scroll: false });
     }
   };
 
   // ========== RENDER ==========
+  // Wait until the URL is read, so filters in the address survive a refresh
+  if (!router.isReady) {
+    return <div className="app-container" style={{ minHeight: '100vh' }} />;
+  }
+
   return (
     <div className="app-container">
       <main className="main-content">
@@ -78,10 +86,11 @@ export default function MarketplacePage() {
           initialFilters={{
             subcategory: subcategory ? (Array.isArray(subcategory) ? subcategory : [subcategory]) : [],
             location: (location as string) || 'All Countries',
-            budget: budget ? parseInt(budget as string, 10) : 10000,
+            budget: budget ? Math.min(parseInt(budget as string, 10), BUDGET_MAX) : BUDGET_MAX,
             sort: getInitialSort(),
             page: page ? parseInt(page as string, 10) : 1,
             search: (search as string) || '',
+            chips: typeof chips === 'string' ? chips.split(',') : [],
           }}
           onSelectProvider={handleSelectProvider}
           onFilterChange={handleFilterChange}

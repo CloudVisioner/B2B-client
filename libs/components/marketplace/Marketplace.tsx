@@ -1,17 +1,20 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import Link from 'next/link';
 import { friendlyError } from '../../utils/friendlyError';
 import { useQuery } from '@apollo/client';
 import { 
   Search, ChevronDown, Shield, Cloud, Network, 
   Headphones, Database, FileCode, Star, 
   CheckCircle, ArrowRight, ChevronLeft, ChevronRight,
-  Code, Briefcase, Megaphone, Palette, Calculator, Scale, Target, PenTool, Layout, Video, MapPin, Building2, DollarSign, Users, Loader2, AlertCircle
+  Code, Briefcase, Megaphone, Palette, Calculator, Scale, Target, PenTool, Layout, Video, MapPin, Building2, DollarSign, Users, Loader2, AlertCircle,
+  SlidersHorizontal, X, Sparkles
 } from 'lucide-react';
 import { CategoryId, ServiceCategory, Provider } from '../../types/index';
 import { GET_PROVIDERS_BY_CATEGORY, GET_PROVIDERS_SORTED } from '../../../apollo/user/query';
 import { mapBackendProviderToList, mapSortOption, mapCategoryToBackend, mapSubCategoryToBackend, mapSubCategoryFromBackend } from '../../utils/providerMapper';
 import { GRAPHQL_URL } from '@/config/urls';
-import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
+import ProviderCard from './ProviderCard';
+import { COUNTRIES, BUDGET_MAX, BUDGET_STEP } from './providerDisplay';
 
 /** Lower bound of a budget string for "max $/hr" filtering (e.g. "4000-8000" → 4000, not 40008000). */
 function parseBudgetRangeLowerBound(raw: string): number | null {
@@ -100,17 +103,7 @@ export const CATEGORIES: ServiceCategory[] = [
   }
 ];
 
-export const COUNTRIES = [
-  { name: 'All Countries', flag: '🌍' },
-  { name: 'United States', flag: '🇺🇸' },
-  { name: 'China', flag: '🇨🇳' },
-  { name: 'Japan', flag: '🇯🇵' },
-  { name: 'Germany', flag: '🇩🇪' },
-  { name: 'India', flag: '🇮🇳' },
-  { name: 'United Kingdom', flag: '🇬🇧' },
-  { name: 'France', flag: '🇫🇷' },
-  { name: 'South Korea', flag: '🇰🇷' },
-];
+export { COUNTRIES };
 
 export const ALL_PROVIDERS: Provider[] = [
   { 
@@ -403,6 +396,8 @@ interface MarketplaceFilters {
   sort?: string;
   page?: number;
   search?: string;
+  /** quick chips (only 'verified' for now) */
+  chips?: string[];
 }
 
 interface MarketplaceProps {
@@ -422,14 +417,18 @@ const Marketplace: React.FC<MarketplaceProps> = ({
   const [selectedCatId, setSelectedCatId] = useState<CategoryId>(initialCategory);
   const [sortBy, setSortBy] = useState(initialFilters.sort || 'Newest');
   const [isSortOpen, setIsSortOpen] = useState(false);
-  const [maxBudget, setMaxBudget] = useState(initialFilters.budget ?? 10000);
+  const [maxBudget, setMaxBudget] = useState(Math.min(initialFilters.budget ?? BUDGET_MAX, BUDGET_MAX));
   const [activeSubCats, setActiveSubCats] = useState<string[]>(initialFilters.subcategory || []);
   const [selectedLocation, setSelectedLocation] = useState(initialFilters.location || 'All Countries');
   const [currentPage, setCurrentPage] = useState(initialFilters.page || 1);
   const [searchQuery, setSearchQuery] = useState(initialFilters.search || '');
+  // Quick filter chips above the results (applied in the browser, on top of the other filters)
+  const [verifiedOnly, setVerifiedOnly] = useState(!!initialFilters.chips?.includes('verified'));
+  const [filtersOpen, setFiltersOpen] = useState(false); // bottom sheet on phones
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const [searchInput, setSearchInput] = useState(initialFilters.search || '');
   const itemsPerPage = 9;
   /** Backend fetch size: subcategory + budget are applied client-side, so we must load enough rows first. */
-  const marketplaceFetchLimit = 100;
   
   const isInitialMount = useRef(true);
   const lastFiltersRef = useRef<string>('');
@@ -460,45 +459,38 @@ const Marketplace: React.FC<MarketplaceProps> = ({
 
     const input: any = {
       categoryId: backendCategoryId,
-      // Always page 1 with a high limit — pagination is applied after client-side filters.
-      page: 1,
-      limit: marketplaceFetchLimit,
+      // The backend filters and paginates, so count and pages are always correct
+      page: currentPage,
+      limit: itemsPerPage,
+      sortBy: ['createdAt', 'organizationHourlyRate', 'orgAverageRating'].includes(backendSortBy)
+        ? backendSortBy
+        : 'createdAt',
     };
-    
-    // Validate and add sortBy - only valid provider sort options
-    const validSortOptions = ['createdAt', 'organizationHourlyRate', 'orgAverageRating'];
-    if (backendSortBy && validSortOptions.includes(backendSortBy)) {
-      input.sortBy = backendSortBy;
-    } else {
-      input.sortBy = 'createdAt'; // Default sort
+
+    if (activeSubCats.length > 0) {
+      input.subCategories = activeSubCats.map((id) => mapSubCategoryToBackend(id));
     }
-    
-    // Note: We don't send subCategory filter to backend
-    // Instead, we fetch all providers for the category and filter client-side
-    // This is because providers can have multiple subcategories in an array,
-    // and backend filtering might not match providers with subcategory in array
-    // Client-side filtering handles this correctly by checking if selected
-    // subcategory exists in provider's subCategory array
-    
     if (selectedLocation && selectedLocation !== 'All Countries') {
       input.location = selectedLocation;
     }
-
-    // Budget cap is applied client-side only. Sending maxBudget to the API often over-filters or mismatches
-    // hourly vs project fields, which hid providers for mid-range slider values (e.g. $4k–$8k/hr).
-
-    if (searchQuery && searchQuery.trim()) {
+    if (maxBudget < BUDGET_MAX) {
+      input.maxBudget = maxBudget;
+    }
+    if (verifiedOnly) {
+      input.verifiedOnly = true;
+    }
+    if (searchQuery.trim()) {
       input.searchQuery = searchQuery.trim();
     }
-    
+
     return { input };
-  }, [backendCategoryId, selectedLocation, searchQuery, backendSortBy, marketplaceFetchLimit]);
+  }, [backendCategoryId, selectedLocation, backendSortBy, currentPage, itemsPerPage, activeSubCats, maxBudget, verifiedOnly, searchQuery]);
   
   // ========== APOLLO REQUESTS ==========
   const useSortedQuery = true;
   const shouldSkip = !backendCategoryId || !queryVariables || !['IT_AND_SOFTWARE', 'BUSINESS_SERVICES', 'MARKETING_AND_SALES', 'DESIGN_AND_CREATIVE'].includes(backendCategoryId);
   
-  const { data, loading, error, refetch } = useQuery(
+  const { data: freshData, previousData, loading, error, refetch } = useQuery(
     useSortedQuery ? GET_PROVIDERS_SORTED : GET_PROVIDERS_BY_CATEGORY,
     {
       variables: queryVariables || { 
@@ -515,6 +507,8 @@ const Marketplace: React.FC<MarketplaceProps> = ({
       errorPolicy: 'all' // Continue even if there are errors
     }
   );
+
+  const data = freshData ?? previousData;
 
   // ========== LIFECYCLES ==========
   useEffect(() => {
@@ -535,7 +529,7 @@ const Marketplace: React.FC<MarketplaceProps> = ({
   useEffect(() => {
     if (isInitialMount.current) {
       setSortBy(initialFilters.sort || 'Newest');
-      setMaxBudget(initialFilters.budget ?? 10000);
+      setMaxBudget(Math.min(initialFilters.budget ?? BUDGET_MAX, BUDGET_MAX));
       setActiveSubCats(initialFilters.subcategory || []);
       setSelectedLocation(initialFilters.location || 'All Countries');
       setCurrentPage(initialFilters.page || 1);
@@ -554,6 +548,7 @@ const Marketplace: React.FC<MarketplaceProps> = ({
         sort: sortBy,
         page: currentPage,
         search: searchQuery,
+        chips: (verifiedOnly ? ['verified'] : []),
       });
       return;
     }
@@ -568,6 +563,7 @@ const Marketplace: React.FC<MarketplaceProps> = ({
       sort: sortBy,
       page: currentPage,
       search: searchQuery,
+      chips: (verifiedOnly ? ['verified'] : []),
     });
     
     if (currentFiltersString !== lastFiltersRef.current) {
@@ -578,113 +574,37 @@ const Marketplace: React.FC<MarketplaceProps> = ({
           category: selectedCatId,
           subcategory: activeSubCats.length > 0 ? activeSubCats : undefined,
           location: selectedLocation !== 'All Countries' ? selectedLocation : undefined,
-          budget: maxBudget < 10000 ? maxBudget : undefined,
+          budget: maxBudget < BUDGET_MAX ? maxBudget : undefined,
           sort: sortBy !== 'Newest' ? sortBy : undefined,
           page: currentPage > 1 ? currentPage : undefined,
           search: searchQuery || undefined,
+          chips: (verifiedOnly ? ['verified'] : []),
         });
       }, 100);
       
       return () => clearTimeout(timeoutId);
     }
-  }, [selectedCatId, activeSubCats, selectedLocation, maxBudget, sortBy, currentPage, searchQuery, onFilterChange]);
+  }, [selectedCatId, activeSubCats, selectedLocation, maxBudget, sortBy, currentPage, searchQuery, verifiedOnly, onFilterChange]);
   
   // ========== COMPUTED VALUES ==========
   const providers = useMemo(() => {
     if (!data) return [];
-    
-    const list = useSortedQuery 
-      ? data?.getProvidersSorted?.list || []
-      : data?.getProvidersByCategory?.list || [];
+    const list = data?.getProvidersSorted?.list || [];
+    // The backend already applied category, subcategory, country, budget, verified, search, sort and the page
+    return list.map(mapBackendProviderToList).filter((provider) => provider.id && provider.name);
+  }, [data]);
 
-    let mappedProviders = list.map(mapBackendProviderToList);
-
-    // Filter out any invalid providers (must have at least an ID and name)
-    mappedProviders = mappedProviders.filter(provider => provider.id && provider.name);
-
-    // Apply client-side filtering
-    // 1. Filter by categoryId (provider must belong to selected category)
-    // 2. Filter by subCategory (provider must have selected subcategory)
-    mappedProviders = mappedProviders.filter(provider => {
-      // Step 1: Check if provider belongs to the selected category
-      const providerCategoryIds = Array.isArray(provider.categoryId) 
-        ? provider.categoryId 
-        : [provider.categoryId];
-      
-      const categoryMatches = providerCategoryIds.includes(selectedCatId);
-      
-      // Step 2: Check subcategory filter (if any subcategories are selected)
-      let subCategoryMatches = true; // Default to true (show all if no filter)
-      
-      if (activeSubCats.length > 0) {
-        const providerSubCats = Array.isArray(provider.subCategory)
-          ? provider.subCategory
-          : [provider.subCategory];
-        // Compare in backend enum space so kebab-case UI ids match UPPER_SNAKE API values
-        const providerKeys = providerSubCats
-          .filter(Boolean)
-          .map((cat) => String(mapSubCategoryToBackend(String(cat).trim())).toUpperCase());
-        const selectedKeys = activeSubCats.map((cat) =>
-          String(mapSubCategoryToBackend(String(cat).trim())).toUpperCase(),
-        );
-        subCategoryMatches = selectedKeys.some((sel) => providerKeys.includes(sel));
-      }
-      
-      // Provider must match both category AND subcategory (if subcategory filter is active)
-      return categoryMatches && subCategoryMatches;
-    });
-
-    // Budget: slider max is 10000 — treat max as "no cap"; otherwise compare effective starting rate to cap
-    const budgetCapActive = maxBudget > 0 && maxBudget < 10000;
-    if (budgetCapActive) {
-      mappedProviders = mappedProviders.filter((provider) => {
-        const cap = effectiveProviderRateCap(provider);
-        if (cap == null) return true;
-        return cap <= maxBudget;
-      });
-    }
-
-    // Client-side sort so order is correct even if the API ignores sortBy or uses a different default.
-    const sorted = [...mappedProviders];
-    const createdMs = (p: Provider) => {
-      const raw = p.createdAt;
-      if (!raw) return 0;
-      const t = Date.parse(raw);
-      return Number.isFinite(t) ? t : 0;
-    };
-    if (sortBy === 'Cheapest') {
-      sorted.sort((a, b) => {
-        const ca = effectiveProviderRateCap(a);
-        const cb = effectiveProviderRateCap(b);
-        const na = ca != null && Number.isFinite(ca) ? ca : Number.POSITIVE_INFINITY;
-        const nb = cb != null && Number.isFinite(cb) ? cb : Number.POSITIVE_INFINITY;
-        if (na !== nb) return na - nb;
-        return (a.startingRate || 0) - (b.startingRate || 0);
-      });
-    } else if (sortBy === 'Highest Rated') {
-      sorted.sort((a, b) => {
-        const dr = (b.rating ?? 0) - (a.rating ?? 0);
-        if (dr !== 0) return dr;
-        return (b.reviewsCount ?? 0) - (a.reviewsCount ?? 0);
-      });
-    } else {
-      sorted.sort((a, b) => createdMs(b) - createdMs(a));
-    }
-
-    return sorted;
-  }, [data, useSortedQuery, activeSubCats, selectedCatId, maxBudget, sortBy]);
-  
-  const totalCount = useMemo(() => {
-    return providers.length;
-  }, [providers]);
-  
+  // Total number of matches on the server (not just this page)
+  const totalCount: number = data?.getProvidersSorted?.metaCounter?.[0]?.total ?? data?.getProvidersSorted?.metaCounter?.total ?? 0;
   const totalPages = Math.ceil(totalCount / itemsPerPage);
-  
-  const paginatedProviders = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    return providers.slice(startIndex, endIndex);
-  }, [providers, currentPage, itemsPerPage]);
+  const paginatedProviders = providers;
+
+  // If the filters shrink the result and the current page no longer exists, go to the last page
+  useEffect(() => {
+    if (!loading && totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [loading, totalPages, currentPage]);
 
   // ========== HANDLERS ==========
   const toggleSubCat = (id: string) => {
@@ -717,124 +637,240 @@ const Marketplace: React.FC<MarketplaceProps> = ({
     setCurrentPage(1);
   };
 
+  const toggleVerified = () => {
+    setVerifiedOnly((prev) => !prev);
+    setCurrentPage(1);
+  };
+
+  const activeFilterCount =
+    activeSubCats.length +
+    (selectedLocation !== 'All Countries' ? 1 : 0) +
+    (maxBudget < BUDGET_MAX ? 1 : 0);
+
+  const resetAllFilters = () => {
+    setActiveSubCats([]);
+    setSelectedLocation('All Countries');
+    setMaxBudget(BUDGET_MAX);
+    setSearchQuery('');
+    setSearchInput('');
+    setVerifiedOnly(false);
+    setCurrentPage(1);
+  };
+
+  // Typing in the search box updates the real query after a short pause (saves backend calls)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      if (searchInput.trim() !== searchQuery) {
+        setSearchQuery(searchInput.trim());
+        setCurrentPage(1);
+      }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [searchInput, searchQuery]);
+
+  // When the page changes, scroll smoothly back to the top of the results.
+  const firstPageRender = useRef(true);
+  useEffect(() => {
+    if (firstPageRender.current) {
+      firstPageRender.current = false;
+      return;
+    }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    resultsRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }, [currentPage]);
+
+  // Lock page scroll while the filter sheet is open (phones)
+  useEffect(() => {
+    if (!filtersOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [filtersOpen]);
+
   // ========== RENDER ==========
+  const labelCls = 'text-sm font-bold text-slate-500 dark:text-slate-400';
+
+  // Same filters are shown in the sidebar (desktop) and in the bottom sheet (phones)
+  const filtersPanel = (
+    <div className="space-y-8">
+      <div className="space-y-4">
+        <h4 className={labelCls}>Category</h4>
+        <div className="grid grid-cols-1 gap-2">
+          {CATEGORIES.map(cat => (
+            <button
+              key={cat.id}
+              onClick={() => handleCategoryChange(cat.id)}
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl border text-base font-semibold transition-all ${selectedCatId === cat.id ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-100 dark:shadow-indigo-900/50' : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-200 dark:hover:border-indigo-600 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20'}`}
+            >
+              <cat.icon className={`w-5 h-5 ${selectedCatId === cat.id ? 'text-white' : 'text-indigo-600'}`} />
+              {cat.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h4 className={labelCls}>Country</h4>
+        <div className="relative">
+          <select
+            value={selectedLocation}
+            onChange={(e) => handleLocationChange(e.target.value)}
+            className="w-full appearance-none bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg py-3 pl-4 pr-10 text-base dark:text-white focus:outline-none cursor-pointer hover:border-indigo-200 dark:hover:border-indigo-600 transition-colors"
+          >
+            {COUNTRIES.map(c => (
+              <option key={c.name} value={c.name}>{c.flag} &nbsp; {c.name}</option>
+            ))}
+          </select>
+          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <h4 className={labelCls}>Subcategories</h4>
+        <div className="space-y-3">
+          {currentCategory.subCategories.map((item) => (
+            <label key={item.id} className="flex items-center gap-3 cursor-pointer group">
+              <div className="relative flex items-center justify-center">
+                <input
+                  type="checkbox"
+                  className="peer appearance-none w-5 h-5 border border-slate-200 dark:border-slate-600 rounded checked:bg-indigo-600 checked:border-indigo-600 transition-all bg-white dark:bg-slate-700"
+                  checked={activeSubCats.includes(item.id)}
+                  onChange={() => toggleSubCat(item.id)}
+                />
+                <CheckCircle className="absolute w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity" />
+              </div>
+              <span className="text-base text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">{item.name}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-5 pt-4 border-t border-slate-200 dark:border-slate-700">
+        <div className="flex items-center justify-between">
+          <h4 className={labelCls}>Budget</h4>
+          <button
+            type="button"
+            onClick={() => handleBudgetChange(BUDGET_MAX)}
+            className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+          >
+            Reset
+          </button>
+        </div>
+        <div className="space-y-4">
+          <div className="flex justify-between items-center text-base font-bold text-slate-500 dark:text-slate-400">
+            <span>{maxBudget < BUDGET_MAX ? 'Up to' : 'Any price'}</span>
+            <span className="text-slate-900 dark:text-white">
+              {maxBudget < BUDGET_MAX ? `$${maxBudget}/hr` : `$${BUDGET_MAX}+/hr`}
+            </span>
+          </div>
+          <input
+            type="range" min="0" max={BUDGET_MAX} step={BUDGET_STEP}
+            value={maxBudget}
+            aria-label="Maximum hourly budget"
+            onChange={(e) => handleBudgetChange(parseInt(e.target.value))}
+            className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+          />
+          <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500 font-medium">
+            <span>$0</span>
+            <span>${BUDGET_MAX}+</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const chipCls = (on: boolean) =>
+    `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-sm font-semibold transition-all ${
+      on
+        ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+        : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300'
+    }`;
+
   return (
     <div className="bg-slate-50 dark:bg-slate-800 min-h-screen py-10 transition-colors">
       <div className="max-w-7xl mx-auto px-4">
-        <nav className="flex items-center gap-2 text-sm font-medium text-slate-400 dark:text-slate-500 mb-6">
-          <a href="#" className="hover:text-indigo-600 dark:hover:text-indigo-400">Home</a>
+        <div role="navigation" aria-label="Breadcrumb" className="flex items-center gap-2 text-sm font-medium text-slate-400 dark:text-slate-500 mb-6">
+          <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400">Home</Link>
           <span>/</span>
-          <a href="#" className="hover:text-indigo-600 dark:hover:text-indigo-400">Marketplace</a>
+          <Link href="/marketplace" className="hover:text-indigo-600 dark:hover:text-indigo-400">Marketplace</Link>
           <span>/</span>
           <span className="text-slate-600 dark:text-slate-300">{currentCategory.name}</span>
-        </nav>
+        </div>
 
-        <div className="mb-12">
+        <div className="mb-8">
           <h1 className="text-4xl font-bold text-slate-900 dark:text-white mb-4">{currentCategory.name}</h1>
           <p className="text-slate-500 dark:text-slate-400 max-w-3xl leading-relaxed">
             {currentCategory.description}
           </p>
         </div>
 
+        {/* Slim AI banner (our gradient) */}
+        <div className="mb-10 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg shadow-indigo-500/20">
+          <p className="flex items-center gap-2.5 text-white font-semibold text-base">
+            <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
+            Not sure who to pick? Describe your job and we&apos;ll match you.
+          </p>
+          <Link
+            href="/post-job"
+            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#ffffff] px-5 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-50 hover:-translate-y-0.5 transition-all"
+          >
+            Try AI match
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
         <div className="flex flex-col lg:flex-row gap-8">
-          <aside className="w-full lg:w-64 space-y-8">
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Select Category</h4>
-              <div className="grid grid-cols-1 gap-2">
-                {CATEGORIES.map(cat => (
-                  <button
-                    key={cat.id}
-                    onClick={() => handleCategoryChange(cat.id)}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-xl border text-base font-semibold transition-all ${selectedCatId === cat.id ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-100 dark:shadow-indigo-900/50' : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-200 dark:hover:border-indigo-600 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20'}`}
-                  >
-                    <cat.icon className={`w-5 h-5 ${selectedCatId === cat.id ? 'text-white' : 'text-indigo-600'}`} />
-                    {cat.name}
-                  </button>
-                ))}
-              </div>
-            </div>
+          {/* Sidebar (desktop) */}
+          <aside className="hidden lg:block w-64 shrink-0">{filtersPanel}</aside>
 
-            <div className="space-y-4">
-              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Global Reach</h4>
-              <div className="relative">
-                <select 
-                  value={selectedLocation}
-                  onChange={(e) => handleLocationChange(e.target.value)}
-                  className="w-full appearance-none bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg py-3 pl-4 pr-10 text-base dark:text-white focus:outline-none cursor-pointer hover:border-indigo-200 dark:hover:border-indigo-600 transition-colors"
-                >
-                  {COUNTRIES.map(c => (
-                    <option key={c.name} value={c.name}>{c.flag} &nbsp; {c.name}</option>
-                  ))}
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 dark:text-slate-500 pointer-events-none" />
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Sub-categories</h4>
-                <ChevronDown className="w-5 h-5 text-slate-300 dark:text-slate-600" />
-              </div>
-              <div className="space-y-3">
-                {currentCategory.subCategories.map((item) => (
-                  <label key={item.id} className="flex items-center gap-3 cursor-pointer group">
-                    <div className="relative flex items-center justify-center">
-                      <input 
-                        type="checkbox" 
-                        className="peer appearance-none w-5 h-5 border border-slate-200 dark:border-slate-600 rounded checked:bg-indigo-600 checked:border-indigo-600 transition-all bg-white dark:bg-slate-700" 
-                        checked={activeSubCats.includes(item.id)}
-                        onChange={() => toggleSubCat(item.id)}
-                      />
-                      <CheckCircle className="absolute w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity" />
-                    </div>
-                    <span className="text-base text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">{item.name}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-6 pt-2 border-t border-slate-200 dark:border-slate-700">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">Budget</h4>
-                <button 
+          <div className="flex-1 min-w-0">
+            {/* Search + quick chips */}
+            <div className="mb-6 space-y-4">
+              <div className="flex gap-3">
+                <div className="relative flex-1">
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    placeholder="Search providers by name or skill"
+                    aria-label="Search providers"
+                    className="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl py-3 pl-12 pr-4 text-base text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition"
+                  />
+                </div>
+                <button
                   type="button"
-                  onClick={() => handleBudgetChange(10000)}
-                  className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase hover:underline"
+                  onClick={() => setFiltersOpen(true)}
+                  className="lg:hidden inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm font-semibold text-slate-700 dark:text-slate-200"
                 >
-                  Reset
+                  <SlidersHorizontal className="w-4 h-4" />
+                  Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
                 </button>
               </div>
-              <div className="space-y-4">
-                <div className="flex justify-between items-center text-base font-bold text-slate-500 dark:text-slate-400">
-                  <span>Up to</span>
-                  <span>${maxBudget.toLocaleString()}/hr</span>
-                </div>
-                <input 
-                  type="range" min="0" max="10000" step="100"
-                  value={maxBudget}
-                  onChange={(e) => handleBudgetChange(parseInt(e.target.value))}
-                  className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
-                />
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Quick filters">
+                <button type="button" aria-pressed={verifiedOnly} onClick={toggleVerified} className={chipCls(verifiedOnly)}>
+                  <CheckCircle className="w-4 h-4" /> Verified
+                </button>
               </div>
             </div>
-          </aside>
 
-          <div className="flex-1">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div ref={resultsRef} className="scroll-mt-24 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
               <p className="text-base text-slate-500 dark:text-slate-400 font-medium">
-                {loading ? (
+                {loading && !data ? (
                   <span>Loading providers...</span>
                 ) : (
                   <>
-                    Showing <span className="text-slate-900 dark:text-white font-bold">{providers.length}</span> of <span className="text-slate-900 dark:text-white font-bold">{totalCount}</span> expert providers
+                    <span className="text-slate-900 dark:text-white font-bold">{totalCount}</span> {totalCount === 1 ? 'provider' : 'providers'} found
                   </>
                 )}
               </p>
-              
+
               <div className="relative">
                 <div className="flex items-center gap-2 text-base">
                   <span className="text-slate-400 dark:text-slate-500 font-medium">Sort by</span>
-                  <button 
+                  <button
                     onClick={() => setIsSortOpen(!isSortOpen)}
                     className="flex items-center gap-1.5 font-bold text-indigo-600 focus:outline-none"
                   >
@@ -868,7 +904,7 @@ const Marketplace: React.FC<MarketplaceProps> = ({
                   </div>
                 </div>
               )}
-              
+
               {/* Error State */}
               {error && (
                 <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 mb-8">
@@ -892,11 +928,7 @@ const Marketplace: React.FC<MarketplaceProps> = ({
                       onClick={() => {
                         setSelectedCatId('it-software');
                         setSortBy('Newest');
-                        setCurrentPage(1);
-                        setActiveSubCats([]);
-                        setSelectedLocation('All Countries');
-                        setMaxBudget(10000);
-                        setSearchQuery('');
+                        resetAllFilters();
                         setTimeout(() => refetch(), 100);
                       }}
                       className="px-4 py-2 bg-white border border-red-300 text-red-700 rounded-lg hover:bg-red-50 transition-colors text-sm font-semibold"
@@ -906,135 +938,31 @@ const Marketplace: React.FC<MarketplaceProps> = ({
                   </div>
                 </div>
               )}
-              
-              {/* Providers List */}
+
+              {/* Empty state */}
               {!loading && !error && providers.length === 0 && (
                 <div className="text-center py-20">
-                  <p className="text-slate-600 dark:text-slate-400 text-lg mb-2">No providers found</p>
-                  <p className="text-slate-500 dark:text-slate-500 text-sm">Try adjusting your filters</p>
+                  <p className="text-slate-600 dark:text-slate-400 text-lg mb-2">No providers match</p>
+                  <p className="text-slate-500 dark:text-slate-500 text-sm mb-5">Try a different search or remove some filters.</p>
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors"
+                  >
+                    Clear filters
+                  </button>
                 </div>
               )}
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                {paginatedProviders.map((provider) => {
-                  // Find icon based on category (used for fallback if no image)
-                  const category = CATEGORIES.find(c => c.id === provider.categoryId);
-                  const IconComponent = category?.icon || Code;
-                  
-                  // Use organization image or avatar, or fallback to a placeholder gradient
-                  const imageUrl = provider.avatar ? getImageUrl(provider.avatar) : null;
-                  const hasImage = imageUrl && imageUrl.length > 0;
-                  
-                  return (
-                    <div 
-                      key={provider.id} 
-                      className="group relative aspect-[3/4] overflow-hidden rounded-[4px] bg-white dark:bg-slate-900 border border-slate-200/50 dark:border-white/10 shadow-sm hover:shadow-xl hover:scale-[1.01] transition-all duration-300 cursor-pointer"
-                      onClick={() => onSelectProvider(provider.id)}
-                    >
-                      {/* Top 60% Image Area */}
-                      <div className="relative h-[60%] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
-                        {hasImage ? (
-                          <img 
-                            src={imageUrl} 
-                            alt={provider.name}
-                            className="block h-full w-full min-h-0 object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                            onError={(e) => showInitialsOnError(e, provider.name)}
-                          />
-                        ) : (
-                          <div className={`w-full h-full ${provider.color} flex items-center justify-center`}>
-                            <IconComponent className="w-16 h-16 opacity-50" />
-                          </div>
-                        )}
-                        {/* Gradient Overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                        
-                        {/* Verified Badge - Top Right */}
-                        {provider.badges.includes("VERIFIED") && (
-                          <div className="absolute top-3 right-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-full p-1.5 shadow-sm">
-                            <CheckCircle className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                          </div>
-                        )}
-                      </div>
 
-                      {/* Bottom 40% Content Area - Glass Effect */}
-                      <div className="h-[40%] p-5 flex flex-col justify-between bg-white dark:bg-slate-900/95 backdrop-blur-sm border-t border-slate-100 dark:border-white/5 relative z-10">
-                        <div className="space-y-2">
-                          {/* Organization Name */}
-                          <h3 className="line-clamp-2 break-words font-sans text-lg font-bold leading-snug tracking-normal text-slate-900 dark:text-white">
-                            {provider.name}
-                          </h3>
-                          
-                          {/* Category + Rating Row */}
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="text-[11px] font-semibold tracking-wide text-slate-600 dark:text-slate-400 uppercase px-2 py-1 bg-slate-100 dark:bg-white/5 rounded backdrop-blur-sm">
-                              {Array.isArray(provider.subCategory) ? provider.subCategory[0] : provider.subCategory}
-                            </span>
-                          <div className="flex items-center gap-1.5">
-                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                            <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                              {(provider.rating ?? 0).toFixed(1)}
-                            </span>
-                          </div>
-                          </div>
-                        </div>
-
-                        {/* Pricing + CTA */}
-                        <div className="flex items-center justify-between w-full pt-2">
-                          <div className="flex items-baseline gap-1.5">
-                            {(() => {
-                              // Format budgetRange for display
-                              let displayPrice: string | number = provider.startingRate ?? 0;
-                              let showHourly = true;
-                              
-                              if (provider.budgetRange != null) {
-                                if (typeof provider.budgetRange === 'string') {
-                                  // If it's a string, check if it contains a dash (range) or is a single value
-                                  if (provider.budgetRange.includes('-')) {
-                                    displayPrice = provider.budgetRange;
-                                    showHourly = false;
-                                  } else {
-                                    // Try to parse as number
-                                    const parsed = parseFloat(provider.budgetRange.replace(/[^0-9.]/g, ''));
-                                    if (!isNaN(parsed)) {
-                                      displayPrice = parsed;
-                                    } else {
-                                      displayPrice = provider.budgetRange;
-                                      showHourly = false;
-                                    }
-                                  }
-                                } else {
-                                  // It's a number
-                                  displayPrice = provider.budgetRange;
-                                }
-                              }
-                              
-                              const priceDisplay = typeof displayPrice === 'number' 
-                                ? displayPrice.toLocaleString() 
-                                : displayPrice;
-                              
-                              return (
-                                <>
-                                  <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                                    {showHourly ? 'Starting from' : 'Budget'}
-                                  </span>
-                                  <span className="text-base font-bold text-slate-900 dark:text-white">
-                                    ${priceDisplay}
-                                  </span>
-                                  {showHourly && (
-                                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">/hr</span>
-                                  )}
-                                </>
-                              );
-                            })()}
-                          </div>
-                          <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
-                            See details →
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
+                {paginatedProviders.map((provider) => (
+                  <ProviderCard
+                    key={provider.id}
+                    provider={provider}
+                    onSelect={onSelectProvider}
+                    resolveImage={getImageUrl}
+                  />
+                ))}
               </div>
 
               {/* Pagination - Below Products */}
@@ -1050,7 +978,6 @@ const Marketplace: React.FC<MarketplaceProps> = ({
                   </button>
                   <div className="flex items-center gap-1">
                     {Array.from({ length: Math.min(totalPages, 10) }, (_, i) => {
-                      // Show max 10 pages, with smart pagination
                       let pageNum: number;
                       if (totalPages <= 10) {
                         pageNum = i + 1;
@@ -1061,20 +988,20 @@ const Marketplace: React.FC<MarketplaceProps> = ({
                       } else {
                         pageNum = currentPage - 4 + i;
                       }
-                      
+
                       return (
-                      <button
+                        <button
                           key={pageNum}
                           onClick={() => setCurrentPage(pageNum)}
                           disabled={loading}
-                        className={`w-10 h-10 text-sm font-semibold rounded-lg transition-colors ${
+                          className={`w-10 h-10 text-sm font-semibold rounded-lg transition-colors ${
                             currentPage === pageNum
-                            ? 'bg-indigo-600 dark:bg-indigo-500 text-white'
-                            : 'text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'
-                        }`}
-                      >
+                              ? 'bg-indigo-600 dark:bg-indigo-500 text-white'
+                              : 'text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'
+                          }`}
+                        >
                           {pageNum}
-                      </button>
+                        </button>
                       );
                     })}
                   </div>
@@ -1092,6 +1019,48 @@ const Marketplace: React.FC<MarketplaceProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Filters bottom sheet (phones) */}
+      {filtersOpen && (
+        <div className="lg:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Filters">
+          <button
+            type="button"
+            aria-label="Close filters"
+            onClick={() => setFiltersOpen(false)}
+            className="absolute inset-0 bg-black/50"
+          />
+          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] flex flex-col rounded-t-3xl bg-slate-50 dark:bg-slate-900 shadow-2xl">
+            <div className="flex items-center justify-between px-5 pt-5 pb-3">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Filters</h3>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+                aria-label="Close"
+                className="p-2 rounded-full text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="overflow-y-auto px-5 pb-4">{filtersPanel}</div>
+            <div className="flex gap-3 border-t border-slate-200 dark:border-slate-700 px-5 py-4">
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="flex-1 rounded-xl border border-slate-300 dark:border-slate-600 py-3 text-sm font-semibold text-slate-700 dark:text-slate-200"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(false)}
+                className="flex-[2] rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white hover:bg-indigo-700"
+              >
+                Show {totalCount} {totalCount === 1 ? 'result' : 'results'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
