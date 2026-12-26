@@ -50,6 +50,7 @@ export const GET_PROVIDER_DETAIL = gql`
       organizationPhoneNumber
       organizationWebsiteUrl
       organizationCountry
+      orgCity
       organizationLocation
       flag
       
@@ -122,6 +123,7 @@ export const GET_PROVIDER_DETAIL_FALLBACK = gql`
       organizationPhoneNumber
       organizationWebsiteUrl
       organizationCountry
+      orgCity
       organizationLocation
       flag
       
@@ -222,6 +224,7 @@ export const GET_PROVIDERS_SORTED = gql`
         orgAverageRating
         reviewsCount
         budgetRange
+        orgVerified
         createdAt
         deletedAt
       }
@@ -752,6 +755,8 @@ export const GET_BUYER_SERVICE_REQUESTS = gql`
         inProgress
         closed
         draft
+        completed
+        cancelled
       }
     }
   }

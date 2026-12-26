@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { deadlineBounds, deadlineError } from '../libs/utils/deadline';
 import { showToast, toastError } from '../libs/utils/toast';
 import { friendlyError } from '../libs/utils/friendlyError';
 import { useRouter } from 'next/router';
@@ -362,7 +363,7 @@ export default function ServiceRequestsPage() {
   const metaCounter = data?.getBuyerServiceRequests?.metaCounter || {
     total: 0,
     open: 0,
-    active: 0,
+    inProgress: 0,
     completed: 0,
     closed: 0,
     draft: 0,
@@ -695,7 +696,7 @@ export default function ServiceRequestsPage() {
               {[
                 { label: 'Total Requests', value: metaCounter.total || 0, sub: 'Lifetime' },
                 { label: 'Open', value: metaCounter.open || 0, sub: 'Published', subColor: 'text-emerald-600' },
-                { label: 'Active', value: metaCounter.active || 0, sub: 'In Progress', subColor: 'text-blue-600' },
+                { label: 'Active', value: metaCounter.inProgress || 0, sub: 'In Progress', subColor: 'text-blue-600' },
                 { label: 'Completed', value: metaCounter.completed || 0, sub: 'Delivered', subColor: 'text-purple-600' },
               ].map((card) => (
                 <div key={card.label} className="p-5 bg-white border border-transparent rounded-xl">
@@ -1367,7 +1368,15 @@ export default function ServiceRequestsPage() {
               if (formData.title) input.reqTitle = formData.title.trim();
               if (formData.description) input.reqDescription = formData.description.trim();
               if (formData.budgetRange) input.reqBudgetRange = formData.budgetRange.trim();
-              if (formData.deadline) input.reqDeadline = new Date(formData.deadline).toISOString();
+              const oldDeadline = editingRequest.reqDeadline ? new Date(editingRequest.reqDeadline).toISOString().split('T')[0] : '';
+              if (formData.deadline && formData.deadline !== oldDeadline) {
+                const deadlineMsg = deadlineError(formData.deadline);
+                if (deadlineMsg) {
+                  showToast(deadlineMsg, 'error');
+                  return;
+                }
+                input.reqDeadline = new Date(formData.deadline).toISOString();
+              }
               if (formData.category) input.reqCategory = mapCategoryToBackend(formData.category);
               if (formData.subcategory) input.reqSubCategory = mapSubCategoryToBackend(formData.subcategory);
               if (formData.urgency) input.reqUrgency = mapUrgencyToBackend(formData.urgency);
@@ -1824,6 +1833,8 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
                 </label>
                 <input
                   type="date"
+                  min={deadlineBounds().min}
+                  max={deadlineBounds().max}
                   value={formData.deadline}
                   onChange={(e) => update('deadline', e.target.value)}
                   className="w-full border border-slate-200 rounded-lg px-4 py-3.5 text-sm font-medium text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-slate-50/50"

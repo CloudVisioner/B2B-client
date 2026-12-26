@@ -7,7 +7,7 @@ import { isLoggedIn } from '../../libs/auth';
 import { getHeaders } from '../../apollo/utils';
 import { ProviderSidebar } from '../../libs/components/dashboard/ProviderSidebar';
 import { ProviderHeader } from '../../libs/components/dashboard/ProviderHeader';
-import { GET_PROVIDER_ORGANIZATION, GET_QUOTES_BY_ORGANIZATION, GET_SERVICE_REQUESTS } from '../../apollo/user/query';
+import { GET_PROVIDER_ORGANIZATION, GET_QUOTES_BY_ORGANIZATION, GET_SERVICE_REQUESTS, GET_MY_ORDERS } from '../../apollo/user/query';
 
 /* ─── Format date helper ─── */
 function formatDate(dateString: string): string {
@@ -44,6 +44,14 @@ export default function ProviderDashboardPage() {
     fetchPolicy: 'network-only',
     context: { headers: isLoggedIn() ? getHeaders() : {} },
     variables: { orgId: providerOrgId || '' },
+  });
+
+  // Real orders (same source as the Orders page): active = NEW, IN_PROGRESS or DELIVERED
+  const { data: ordersData, loading: ordersLoading } = useQuery(GET_MY_ORDERS, {
+    skip: !isLoggedIn() || !mounted,
+    fetchPolicy: 'network-only',
+    context: { headers: isLoggedIn() ? getHeaders() : {} },
+    variables: { input: { page: 1, limit: 100 } },
   });
 
   const { data: requestsData, loading: requestsLoading } = useQuery(GET_SERVICE_REQUESTS, {
@@ -102,7 +110,12 @@ export default function ProviderDashboardPage() {
   const myQuotes = quotesData?.getQuotesByOrganization || [];
   const pendingQuotes = myQuotes.filter((q: any) => q.quoteStatus === 'PENDING');
   const acceptedQuotes = myQuotes.filter((q: any) => q.quoteStatus === 'ACCEPTED');
-  const activeOrders = acceptedQuotes; // Using accepted quotes as active orders for now
+  const activeOrders = (ordersData?.getMyOrders?.list || []).filter((o: any) =>
+    ['NEW', 'IN_PROGRESS', 'DELIVERED'].includes(o.orderStatus),
+  );
+  const ORDER_LABEL: Record<string, string> = { NEW: 'New', IN_PROGRESS: 'In progress', DELIVERED: 'Delivered' };
+  // Count of all open jobs (the list below only shows the newest few)
+  const availableTotal: number = requestsData?.getServiceRequests?.metaCounter?.[0]?.total ?? availableRequests.length;
 
   return (
     <div className="flex h-screen w-full bg-gradient-to-br from-slate-50 via-white to-slate-50 overflow-hidden antialiased" style={{ fontFamily: 'Inter, sans-serif' }}>
@@ -145,10 +158,13 @@ export default function ProviderDashboardPage() {
                       
                       {/* Content Overlay */}
                       <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-4 border border-white/20">
-                        {quotesLoading ? (
+                        {ordersLoading ? (
                           <div className="h-12 bg-slate-100 rounded-xl animate-pulse"></div>
                         ) : activeOrders.length === 0 ? (
-                          <p className="text-xs font-semibold text-slate-600 text-center py-2">No active orders</p>
+                          <div className="text-center py-1">
+                            <p className="text-xs font-semibold text-slate-600 mb-2">No active orders yet</p>
+                            <button onClick={() => router.push('/provider/jobs')} className="text-xs font-bold text-sky-600 hover:underline">Find a job to quote on</button>
+                          </div>
                         ) : (
                           <div className="space-y-2">
                             {activeOrders.slice(0, 2).map((order: any) => (
@@ -158,9 +174,9 @@ export default function ProviderDashboardPage() {
                                 className="p-2 bg-slate-50 rounded-lg hover:bg-slate-100 transition-all cursor-pointer"
                               >
                                 <p className="text-xs font-bold text-slate-900 truncate">
-                                  {order.quoteServiceReqData?.reqTitle || 'Project'}
+                                  {order.orderServiceReqData?.reqTitle || 'Project'}
                                 </p>
-                                <span className="text-xs font-semibold text-emerald-600">Accepted</span>
+                                <span className="text-xs font-semibold text-emerald-600">{ORDER_LABEL[order.orderStatus] || order.orderStatus}</span>
                               </div>
                             ))}
                           </div>
@@ -209,7 +225,10 @@ export default function ProviderDashboardPage() {
                           {quotesLoading ? (
                             <div className="h-12 bg-slate-100 rounded-xl animate-pulse"></div>
                           ) : myQuotes.length === 0 ? (
-                            <p className="text-xs font-semibold text-slate-600 text-center py-2">No quotes yet</p>
+                            <div className="text-center py-1">
+                              <p className="text-xs font-semibold text-slate-600 mb-2">No quotes yet</p>
+                              <button onClick={() => router.push('/provider/jobs')} className="text-xs font-bold text-sky-600 hover:underline">Browse open jobs</button>
+                            </div>
                           ) : (
                             <div className="space-y-2">
                               {myQuotes.slice(0, 2).map((quote: any) => (
@@ -262,7 +281,7 @@ export default function ProviderDashboardPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-indigo-900/70 via-indigo-900/30 to-transparent"></div>
                   {/* Number at top left */}
                   <div className="absolute top-8 left-8 lg:left-10 z-10">
-                    <p className="text-7xl font-black text-white leading-none">{availableRequests.length}</p>
+                    <p className="text-7xl font-black text-white leading-none">{availableTotal}</p>
                   </div>
                   <div className="absolute bottom-0 left-0 right-0 p-8 lg:p-10">
                     <div className="flex items-center justify-between">

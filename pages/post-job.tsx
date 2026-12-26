@@ -1,5 +1,6 @@
 
 
+import { deadlineBounds, deadlineError } from '../libs/utils/deadline';
 import React, { useState, useEffect } from 'react';
 import { showToast, toastError } from '../libs/utils/toast';
 import { useRouter } from 'next/router';
@@ -474,8 +475,9 @@ export default function PostJobPage() {
       showToast('Please enter a budget range.', 'error');
       return;
     }
-    if (!form.deadline) {
-      showToast('Please select a deadline.', 'error');
+    const deadlineMsg = deadlineError(form.deadline);
+    if (deadlineMsg) {
+      showToast(deadlineMsg, 'error');
       return;
     }
 
@@ -820,6 +822,8 @@ export default function PostJobPage() {
                           </label>
                           <input
                             type="date"
+                            min={deadlineBounds().min}
+                            max={deadlineBounds().max}
                             value={form.deadline}
                             onChange={(e) => update('deadline', e.target.value)}
                             className="w-full border border-slate-200 rounded-lg px-4 py-3.5 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50"

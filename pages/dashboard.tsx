@@ -6,7 +6,8 @@ import { isLoggedIn } from '../libs/auth';
 import { getHeaders } from '../apollo/utils';
 import { Sidebar } from '../libs/components/dashboard/Sidebar';
 import { Header } from '../libs/components/dashboard/Header';
-import { GET_BUYER_SERVICE_REQUESTS } from '../apollo/user/query';
+import { RecentRequests, ActiveOrders, OPEN_ORDER_STATUSES } from '../libs/components/dashboard/DashboardSections';
+import { GET_BUYER_SERVICE_REQUESTS, GET_MY_ORDERS } from '../apollo/user/query';
 
 /* ═══════════════════════════════════════════════════════════
    Buyer Dashboard - Professional Overview (Counts Only)
@@ -27,18 +28,32 @@ export default function DashboardPage() {
     variables: {
       input: {
         limit: 50,
+        sortBy: 'createdAt',
+        sortOrder: 'desc',
       },
     },
   });
 
+  // Active orders list (same orders as the Orders page)
+  const { data: ordersData } = useQuery(GET_MY_ORDERS, {
+    skip: !isLoggedIn(),
+    fetchPolicy: 'cache-and-network',
+    errorPolicy: 'all',
+    context: { headers: isLoggedIn() ? getHeaders() : {} },
+    variables: { input: { page: 1, limit: 100 } },
+  });
+  const activeOrderList = (ordersData?.getMyOrders?.list || [])
+    .filter((o: any) => OPEN_ORDER_STATUSES.includes(o.orderStatus))
+    .slice(0, 3);
+
+  const meta = requestsData?.getBuyerServiceRequests?.metaCounter;
   const allRequests = requestsData?.getBuyerServiceRequests?.list || [];
   const openRequests = allRequests.filter((r: any) => r.reqStatus === 'OPEN');
-  const activeOrders = allRequests.filter((r: any) => r.reqStatus === 'ACTIVE');
   
   // Calculate counts
-  const openCount = openRequests.length;
+  const openCount = meta?.open ?? openRequests.length; // same backend count as My Service Requests
   const quotesWaiting = openRequests.reduce((sum: number, req: any) => sum + (req.reqTotalQuotes && req.reqTotalQuotes > 0 ? req.reqTotalQuotes : 0), 0);
-  const activeCount = activeOrders.length;
+  const activeCount = meta?.inProgress ?? 0; // request ACTIVE = it has an open order
   
   // Calculate overdue (requests past deadline with OPEN status)
   const today = new Date();
@@ -175,6 +190,14 @@ export default function DashboardPage() {
                 </button>
               </div>
             </div>
+
+            {/* Recent requests + Active orders */}
+            {!requestsLoading && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-10">
+                <RecentRequests requests={allRequests.slice(0, 3)} />
+                <ActiveOrders orders={activeOrderList} />
+              </div>
+            )}
           </div>
         </main>
       </div>
