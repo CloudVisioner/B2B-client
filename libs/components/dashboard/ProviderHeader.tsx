@@ -57,16 +57,15 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
     context: {
       headers: isLoggedIn() ? getHeaders() : {},
     },
-    onCompleted: (data) => {
-      if (data?.getMyProfile?.userImage) {
-        const current = userVar();
-        userVar({
-          ...current,
-          userImage: data.getMyProfile.userImage,
-        });
-      }
-    },
   });
+
+  // Keep the global user (navbar avatar) in sync with the latest profile image
+  const latestUserImage = profileData?.getMyProfile?.userImage;
+  useEffect(() => {
+    if (latestUserImage && userVar()?.userImage !== latestUserImage) {
+      userVar({ ...userVar(), userImage: latestUserImage });
+    }
+  }, [latestUserImage]);
 
   // Note: Profile refetch is handled by refetchQueries in the mutation
   // This component will automatically update when the cache is invalidated

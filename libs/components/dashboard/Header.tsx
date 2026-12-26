@@ -68,17 +68,15 @@ export const Header: React.FC<HeaderProps> = ({ title, subtitle }) => {
     context: {
       headers: isLoggedIn() ? getHeaders() : {},
     },
-    onCompleted: (data) => {
-      if (data?.getUser?.userImage) {
-        const current = userVar();
-        // Update userVar with latest image
-        userVar({
-          ...current,
-          userImage: data.getUser.userImage,
-        });
-      }
-    },
   });
+
+  // Keep the global user (navbar avatar) in sync with the latest profile image
+  const latestUserImage = profileData?.getUser?.userImage;
+  useEffect(() => {
+    if (latestUserImage && userVar()?.userImage !== latestUserImage) {
+      userVar({ ...userVar(), userImage: latestUserImage });
+    }
+  }, [latestUserImage]);
 
   // Helper function to convert relative image paths to full URLs
   const getImageUrl = (imagePath: string | null | undefined): string => {
