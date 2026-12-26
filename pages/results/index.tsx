@@ -1,142 +1,129 @@
 import React from 'react';
-import Link from 'next/link';
+import Head from 'next/head';
 import Footer from '../../libs/components/layout/Footer';
+import Reveal from '../../libs/components/home/Reveal';
+import FlowDiagram from '../../libs/components/about/FlowDiagram';
+import ArchitectureDiagram from '../../libs/components/about/ArchitectureDiagram';
 
-/* ────────────────────────────────────────────────
-   Case Study Data
-   ──────────────────────────────────────────────── */
-export interface CaseStudyCard {
-  slug: string;
-  headline: string;
-  client: string;
-  provider: string;
-  category: string;
-  beforeLabel: string;
-  afterLabel: string;
-  animation: string;
-  summary: string;
-}
-
-export const CASE_STUDIES: CaseStudyCard[] = [
-  {
-    slug: 'global-access-worldwide-services',
-    headline: 'Global Access',
-    client: 'Worldwide',
-    provider: 'SMEConnect Network',
-    category: 'Global Marketplace',
-    beforeLabel: 'Local only',
-    afterLabel: 'Worldwide access',
-    animation: '/animations/global access.mov',
-    summary: 'Work with talented service providers and access premium services from anywhere in the world. SMEConnect connects businesses globally, breaking down geographic barriers and enabling seamless collaboration across borders.',
-  },
-  {
-    slug: 'pulse-media-faster-delivery',
-    headline: '3x Faster Delivery',
-    client: 'Pulse Media',
-    provider: 'CloudCore',
-    category: 'UI Design & Strategy',
-    beforeLabel: '6 months',
-    afterLabel: '8 weeks total',
-    animation: '/animations/3x_faster_delivery.mov',
-    summary: 'Pulse Media cut their delivery time from 6 months to 8 weeks by working with a specialized SMEConnect design squad.',
-  },
-  {
-    slug: 'acme-studio-cost-savings',
-    headline: '60% Cost Savings',
-    client: 'Acme Studio',
-    provider: 'TechFlow',
-    category: 'Web App Development',
-    beforeLabel: '$25K agency',
-    afterLabel: '$10K SMEConnect',
-    animation: '/animations/cost_savings.mov',
-    summary: 'Acme Studio replaced a $25K agency contract with a $10K SMEConnect project while keeping the same launch scope and quality.',
-  },
+// Facts come from the code and from docs/ai-eval.md. Nothing here is a marketing number.
+const FACTS = [
+  { value: '4', label: 'Categories', note: 'IT & Software, Business, Marketing & Sales, Design & Creative' },
+  { value: '3', label: 'User roles', note: 'Buyer, provider and admin' },
+  { value: '5', label: 'Order stages', note: 'New, In progress, Delivered, Completed, Cancelled' },
+  { value: '98.0%', label: 'AI field accuracy', note: '201 of 205 checks on 30 test requests (gemini-2.5-flash)' },
 ];
 
-/* ────────────────────────────────────────────────
-   Page Component
-   ──────────────────────────────────────────────── */
-export default function ResultsPage() {
+const SectionTitle: React.FC<{ title: string; text: string }> = ({ title, text }) => (
+  <div className="mb-10 max-w-3xl">
+    <h2 className="mb-3 text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl">{title}</h2>
+    <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">{text}</p>
+  </div>
+);
+
+export default function AboutPage() {
   return (
-    <div className="app-container">
-      <main className="main-content bg-[#f6f6f8] dark:bg-slate-900 min-h-screen">
-        <div className="max-w-[800px] mx-auto px-6 py-20">
-          {/* ── Section Title ── */}
-          <div className="mb-24 text-center">
-            <h1 className="text-sm font-bold tracking-[0.2em] text-indigo-600 dark:text-indigo-400 uppercase mb-4">
-              About Us
-            </h1>
-            <p className="text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-              Real Results. Zero Friction.
-            </p>
-          </div>
+    <div className="min-h-screen bg-slate-50 transition-colors dark:bg-slate-800">
+      <Head>
+        <title>About Us | SME Connect</title>
+      </Head>
 
-          {/* ── Case Study Cards ── */}
-          {CASE_STUDIES.map((cs, idx) => (
-            <div key={cs.slug} className="mb-[120px] group">
-              {/* Animation */}
-              <div className="overflow-hidden rounded-xl mb-8 bg-slate-100 dark:bg-slate-800 aspect-[21/9] flex items-center justify-center">
-                <video
-                  className="w-full h-full object-contain"
-                  src={cs.animation}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                />
-              </div>
+      <main className="mx-auto max-w-6xl space-y-24 px-4 pb-20 pt-32 sm:pt-36">
+        {/* 1. Hero */}
+        <section>
+          <p className="mb-4 text-base font-bold text-indigo-600 dark:text-indigo-400">About SME Connect</p>
+          <h1 className="mb-6 max-w-4xl text-4xl font-bold leading-tight text-slate-900 dark:text-white sm:text-6xl">
+            Hiring a provider should be{' '}
+            <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">simple.</span>
+          </h1>
+          <p className="max-w-3xl text-xl leading-relaxed text-slate-600 dark:text-slate-300">
+            A small business that needs a designer, a developer or a marketer often does not know who to trust. Offers arrive
+            in emails and chats, answers take days, and nobody knows where the work stands. SME Connect puts the job, the
+            quotes and the order in one place, so the buyer can compare clearly and both sides can see the progress.
+          </p>
+        </section>
 
-              {/* Content */}
-              <div className="flex flex-col gap-6">
-                <h2 className="text-5xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tighter">
-                  {cs.headline}
-                </h2>
+        {/* 2. Flow */}
+        <section>
+          <Reveal>
+            <SectionTitle
+              title="How a job moves through the platform"
+              text="From the first request to a finished order. Hover or tap a step to read what happens."
+            />
+            <FlowDiagram />
+          </Reveal>
+        </section>
 
-                <p className="text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {cs.summary}
-                </p>
+        {/* 3. Architecture */}
+        <section>
+          <Reveal>
+            <SectionTitle
+              title="How it is built"
+              text="Hover or tap a box to see what it does and what it is connected to."
+            />
+            <ArchitectureDiagram />
+          </Reveal>
+        </section>
 
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                  <div>
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">
-                      {cs.client} → {cs.provider}
-                    </h3>
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                      {cs.category}
-                    </p>
-                  </div>
-
-                  <div className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2 rounded-lg">
-                    <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
-                      <span className="line-through text-slate-400 dark:text-slate-500 mr-2">
-                        {cs.beforeLabel}
-                      </span>
-                      <span className="material-symbols-outlined align-middle text-xs text-slate-400">
-                        arrow_forward
-                      </span>
-                      <span className="text-indigo-600 dark:text-indigo-400 font-bold ml-2">
-                        {cs.afterLabel}
-                      </span>
-                    </p>
-                  </div>
-                </div>
-
-                <Link
-                  href={`/results/${cs.slug}`}
-                  className="inline-flex items-center text-indigo-600 dark:text-indigo-400 font-bold text-sm tracking-widest uppercase mt-4 hover:gap-3 transition-all group/link"
+        {/* 4. Facts */}
+        <section>
+          <Reveal>
+            <SectionTitle title="Facts" text="Taken from the code and from our own AI test, not from marketing." />
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {FACTS.map((fact) => (
+                <div
+                  key={fact.label}
+                  className="rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:-translate-y-1 hover:border-indigo-400 hover:shadow-lg dark:border-slate-700 dark:bg-slate-800 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
-                  Read Full Story
-                  <span className="material-symbols-outlined ml-2 text-lg">arrow_right_alt</span>
-                </Link>
-              </div>
-
-              {/* Divider (except last) */}
-              {idx < CASE_STUDIES.length - 1 && (
-                <div className="h-px bg-slate-200 dark:bg-slate-700 w-full mt-16" />
-              )}
+                  <p className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-5xl font-bold text-transparent">
+                    {fact.value}
+                  </p>
+                  <p className="mt-3 text-lg font-bold text-slate-900 dark:text-white">{fact.label}</p>
+                  <p className="mt-1 text-base leading-relaxed text-slate-500 dark:text-slate-400">{fact.note}</p>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </Reveal>
+        </section>
+
+        {/* 5. Who built it */}
+        <section>
+          <Reveal>
+            <div className="rounded-3xl border border-slate-200 bg-white p-8 dark:border-slate-700 dark:bg-slate-800 sm:p-10">
+              <h2 className="mb-4 text-3xl font-bold text-slate-900 dark:text-white">Who built it</h2>
+              <p className="max-w-3xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+                SME Connect is a portfolio project built by one developer, from end to end: the Next.js website, the NestJS
+                GraphQL API, the MongoDB data, the AI request assistant and the deployment setup. It is a demo, so the
+                providers you see are sample data.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href="https://github.com/CloudVisioner"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-3 text-base font-bold text-white transition-colors hover:bg-indigo-700"
+                >
+                  GitHub profile
+                </a>
+                <a
+                  href="https://github.com/CloudVisioner/B2B-client"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded-xl border border-slate-300 px-5 py-3 text-base font-semibold text-slate-700 transition-colors hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-600 dark:text-slate-200"
+                >
+                  Frontend code
+                </a>
+                <a
+                  href="https://github.com/CloudVisioner/Service-Marketplace"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center rounded-xl border border-slate-300 px-5 py-3 text-base font-semibold text-slate-700 transition-colors hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-600 dark:text-slate-200"
+                >
+                  Backend code
+                </a>
+              </div>
+            </div>
+          </Reveal>
+        </section>
       </main>
 
       <Footer />

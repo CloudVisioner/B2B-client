@@ -30,10 +30,14 @@ const nextConfig = {
       { source: '/provider/projects', destination: '/provider/dashboard', permanent: false },
       { source: '/provider/projects/:path*', destination: '/provider/dashboard', permanent: false },
       { source: '/provider/billing', destination: '/provider/dashboard', permanent: false },
+      // The old case-study pages were removed. Their addresses go to About Us.
+      { source: '/results/:slug', destination: '/results', permanent: false },
     ];
   },
   sassOptions: {
     includePaths: [path.join(__dirname, 'scss')],
+    // The old scss uses @import. Hide that one deprecation warning until the styles are moved to @use.
+    silenceDeprecations: ['import'],
   },
   images: {
     remotePatterns: [
