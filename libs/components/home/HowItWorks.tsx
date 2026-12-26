@@ -1,9 +1,10 @@
 
 import React from 'react';
 import { FileText, MessageSquare, ShieldCheck, Search, Send, CheckCircle } from 'lucide-react';
+import Reveal from './Reveal';
 
 const stepCardHover =
-  'group relative flex flex-col items-start overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-8 shadow-[0_2px_8px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.06)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-slate-300 hover:shadow-[0_20px_50px_rgba(0,0,0,0.1),0_8px_24px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-slate-900 dark:shadow-[0_2px_8px_rgba(0,0,0,0.25)] dark:hover:border-white/40 dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.45),0_12px_32px_rgba(0,0,0,0.35)]';
+  'group relative flex h-full flex-col items-start overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-8 shadow-[0_2px_8px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.06)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:border-slate-300 hover:shadow-[0_20px_50px_rgba(0,0,0,0.1),0_8px_24px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-slate-900 dark:shadow-[0_2px_8px_rgba(0,0,0,0.25)] dark:hover:border-white/40 dark:hover:shadow-[0_20px_50px_rgba(0,0,0,0.45),0_12px_32px_rgba(0,0,0,0.35)]';
 
 const StepCard = ({
   icon: Icon,
@@ -48,24 +49,30 @@ const HowItWorks: React.FC = () => {
             <div className="h-px flex-grow bg-slate-200 dark:bg-slate-700" />
           </div>
           <div className="grid md:grid-cols-3 gap-8">
+            <Reveal delay={0}>
             <StepCard 
-              icon={FileText} 
-              title="Post a Request" 
-              description="Describe your project requirements, timeline, and budget in minutes."
-              color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-            />
+                icon={FileText} 
+                title="Post a Request" 
+                description="Describe your project requirements, timeline, and budget in minutes."
+                color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+              />
+            </Reveal>
+            <Reveal delay={120}>
             <StepCard 
-              icon={MessageSquare} 
-              title="Compare Quotes" 
-              description="Receive competitive bids from verified providers and review their portfolios."
-              color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-            />
+                icon={MessageSquare} 
+                title="Compare Quotes" 
+                description="Receive competitive bids from verified providers and review their portfolios."
+                color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+              />
+            </Reveal>
+            <Reveal delay={240}>
             <StepCard 
-              icon={ShieldCheck} 
-              title="Secure Hire" 
-              description="Finalize contracts through our secure platform with milestone protection."
-              color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-            />
+                icon={ShieldCheck} 
+                title="Secure Hire" 
+                description="Finalize contracts through our secure platform with milestone protection."
+                color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+              />
+            </Reveal>
           </div>
         </div>
 
@@ -77,24 +84,30 @@ const HowItWorks: React.FC = () => {
             <div className="h-px flex-grow bg-slate-200 dark:bg-slate-700" />
           </div>
           <div className="grid md:grid-cols-3 gap-8">
+            <Reveal delay={0}>
             <StepCard 
-              icon={Search} 
-              title="Search Projects" 
-              description="Filter through high-quality leads that match your team's expertise."
-              color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-            />
+                icon={Search} 
+                title="Search Projects" 
+                description="Filter through high-quality leads that match your team's expertise."
+                color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+              />
+            </Reveal>
+            <Reveal delay={120}>
             <StepCard 
-              icon={Send} 
-              title="Submit Quote" 
-              description="Present your value proposition and win projects with tailored proposals."
-              color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-            />
+                icon={Send} 
+                title="Submit Quote" 
+                description="Present your value proposition and win projects with tailored proposals."
+                color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+              />
+            </Reveal>
+            <Reveal delay={240}>
             <StepCard 
-              icon={CheckCircle} 
-              title="Deliver the Work" 
-              description="Deliver the work, and the buyer confirms it is completed."
-              color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-            />
+                icon={CheckCircle} 
+                title="Deliver the Work" 
+                description="Deliver the work, and the buyer confirms it is completed."
+                color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+              />
+            </Reveal>
           </div>
         </div>
       </div>

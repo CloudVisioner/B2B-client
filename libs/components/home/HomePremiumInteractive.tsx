@@ -1,5 +1,9 @@
 import dynamic from 'next/dynamic';
 import React from 'react';
+import OrderFlowCard from './OrderFlowCard';
+import Reveal from './Reveal';
+import NetworkLines from './NetworkLines';
+import { useReducedMotion } from './useLoop';
 
 const Galaxy = dynamic(() => import('./Galaxy'), { ssr: false, loading: () => null });
 
@@ -8,16 +12,19 @@ const Galaxy = dynamic(() => import('./Galaxy'), { ssr: false, loading: () => nu
  * Neutral veil for text contrast only.
  */
 const HomePremiumInteractive: React.FC = () => {
+  const reducedMotion = useReducedMotion();
+
   return (
     <section className="relative isolate min-h-[640px] w-full overflow-hidden py-24 md:min-h-[700px] md:py-32">
       {/* Base tint so transparent starfield reads on white page */}
-      <div className="pointer-events-none absolute inset-0 z-0 bg-slate-50 dark:bg-slate-950" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 z-0 bg-[#f8fafc] dark:bg-[#0f172a]" aria-hidden />
 
       <div className="absolute inset-0 z-[1] min-h-[600px] w-full">
         <Galaxy
           className="!absolute inset-0 h-full min-h-[600px] w-full"
-          mouseRepulsion
-          mouseInteraction
+          mouseRepulsion={!reducedMotion}
+          mouseInteraction={!reducedMotion}
+          disableAnimation={reducedMotion}
           density={1}
           glowIntensity={0.3}
           saturation={0}
@@ -32,13 +39,16 @@ const HomePremiumInteractive: React.FC = () => {
         />
       </div>
 
+      {/* Dark mode only: faint indigo network lines between slowly drifting points */}
+      <NetworkLines reducedMotion={reducedMotion} />
+
       {/* Neutral readability layer — no purple / indigo gradients */}
       <div
-        className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-b from-white/75 via-white/55 to-white/80 dark:from-slate-950/45 dark:via-slate-950/35 dark:to-slate-950/50"
+        className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-b from-white/75 via-white/55 to-white/80 dark:from-[#0f172a]/30 dark:via-transparent dark:to-[#0f172a]/40"
         aria-hidden
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col px-4 sm:px-6 lg:px-8">
         <div className="mb-12 text-center md:mb-14">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-slate-600 dark:text-slate-400">
             Network
@@ -51,41 +61,19 @@ const HomePremiumInteractive: React.FC = () => {
           </p>
         </div>
 
-        <div className="mx-auto w-full max-w-4xl">
-          <div className="rounded-[2rem] border border-slate-200/90 bg-white/95 p-8 shadow-[0_4px_24px_rgba(15,23,42,0.06),0_2px_8px_rgba(15,23,42,0.04)] backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95 dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)] md:rounded-[2.5rem] md:p-12 lg:p-14">
-            <div className="flex flex-wrap items-center justify-center gap-3 md:gap-4">
-              {['Verified partners', 'Real-time match', 'Secure workflows'].map((label) => (
-                <span
-                  key={label}
-                  className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-800 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 md:px-5 md:py-2.5 md:text-[15px]"
-                >
-                  {label}
-                </span>
-              ))}
-            </div>
-
-            <div className="mt-10 grid grid-cols-3 gap-4 border-t border-slate-100 pt-10 dark:border-slate-800 md:mt-12 md:gap-4 md:pt-12">
-              {[
-                { v: '120+', l: 'Categories' },
-                { v: '48h', l: 'Avg. match' },
-                { v: '99%', l: 'Satisfaction' },
-              ].map((s) => (
-                <div key={s.l} className="text-center">
-                  <div className="font-sans text-2xl font-bold tabular-nums tracking-tight text-slate-900 dark:text-white md:text-3xl lg:text-4xl">
-                    {s.v}
-                  </div>
-                  <div className="mt-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400 md:text-xs">
-                    {s.l}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <p className="mx-auto mt-10 max-w-2xl text-center text-sm leading-relaxed text-slate-600 dark:text-slate-400 md:mt-12 md:text-base">
-              Verified workflows and real-time alignment — built for teams who need clarity at scale.
-            </p>
-          </div>
-        </div>
+        <Reveal className="mx-auto w-full max-w-5xl">
+          <OrderFlowCard />
+          <ul className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            {['4 categories', 'AI-assisted job posts', 'Quotes expire automatically', 'Every order tracked to completion'].map((fact) => (
+              <li
+                key={fact}
+                className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-800 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                {fact}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
     </section>
   );

@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import HowItWorks from '../libs/components/home/HowItWorks';
 import TopCategories from '../libs/components/home/TopCategories';
 import HomePremiumInteractive from '../libs/components/home/HomePremiumInteractive';
-import CeoTestimonials from '../libs/components/home/CeoTestimonials';
+import PoweredBy from '../libs/components/home/PoweredBy';
 import Footer from '../libs/components/layout/Footer';
 import { CategoryId } from '../libs/types';
 
@@ -29,7 +29,7 @@ export default function Home() {
 
   // ========== RENDER ==========
   return (
-    <div className="app-container relative min-h-screen">
+    <div className="home-page app-container relative min-h-screen">
       <AnimatedBackground />
       <main className="main-content relative z-10">
         <Hero 
@@ -37,9 +37,9 @@ export default function Home() {
           onWantToHire={() => router.push('/signup?role=buyer')}
           onWantToWork={() => router.push('/signup?role=provider')}
         />
+        <PoweredBy />
         <HowItWorks />
         <TopCategories onBrowse={handleBrowseCategory} />
-        <CeoTestimonials />
         <HomePremiumInteractive />
       </main>
       <div className="relative z-10">

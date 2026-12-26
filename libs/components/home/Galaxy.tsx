@@ -163,6 +163,10 @@ void main() {
 
   float lum = dot(col, vec3(0.299, 0.587, 0.114));
   vec3 whiteish = mix(vec3(lum), vec3(1.0), 0.92);
+  // Dark mode (high white mix): only whiten real stars, never the empty sky, so it stays navy instead of gray.
+  if (uWhiteMix > 0.3) {
+    whiteish *= min(1.0, lum * 10.0);
+  }
   col = mix(col, whiteish, uWhiteMix);
   col *= uOutputGain;
 
@@ -315,12 +319,18 @@ export default function Galaxy({
           typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
         const hover = smoothMouseActive.current;
         if (isDark) {
-          // Crisp, bright stars on dark backgrounds; extra punch + whiter flares on hover
-          program.uniforms.uWhiteMix.value = 0.82 + hover * 0.12;
-          program.uniforms.uOutputGain.value = 1.55 + hover * 0.85;
-          program.uniforms.uGlowIntensity.value = 0.52 + hover * 0.55;
-          program.uniforms.uAlphaKnee.value = 0.16;
+          // Dark: crisp stars in indigo/purple tones on deep navy. Low glow so it never turns into gray fog.
+          program.uniforms.uWhiteMix.value = 0.45 + hover * 0.15;
+          program.uniforms.uOutputGain.value = 1.25 + hover * 0.4;
+          program.uniforms.uDensity.value = 1.6; // smaller, finer stars: no big white blobs on navy
+          program.uniforms.uGlowIntensity.value = 0.22 + hover * 0.25;
+          program.uniforms.uAlphaKnee.value = 0.5; // high knee: faint glow disappears, only star cores stay (no gray haze)
+          program.uniforms.uSaturation.value = 0.5;
+          program.uniforms.uHueShift.value = 235;
         } else {
+          program.uniforms.uDensity.value = density;
+          program.uniforms.uSaturation.value = saturation;
+          program.uniforms.uHueShift.value = hueShift;
           program.uniforms.uWhiteMix.value = 0.04;
           program.uniforms.uOutputGain.value = 1.0;
           program.uniforms.uGlowIntensity.value = glowIntensity;
