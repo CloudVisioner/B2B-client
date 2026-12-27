@@ -9,7 +9,6 @@ export interface UserOrganization {
   orgWebsiteUrl?: string;
   orgTotalProjects?: number;
   orgResponseTimeAvg?: string;
-  orgVerified?: boolean;
   orgSkills?: string[];
   orgOwnerUserId?: string;
   orgName?: string;

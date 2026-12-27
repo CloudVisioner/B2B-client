@@ -465,49 +465,6 @@ export function BuyerOrganizationForm() {
         </div>
       </div>
 
-      {/* Business Verification (same pattern as settings) */}
-      <div className="bg-white border border-slate-200 rounded-xl p-8">
-        <h3 className="text-lg font-bold text-slate-900 mb-1">{tr('Business Verification')}</h3>
-        <p className="text-sm text-slate-500 mb-6">{tr('Your verification status and documents')}</p>
-
-        <div className="grid grid-cols-3 gap-4">
-          {[
-            { label: tr('Business License'), status: msg('Verified'), icon: 'description', color: 'emerald' },
-            { label: tr('Tax Registration'), status: msg('Verified'), icon: 'receipt_long', color: 'emerald' },
-            { label: tr('Bank Account'), status: msg('Pending'), icon: 'account_balance', color: 'amber' },
-          ].map((doc) => (
-            <div
-              key={doc.label}
-              className="p-4 border border-slate-100 rounded-lg flex items-center gap-4 hover:border-slate-200 transition-colors"
-            >
-              <div
-                className={`w-10 h-10 rounded-lg ${
-                  doc.color === 'emerald' ? 'bg-emerald-50' : 'bg-amber-50'
-                } flex items-center justify-center`}
-              >
-                <span
-                  className={`material-symbols-outlined ${
-                    doc.color === 'emerald' ? 'text-emerald-600' : 'text-amber-600'
-                  } text-xl`}
-                >
-                  {doc.icon}
-                </span>
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-bold text-slate-900">{doc.label}</p>
-                <p
-                  className={`text-xs font-semibold ${
-                    doc.color === 'emerald' ? 'text-emerald-600' : 'text-amber-600'
-                  }`}
-                >
-                  {tr(doc.status)}
-                </p>
-              </div>
-              <span className="material-symbols-outlined text-slate-300 text-lg">chevron_right</span>
-            </div>
-          ))}
-        </div>
-      </div>
 
       {isEditMode && (
         <div className="flex justify-end">

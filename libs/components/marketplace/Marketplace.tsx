@@ -115,8 +115,6 @@ interface MarketplaceFilters {
   sort?: string;
   page?: number;
   search?: string;
-  /** quick chips (only 'verified' for now) */
-  chips?: string[];
 }
 
 interface MarketplaceProps {
@@ -141,8 +139,6 @@ const Marketplace: React.FC<MarketplaceProps> = ({
   const [selectedLocation, setSelectedLocation] = useState(initialFilters.location || msg('All Countries'));
   const [currentPage, setCurrentPage] = useState(initialFilters.page || 1);
   const [searchQuery, setSearchQuery] = useState(initialFilters.search || '');
-  // Quick filter chips above the results (applied in the browser, on top of the other filters)
-  const [verifiedOnly, setVerifiedOnly] = useState(!!initialFilters.chips?.includes('verified'));
   const [filtersOpen, setFiltersOpen] = useState(false); // bottom sheet on phones
   const resultsRef = useRef<HTMLDivElement>(null);
   const [searchInput, setSearchInput] = useState(initialFilters.search || '');
@@ -195,15 +191,12 @@ const Marketplace: React.FC<MarketplaceProps> = ({
     if (maxBudget < BUDGET_MAX) {
       input.maxBudget = maxBudget;
     }
-    if (verifiedOnly) {
-      input.verifiedOnly = true;
-    }
     if (searchQuery.trim()) {
       input.searchQuery = searchQuery.trim();
     }
 
     return { input };
-  }, [backendCategoryId, selectedLocation, backendSortBy, currentPage, itemsPerPage, activeSubCats, maxBudget, verifiedOnly, searchQuery]);
+  }, [backendCategoryId, selectedLocation, backendSortBy, currentPage, itemsPerPage, activeSubCats, maxBudget, searchQuery]);
   
   // ========== APOLLO REQUESTS ==========
   const useSortedQuery = true;
@@ -267,7 +260,6 @@ const Marketplace: React.FC<MarketplaceProps> = ({
         sort: sortBy,
         page: currentPage,
         search: searchQuery,
-        chips: (verifiedOnly ? ['verified'] : []),
       });
       return;
     }
@@ -282,7 +274,6 @@ const Marketplace: React.FC<MarketplaceProps> = ({
       sort: sortBy,
       page: currentPage,
       search: searchQuery,
-      chips: (verifiedOnly ? ['verified'] : []),
     });
     
     if (currentFiltersString !== lastFiltersRef.current) {
@@ -297,19 +288,18 @@ const Marketplace: React.FC<MarketplaceProps> = ({
           sort: sortBy !== 'Newest' ? sortBy : undefined,
           page: currentPage > 1 ? currentPage : undefined,
           search: searchQuery || undefined,
-          chips: (verifiedOnly ? ['verified'] : []),
         });
       }, 100);
       
       return () => clearTimeout(timeoutId);
     }
-  }, [selectedCatId, activeSubCats, selectedLocation, maxBudget, sortBy, currentPage, searchQuery, verifiedOnly, onFilterChange]);
+  }, [selectedCatId, activeSubCats, selectedLocation, maxBudget, sortBy, currentPage, searchQuery, onFilterChange]);
   
   // ========== COMPUTED VALUES ==========
   const providers = useMemo(() => {
     if (!data) return [];
     const list = data?.getProvidersSorted?.list || [];
-    // The backend already applied category, subcategory, country, budget, verified, search, sort and the page
+    // The backend already applied category, subcategory, country, budget, search, sort and the page
     return list.map(mapBackendProviderToList).filter((provider) => provider.id && provider.name);
   }, [data]);
 
@@ -356,11 +346,6 @@ const Marketplace: React.FC<MarketplaceProps> = ({
     setCurrentPage(1);
   };
 
-  const toggleVerified = () => {
-    setVerifiedOnly((prev) => !prev);
-    setCurrentPage(1);
-  };
-
   const activeFilterCount =
     activeSubCats.length +
     (selectedLocation !== 'All Countries' ? 1 : 0) +
@@ -372,7 +357,6 @@ const Marketplace: React.FC<MarketplaceProps> = ({
     setMaxBudget(BUDGET_MAX);
     setSearchQuery('');
     setSearchInput('');
-    setVerifiedOnly(false);
     setCurrentPage(1);
   };
 
@@ -502,13 +486,6 @@ const Marketplace: React.FC<MarketplaceProps> = ({
     </div>
   );
 
-  const chipCls = (on: boolean) =>
-    `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-sm font-semibold transition-all ${
-      on
-        ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
-        : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300'
-    }`;
-
   return (
     <div className="bg-slate-50 dark:bg-slate-800 min-h-screen py-10 transition-colors">
       <div className="max-w-7xl mx-auto px-4">
@@ -546,7 +523,7 @@ const Marketplace: React.FC<MarketplaceProps> = ({
           <aside className="hidden lg:block w-64 shrink-0">{filtersPanel}</aside>
 
           <div className="flex-1 min-w-0">
-            {/* Search + quick chips */}
+            {/* Search */}
             <div className="mb-6 space-y-4">
               <div className="flex gap-3">
                 <div className="relative flex-1">
@@ -566,11 +543,6 @@ const Marketplace: React.FC<MarketplaceProps> = ({
                   className="lg:hidden inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-sm font-semibold text-slate-700 dark:text-slate-200"
                 >
                   <SlidersHorizontal className="w-4 h-4" />{tr('Filters{value}', { value: activeFilterCount > 0 ? ` (${activeFilterCount})` : '' })}</button>
-              </div>
-              <div className="flex flex-wrap gap-2" role="group" aria-label={tr('Quick filters')}>
-                <button type="button" aria-pressed={verifiedOnly} onClick={toggleVerified} className={chipCls(verifiedOnly)}>
-                  <CheckCircle className="w-4 h-4" />{' '}{tr('Verified')}
-                </button>
               </div>
             </div>
 

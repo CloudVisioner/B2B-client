@@ -11,6 +11,7 @@ import { ProviderHeader } from '../libs/components/dashboard/ProviderHeader';
 import { GET_MY_ORDERS } from '../apollo/user/query';
 import { showToast, toastError } from '../libs/utils/toast';
 import { CANCEL_ORDER, COMPLETE_ORDER, DELIVER_ORDER, START_ORDER } from '../apollo/user/mutation';
+import RateProvider, { RateTarget } from '../libs/components/common/RateProvider';
 import { openChat } from '../libs/utils/openChat';
 import { tr, msg, dateLocale, currency } from '../libs/i18n';
 
@@ -105,6 +106,8 @@ export default function OrdersPage() {
   const [filter, setFilter] = useState('ALL');
   const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [rating, setRating] = useState<RateTarget | null>(null);
+  const rateTarget = (o: any): RateTarget => ({ orgId: o.orderProviderOrgData?._id, name: o.orderProviderOrgData?.organizationName || tr('Unknown') });
 
   // Dashboard cards link here with ?status=COMPLETED (or NEW, IN_PROGRESS, ...)
   useEffect(() => {
@@ -142,9 +145,12 @@ export default function OrdersPage() {
     if (kind === 'cancel' && !window.confirm(tr('Cancel this order? The job will be closed and cannot be reopened.'))) return;
     if (kind === 'complete' && !window.confirm(tr('Confirm that the work is done and accepted?'))) return;
     setBusyId(orderId);
+    const order = orders.find((o) => o._id === orderId);
     try {
-      await mutate({ variables: { orderId }, context: { headers: getHeaders() } });
+      const res = await mutate({ variables: { orderId }, context: { headers: getHeaders() } });
       showToast(tr('Order updated.'), 'success');
+      // Just marked completed: ask for the rating now.
+      if (kind === 'complete' && res.data?.completeOrder?.canRate && order) setRating(rateTarget(order));
     } catch (e: any) {
       toastError(e, tr('We could not update this order. Please try again.'));
     } finally {
@@ -240,6 +246,12 @@ export default function OrdersPage() {
                           {busyId === o._id ? tr('Please wait…') : action.label}
                         </button>
                       )}
+                      {o.canRate && (
+                        <button type="button" onClick={() => setRating(rateTarget(o))} className="px-4 py-2 rounded-lg bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600 flex items-center gap-1.5">
+                          <span className="material-symbols-outlined text-sm">star</span>
+                          {tr('Rate this provider')}
+                        </button>
+                      )}
                       {o.orderQuoteData?._id && (
                         <button type="button" onClick={() => openChat(o.orderQuoteData!._id)} className="px-3 py-1.5 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
                           <span className="material-symbols-outlined text-sm">chat</span>
@@ -285,6 +297,7 @@ export default function OrdersPage() {
           </div>
         </main>
       </div>
+      {rating && <RateProvider target={rating} onClose={() => setRating(null)} />}
     </div>
   );
 }

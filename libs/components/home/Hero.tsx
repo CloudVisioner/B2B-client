@@ -27,7 +27,7 @@ const Hero: React.FC<HeroProps> = ({ onGetStarted, onWantToHire, onWantToWork })
         </h1>
 
         <p className="hero-enter mb-10 max-w-xl text-lg font-medium leading-relaxed text-slate-700 [animation-delay:200ms] dark:text-slate-200 md:text-xl">
-          {tr('Connect with verified service providers or find your next big project in our secure SME marketplace. Scalable solutions for businesses of all sizes.')}
+          {tr('Connect with service providers or find your next big project in our secure SME marketplace. Scalable solutions for businesses of all sizes.')}
         </p>
 
         <div className="hero-enter flex flex-col gap-4 [animation-delay:300ms] sm:flex-row">

@@ -983,7 +983,7 @@ export default function ServiceRequestsPage() {
                       <div className="bg-gradient-to-br from-emerald-50 to-white rounded-2xl border-2 border-emerald-200 p-6 shadow-lg animate-slide-right" style={{ animationDelay: '0.2s' }}>
                         <div className="flex items-center gap-3 mb-4">
                           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-lg">
-                            <span className="material-symbols-outlined text-white">verified</span>
+                            <span className="material-symbols-outlined text-white">storefront</span>
                           </div>
                           <h3 className="text-lg font-black text-slate-900">{tr('Accepted Quote Provider')}</h3>
                         </div>

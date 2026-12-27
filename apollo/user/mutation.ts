@@ -502,6 +502,7 @@ export const COMPLETE_ORDER = gql`
     completeOrder(orderId: $orderId) {
       _id
       orderStatus
+      canRate
     }
   }
 `;

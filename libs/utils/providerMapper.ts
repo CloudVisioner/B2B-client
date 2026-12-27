@@ -58,7 +58,7 @@ export function mapBackendProviderToList(backend: BackendProviderListItem): Prov
     expertise: normalizeToStringArray(backend.industries),
     caseStudies: [],
     color: backend.color || 'bg-indigo-50 text-indigo-600',
-    orgVerified: backend.orgVerified,
+    isDemo: !!(backend as any).isDemo,
     orgTotalLikes: backend.orgTotalLikes,
     orgTotalViews: backend.orgTotalViews,
     industries: normalizeToStringArray(backend.industries),
@@ -98,10 +98,6 @@ export function mapBackendProviderDetail(backend: BackendProviderDetail): Provid
 
 function mapBadges(backend: BackendProviderListItem): string[] {
   const badges: string[] = [];
-  
-  if (backend.orgVerified) {
-    badges.push('VERIFIED');
-  }
   
   if (backend.badges && Array.isArray(backend.badges)) {
     badges.push(...backend.badges);

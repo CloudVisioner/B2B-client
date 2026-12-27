@@ -11,7 +11,7 @@ const MARKETPLACE_SORT_OPTIONS = [msg('Newest'), msg('Cheapest'), msg('Highest R
 export default function MarketplacePage() {
   // ========== HOOKS & STATE ==========
   const router = useRouter();
-  const { category, subcategory, location, budget, sort, page, search, chips } = router.query;
+  const { category, subcategory, location, budget, sort, page, search } = router.query;
   const lastQueryRef = useRef<string>('');
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -51,7 +51,6 @@ export default function MarketplacePage() {
     sort?: string;
     page?: number;
     search?: string;
-    chips?: string[];
   }) => {
     const query: Record<string, string | string[] | number> = {};
     
@@ -62,7 +61,6 @@ export default function MarketplacePage() {
     if (filters.sort && filters.sort !== 'Newest') query.sort = filters.sort;
     if (filters.page && filters.page > 1) query.page = filters.page.toString();
     if (filters.search) query.search = filters.search;
-    if (filters.chips && filters.chips.length > 0) query.chips = filters.chips.join(',');
 
     // Check if query actually changed to prevent unnecessary updates
     const queryString = JSON.stringify(query);
@@ -94,7 +92,6 @@ export default function MarketplacePage() {
             sort: getInitialSort(),
             page: page ? parseInt(page as string, 10) : 1,
             search: (search as string) || '',
-            chips: typeof chips === 'string' ? chips.split(',') : [],
           }}
           onSelectProvider={handleSelectProvider}
           onFilterChange={handleFilterChange}

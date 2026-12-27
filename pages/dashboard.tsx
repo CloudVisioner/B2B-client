@@ -17,6 +17,7 @@ import {
   StatCard, Greeting, Panel, EmptyState, ListSkeleton, Skeleton, useFreshIds, PingDot,
   OrderSteps, ORDER_BADGE, ORDER_STEPS, BarChart,
 } from '../libs/components/dashboard/dashKit';
+import RateProvider, { RateTarget } from '../libs/components/common/RateProvider';
 import { tr, msg, dateLocale, currency } from '../libs/i18n';
 
 /* ═══════════════════════════════════════════════════════════
@@ -79,6 +80,9 @@ export default function DashboardPage() {
   const activeOrders = orders.filter((o) => ['NEW', 'IN_PROGRESS', 'DELIVERED'].includes(o.orderStatus));
   const deliveries = orders.filter((o) => o.orderStatus === 'DELIVERED');
   const completedOrders = orders.filter((o) => o.orderStatus === 'COMPLETED');
+  // One line per provider still waiting for a rating.
+  const unrated = [...new Map(orders.filter((o) => o.canRate).map((o) => [o.orderProviderOrgData?._id, o])).values()];
+  const [rating, setRating] = useState<RateTarget | null>(null);
   const openRequests = requests.filter((r) => r.reqStatus === 'OPEN');
 
   // Quotes to review = PENDING quotes on our OPEN requests
@@ -212,6 +216,24 @@ export default function DashboardPage() {
               </section>
             )}
 
+            {unrated.length > 0 && (
+              <Panel title={tr('Rate your providers')} action={{ href: '/orders?status=COMPLETED', label: tr('View all') }}>
+                <ul className="divide-y divide-slate-100 dark:divide-slate-700">
+                  {unrated.slice(0, 3).map((o) => (
+                    <li key={o._id} className="flex flex-wrap items-center gap-3 py-2.5">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-bold text-slate-900">{o.orderProviderOrgData?.organizationName}</span>
+                        <span className="block truncate text-xs text-slate-500">{o.orderServiceReqData?.reqTitle}</span>
+                      </span>
+                      <button type="button" onClick={() => setRating({ orgId: o.orderProviderOrgData._id, name: o.orderProviderOrgData.organizationName })} className="shrink-0 rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-semibold text-white hover:bg-amber-600">
+                        {tr('Rate this provider')}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+            )}
+
             {/* Stat cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <StatCard loading={loadingMain} href="/service-requests?status=open" icon="description" tone="indigo" label={tr('Open requests')}
@@ -308,6 +330,7 @@ export default function DashboardPage() {
           </div>
         </main>
       </div>
+      {rating && <RateProvider target={rating} onClose={() => setRating(null)} />}
     </div>
   );
 }

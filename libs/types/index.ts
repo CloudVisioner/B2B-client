@@ -46,7 +46,7 @@ export interface BackendProviderListItem {
   avatar: string;
   badges: string[];
   color: string;
-  orgVerified: boolean;
+  isDemo?: boolean;
   orgTotalLikes: number;
   orgTotalViews: number;
   industries?: string[] | null;
@@ -110,7 +110,7 @@ export interface Provider {
   teamSize?: number;
   industries?: string[];
   minProjectSize?: number;
-  orgVerified?: boolean;
+  isDemo?: boolean;
   orgTotalLikes?: number;
   orgTotalViews?: number;
   orgWebsiteUrl?: string;
@@ -164,7 +164,6 @@ export interface BackendTestimonial {
   authorCompany: string;
   authorAvatar?: string;
   projectTitle?: string;
-  isVerified?: boolean;
   createdAt: string;
 }
 
@@ -222,7 +221,6 @@ export interface ClientTestimonial {
   company: string;
   avatar?: string;
   projectTitle?: string;
-  isVerified?: boolean;
 }
 
 export interface PortfolioItem {

@@ -61,11 +61,12 @@ export const GET_PROVIDER_DETAIL = gql`
       # Rating & Social Proof
       orgAverageRating
       reviewsCount
+      canRate
       myRating
       orgTotalLikes
       orgTotalViews
       orgTotalProjects
-      orgVerified
+      isDemo
       
       # Budget & Pricing
       budgetRange
@@ -133,7 +134,7 @@ export const GET_PROVIDERS_SORTED = gql`
         orgAverageRating
         reviewsCount
         budgetRange
-        orgVerified
+        isDemo
         createdAt
         deletedAt
       }
@@ -466,6 +467,7 @@ export const GET_MY_ORDERS = gql`
       list {
         _id
         orderStatus
+        canRate
         orderAmount
         createdAt
         updatedAt

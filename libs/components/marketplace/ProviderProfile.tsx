@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { DemoBadge } from '../admin/Badges';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useQuery, useMutation } from '@apollo/client';
@@ -228,7 +229,6 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
   const postRequest = () => router.push(loggedIn ? '/post-job' : '/login');
 
   const rate = async (rating: number) => {
-    if (!loggedIn) return void router.push('/login');
     if (rating === myRating) return;
     const before = myRating;
     setMyRating(rating);
@@ -287,11 +287,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-3">
                   <h1 className="break-words text-3xl font-bold text-slate-900 dark:text-white">{name}</h1>
-                  {org.orgVerified && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
-                      <BadgeCheck className="h-4 w-4" />{' '}{tr('Verified')}
-                    </span>
-                  )}
+                  <DemoBadge show={org.isDemo} />
                 </div>
                 {headline && <p className="mt-1 text-lg text-slate-600 dark:text-slate-300">{headline}</p>}
                 <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-500 dark:text-slate-400">
@@ -436,7 +432,11 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
               </div>
             )}
 
-            {loggedIn && (
+            {!org.canRate && (
+              <p className={`${card} text-sm text-slate-500`}>{tr('You can rate after a completed order with this company.')}</p>
+            )}
+
+            {org.canRate && (
               <div className={card}>
                 <h2 className="mb-2 text-base font-bold text-slate-900 dark:text-white">
                   {myRating ? tr('Your rating') : tr('Rate this provider')}

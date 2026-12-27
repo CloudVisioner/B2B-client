@@ -62,7 +62,7 @@ const HowItWorks: React.FC = () => {
             <StepCard 
                 icon={MessageSquare} 
                 title={tr('Compare Quotes')} 
-                description={tr('Receive competitive bids from verified providers and review their portfolios.')}
+                description={tr('Receive competitive bids from providers and review their portfolios.')}
                 color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
               />
             </Reveal>
