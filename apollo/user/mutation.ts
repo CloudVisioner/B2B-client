@@ -59,84 +59,6 @@ export const SIGNUP = gql`
 `;
 
 // ============================================
-// PROVIDER ACTION MUTATIONS
-// ============================================
-
-export const REQUEST_QUOTE = gql`
-  mutation RequestQuote($input: QuoteRequestInput!) {
-    requestQuote(input: $input) {
-      _id
-      providerId
-      buyerId
-      status
-      message
-      createdAt
-    }
-  }
-`;
-
-export const BOOK_CONSULTATION = gql`
-  mutation BookConsultation($input: ConsultationInput!) {
-    bookConsultation(input: $input) {
-      _id
-      providerId
-      buyerId
-      scheduledAt
-      status
-    }
-  }
-`;
-
-// ============================================
-// LEGACY MUTATIONS (Keep for backward compatibility)
-// ============================================
-
-export const SIGN_UP = gql`
-  mutation SignupLegacy($input: MemberInput!) {
-    signup(input: $input) {
-      _id
-      memberNick
-      accessToken
-    }
-  }
-`;
-
-export const UPDATE_MEMBER = gql`
-  mutation UpdateMember($input: MemberInput!) {
-    updateMember(input: $input) {
-      _id
-      memberNick
-    }
-  }
-`;
-
-export const LIKE_TARGET_PROPERTY = gql`
-  mutation LikeTargetProperty($input: String!) {
-    likeTargetProperty(input: $input) {
-      _id
-    }
-  }
-`;
-
-export const CREATE_PROPERTY = gql`
-  mutation CreateProperty($input: PropertyInput!) {
-    createProperty(input: $input) {
-      _id
-      propertyTitle
-    }
-  }
-`;
-
-export const CREATE_COMMENT = gql`
-  mutation CreateComment($input: CommentInput!) {
-    createComment(input: $input) {
-      _id
-      commentContent
-    }
-  }
-`;
-
-// ============================================
 // USER PROFILE MUTATIONS
 // ============================================
 
@@ -201,19 +123,6 @@ mutation CreateOrUpdateBuyerOrganization($input: BuyerOrganizationInput!) {
     updatedAt
   }
 }
-`;
-
-/** Same operation as admin `UPDATE_ORGANIZATION`; exported under a distinct name to avoid duplicate exports with `apollo/admin/mutation`. */
-export const UPDATE_USER_ORGANIZATION = gql`
-  mutation UpdateOrganization($input: UpdateOrganizationInput!) {
-    updateOrganization(input: $input) {
-      _id
-      organizationName
-      organizationDescription
-      organizationWebsite
-      organizationIndustry
-    }
-  }
 `;
 
 // ============================================
@@ -547,46 +456,6 @@ export const UPDATE_PROVIDER_PROFILE = gql`
 `;
 
 // ============================================
-// REVIEW MUTATIONS
-// ============================================
-
-/**
- * Create Review
- * Creates a review for a provider organization
- */
-export const CREATE_REVIEW = gql`
-  mutation CreateReview($input: ReviewInput!) {
-    createReview(input: $input) {
-      _id
-      providerOrgId
-      buyerId
-      rating
-      comment
-      createdAt
-      updatedAt
-    }
-  }
-`;
-
-/**
- * Update Review
- * Updates an existing review
- */
-export const UPDATE_REVIEW = gql`
-  mutation UpdateReview($input: UpdateReviewInput!) {
-    updateReview(input: $input) {
-      _id
-      providerOrgId
-      buyerId
-      rating
-      comment
-      createdAt
-      updatedAt
-    }
-  }
-`;
-
-// ============================================
 // RATING MUTATIONS
 // ============================================
 
@@ -686,6 +555,31 @@ export const CREATE_SUPPORT_REQUEST = gql`
   mutation CreateSupportRequest($input: CreateSupportRequestInput!) {
     createSupportRequest(input: $input) {
       _id
+    }
+  }
+`;
+
+export const END_DEMO_SANDBOX = gql`
+  mutation EndDemoSandbox {
+    endDemoSandbox
+  }
+`;
+
+export const DEMO_LOGIN = gql`
+  mutation DemoLogin($role: String!) {
+    demoLogin(role: $role) {
+      _id
+      accessToken
+    }
+  }
+`;
+
+/** Demo only: a token for the other account of the same sandbox. */
+export const DEMO_SWITCH_ROLE = gql`
+  mutation DemoSwitchRole {
+    demoSwitchRole {
+      _id
+      accessToken
     }
   }
 `;

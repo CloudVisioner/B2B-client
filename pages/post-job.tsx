@@ -1,18 +1,22 @@
 
 
 import { deadlineBounds, deadlineError } from '../libs/utils/deadline';
-import React, { useState, useEffect } from 'react';
+import { categoryCode, subCategoryCode } from '../libs/categories';
+import React, { useState, useEffect, useRef } from 'react';
 import { showToast, toastError } from '../libs/utils/toast';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useMutation, useQuery } from '@apollo/client';
 import { userVar } from '../apollo/store';
-import { isLoggedIn } from '../libs/auth';
+import { isLoggedIn, getTokenRole } from '../libs/auth';
 import { getHeaders } from '../apollo/utils';
 import { Sidebar } from '../libs/components/dashboard/Sidebar';
 import { CREATE_SERVICE_REQUEST, AI_FILL_JOB_FORM } from '../apollo/user/mutation';
 import { AiAssistBox, AiProviders, AiResult } from '../libs/components/post-job/AiAssistBox';
+import { AiForBuyersModal, AI_LOGIN_PATH } from '../libs/components/common/AiLink';
 import { GET_BUYER_ORGANIZATION } from '../apollo/user/query';
 import { GRAPHQL_URL } from '@/config/urls';
+import { tr, dateLocale, currency, msg } from '../libs/i18n';
+import { codeLabel } from '../libs/i18n/labels';
 
 interface CategoryData {
   icon: string;
@@ -26,10 +30,10 @@ const CATEGORY_MAP: Record<string, CategoryData> = {
     icon: 'code',
     color: 'indigo',
     subcategories: [
-      'Web & App Development',
-      'Data & AI',
-      'Software Testing & QA',
-      'Infrastructure & Cloud',
+      msg('Web & App Development'),
+      msg('Data & AI'),
+      msg('Software Testing & QA'),
+      msg('Infrastructure & Cloud'),
     ],
     skills: ['React', 'Python', 'Node.js', 'AWS', 'TypeScript', 'Docker', 'SQL', 'REST API'],
   },
@@ -37,34 +41,34 @@ const CATEGORY_MAP: Record<string, CategoryData> = {
     icon: 'business_center',
     color: 'indigo',
     subcategories: [
-      'Admin & Virtual Support',
-      'Financial & Legal',
-      'Strategy & Consulting',
+      msg('Admin & Virtual Support'),
+      msg('Financial & Legal'),
+      msg('Strategy & Consulting'),
       'HR & Operations',
     ],
-    skills: ['Business Analysis', 'Financial Modeling', 'Strategic Planning', 'Budgeting', 'Compliance', 'Project Management', 'Market Research', 'Contract Drafting'],
+    skills: [msg('Business Analysis'), msg('Financial Modeling'), msg('Strategic Planning'), msg('Budgeting'), msg('Compliance'), msg('Project Management'), msg('Market Research'), msg('Contract Drafting')],
   },
   'Marketing & Sales': {
     icon: 'campaign',
     color: 'indigo',
     subcategories: [
-      'Digital Marketing',
-      'Social Media Management',
-      'Content & Copywriting',
-      'Sales & Lead Generation',
+      msg('Digital Marketing'),
+      msg('Social Media Management'),
+      msg('Content & Copywriting'),
+      msg('Sales & Lead Generation'),
     ],
-    skills: ['SEO', 'Google Ads', 'Content Strategy', 'Copywriting', 'Social Media', 'Email Marketing', 'Google Analytics', 'Lead Generation'],
+    skills: ['SEO', 'Google Ads', msg('Content Strategy'), msg('Copywriting'), msg('Social Media'), msg('Email Marketing'), 'Google Analytics', msg('Lead Generation')],
   },
   'Design & Creative': {
     icon: 'palette',
     color: 'indigo',
     subcategories: [
-      'Visual Identity & Branding',
+      msg('Visual Identity & Branding'),
       'UI/UX & Web Design',
-      'Motion & Video',
-      'Illustration & Print',
+      msg('Motion & Video'),
+      msg('Illustration & Print'),
     ],
-    skills: ['Figma', 'Photoshop', 'Illustrator', 'UI/UX Design', 'Prototyping', 'Logo Design', 'After Effects', 'Brand Guidelines'],
+    skills: ['Figma', 'Photoshop', 'Illustrator', 'UI/UX Design', msg('Prototyping'), msg('Logo Design'), 'After Effects', msg('Brand Guidelines')],
   },
 };
 
@@ -80,10 +84,11 @@ const SUBCATEGORY_CODES: string[][] = [
 ];
 
 /** Messages written for people (from our backend). Anything else becomes the plain "AI is busy" text. */
-const AI_BUSY_TEXT = 'AI is busy, please fill the form yourself.';
+const AI_BUSY_TEXT = msg('AI is busy, please fill the form yourself.');
 const aiErrorText = (error: any): string => {
   const msg: string = error?.graphQLErrors?.[0]?.message || '';
-  return /^(AI is busy|The AI is over|You used|Please (describe|use at most))/.test(msg) ? msg : AI_BUSY_TEXT;
+  const code: string = error?.graphQLErrors?.[0]?.extensions?.errorCode || '';
+  return /^(AI_|TEXT_|DEMO_)/.test(code) ? msg : tr(AI_BUSY_TEXT);
 };
 
 /* ═══════════════════════════════════════════════════════════
@@ -142,7 +147,7 @@ function PreviewCard({ form, userOrganization }: { form: FormData; userOrganizat
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden min-w-0">
       <div className="px-6 py-4 bg-slate-50 border-b border-slate-100">
-        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Live Preview</p>
+        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{tr('Live Preview')}</p>
       </div>
       <div className="p-6 space-y-4 overflow-hidden">
         {/* Org badge */}
@@ -152,34 +157,34 @@ function PreviewCard({ form, userOrganization }: { form: FormData; userOrganizat
               <div className="h-6 w-6 overflow-hidden rounded bg-indigo-100">
                 <img
                   src={getImageUrl(userOrganization.organizationImage)}
-                  alt={userOrganization.organizationName || 'Organization'}
+                  alt={userOrganization.organizationName || tr('Organization')}
                   className="block h-full w-full min-h-0 object-cover object-center"
                 />
               </div>
             ) : (
               <div className="w-6 h-6 rounded bg-indigo-100 flex items-center justify-center">
                 <span className="text-[9px] font-bold text-indigo-700">
-                  {getInitials(userOrganization.organizationName || 'Organization')}
+                  {getInitials(userOrganization.organizationName || msg('Organization'))}
                 </span>
               </div>
             )}
-            <span className="text-xs font-semibold text-slate-500">{userOrganization.organizationName || 'Organization'}</span>
+            <span className="text-xs font-semibold text-slate-500">{userOrganization.organizationName || tr('Organization')}</span>
           </div>
         )}
 
         <h3 className="text-lg font-bold text-slate-900 leading-tight">
-          {form.title || <span className="text-slate-300 italic">Untitled Request</span>}
+          {form.title || <span className="text-slate-300 italic">{tr('Untitled Request')}</span>}
         </h3>
 
         <div className="flex flex-wrap gap-2">
           {form.category && (
             <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
-              {form.category}
+              {tr(form.category)}
             </span>
           )}
           {form.subcategory && (
             <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
-              {form.subcategory}
+              {tr(form.subcategory)}
             </span>
           )}
           <span className={`px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${
@@ -187,7 +192,7 @@ function PreviewCard({ form, userOrganization }: { form: FormData; userOrganizat
               : form.urgency === 'urgent' ? 'bg-amber-50 text-amber-700 border border-amber-100'
               : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
           }`}>
-            {form.urgency}
+            {codeLabel('urgency', form.urgency)}
           </span>
         </div>
 
@@ -195,22 +200,22 @@ function PreviewCard({ form, userOrganization }: { form: FormData; userOrganizat
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-slate-400 text-lg">payments</span>
             <div>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Budget</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Budget')}</p>
               <p className="text-sm font-bold text-slate-700">
                 {form.budgetRange
-                  ? `$${Number(form.budgetRange).toLocaleString()}`
-                  : <span className="text-slate-300">Not set</span>}
+                  ? `${currency()}${Number(form.budgetRange).toLocaleString()}`
+                  : <span className="text-slate-300">{tr('Not set')}</span>}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-slate-400 text-lg">calendar_month</span>
             <div>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Deadline</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Deadline')}</p>
               <p className="text-sm font-bold text-slate-700">
                 {form.deadline
-                  ? new Date(form.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-                  : <span className="text-slate-300">Not set</span>}
+                  ? new Date(form.deadline).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
+                  : <span className="text-slate-300">{tr('Not set')}</span>}
               </p>
             </div>
           </div>
@@ -263,7 +268,7 @@ export default function PostJobPage() {
 
   // Fetch organization data from backend
   const { data: orgData, loading: orgLoading } = useQuery(GET_BUYER_ORGANIZATION, {
-    skip: !isLoggedIn(),
+    skip: !isLoggedIn() || getTokenRole() === 'PROVIDER',
     fetchPolicy: 'network-only',
     errorPolicy: 'all',
     context: {
@@ -279,6 +284,16 @@ export default function PostJobPage() {
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiResult, setAiResult] = useState<AiResult | null>(null);
   const [aiFilled, setAiFilled] = useState<Set<keyof FormData>>(new Set());
+  /** The form as it was before the AI filled it, for Undo. */
+  const beforeAi = useRef<FormData | null>(null);
+  const formRef = useRef(form);
+  formRef.current = form;
+  const fillTimers = useRef<number[]>([]);
+  const stopFilling = () => {
+    fillTimers.current.forEach((t) => window.clearTimeout(t));
+    fillTimers.current = [];
+  };
+  useEffect(() => stopFilling, []);
   const [aiFillForm, { loading: aiLoading }] = useMutation(AI_FILL_JOB_FORM, {
     context: { headers: isLoggedIn() ? getHeaders() : {} },
   });
@@ -293,8 +308,7 @@ export default function PostJobPage() {
     },
     onError: (error) => {
       setIsSubmitting(false);
-      console.error('Error creating service request:', error);
-      toastError(error, 'We could not post your job. Please try again.');
+      toastError(error, tr('We could not post your job. Please try again.'));
     },
   });
 
@@ -313,7 +327,9 @@ export default function PostJobPage() {
     
     // If neither token nor user exists, redirect to login
     if (!hasToken && !hasUser) {
-      router.push('/login');
+      router.push(router.query.ai ? AI_LOGIN_PATH : '/login');
+    } else if (getTokenRole() === 'PROVIDER' && !router.query.ai) {
+      router.replace('/provider/jobs'); // only buyers post requests
     }
   }, [mounted, router, router.isReady, currentUser]);
 
@@ -326,6 +342,11 @@ export default function PostJobPage() {
     );
   }
   
+  // Only buyers post requests. A provider who came for the AI assistant is told so, not silently moved.
+  if (router.query.ai && getTokenRole() === 'PROVIDER') {
+    return <AiForBuyersModal onClose={() => router.replace('/provider/dashboard')} />;
+  }
+
   // Final check after everything is ready
   const hasToken = isLoggedIn();
   const hasUser = currentUser?._id;
@@ -348,7 +369,7 @@ export default function PostJobPage() {
 
   /** Highlight style for a field the AI filled. It disappears when the buyer edits that field. */
   const hl = (key: keyof FormData) =>
-    aiFilled.has(key) ? 'rounded-xl ring-2 ring-violet-300 bg-violet-50/60 p-3 -m-3 transition-all' : '';
+    aiFilled.has(key) ? 'ai-filled' : '';
 
   const handleAiFill = async () => {
     if (!aiText.trim() || aiLoading) return;
@@ -359,7 +380,9 @@ export default function PostJobPage() {
       if (!r) throw new Error('empty');
       const f = r.fields || {};
       const filled = new Set<keyof FormData>();
-      setForm((prev) => {
+      stopFilling();
+      const prev = formRef.current;
+      const next = (() => {
         // The AI may fill empty fields, or fields it filled before. It never overwrites what the buyer typed.
         const canSet = (k: keyof FormData, isEmpty: boolean) => isEmpty || aiFilled.has(k);
         const next = { ...prev };
@@ -384,8 +407,21 @@ export default function PostJobPage() {
         }
         if (f.skills?.length && canSet('skills', prev.skills.length === 0)) { next.skills = f.skills; filled.add('skills'); }
         return next;
+      })();
+      beforeAi.current = prev;
+      setAiFilled(new Set());
+      // One field after another (all at once when the visitor asked for less motion).
+      const pause = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220;
+      Array.from(filled).forEach((key, i) => {
+        fillTimers.current.push(
+          window.setTimeout(() => {
+            // Skip a field the buyer changed in the meantime.
+            if (formRef.current[key] !== prev[key]) return;
+            setForm((current) => ({ ...current, [key]: next[key] }));
+            setAiFilled((current) => new Set(current).add(key));
+          }, i * pause),
+        );
       });
-      setAiFilled(filled);
       setAiResult({
         questions: r.questions || [],
         providers: r.providers || [],
@@ -399,7 +435,25 @@ export default function PostJobPage() {
     }
   };
 
+  /** Puts back what was there before, for the fields still marked as AI filled (edited fields stay). */
+  const handleAiUndo = () => {
+    stopFilling();
+    const before = beforeAi.current;
+    if (before) {
+      setForm((current) => {
+        const next: any = { ...current };
+        aiFilled.forEach((key) => {
+          next[key] = before[key];
+        });
+        return next;
+      });
+    }
+    setAiFilled(new Set());
+    setAiResult(null);
+  };
+
   const handleAiClear = () => {
+    stopFilling();
     setAiText('');
     setAiResult(null);
     setAiError(null);
@@ -432,47 +486,31 @@ export default function PostJobPage() {
   const mapStatus = (status: 'DRAFT' | 'PUBLISHED'): string => {
     // DRAFT → Editing/private
     // PUBLISHED → OPEN (Published, Quotes allowed, Editable)
-    return status === 'DRAFT' ? 'DRAFT' : 'OPEN';
-  };
-
-  // Map category name to backend enum format
-  const mapCategory = (category: string): string => {
-    const categoryMap: Record<string, string> = {
-      'IT & Software': 'IT_AND_SOFTWARE',
-      'Business Services': 'BUSINESS_SERVICES',
-      'Marketing & Sales': 'MARKETING_AND_SALES',
-      'Design & Creative': 'DESIGN_AND_CREATIVE',
-    };
-    return categoryMap[category] || category.toUpperCase().replace(/\s+/g, '_');
-  };
-
-  // Map subcategory name to backend enum format
-  const mapSubCategory = (subcategory: string): string => {
-    return subcategory.toUpperCase().replace(/\s+/g, '_').replace(/&/g, 'AND');
+    return status === 'DRAFT' ? tr('DRAFT') : tr('OPEN');
   };
 
   const handleSubmit = async (status: 'DRAFT' | 'PUBLISHED') => {
     if (!organizationId) {
-      showToast('Please create an organization first before posting a service request.', 'error');
+      showToast(tr('Please create an organization first before posting a service request.'), 'error');
       router.push('/organizations');
       return;
     }
 
     // Validate required fields
     if (!form.title.trim()) {
-      showToast('Please enter a title for your service request.', 'error');
+      showToast(tr('Please enter a title for your service request.'), 'error');
       return;
     }
     if (!form.description.trim()) {
-      showToast('Please enter a description for your service request.', 'error');
+      showToast(tr('Please enter a description for your service request.'), 'error');
       return;
     }
     if (!form.category) {
-      showToast('Please select a category.', 'error');
+      showToast(tr('Please select a category.'), 'error');
       return;
     }
     if (!form.budgetRange.trim()) {
-      showToast('Please enter a budget range.', 'error');
+      showToast(tr('Please enter a budget range.'), 'error');
       return;
     }
     const deadlineMsg = deadlineError(form.deadline);
@@ -488,7 +526,7 @@ export default function PostJobPage() {
         reqTitle: form.title.trim(),
         reqDescription: form.description.trim(),
         reqBuyerOrgId: organizationId,
-        reqCategory: mapCategory(form.category),
+        reqCategory: categoryCode(form.category),
         reqBudgetRange: `$${Number(form.budgetRange.trim())}`,
         reqDeadline: new Date(form.deadline).toISOString(),
         reqUrgency: mapUrgency(form.urgency),
@@ -497,7 +535,7 @@ export default function PostJobPage() {
 
       // Optional fields
       if (form.subcategory) {
-        input.reqSubCategory = mapSubCategory(form.subcategory);
+        input.reqSubCategory = subCategoryCode(form.subcategory);
       }
       if (form.skills.length > 0) {
         input.reqSkillsNeeded = form.skills;
@@ -529,8 +567,8 @@ export default function PostJobPage() {
                   <span className="material-symbols-outlined">arrow_back</span>
                 </button>
                 <div>
-                  <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Post New Service Request</h1>
-                  <p className="text-sm text-slate-500 font-medium mt-0.5">Fill in the details to publish to the marketplace</p>
+                  <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{tr('Post New Service Request')}</h1>
+                  <p className="text-sm text-slate-500 font-medium mt-0.5">{tr('Fill in the details to publish to the marketplace')}</p>
                 </div>
               </div>
 
@@ -549,8 +587,8 @@ export default function PostJobPage() {
             {/* ── Step Indicator ───────────────────── */}
             <div className="flex items-center gap-3 mb-8">
               {[
-                { n: 1, label: 'Request Details' },
-                { n: 2, label: 'Review & Post' },
+                { n: 1, label: tr('Request Details') },
+                { n: 2, label: tr('Review & Post') },
               ].map((s, i) => (
                 <React.Fragment key={s.n}>
                   {i > 0 && <div className="flex-1 h-px bg-slate-200" />}
@@ -585,10 +623,12 @@ export default function PostJobPage() {
                   <>
                     {/* AI assistant */}
                     <AiAssistBox
+                      focus={!!router.query.ai}
                       text={aiText}
                       onTextChange={setAiText}
                       onSubmit={handleAiFill}
                       onClear={handleAiClear}
+                      onUndo={handleAiUndo}
                       loading={aiLoading}
                       error={aiError}
                       result={aiResult}
@@ -600,23 +640,23 @@ export default function PostJobPage() {
                       <div className="bg-white border border-slate-200 rounded-xl p-8">
                         <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
                           <span className="material-symbols-outlined text-[var(--primary)]">business</span>
-                          Organization
+                          {tr('Organization')}
                         </h3>
-                        <p className="text-sm text-slate-500 mb-6">Posting as your organization</p>
+                        <p className="text-sm text-slate-500 mb-6">{tr('Posting as your organization')}</p>
 
                         <div className="flex items-center gap-3 p-4 border border-[var(--primary)] bg-indigo-50/50 rounded-lg">
                           {userOrganization.organizationImage ? (
                             <div className="w-10 h-10 rounded-lg flex items-center justify-center overflow-hidden">
                               <img 
                                 src={getImageUrl(userOrganization.organizationImage)} 
-                                alt={userOrganization.organizationName || 'Organization'} 
+                                alt={userOrganization.organizationName || tr('Organization')} 
                                 className="w-full h-full object-cover"
                               />
                             </div>
                           ) : (
                             <div className="w-10 h-10 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm font-bold">
                               {(() => {
-                                const name = userOrganization.organizationName || 'Organization';
+                                const name = userOrganization.organizationName || msg('Organization');
                                 return name
                                   .split(' ')
                                   .map((word: string) => word[0])
@@ -627,7 +667,7 @@ export default function PostJobPage() {
                             </div>
                           )}
                           <span className="text-sm font-bold text-slate-900 flex-1">
-                            {userOrganization.organizationName || 'Organization'}
+                            {userOrganization.organizationName || tr('Organization')}
                           </span>
                           <span className="material-symbols-outlined text-[var(--primary)] text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
                             check_circle
@@ -636,16 +676,16 @@ export default function PostJobPage() {
                       </div>
                     ) : orgLoading ? (
                       <div className="bg-white border border-slate-200 rounded-xl p-8">
-                        <p className="text-sm text-slate-500">Loading organization...</p>
+                        <p className="text-sm text-slate-500">{tr('Loading organization...')}</p>
                       </div>
                     ) : (
                       <div className="bg-white border border-slate-200 rounded-xl p-8">
-                        <p className="text-sm text-slate-500 mb-4">Please create an organization first.</p>
+                        <p className="text-sm text-slate-500 mb-4">{tr('Please create an organization first.')}</p>
                         <button
                           onClick={() => router.push('/organizations')}
                           className="px-4 py-2 bg-[var(--primary)] text-white rounded-lg text-sm font-bold hover:bg-indigo-700 transition-colors"
                         >
-                          Create Organization
+                          {tr('Create Organization')}
                         </button>
                       </div>
                     )}
@@ -654,20 +694,20 @@ export default function PostJobPage() {
                     <div className="bg-white border border-slate-200 rounded-xl p-8">
                       <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
                         <span className="material-symbols-outlined text-[var(--primary)]">edit_note</span>
-                        Request Details
+                        {tr('Request Details')}
                       </h3>
-                      <p className="text-sm text-slate-500 mb-6">Describe what you need from service providers</p>
+                      <p className="text-sm text-slate-500 mb-6">{tr('Describe what you need from service providers')}</p>
 
                       <div className="space-y-6">
                         <div className={hl('title')}>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                            Request Title <span className="text-red-400">*</span>
+                            {tr('Request Title')}{' '}<span className="text-red-400">*</span>
                           </label>
                           <input
                             type="text"
                             value={form.title}
                             onChange={(e) => update('title', e.target.value)}
-                            placeholder="e.g. Web Design & Brand Identity Refresh"
+                            placeholder={tr('e.g. Web Design & Brand Identity Refresh')}
                             className="w-full border border-slate-200 rounded-lg px-4 py-3.5 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 placeholder:text-slate-300"
                           />
                         </div>
@@ -675,7 +715,7 @@ export default function PostJobPage() {
                         {/* Category Selection */}
                         <div className={hl('category')}>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
-                            Category <span className="text-red-400">*</span>
+                            {tr('Category')}{' '}<span className="text-red-400">*</span>
                           </label>
                           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                             {CATEGORY_NAMES.map((cat) => {
@@ -708,7 +748,7 @@ export default function PostJobPage() {
                                     }`}>{data.icon}</span>
                                   </div>
                                   <span className={`text-sm font-bold leading-tight ${isSelected ? 'text-indigo-700' : 'text-slate-700'}`}>
-                                    {cat}
+                                    {tr(cat)}
                                   </span>
                                   {isSelected && (
                                     <span className="material-symbols-outlined text-base text-indigo-700" style={{ fontVariationSettings: "'FILL' 1" }}>
@@ -725,7 +765,7 @@ export default function PostJobPage() {
                         {form.category && CATEGORY_MAP[form.category] && (
                           <div className={hl('subcategory')}>
                             <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
-                              Subcategory <span className="text-red-400">*</span>
+                              {tr('Subcategory')}{' '}<span className="text-red-400">*</span>
                             </label>
                             <div className="flex flex-wrap gap-2">
                               {CATEGORY_MAP[form.category].subcategories.map((sub) => {
@@ -740,7 +780,7 @@ export default function PostJobPage() {
                                         : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'
                                     }`}
                                   >
-                                    {sub}
+                                    {tr(sub)}
                                   </button>
                                 );
                               })}
@@ -751,7 +791,7 @@ export default function PostJobPage() {
                         {/* Urgency */}
                         <div className={hl('urgency')}>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                            Urgency
+                            {tr('Urgency')}
                           </label>
                           <div className="flex gap-2">
                             {(['normal', 'urgent', 'critical'] as const).map((u) => (
@@ -766,7 +806,7 @@ export default function PostJobPage() {
                                     : 'bg-white text-slate-400 border-slate-200 hover:border-slate-300'
                                 }`}
                               >
-                                {u}
+                                {codeLabel('urgency', u)}
                               </button>
                             ))}
                           </div>
@@ -774,13 +814,13 @@ export default function PostJobPage() {
 
                         <div className={hl('description')}>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                            Description <span className="text-red-400">*</span>
+                            {tr('Description')}{' '}<span className="text-red-400">*</span>
                           </label>
                           <textarea
                             rows={12}
                             value={form.description}
                             onChange={(e) => update('description', e.target.value)}
-                            placeholder="Describe the scope of work, deliverables, and any special requirements..."
+                            placeholder={tr('Describe the scope of work, deliverables, and any special requirements...')}
                             className="w-full border border-slate-200 rounded-lg px-4 py-3.5 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 resize-y placeholder:text-slate-300"
                           />
                           <p className="text-xs text-slate-400 mt-1.5 text-right">{form.description.length} / 2000</p>
@@ -792,18 +832,18 @@ export default function PostJobPage() {
                     <div className="bg-white border border-slate-200 rounded-xl p-8">
                       <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
                         <span className="material-symbols-outlined text-[var(--primary)]">payments</span>
-                        Budget &amp; Timeline
+                        {tr('Budget & Timeline')}
                       </h3>
-                      <p className="text-sm text-slate-500 mb-6">Set your expected budget range and project deadline</p>
+                      <p className="text-sm text-slate-500 mb-6">{tr('Set your expected budget range and project deadline')}</p>
 
                       <div className="grid grid-cols-2 gap-6">
                         <div className={hl('budgetRange')}>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                            Budget Range <span className="text-red-400">*</span>
+                            {tr('Budget Range')}{' '}<span className="text-red-400">*</span>
                           </label>
                           <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">
-                              $
+                              {currency()}
                             </span>
                             <input
                               type="number"
@@ -814,11 +854,11 @@ export default function PostJobPage() {
                               className="w-full border border-slate-200 rounded-lg pl-8 pr-4 py-3.5 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 placeholder:text-slate-300"
                             />
                           </div>
-                          <p className="text-xs text-slate-400 mt-1.5">Enter numeric budget amount (e.g., 3500). $ will be added automatically.</p>
+                          <p className="text-xs text-slate-400 mt-1.5">{tr('Enter numeric budget amount (e.g., 3500). $ will be added automatically.')}</p>
                         </div>
                         <div className={hl('deadline')}>
                           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                            Deadline <span className="text-red-400">*</span>
+                            {tr('Deadline')}{' '}<span className="text-red-400">*</span>
                           </label>
                           <input
                             type="date"
@@ -833,15 +873,15 @@ export default function PostJobPage() {
                     </div>
 
                     {/* Skills / Tags — dynamic based on category */}
-                    <div className={`bg-white border rounded-xl p-8 ${aiFilled.has('skills') ? 'border-violet-300 ring-2 ring-violet-200' : 'border-slate-200'}`}>
+                    <div className={`bg-white border rounded-xl p-8 ${aiFilled.has('skills') ? 'border-slate-200 ai-filled' : 'border-slate-200'}`}>
                       <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
                         <span className="material-symbols-outlined text-[var(--primary)]">sell</span>
-                        Required Skills
+                        {tr('Required Skills')}
                       </h3>
                       <p className="text-sm text-slate-500 mb-6">
                         {form.category
-                          ? <>Skills for <span className="font-bold text-slate-700">{form.category}</span> — click to add or type your own</>
-                          : 'Select a category above to see relevant skills'
+                          ? <>{tr('Skills for')}{' '}<span className="font-bold text-slate-700">{tr(form.category)}</span>{' '}{tr('— click to add or type your own')}</>
+                          : tr('Select a category above to see relevant skills')
                         }
                       </p>
 
@@ -860,7 +900,7 @@ export default function PostJobPage() {
                           value={skillInput}
                           onChange={(e) => setSkillInput(e.target.value)}
                           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSkill(skillInput); } }}
-                          placeholder={form.skills.length ? 'Add more...' : 'Type a skill and press Enter...'}
+                          placeholder={form.skills.length ? tr('Add more...') : tr('Type a skill and press Enter...')}
                           className="flex-1 min-w-[120px] bg-transparent border-none outline-none text-sm text-slate-900 placeholder:text-slate-300"
                         />
                       </div>
@@ -883,7 +923,7 @@ export default function PostJobPage() {
                       ) : (
                         <div className="py-6 text-center">
                           <span className="material-symbols-outlined text-slate-300 text-3xl mb-2 block">category</span>
-                          <p className="text-sm text-slate-400">Pick a category to see suggested skills</p>
+                          <p className="text-sm text-slate-400">{tr('Pick a category to see suggested skills')}</p>
                         </div>
                       )}
                     </div>
@@ -898,15 +938,15 @@ export default function PostJobPage() {
                     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
                       <div className="px-8 py-5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
                         <div>
-                          <h3 className="text-base font-bold text-slate-900">Review Your Request</h3>
-                          <p className="text-sm text-slate-500 mt-0.5">Make sure everything looks correct before publishing</p>
+                          <h3 className="text-base font-bold text-slate-900">{tr('Review Your Request')}</h3>
+                          <p className="text-sm text-slate-500 mt-0.5">{tr('Make sure everything looks correct before publishing')}</p>
                         </div>
                         <button
                           onClick={() => setStep(1)}
                           className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-600 hover:bg-white transition-colors flex items-center gap-1"
                         >
                           <span className="material-symbols-outlined text-sm">edit</span>
-                          Edit
+                          {tr('Edit')}
                         </button>
                       </div>
 
@@ -917,7 +957,7 @@ export default function PostJobPage() {
                             <div className="flex items-center gap-2 mb-2">
                               {userOrganization && (
                                 <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-slate-100 rounded text-xs font-semibold text-slate-600">
-                                  {userOrganization.organizationName || 'Organization'}
+                                  {userOrganization.organizationName || tr('Organization')}
                                 </span>
                               )}
                               <span className={`px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider ${
@@ -925,13 +965,13 @@ export default function PostJobPage() {
                                   : form.urgency === 'urgent' ? 'bg-amber-50 text-amber-700 border border-amber-100'
                                   : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
                               }`}>
-                                {form.urgency}
+                                {codeLabel('urgency', form.urgency)}
                               </span>
                             </div>
-                            <h2 className="text-xl font-bold text-slate-900">{form.title || 'Untitled Request'}</h2>
+                            <h2 className="text-xl font-bold text-slate-900">{form.title || tr('Untitled Request')}</h2>
                           </div>
                           <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200 uppercase">
-                            Draft
+                            {tr('Draft')}
                           </span>
                         </div>
 
@@ -940,19 +980,19 @@ export default function PostJobPage() {
                           <div className="flex items-center gap-2">
                             <span className="material-symbols-outlined text-slate-400 text-lg">payments</span>
                             <div>
-                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Budget</p>
+                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Budget')}</p>
                               <p className="text-sm font-bold text-slate-700">
-                                {form.budgetRange || <span className="text-slate-300">Not set</span>}
+                                {form.budgetRange || <span className="text-slate-300">{tr('Not set')}</span>}
                               </p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="material-symbols-outlined text-slate-400 text-lg">calendar_month</span>
                             <div>
-                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Deadline</p>
+                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Deadline')}</p>
                               <p className="text-sm font-bold text-slate-700">
                                 {form.deadline
-                                  ? new Date(form.deadline).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                                  ? new Date(form.deadline).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
                                   : '—'}
                               </p>
                             </div>
@@ -960,34 +1000,34 @@ export default function PostJobPage() {
                           <div className="flex items-center gap-2">
                             <span className="material-symbols-outlined text-slate-400 text-lg">sell</span>
                             <div>
-                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Category</p>
+                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Category')}</p>
                               <p className="text-sm font-bold text-slate-700">{form.category || '—'}</p>
                               {form.subcategory && (
-                                <p className="text-xs text-slate-500 mt-0.5">{form.subcategory}</p>
+                                <p className="text-xs text-slate-500 mt-0.5">{tr(form.subcategory)}</p>
                               )}
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="material-symbols-outlined text-slate-400 text-lg">speed</span>
                             <div>
-                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Urgency</p>
-                              <p className="text-sm font-bold text-slate-700 capitalize">{form.urgency}</p>
+                              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Urgency')}</p>
+                              <p className="text-sm font-bold text-slate-700">{codeLabel('urgency', form.urgency)}</p>
                             </div>
                           </div>
                         </div>
 
                         {/* Description */}
                         <div>
-                          <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Description</h4>
+                          <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">{tr('Description')}</h4>
                           <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-words overflow-hidden">
-                            {form.description || <span className="text-slate-300 italic">No description provided</span>}
+                            {form.description || <span className="text-slate-300 italic">{tr('No description provided')}</span>}
                           </p>
                         </div>
 
                         {/* Skills */}
                         {form.skills.length > 0 && (
                           <div>
-                            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Required Skills</h4>
+                            <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">{tr('Required Skills')}</h4>
                             <div className="flex flex-wrap gap-2">
                               {form.skills.map((s) => (
                                 <span key={s} className="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-md border border-indigo-100">{s}</span>
@@ -1002,10 +1042,9 @@ export default function PostJobPage() {
                     <div className="flex items-start gap-3 p-5 bg-amber-50 border border-amber-100 rounded-xl">
                       <span className="material-symbols-outlined text-amber-600 text-xl mt-0.5">info</span>
                       <div>
-                        <p className="text-sm font-bold text-amber-900">Before you post</p>
+                        <p className="text-sm font-bold text-amber-900">{tr('Before you post')}</p>
                         <p className="text-xs text-amber-700 mt-0.5 leading-relaxed">
-                          By publishing this request, you agree to SME Connect&apos;s Terms of Service. Providers will be able to
-                          view your request and submit quotes. You can edit or close this request at any time.
+                          {tr('By publishing this request, you agree to SME Connect\'s Terms of Service. Providers will be able to view your request and submit quotes. You can edit or close this request at any time.')}
                         </p>
                       </div>
                     </div>
@@ -1021,7 +1060,7 @@ export default function PostJobPage() {
                         className="px-5 py-2.5 border border-slate-200 rounded-lg text-sm font-bold text-slate-600 hover:bg-white transition-colors flex items-center gap-2"
                       >
                         <span className="material-symbols-outlined text-lg">arrow_back</span>
-                        Back to Edit
+                        {tr('Back to Edit')}
                       </button>
                       <div className="flex items-center gap-3">
                         <button
@@ -1029,7 +1068,7 @@ export default function PostJobPage() {
                           disabled={isSubmitting}
                           className="px-5 py-2.5 border border-slate-200 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          {isSubmitting ? 'Saving...' : 'Save as Draft'}
+                          {isSubmitting ? tr('Saving...') : tr('Save as Draft')}
                         </button>
                         <button
                           onClick={() => handleSubmit('PUBLISHED')}
@@ -1037,7 +1076,7 @@ export default function PostJobPage() {
                           className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg font-bold text-sm flex items-center gap-2 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <span className="material-symbols-outlined text-lg">send</span>
-                          {isSubmitting ? 'Publishing...' : 'Publish Request'}
+                          {isSubmitting ? tr('Publishing...') : tr('Publish Request')}
                         </button>
                       </div>
                     </>
@@ -1047,7 +1086,7 @@ export default function PostJobPage() {
                         onClick={() => router.back()}
                         className="px-5 py-2.5 border border-slate-200 rounded-lg text-sm font-bold text-slate-600 hover:bg-white transition-colors"
                       >
-                        Cancel
+                        {tr('Cancel')}
                       </button>
                       <div className="flex items-center gap-3">
                         <button
@@ -1055,14 +1094,14 @@ export default function PostJobPage() {
                           disabled={isSubmitting}
                           className="px-5 py-2.5 border border-slate-200 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          {isSubmitting ? 'Saving...' : 'Save as Draft'}
+                          {isSubmitting ? tr('Saving...') : tr('Save as Draft')}
                         </button>
                         <button
                           onClick={() => setStep(2)}
                           disabled={isSubmitting}
                           className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg font-bold text-sm flex items-center gap-2 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          Preview
+                          {tr('Preview')}
                           <span className="material-symbols-outlined text-lg">arrow_forward</span>
                         </button>
                       </div>
@@ -1073,23 +1112,23 @@ export default function PostJobPage() {
 
               {/* RIGHT — Sticky preview */}
               <div className="lg:col-span-4">
-                <div className="lg:sticky top-10 space-y-6">
+                <div className="space-y-6 lg:sticky lg:top-28 lg:self-start">
                   <PreviewCard form={form} userOrganization={userOrganization} />
 
                   {/* Tips card */}
                   <div className="bg-white border border-slate-200 rounded-xl p-6">
-                    <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Tips for Success</h4>
+                    <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">{tr('Tips for Success')}</h4>
                     <ul className="space-y-3">
                       {[
-                        { icon: 'title', tip: 'Use a clear, specific title' },
-                        { icon: 'payments', tip: 'Set a realistic budget range' },
-                        { icon: 'description', tip: 'Describe deliverables in detail' },
-                        { icon: 'calendar_month', tip: 'Allow enough time for quality work' },
-                        { icon: 'sell', tip: 'Add relevant skills and tags' },
+                        { icon: 'title', tip: msg('Use a clear, specific title') },
+                        { icon: 'payments', tip: msg('Set a realistic budget range') },
+                        { icon: 'description', tip: msg('Describe deliverables in detail') },
+                        { icon: 'calendar_month', tip: msg('Allow enough time for quality work') },
+                        { icon: 'sell', tip: msg('Add relevant skills and tags') },
                       ].map((t) => (
                         <li key={t.icon} className="flex items-start gap-2.5">
                           <span className="material-symbols-outlined text-emerald-500 text-lg mt-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
-                          <span className="text-sm text-slate-600 font-medium">{t.tip}</span>
+                          <span className="text-sm text-slate-600 font-medium">{tr(t.tip)}</span>
                         </li>
                       ))}
                     </ul>
@@ -1100,31 +1139,31 @@ export default function PostJobPage() {
 
             {/* ── Management Footer ─────────────── */}
             <div className="flex flex-wrap items-center gap-4 pt-10 mt-10 border-t border-[var(--border)]">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">Management</p>
+              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">{tr('Management')}</p>
               <button
                 onClick={() => router.push('/marketplace')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">groups</span>
-                Browse Talent
+                {tr('Browse Talent')}
               </button>
               <button
                 onClick={() => router.push('/organizations')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">settings_suggest</span>
-                Manage Organizations
+                {tr('Manage Organizations')}
               </button>
               <button
                 onClick={() => router.push('/help-support')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">help</span>
-                Help &amp; Support
+                {tr('Help & Support')}
               </button>
             </div>
             <div className="pb-8 mt-4">
-              <p className="text-xs text-slate-400 font-medium">© 2024 SME Connect. Enterprise Buyer Protocol v2.4.1</p>
+              <p className="text-xs text-slate-400 font-medium">{tr('© 2024 SME Connect. Enterprise Buyer Protocol v2.4.1')}</p>
             </div>
 
           </div>

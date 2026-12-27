@@ -19,13 +19,14 @@ import {
 import { GRAPHQL_URL } from '@/config/urls';
 import { getUploadErrorMessage } from '@/libs/utils/uploadError';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
+import { tr, msg } from '../../libs/i18n';
 
 /* ═══════════════════════════════════════════════════════════
    Tab definitions
    ═══════════════════════════════════════════════════════════ */
 const TABS = [
-  { id: 'organization', label: 'Organization', icon: 'business' },
-  { id: 'profile', label: 'Profile', icon: 'person' },
+  { id: 'organization', label: msg('Organization'), icon: 'business' },
+  { id: 'profile', label: msg('Profile'), icon: 'person' },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -34,36 +35,36 @@ type TabId = (typeof TABS)[number]['id'];
    Category and SubCategory Options
    ═══════════════════════════════════════════════════════════ */
 const CATEGORIES = [
-  { value: 'IT_AND_SOFTWARE', label: 'IT & Software' },
-  { value: 'BUSINESS_SERVICES', label: 'Business Services' },
-  { value: 'MARKETING_AND_SALES', label: 'Marketing & Sales' },
-  { value: 'DESIGN_AND_CREATIVE', label: 'Design & Creative' },
+  { value: 'IT_AND_SOFTWARE', label: msg('IT & Software') },
+  { value: 'BUSINESS_SERVICES', label: msg('Business Services') },
+  { value: 'MARKETING_AND_SALES', label: msg('Marketing & Sales') },
+  { value: 'DESIGN_AND_CREATIVE', label: msg('Design & Creative') },
 ];
 
 const SUBCATEGORIES: Record<string, { value: string; label: string }[]> = {
   IT_AND_SOFTWARE: [
-    { value: 'WEB_APP_DEVELOPMENT', label: 'Web & App Development' },
-    { value: 'DATA_AND_AI', label: 'Data & AI' },
-    { value: 'SOFTWARE_TESTING_AND_QA', label: 'Software Testing & QA' },
-    { value: 'INFRASTRUCTURE_AND_CLOUD', label: 'Infrastructure & Cloud' },
+    { value: 'WEB_APP_DEVELOPMENT', label: msg('Web & App Development') },
+    { value: 'DATA_AND_AI', label: msg('Data & AI') },
+    { value: 'SOFTWARE_TESTING_AND_QA', label: msg('Software Testing & QA') },
+    { value: 'INFRASTRUCTURE_AND_CLOUD', label: msg('Infrastructure & Cloud') },
   ],
   BUSINESS_SERVICES: [
-    { value: 'ADMIN_AND_VIRTUAL_SUPPORT', label: 'Admin & Virtual Support' },
-    { value: 'FINANCIAL_AND_LEGAL', label: 'Financial & Legal' },
-    { value: 'STRATEGY_AND_CONSULTING', label: 'Strategy & Consulting' },
-    { value: 'HR_AND_OPERATIONS', label: 'HR & Operations' },
+    { value: 'ADMIN_AND_VIRTUAL_SUPPORT', label: msg('Admin & Virtual Support') },
+    { value: 'FINANCIAL_AND_LEGAL', label: msg('Financial & Legal') },
+    { value: 'STRATEGY_AND_CONSULTING', label: msg('Strategy & Consulting') },
+    { value: 'HR_AND_OPERATIONS', label: msg('HR & Operations') },
   ],
   MARKETING_AND_SALES: [
-    { value: 'DIGITAL_MARKETING', label: 'Digital Marketing' },
-    { value: 'SOCIAL_MEDIA_MANAGEMENT', label: 'Social Media Management' },
-    { value: 'CONTENT_AND_COPYWRITING', label: 'Content & Copywriting' },
-    { value: 'SALES_AND_LEAD_GEN', label: 'Sales & Lead Gen' },
+    { value: 'DIGITAL_MARKETING', label: msg('Digital Marketing') },
+    { value: 'SOCIAL_MEDIA_MANAGEMENT', label: msg('Social Media Management') },
+    { value: 'CONTENT_AND_COPYWRITING', label: msg('Content & Copywriting') },
+    { value: 'SALES_AND_LEAD_GEN', label: msg('Sales & Lead Gen') },
   ],
   DESIGN_AND_CREATIVE: [
-    { value: 'VISUAL_IDENTITY_AND_BRANDING', label: 'Visual Identity & Branding' },
-    { value: 'UI_UX_AND_WEB_DESIGN', label: 'UI/UX & Web Design' },
-    { value: 'MOTION_AND_VIDEO', label: 'Motion & Video' },
-    { value: 'ILLUSTRATION_AND_PRINT', label: 'Illustration & Print' },
+    { value: 'VISUAL_IDENTITY_AND_BRANDING', label: msg('Visual Identity & Branding') },
+    { value: 'UI_UX_AND_WEB_DESIGN', label: msg('UI/UX & Web Design') },
+    { value: 'MOTION_AND_VIDEO', label: msg('Motion & Video') },
+    { value: 'ILLUSTRATION_AND_PRINT', label: msg('Illustration & Print') },
   ],
 };
 
@@ -127,7 +128,7 @@ function OrganizationTab() {
     },
     onError: (error) => {
       console.error('Error creating organization:', error);
-      const errorMessage = error?.graphQLErrors?.[0]?.message || error?.message || 'Failed to create organization. Please try again.';
+      const errorMessage = error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to create organization. Please try again.');
       alert(errorMessage);
     },
   });
@@ -152,7 +153,7 @@ function OrganizationTab() {
     },
     onError: (error) => {
       console.error('Error updating organization:', error);
-      const errorMessage = error?.graphQLErrors?.[0]?.message || error?.message || 'Failed to update organization. Please try again.';
+      const errorMessage = error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to update organization. Please try again.');
       alert(errorMessage);
     },
   });
@@ -306,11 +307,11 @@ function OrganizationTab() {
     const image = e.target.files?.[0];
     if (!image) return;
     if (!image.type.match(/^image\/(jpg|jpeg|png|webp)$/i)) {
-      alert('Please upload a valid image file (JPG, PNG, or WebP)');
+      alert(tr('Please upload a valid image file (JPG, PNG, or WebP)'));
       return;
     }
     if (image.size > 5 * 1024 * 1024) {
-      alert('Image size must be less than 5MB');
+      alert(tr('Image size must be less than 5MB'));
       return;
     }
     // Clean up previous blob URL if exists
@@ -363,7 +364,7 @@ function OrganizationTab() {
     }
     const result = await response.json();
     if (result.errors) {
-      throw new Error(result.errors[0]?.message || 'Upload failed');
+      throw new Error(result.errors[0]?.message || tr('Upload failed'));
     }
     const uploadedUrl = result.data?.imageUploader;
     if (!uploadedUrl) {
@@ -374,7 +375,7 @@ function OrganizationTab() {
 
   const handleSave = async () => {
     if (!formData.organizationName.trim()) {
-      alert('Please fill in the organization name (required).');
+      alert(tr('Please fill in the organization name (required).'));
       return;
     }
 
@@ -393,7 +394,7 @@ function OrganizationTab() {
           setImageFile(null);
         } catch (error: any) {
           console.error('Error uploading image:', error);
-          alert(`Failed to upload image: ${error.message || 'Please try again'}`);
+          alert(tr('Failed to upload image: {value}', { value: error.message || tr('Please try again') }));
           setIsUploadingImage(false);
           return;
         } finally {
@@ -483,12 +484,12 @@ function OrganizationTab() {
     return (
       <div className="space-y-8">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center">
-          <p className="text-slate-600 dark:text-slate-400 mb-4">You haven't created your provider organization yet.</p>
+          <p className="text-slate-600 dark:text-slate-400 mb-4">{tr('You haven\'t created your provider organization yet.')}</p>
           <button
             onClick={() => setIsEditMode(true)}
             className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-all"
           >
-            Create Organization
+            {tr('Create Organization')}
           </button>
         </div>
       </div>
@@ -503,9 +504,9 @@ function OrganizationTab() {
           <div className="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]">
             <span className="material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
             <div>
-              <p className="font-bold text-sm">Success!</p>
+              <p className="font-bold text-sm">{tr('Success!')}</p>
               <p className="text-xs text-emerald-50">
-                {isCreated ? 'Organization created successfully' : 'Organization updated successfully'}
+                {isCreated ? tr('Organization created successfully') : tr('Organization updated successfully')}
               </p>
             </div>
             <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
@@ -519,8 +520,8 @@ function OrganizationTab() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8">
         <div className="flex items-start justify-between mb-6">
           <div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Organization Profile</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Manage your provider organization</p>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">{tr('Organization Profile')}</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{tr('Manage your provider organization')}</p>
           </div>
           {!isEditMode && (
             <button
@@ -528,7 +529,7 @@ function OrganizationTab() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 dark:hover:bg-slate-800 border border-indigo-200 dark:border-slate-700 transition-colors"
             >
               <span className="material-symbols-outlined text-lg">edit</span>
-              Edit
+              {tr('Edit')}
             </button>
           )}
           {isEditMode && (
@@ -540,7 +541,7 @@ function OrganizationTab() {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
             >
               <span className="material-symbols-outlined text-lg">close</span>
-              Cancel
+              {tr('Cancel')}
             </button>
           )}
         </div>
@@ -553,7 +554,7 @@ function OrganizationTab() {
                 <div className="relative h-24 w-24 overflow-hidden rounded-2xl border-2 border-slate-200 bg-slate-100 shadow-lg dark:border-slate-700 dark:bg-slate-800">
                   <img 
                     src={imagePreview || (formData.organizationImage ? getImageUrl(formData.organizationImage) : '')} 
-                    alt="Organization Logo" 
+                    alt={tr('Organization Logo')} 
                     className="block h-full w-full min-h-0 object-cover object-center"
                     onError={(e) => {
                       showInitialsOnError(e, formData.organizationName);
@@ -574,7 +575,7 @@ function OrganizationTab() {
                         .join('')
                         .toUpperCase()
                         .slice(0, 2)
-                    : 'OR'}
+                    : tr('OR')}
                 </div>
               )}
             </div>
@@ -593,7 +594,7 @@ function OrganizationTab() {
                   htmlFor="organization-logo-input"
                   className={`text-xs font-bold text-[var(--primary)] hover:underline cursor-pointer ${isUploadingImage ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
-                  {imageFile ? 'Change Logo' : imagePreview ? 'Change Logo' : 'Upload Logo'}
+                  {imageFile ? tr('Change Logo') : imagePreview ? tr('Change Logo') : tr('Upload Logo')}
                 </label>
               </>
             )}
@@ -603,20 +604,20 @@ function OrganizationTab() {
           <div className="flex-1 grid grid-cols-2 gap-6">
             <div>
               <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Organization Name <span className="text-red-400">*</span>
+                {tr('Organization Name')}{' '}<span className="text-red-400">*</span>
               </label>
               <input
                 type="text"
                 value={formData.organizationName}
                 onChange={(e) => handleInputChange('organizationName', e.target.value)}
-                placeholder="Tech Solutions Inc"
+                placeholder={tr('Tech Solutions Inc')}
                 disabled={!isEditMode}
                 className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-white focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
               />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Contact Email
+                {tr('Contact Email')}
               </label>
               <input
                 type="email"
@@ -629,20 +630,20 @@ function OrganizationTab() {
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Country
+                {tr('Country')}
               </label>
               <input
                 type="text"
                 value={formData.organizationCountry}
                 onChange={(e) => handleInputChange('organizationCountry', e.target.value)}
-                placeholder="USA"
+                placeholder={tr('USA')}
                 disabled={!isEditMode}
                 className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-white focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
               />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Starting Budget
+                {tr('Starting Budget')}
               </label>
               <input
                 type="number"
@@ -655,13 +656,13 @@ function OrganizationTab() {
             </div>
             <div className="col-span-2">
               <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Organization Description
+                {tr('Organization Description')}
               </label>
               <textarea
                 rows={6}
                 value={formData.organizationDescription}
                 onChange={(e) => handleInputChange('organizationDescription', e.target.value)}
-                placeholder="Describe your organization, services, and expertise..."
+                placeholder={tr('Describe your organization, services, and expertise...')}
                 disabled={!isEditMode}
                 className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3.5 text-sm font-medium text-slate-900 dark:text-white focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 resize-y disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
               />
@@ -672,16 +673,16 @@ function OrganizationTab() {
 
       {/* Second Card: Categories & Subcategories */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8">
-        <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Categories & Subcategories</h3>
+        <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">{tr('Categories & Subcategories')}</h3>
         <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
-          Select your organization's specialties to help buyers find you.
+          {tr('Select your organization\'s specialties to help buyers find you.')}
         </p>
 
         <div className="space-y-6">
           {/* Categories Selection */}
           <div>
             <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
-              Categories
+              {tr('Categories')}
             </label>
             <div className="flex flex-wrap gap-3">
               {CATEGORIES.map((cat) => (
@@ -696,7 +697,7 @@ function OrganizationTab() {
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                   } ${!isEditMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                 >
-                  {cat.label}
+                  {tr(cat.label)}
                 </button>
               ))}
             </div>
@@ -706,7 +707,7 @@ function OrganizationTab() {
           {formData.organizationCategories.length > 0 && (
             <div>
               <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
-                Subcategories
+                {tr('Subcategories')}
               </label>
               {formData.organizationCategories.map((category) => {
                 const subCats = SUBCATEGORIES[category];
@@ -715,7 +716,7 @@ function OrganizationTab() {
                 return (
                   <div key={category} className="mb-4">
                     <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                      {CATEGORIES.find((c) => c.value === category)?.label}
+                      {tr(CATEGORIES.find((c) => c.value === category)?.label)}
                     </p>
                     <div className="flex flex-wrap gap-3">
                       {subCats.map((subCat) => (
@@ -730,7 +731,7 @@ function OrganizationTab() {
                               : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                           } ${!isEditMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                         >
-                          {subCat.label}
+                          {tr(subCat.label)}
                         </button>
                       ))}
                     </div>
@@ -738,7 +739,7 @@ function OrganizationTab() {
                 );
               })}
               <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
-                Select subcategories for each category you've chosen. You can select multiple subcategories.
+                {tr('Select subcategories for each category you\'ve chosen. You can select multiple subcategories.')}
               </p>
             </div>
           )}
@@ -755,12 +756,12 @@ function OrganizationTab() {
             {isSaving || isUploadingImage ? (
               <>
                 <span className="material-symbols-outlined text-lg animate-spin">sync</span>
-                {isUploadingImage ? 'Uploading Image...' : 'Saving...'}
+                {isUploadingImage ? tr('Uploading Image...') : tr('Saving...')}
               </>
             ) : (
               <>
                 <span className="material-symbols-outlined text-lg">save</span>
-                Save Changes
+                {tr('Save Changes')}
               </>
             )}
           </button>
@@ -875,7 +876,7 @@ function ProfileTab() {
     onError: (error: any) => {
       console.error('Error updating provider profile:', error);
       const errorMessage =
-        error?.graphQLErrors?.[0]?.message || error?.message || 'Failed to update profile. Please try again.';
+        error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to update profile. Please try again.');
       alert(errorMessage);
     },
   });
@@ -890,7 +891,7 @@ function ProfileTab() {
     onError: (error: any) => {
       console.error('Error updating profile image:', error);
       const errorMessage =
-        error?.graphQLErrors?.[0]?.message || error?.message || 'Failed to update profile photo.';
+        error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to update profile photo.');
       alert(errorMessage);
     },
   });
@@ -902,11 +903,11 @@ function ProfileTab() {
     onCompleted: () => {
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setShowPasswordSection(false);
-      alert('Password changed successfully!');
+      alert(tr('Password changed successfully!'));
     },
     onError: (error) => {
       console.error('Error changing password:', error);
-      const errorMessage = error?.graphQLErrors?.[0]?.message || error?.message || 'Failed to change password. Please try again.';
+      const errorMessage = error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to change password. Please try again.');
       alert(errorMessage);
     },
   });
@@ -943,11 +944,11 @@ function ProfileTab() {
     const image = e.target.files?.[0];
     if (!image) return;
     if (!image.type.match(/^image\/(jpg|jpeg|png|webp)$/i)) {
-      alert('Please upload a valid image file (JPG, PNG, or WebP)');
+      alert(tr('Please upload a valid image file (JPG, PNG, or WebP)'));
       return;
     }
     if (image.size > 5 * 1024 * 1024) {
-      alert('Image size must be less than 5MB');
+      alert(tr('Image size must be less than 5MB'));
       return;
     }
     // Clean up previous blob URL if exists
@@ -988,7 +989,7 @@ function ProfileTab() {
     }
     const result = await response.json();
     if (result.errors) {
-      throw new Error(result.errors[0]?.message || 'Upload failed');
+      throw new Error(result.errors[0]?.message || tr('Upload failed'));
     }
     const uploadedUrl = result.data?.imageUploader;
     if (!uploadedUrl) {
@@ -1009,7 +1010,7 @@ function ProfileTab() {
 
   const handleSave = async () => {
     if (!formData.providerDisplayName || !formData.providerEmail) {
-      alert('Please fill in all required fields (Display Name, Email).');
+      alert(tr('Please fill in all required fields (Display Name, Email).'));
       return;
     }
 
@@ -1027,7 +1028,7 @@ function ProfileTab() {
           imageUrl = await uploadImageToBackend(imageFile);
         } catch (error: any) {
           console.error('Error uploading image:', error);
-          alert(`Failed to upload image: ${error.message || 'Please try again'}`);
+          alert(tr('Failed to upload image: {value}', { value: error.message || tr('Please try again') }));
           setIsUploadingImage(false);
           return;
         } finally {
@@ -1039,7 +1040,7 @@ function ProfileTab() {
         profileData?.getMyProfile?._id || currentUser?._id || validUserId || getUserIdFromToken();
 
       if (!userIdToSave) {
-        alert('User ID not found. Please refresh the page and try again.');
+        alert(tr('User ID not found. Please refresh the page and try again.'));
         return;
       }
 
@@ -1120,15 +1121,15 @@ function ProfileTab() {
 
   const handleChangePassword = async () => {
     if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
-      alert('Please fill in all password fields.');
+      alert(tr('Please fill in all password fields.'));
       return;
     }
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      alert('New password and confirm password do not match.');
+      alert(tr('New password and confirm password do not match.'));
       return;
     }
     if (passwordData.newPassword.length < 6) {
-      alert('Password must be at least 6 characters long.');
+      alert(tr('Password must be at least 6 characters long.'));
       return;
     }
 
@@ -1149,8 +1150,8 @@ function ProfileTab() {
                 <div className="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]">
                   <span className="material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
                   <div>
-                    <p className="font-bold text-sm">Success!</p>
-              <p className="text-xs text-emerald-50">Profile updated successfully</p>
+                    <p className="font-bold text-sm">{tr('Success!')}</p>
+              <p className="text-xs text-emerald-50">{tr('Profile updated successfully')}</p>
                   </div>
                   <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
                     <span className="material-symbols-outlined text-lg">close</span>
@@ -1162,8 +1163,8 @@ function ProfileTab() {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8">
               <div className="flex items-start justify-between mb-6">
                 <div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Profile Information</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Manage your personal information</p>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">{tr('Profile Information')}</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{tr('Manage your personal information')}</p>
                 </div>
                 {!isEditMode && (
                   <button
@@ -1171,7 +1172,7 @@ function ProfileTab() {
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 dark:hover:bg-slate-800 border border-indigo-200 dark:border-slate-700 transition-colors"
                   >
                     <span className="material-symbols-outlined text-lg">edit</span>
-                    Edit
+                    {tr('Edit')}
                   </button>
                 )}
                 {isEditMode && (
@@ -1183,7 +1184,7 @@ function ProfileTab() {
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
                   >
                     <span className="material-symbols-outlined text-lg">close</span>
-                    Cancel
+                    {tr('Cancel')}
                   </button>
                 )}
               </div>
@@ -1195,7 +1196,7 @@ function ProfileTab() {
                 <div className="relative h-32 w-32 overflow-hidden rounded-full border-2 border-slate-200 bg-slate-100 shadow-lg dark:border-slate-700 dark:bg-slate-800">
                   <img
                     src={imagePreview}
-                    alt="Profile"
+                    alt={tr('Profile')}
                     className="block h-full w-full min-h-0 object-cover object-center"
                   />
                   {isUploadingImage && (
@@ -1206,7 +1207,7 @@ function ProfileTab() {
                 </div>
               ) : (
                 <div className="w-32 h-32 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center text-white text-3xl font-bold shadow-lg shadow-indigo-200" style={{ display: 'flex' }}>
-                  {getInitials(formData.providerFullName || formData.providerDisplayName || 'Provider')}
+                  {getInitials(formData.providerFullName || formData.providerDisplayName || tr('Provider'))}
                       </div>
                     )}
                   </div>
@@ -1214,7 +1215,7 @@ function ProfileTab() {
                     <>
                 <input ref={fileInputRef} type="file" hidden id="profile-image-input" onChange={handleImageSelect} accept="image/jpg, image/jpeg, image/png, image/webp" disabled={isUploadingImage} />
                 <label htmlFor="profile-image-input" className={`text-xs font-bold text-[var(--primary)] hover:underline cursor-pointer ${isUploadingImage ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                  {imageFile ? 'Change Photo' : imagePreview ? 'Change Photo' : 'Upload Photo'}
+                  {imageFile ? tr('Change Photo') : imagePreview ? tr('Change Photo') : tr('Upload Photo')}
                       </label>
                     </>
                   )}
@@ -1223,13 +1224,13 @@ function ProfileTab() {
                 <div className="flex-1 grid grid-cols-2 gap-6">
                   <div>
                     <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Full Name
+                {tr('Full Name')}
                     </label>
                     <input
                       type="text"
                 value={formData.providerFullName}
                 onChange={(e) => handleInputChange('providerFullName', e.target.value)}
-                placeholder="John Doe"
+                placeholder={tr('John Doe')}
                 maxLength={PROFILE_USER_DESCRIPTION_MAX}
                       disabled={!isEditMode}
                 className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-white focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
@@ -1237,13 +1238,13 @@ function ProfileTab() {
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Display Name <span className="text-red-400">*</span>
+                {tr('Display Name')}{' '}<span className="text-red-400">*</span>
                     </label>
                     <input
                       type="text"
                 value={formData.providerDisplayName}
                 onChange={(e) => handleInputChange('providerDisplayName', e.target.value)}
-                placeholder="johndoe"
+                placeholder={tr('johndoe')}
                 maxLength={PROFILE_USER_NICK_MAX}
                       disabled={!isEditMode}
                 className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-white focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
@@ -1251,7 +1252,7 @@ function ProfileTab() {
                   </div>
             <div>
                     <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Email <span className="text-red-400">*</span>
+                {tr('Email')}{' '}<span className="text-red-400">*</span>
                     </label>
                     <input
                 type="email"
@@ -1264,7 +1265,7 @@ function ProfileTab() {
                   </div>
             <div>
                     <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Phone
+                {tr('Phone')}
                     </label>
               <input
                 type="tel"
@@ -1283,15 +1284,15 @@ function ProfileTab() {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white">Password</h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Change your account password</p>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white">{tr('Password')}</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{tr('Change your account password')}</p>
           </div>
           <button
             onClick={() => setShowPasswordSection(!showPasswordSection)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 dark:hover:bg-slate-800 border border-indigo-200 dark:border-slate-700 transition-colors"
           >
             <span className="material-symbols-outlined text-lg">{showPasswordSection ? 'visibility_off' : 'edit'}</span>
-            {showPasswordSection ? 'Cancel' : 'Change Password'}
+            {showPasswordSection ? tr('Cancel') : tr('Change Password')}
                             </button>
                     </div>
 
@@ -1299,14 +1300,14 @@ function ProfileTab() {
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Current Password
+                {tr('Current Password')}
               </label>
               <div className="relative">
                         <input
                   type={showPasswords ? 'text' : 'password'}
                   value={passwordData.currentPassword}
                   onChange={(e) => handlePasswordChange('currentPassword', e.target.value)}
-                  placeholder="Enter current password"
+                  placeholder={tr('Enter current password')}
                   className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-white focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40"
                 />
                 <button
@@ -1320,25 +1321,25 @@ function ProfileTab() {
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                New Password
+                {tr('New Password')}
                     </label>
                       <input
                 type={showPasswords ? 'text' : 'password'}
                 value={passwordData.newPassword}
                 onChange={(e) => handlePasswordChange('newPassword', e.target.value)}
-                placeholder="Enter new password"
+                placeholder={tr('Enter new password')}
                 className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-white focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40"
               />
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                Confirm New Password
+                {tr('Confirm New Password')}
                     </label>
                       <input
                 type={showPasswords ? 'text' : 'password'}
                 value={passwordData.confirmPassword}
                 onChange={(e) => handlePasswordChange('confirmPassword', e.target.value)}
-                placeholder="Confirm new password"
+                placeholder={tr('Confirm new password')}
                 className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-white focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40"
               />
                     </div>
@@ -1351,12 +1352,12 @@ function ProfileTab() {
                 {isChangingPassword ? (
                   <>
                     <span className="material-symbols-outlined text-lg animate-spin">sync</span>
-                    Changing...
+                    {tr('Changing...')}
                   </>
                 ) : (
                   <>
                     <span className="material-symbols-outlined text-lg">lock</span>
-                    Change Password
+                    {tr('Change Password')}
                   </>
                 )}
               </button>
@@ -1375,12 +1376,12 @@ function ProfileTab() {
             {isUpdatingProfile || isUploadingImage ? (
                     <>
                       <span className="material-symbols-outlined text-lg animate-spin">sync</span>
-                {isUploadingImage ? 'Uploading Image...' : 'Saving...'}
+                {isUploadingImage ? tr('Uploading Image...') : tr('Saving...')}
                     </>
                   ) : (
                     <>
                       <span className="material-symbols-outlined text-lg">save</span>
-                      Save Changes
+                      {tr('Save Changes')}
                     </>
                   )}
                 </button>
@@ -1442,13 +1443,13 @@ export default function ProviderSettingsPage() {
     <div className="flex h-screen w-full bg-slate-50 dark:bg-slate-900 overflow-hidden antialiased">
       <ProviderSidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
-        <ProviderHeader title="Settings" />
+        <ProviderHeader title={tr('Settings')} />
         <main className="flex-1 overflow-y-auto p-8 bg-slate-50 dark:bg-slate-900">
           <div className="max-w-5xl mx-auto space-y-8">
             {/* Header */}
             <div>
-              <h1 className="text-3xl font-black text-slate-900 dark:text-white">Settings</h1>
-              <p className="text-slate-500 dark:text-slate-400 mt-1">Manage your account, organization, and preferences</p>
+              <h1 className="text-3xl font-black text-slate-900 dark:text-white">{tr('Settings')}</h1>
+              <p className="text-slate-500 dark:text-slate-400 mt-1">{tr('Manage your account, organization, and preferences')}</p>
             </div>
 
             {/* Tabs */}
@@ -1469,7 +1470,7 @@ export default function ProviderSettingsPage() {
                     }`}
                   >
                     <span className="material-symbols-outlined text-lg">{IconComponent}</span>
-                    {tab.label}
+                    {tr(tab.label)}
                   </button>
                 );
               })}

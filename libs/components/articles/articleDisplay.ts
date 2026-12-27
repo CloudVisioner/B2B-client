@@ -1,9 +1,10 @@
 import { getImageUrl } from '@/config/urls';
+import { dateLocale, getLocale, msg, tr } from '../../i18n';
+import { ARTICLES_KO, FAQS_KO } from '../../i18n/content-ko';
 
-export const ARTICLE_CATEGORIES = ['Hiring', 'Pricing', 'Working with providers', 'Using AI'] as const;
+export const ARTICLE_CATEGORIES = [msg('Hiring'), msg('Pricing'), msg('Working with providers'), msg('Using AI')] as const;
 // Same width and side padding as the navbar
 export const PAGE_CONTAINER = 'mx-auto w-full max-w-[min(1400px,calc(100%-2rem))] px-6 lg:px-12';
-export const ARTICLE_AUTHOR = 'SMEConnect team';
 
 export interface ArticleItem {
   _id: string;
@@ -21,7 +22,7 @@ export interface ArticleItem {
 /** The first tag that is one of our four categories (or the first tag). */
 export function articleCategory(a: ArticleItem): string {
   const tags = a.tags || [];
-  return tags.find((t) => (ARTICLE_CATEGORIES as readonly string[]).includes(t)) || tags[0] || 'Guide';
+  return tags.find((t) => (ARTICLE_CATEGORIES as readonly string[]).includes(t)) || tags[0] || msg('Guide');
 }
 
 /** Our own photos start with /images/ and are served by the frontend; uploads come from the API. */
@@ -38,7 +39,7 @@ export function readMinutes(body?: string): number {
 
 export function formatArticleDate(value?: string): string {
   if (!value) return '';
-  return new Date(value).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  return new Date(value).toLocaleDateString(dateLocale(), { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
 export function sortNewest(list: ArticleItem[]): ArticleItem[] {
@@ -57,3 +58,16 @@ export function withHeadingIds(html: string): { html: string; headings: { id: st
   });
   return { html: out, headings };
 }
+
+/** A seeded article in the reader's language. Anything an admin wrote later is shown as written. */
+export function localArticle<T extends { title: string; shortDescription?: string; body?: string }>(a: T): T {
+  const ko = getLocale() === 'ko' ? ARTICLES_KO[a.title] : undefined;
+  return ko ? { ...a, ...ko, body: a.body === undefined ? undefined : ko.body.trim() } : a;
+}
+
+export function localFaq<T extends { question: string; answer: string }>(f: T): T {
+  const ko = getLocale() === 'ko' ? FAQS_KO[f.question] : undefined;
+  return ko ? { ...f, ...ko } : f;
+}
+
+export const authorName = () => tr('SME Connect team');

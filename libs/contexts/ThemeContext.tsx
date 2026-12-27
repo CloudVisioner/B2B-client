@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { shouldShowMarketingNavbar } from '../utils/shouldShowMarketingNavbar';
+import { stripLocale } from '../i18n';
 
 type Theme = 'light' | 'dark';
 
@@ -47,7 +48,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const pathnameOnly = (url: string) => url.split('?')[0].split('#')[0];
 
     const applyHtmlClass = () => {
-      const pathname = window.location.pathname;
+      const pathname = stripLocale(window.location.pathname);
       if (isAuthPageAlwaysLight(pathname)) {
         document.documentElement.classList.remove('dark');
         return;
@@ -83,7 +84,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const toggleTheme = () => {
     if (typeof window === 'undefined') return;
-    const pathname = window.location.pathname;
+    const pathname = stripLocale(window.location.pathname);
     if (isAuthPageAlwaysLight(pathname) || !allowsDocumentDarkMode(pathname)) {
       return;
     }

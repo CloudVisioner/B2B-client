@@ -1,4 +1,5 @@
-/**
+
+import { tr } from '../i18n';/**
  * Reads the real reason from a failed upload response (for example "Image is larger than 5 MB!").
  * Falls back to a simple message with the HTTP status when the body has no reason.
  */
@@ -11,5 +12,5 @@ export async function getUploadErrorMessage(response: Response): Promise<string>
   } catch {
     // body was not JSON; use the fallback below
   }
-  return `Upload failed (HTTP ${response.status}). Please try again.`;
+  return tr('Upload failed (HTTP {status}). Please try again.', { status: response.status });
 }

@@ -1,17 +1,20 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import Marketplace from '../libs/components/marketplace/Marketplace';
 import Footer from '../libs/components/layout/Footer';
 import { CategoryId } from '../libs/types';
 import { BUDGET_MAX } from '../libs/components/marketplace/providerDisplay';
+import { msg } from '../libs/i18n';
 
-const MARKETPLACE_SORT_OPTIONS = ['Newest', 'Cheapest', 'Highest Rated'] as const;
+const MARKETPLACE_SORT_OPTIONS = [msg('Newest'), msg('Cheapest'), msg('Highest Rated')] as const;
 
 export default function MarketplacePage() {
   // ========== HOOKS & STATE ==========
   const router = useRouter();
   const { category, subcategory, location, budget, sort, page, search, chips } = router.query;
   const lastQueryRef = useRef<string>('');
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   // ========== UTILITIES ==========
   const getInitialCategory = (): CategoryId => {
@@ -26,7 +29,7 @@ export default function MarketplacePage() {
     const s = typeof sort === 'string' ? sort : Array.isArray(sort) ? sort[0] : '';
     return MARKETPLACE_SORT_OPTIONS.includes(s as (typeof MARKETPLACE_SORT_OPTIONS)[number])
       ? (s as (typeof MARKETPLACE_SORT_OPTIONS)[number])
-      : 'Newest';
+      : msg('Newest');
   };
 
   // ========== HANDLERS ==========
@@ -74,7 +77,8 @@ export default function MarketplacePage() {
 
   // ========== RENDER ==========
   // Wait until the URL is read, so filters in the address survive a refresh
-  if (!router.isReady) {
+  // `mounted` keeps the first browser render equal to the server render (no hydration error)
+  if (!mounted || !router.isReady) {
     return <div className="app-container" style={{ minHeight: '100vh' }} />;
   }
 
@@ -85,7 +89,7 @@ export default function MarketplacePage() {
           initialCategory={getInitialCategory()}
           initialFilters={{
             subcategory: subcategory ? (Array.isArray(subcategory) ? subcategory : [subcategory]) : [],
-            location: (location as string) || 'All Countries',
+            location: (location as string) || msg('All Countries'),
             budget: budget ? Math.min(parseInt(budget as string, 10), BUDGET_MAX) : BUDGET_MAX,
             sort: getInitialSort(),
             page: page ? parseInt(page as string, 10) : 1,

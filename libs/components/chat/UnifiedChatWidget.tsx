@@ -1,461 +1,257 @@
- 'use client';
+'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { getJwtToken } from '../../auth';
+import { useApolloClient, useMutation, useQuery } from '@apollo/client';
+import { useRouter } from 'next/router';
 import { CHAT_WS_URL } from '@/config/urls';
+import { getJwtToken, isLoggedIn } from '../../auth';
+import { getHeaders } from '../../../apollo/utils';
+import { CHAT_QUERIES, GET_CHAT_CONVERSATION, GET_CHAT_THREADS, MARK_CHAT_READ, SEND_CHAT_MESSAGE } from '../../../apollo/user/chat';
+import { OPEN_CHAT_EVENT } from '../../utils/openChat';
+import { toastError } from '../../utils/toast';
+import { tr, dateLocale } from '../../i18n';
+import { setChatFocus } from '../../utils/demoFocus';
 
-/** Raw JSON public chat must not use the GraphQL subscription URL (`/graphql` = graphql-ws protocol).
- *  The login token is NOT in the URL. It is sent as the first message after connecting. */
-const WS_CLOSE_UNAUTHORIZED = 4401;
+/** While the panel is open it also asks every few seconds, in case the live connection is down. */
+const FALLBACK_POLL_MS = 15000;
 
-interface Message {
-  id: string;
-  text: string;
-  timestamp: Date;
-  sender: 'user' | 'system' | 'other';
-}
+const time = (value: string) => new Date(value).toLocaleString(dateLocale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-/**
- * UnifiedChatWidget Component
- * 
- * Floating chatbot button that opens:
- * - Ask AI → Chatbase iframe widget
- * - Online Message → Real-time WebSocket public chat
- *
- * AI is handled only by the Chatbase iframe.
- */
-export const UnifiedChatWidget: React.FC = () => {
-  const [isOpen, setIsOpen] = useState(false); // controls right-side public chat window
-  const [publicMessages, setPublicMessages] = useState<Message[]>([]);
-  const [publicInputValue, setPublicInputValue] = useState('');
-  const [isConnected, setIsConnected] = useState(false);
-  
-  const publicMessagesEndRef = useRef<HTMLDivElement>(null);
-  const publicInputRef = useRef<HTMLInputElement>(null);
-  const socketRef = useRef<WebSocket | undefined>(undefined);
-  const sentMessages = useRef<Map<string, string>>(new Map()); // Track sent messages in this session
-  const sentMessageTextsRef = useRef<Set<string>>(new Set()); // Persisted texts used to restore alignment after reload
-  const hasConnectedOnceRef = useRef(false);
-  const onAuthenticatedRef = useRef<((ws: WebSocket) => void) | null>(null);
+/** Live "something new in a chat" signals. The socket carries no text: the queries read it, with their access check. */
+function useChatSignals(token: string | null) {
+  const client = useApolloClient();
 
-  // Restore previously sent message texts from localStorage (for alignment after reload)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const raw = localStorage.getItem('publicChatSentTexts');
-      if (raw) {
-        const list: string[] = JSON.parse(raw);
-        sentMessageTextsRef.current = new Set(list);
-      }
-    } catch {
-      // ignore parse errors
-    }
-  }, []);
-
-  // Listen for global "open chat" events dispatched from the Navbar
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const handleOpenFromHeader = () => {
-      setIsOpen(true);
-
-      // Close Chatbase widget when opening our public chat
-      const anyWindow = window as any;
-      try {
-        if (typeof anyWindow.chatbase === 'function') {
-          anyWindow.chatbase('close');
-        } else if (typeof anyWindow.Chatbase === 'function') {
-          anyWindow.Chatbase('close');
-        }
-      } catch {
-        // ignore errors
-      }
-    };
-
-    window.addEventListener('smeconnect-open-chat', handleOpenFromHeader as EventListener);
-    return () => {
-      window.removeEventListener('smeconnect-open-chat', handleOpenFromHeader as EventListener);
-    };
-  }, []);
-
-  // When Chatbase widget is opened, automatically close our public chat
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const anyWindow = window as any;
-    if (typeof anyWindow.chatbase !== 'function') return;
-
-    try {
-      anyWindow.chatbase('on', 'open', () => {
-        setIsOpen(false);
-      });
-    } catch {
-      // ignore if event API is not available
-    }
-  }, []);
-
-  const attachSocketHandlers = useCallback((ws: WebSocket) => {
-    ws.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-
-        if (data.event === 'authenticated') {
-          onAuthenticatedRef.current?.(ws);
-        } else if (data.event === 'message') {
-          const messageText = data.text || data.data || JSON.stringify(data);
-          const messageId = data.id || `msg-${Date.now()}-${Math.random()}`;
-
-          const isOwnMessage = Array.from(sentMessages.current.values()).some(
-            (sentText) => sentText.trim() === messageText.trim(),
-          );
-
-          if (!isOwnMessage) {
-            const newMessage: Message = {
-              id: messageId,
-              text: messageText,
-              timestamp: new Date(),
-              sender: 'other',
-            };
-            setPublicMessages((prev) => [...prev, newMessage]);
-          }
-        } else if (data.event === 'getMessages' && data.list) {
-          data.list.forEach((msg: { text?: string; data?: string }) => {
-            const msgText = msg.text || msg.data || JSON.stringify(msg);
-            const isMine = sentMessageTextsRef.current.has(msgText.trim());
-            const historyMessage: Message = {
-              id: `history-${Date.now()}-${Math.random()}`,
-              text: msgText,
-              timestamp: new Date(),
-              sender: isMine ? 'user' : 'other',
-            };
-            setPublicMessages((prev) => [...prev, historyMessage]);
-          });
-        }
-      } catch (error) {
-        console.error('Failed to parse WebSocket message:', error);
-      }
-    };
-  }, []);
-
-  // Initialize WebSocket for public chat (non-GraphQL); reconnect with backoff if the server drops.
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    let ws: WebSocket | null = null;
-    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-    let cancelled = false;
+    if (!token) return;
+    let socket: WebSocket | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
     let attempt = 0;
-    const maxAttempts = 20;
-
-    const clearReconnect = () => {
-      if (reconnectTimer) {
-        clearTimeout(reconnectTimer);
-        reconnectTimer = null;
-      }
-    };
-
-    const scheduleReconnect = () => {
-      if (cancelled) return;
-      attempt += 1;
-      if (attempt > maxAttempts) {
-        console.warn('Public chat WebSocket: max reconnect attempts reached');
-        return;
-      }
-      const delay = Math.min(1000 * 2 ** Math.min(attempt - 1, 8), 30000);
-      reconnectTimer = setTimeout(connect, delay);
-    };
 
     const connect = () => {
-      if (cancelled) return;
-      clearReconnect();
-
-      // Public chat is for logged-in users only. Without a token, wait and look again later.
-      const token = getJwtToken();
-      if (!token) {
-        scheduleReconnect();
-        return;
-      }
-      const url = CHAT_WS_URL;
-
-      try {
-        ws = new WebSocket(url);
-      } catch (e) {
-        console.error('Failed to create WebSocket:', e);
-        setIsConnected(false);
-        scheduleReconnect();
-        return;
-      }
-
-      attachSocketHandlers(ws);
-
-      // First message: the login token. The server answers { event: 'authenticated' }, or closes with 4401.
-      ws.onopen = () => {
-        if (cancelled) return;
-        ws!.send(JSON.stringify({ event: 'auth', data: token }));
-      };
-
-      onAuthenticatedRef.current = () => {
-        if (cancelled) return;
-        console.log('✅ Public chat WebSocket connected', url);
-        attempt = 0;
-        setIsConnected(true);
-        socketRef.current = ws!;
-
-        const welcomeMessage: Message = {
-          id: 'welcome',
-          text: 'Connected to public chat! Say hello 👋',
-          timestamp: new Date(),
-          sender: 'system',
-        };
-        const reconnectNotice: Message = {
-          id: `reconnect-${Date.now()}`,
-          text: 'Reconnected to public chat.',
-          timestamp: new Date(),
-          sender: 'system',
-        };
-
-        setPublicMessages((prev) => {
-          if (!hasConnectedOnceRef.current) {
-            hasConnectedOnceRef.current = true;
-            return [...prev, welcomeMessage];
-          }
-          if (prev.length > 0) {
-            return [...prev, reconnectNotice];
-          }
-          return [...prev, welcomeMessage];
-        });
-      };
-
-      ws.onerror = () => {
-        setIsConnected(false);
-      };
-
-      ws.onclose = (closeEvent) => {
-        console.log('🔌 Public chat WebSocket closed');
-        setIsConnected(false);
-        socketRef.current = undefined;
-        // 4401 = the server did not accept our token. Do not hammer it with the same token.
-        if (!cancelled && closeEvent.code !== WS_CLOSE_UNAUTHORIZED) {
-          scheduleReconnect();
+      socket = new WebSocket(CHAT_WS_URL);
+      socket.onopen = () => socket?.send(JSON.stringify({ event: 'auth', data: token }));
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.event === 'authenticated') attempt = 0;
+          if (data.event === 'chat') client.refetchQueries({ include: CHAT_QUERIES });
+        } catch {
+          // not for us
         }
       };
+      socket.onclose = (event) => {
+        if (stopped || event.code === 4401) return; // 4401: the token is no longer good
+        timer = setTimeout(connect, Math.min(1000 * 2 ** attempt++, 30000));
+      };
     };
-
     connect();
 
     return () => {
-      cancelled = true;
-      clearReconnect();
-      if (ws) {
-        ws.onclose = null;
-        ws.close();
+      stopped = true;
+      clearTimeout(timer);
+      if (socket) {
+        socket.onclose = null;
+        socket.close();
       }
-      socketRef.current = undefined;
-      setIsConnected(false);
     };
-  }, [attachSocketHandlers]);
+  }, [token, client]);
+}
 
-  // Scroll to bottom when messages change (only when public chat is visible)
+/**
+ * Private messages between the buyer and the provider of one quote (and of the order made from it).
+ * Opened by openChat() from the header, the navbar and the "Message" buttons.
+ */
+export const UnifiedChatWidget: React.FC = () => {
+  const router = useRouter();
+  const [isOpen, setIsOpen] = useState(false);
+  const [quoteId, setQuoteId] = useState<string | null>(null);
+  const [text, setText] = useState('');
+  const [token, setToken] = useState<string | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  // Log in and log out change the page, so look again then (and when the panel opens).
+  useEffect(() => setToken(isLoggedIn() ? getJwtToken() : null), [router.asPath, isOpen]);
+  useChatSignals(token);
+
+  useEffect(() => setChatFocus(isOpen ? quoteId || undefined : undefined), [isOpen, quoteId]);
+  // "Switch side" in the demo arrives with ?chat=<quote id>
   useEffect(() => {
-    if (isOpen) {
-      publicMessagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [publicMessages, isOpen]);
+    const wanted = router.query.chat;
+    if (typeof wanted !== 'string' || !/^[a-f0-9]{24}$/.test(wanted) || !isLoggedIn()) return;
+    setQuoteId(wanted);
+    setIsOpen(true);
+    const query = { ...router.query };
+    delete query.chat;
+    void router.replace({ pathname: router.pathname, query }, undefined, { shallow: true });
+  }, [router.query.chat]);
 
-  // Handle sending public chat message
-  const handleSendPublicMessage = () => {
-    if (!publicInputValue.trim()) return;
-
-    const messageText = publicInputValue.trim();
-    const messageId = `user-${Date.now()}`;
-    const userMessage: Message = {
-      id: messageId,
-      text: messageText,
-      timestamp: new Date(),
-      sender: 'user', // User messages always on right
+  useEffect(() => {
+    const open = (event: Event) => {
+      setQuoteId((event as CustomEvent).detail?.quoteId || null);
+      setText('');
+      setIsOpen(true);
+      try {
+        (window as any).chatbase?.('close');
+      } catch {
+        // the assistant is not loaded yet
+      }
     };
+    window.addEventListener(OPEN_CHAT_EVENT, open);
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, open);
+  }, []);
 
-    // Track this sent message to prevent it from appearing as incoming
-    if (isConnected && socketRef.current) {
-      sentMessages.current.set(messageId, messageText);
-    }
+  const context = { headers: token ? getHeaders() : {} };
+  const list = useQuery(GET_CHAT_THREADS, {
+    skip: !isOpen || !token || !!quoteId,
+    fetchPolicy: 'network-only',
+    pollInterval: FALLBACK_POLL_MS,
+    context,
+  });
+  const chat = useQuery(GET_CHAT_CONVERSATION, {
+    skip: !isOpen || !token || !quoteId,
+    variables: { quoteId },
+    fetchPolicy: 'network-only',
+    pollInterval: FALLBACK_POLL_MS,
+    context,
+  });
+  const conversation = chat.data?.getChatConversation?.quoteId === quoteId ? chat.data.getChatConversation : null;
+  const messages: Array<{ _id: string; text: string; mine: boolean; createdAt: string }> = conversation?.messages || [];
+  const threads: Array<{ quoteId: string; title: string; otherName: string; lastText: string; lastAt: string; unread: number }> =
+    list.data?.getChatThreads || [];
 
-    // Persist text so that after reload we can still recognize it as user's message
-    sentMessageTextsRef.current.add(messageText.trim());
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(
-          'publicChatSentTexts',
-          JSON.stringify(Array.from(sentMessageTextsRef.current.values()).slice(-50)),
-        );
-      } catch {
-        // ignore storage errors
-      }
-    }
+  const [markRead] = useMutation(MARK_CHAT_READ, { context });
+  const [send, { loading: sending }] = useMutation(SEND_CHAT_MESSAGE, { context, refetchQueries: CHAT_QUERIES });
 
-    // Always add message immediately in UI (appears on right)
-    setPublicMessages((prev) => [...prev, userMessage]);
-    
-    // Send via WebSocket only when connected
-    if (isConnected && socketRef.current && socketRef.current.readyState === WebSocket.OPEN) {
-      try {
-        socketRef.current.send(JSON.stringify({
-          event: 'message',
-          data: messageText,
-          id: messageId,
-        }));
-      } catch (error) {
-        console.error('Failed to send message:', error);
-      }
-    }
+  const lastId = messages[messages.length - 1]?._id;
+  const read = useCallback(async () => {
+    if (!quoteId) return;
+    const { data } = await markRead({ variables: { quoteId } });
+    if (data?.markChatRead) chat.client.refetchQueries({ include: ['UnreadChatCount'] });
+  }, [quoteId, markRead, chat.client]);
 
-    setPublicInputValue('');
+  useEffect(() => {
+    if (!isOpen || !lastId) return;
+    endRef.current?.scrollIntoView({ block: 'end' });
+    read().catch(() => undefined);
+  }, [isOpen, lastId, read]);
 
-    setTimeout(() => {
-      publicInputRef.current?.focus();
-    }, 50);
-  };
-
-  const handlePublicKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSendPublicMessage();
-    }
-  };
-
-  const handleToggleChat = () => {
-    const nextIsOpen = !isOpen;
-    setIsOpen(nextIsOpen);
-
-    // When opening our chat, make sure Chatbase widget is closed
-    if (nextIsOpen && typeof window !== 'undefined') {
-      const anyWindow = window as any;
-      try {
-        if (typeof anyWindow.chatbase === 'function') {
-          anyWindow.chatbase('close');
-        } else if (typeof anyWindow.Chatbase === 'function') {
-          anyWindow.Chatbase('close');
-        }
-      } catch {
-        // ignore errors if Chatbase is not ready
-      }
+  const submit = async () => {
+    const message = text.trim();
+    if (!message || !quoteId || sending) return;
+    try {
+      await send({ variables: { input: { quoteId, text: message } } });
+      setText('');
+    } catch (error) {
+      toastError(error as Error, tr('Your message was not sent.'));
     }
   };
+
+  if (!isOpen) return null;
+
+  const note = (message: string) => <p className="px-6 py-10 text-center text-sm text-slate-500 dark:text-slate-400">{message}</p>;
 
   return (
-    <>
-      {/* Public Chat Window */}
-      {isOpen && (
-        <motion.div
-          initial={{ x: 420, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          exit={{ x: 420, opacity: 0 }}
-          transition={{ type: 'spring', damping: 24, stiffness: 260 }}
-          className="fixed bottom-24 right-6 z-[999999] w-[380px] h-[600px] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl flex flex-col border border-slate-200 dark:border-slate-700 overflow-hidden backdrop-blur-xl"
+    <motion.div
+      role="dialog"
+      aria-label={tr('Messages')}
+      initial={{ x: 420, opacity: 0 }}
+      animate={{ x: 0, opacity: 1 }}
+      transition={{ type: 'spring', damping: 24, stiffness: 260 }}
+      className="fixed bottom-24 right-6 z-[999999] w-[380px] max-w-[calc(100vw-3rem)] h-[600px] max-h-[calc(100vh-8rem)] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl flex flex-col border border-slate-200 dark:border-slate-700 overflow-hidden backdrop-blur-xl"
+    >
+      <div className="px-5 py-4 flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700">
+        <div className="flex min-w-0 items-center gap-2">
+          {quoteId && (
+            <button onClick={() => setQuoteId(null)} aria-label={tr('All conversations')} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+              <span className="material-symbols-outlined text-xl">arrow_back</span>
+            </button>
+          )}
+          <div className="min-w-0">
+            <h2 className="truncate font-bold text-slate-900 dark:text-white text-lg">{quoteId ? conversation?.otherName || tr('Messages') : tr('Messages')}</h2>
+            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+              {quoteId ? conversation?.title || '' : tr('Private: only you and the other company')}
+            </p>
+          </div>
+        </div>
+        <button
+          onClick={() => setIsOpen(false)}
+          className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+          aria-label={tr('Close chat')}
         >
-          {/* Header */}
-          <div className="px-5 py-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
-            <div className="flex items-center gap-3">
-              <div>
-                <h2 className="font-bold text-slate-900 dark:text-white text-lg">Online Message</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Free chat room for everyone</p>
+          <span className="material-symbols-outlined text-xl">close</span>
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto bg-[#f6f6f8] dark:bg-slate-900">
+        {!token ? (
+          note(tr('Log in to see your messages.'))
+        ) : !quoteId ? (
+          list.error ? note(tr('Could not load your messages.'))
+          : !list.data ? note('Loading...')
+          : threads.length === 0 ? note(tr('No messages yet. Use the "Message" button on a quote or an order.'))
+          : (
+            <ul>
+              {threads.map((t) => (
+                <li key={t.quoteId}>
+                  <button onClick={() => setQuoteId(t.quoteId)} className="w-full border-b border-slate-200 dark:border-slate-800 px-5 py-3 text-left hover:bg-white dark:hover:bg-slate-800">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-sm font-bold text-slate-900 dark:text-white">{t.otherName}</span>
+                      {t.unread > 0 && <span className="min-w-[20px] rounded-full bg-red-500 px-1.5 text-center text-xs font-bold text-white">{t.unread}</span>}
+                    </div>
+                    <p className="truncate text-xs text-slate-500">{t.title}</p>
+                    <p className="truncate text-sm text-slate-600 dark:text-slate-300">{t.lastText}</p>
+                    <p className="text-[11px] text-slate-400">{time(t.lastAt)}</p>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )
+        ) : chat.error && !conversation ? (
+          note(tr('Could not open this conversation.'))
+        ) : !conversation ? (
+          note('Loading...')
+        ) : (
+          <div className="space-y-2 p-4">
+            {messages.length === 0 && note(tr('Write the first message.'))}
+            {messages.map((m) => (
+              <div key={m._id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
+                <div className={`max-w-[80%] rounded-2xl px-4 py-2 ${m.mine ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700'}`}>
+                  <p className="whitespace-pre-wrap break-words text-sm">{m.text}</p>
+                  <p className={`mt-1 text-[10px] ${m.mine ? 'text-indigo-200' : 'text-slate-400'}`}>{time(m.createdAt)}</p>
+                </div>
               </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2 px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded-full">
-                <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`} />
-                <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
-                  {isConnected ? 'Online' : 'Offline'}
-                </span>
-            </div>
-            <button
-              onClick={handleToggleChat}
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
-              aria-label="Close chat"
-            >
-              <span className="material-symbols-outlined text-xl">close</span>
+            ))}
+            <div ref={endRef} />
+          </div>
+        )}
+      </div>
+
+      {token && quoteId && conversation && (
+        conversation.canSend ? (
+          <div className="flex items-center gap-2 border-t border-slate-200 dark:border-slate-700 p-3">
+            <input
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit();
+              }}
+              maxLength={1000}
+              placeholder={tr('Type a message...')}
+              aria-label={tr('Message')}
+              className="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white text-sm"
+            />
+            <button onClick={submit} disabled={!text.trim() || sending} aria-label={tr('Send')} className="rounded-xl bg-indigo-600 p-2.5 text-white disabled:opacity-50">
+              <span className="material-symbols-outlined text-lg">send</span>
             </button>
           </div>
-          </div>
-
-          {/* Public Chat Content */}
-          <div className="flex-1 relative overflow-hidden bg-[#f6f6f8] dark:bg-slate-900">
-              <div className="h-full flex flex-col">
-                {/* Messages Area */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
-                  {publicMessages.length === 0 ? (
-                    <div className="flex items-center justify-center h-full text-center">
-                      <div className="animate-fade-in">
-                        <div className="w-16 h-16 bg-indigo-100 dark:bg-indigo-900/30 rounded-full flex items-center justify-center mx-auto mb-3">
-                          <span className="material-symbols-outlined text-3xl text-indigo-600 dark:text-indigo-400">
-                            chat_bubble_outline
-                          </span>
-                        </div>
-                        <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">
-                          {isConnected ? 'Start a conversation!' : 'Connecting...'}
-                        </p>
-                      </div>
-                    </div>
-                  ) : (
-                    publicMessages.map((message) => (
-                      <div
-                        key={message.id}
-                        className={`flex ${message.sender === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in`}
-                      >
-                        <div
-                          className={`max-w-[80%] rounded-2xl px-4 py-2.5 transition-all duration-200 ${
-                            message.sender === 'user'
-                              ? 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md'
-                              : message.sender === 'system'
-                              ? 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs italic'
-                              : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-slate-700'
-                          }`}
-                        >
-                          <p className="text-sm leading-relaxed break-words">{message.text}</p>
-                          {message.sender !== 'system' && (
-                            <p
-                              className={`text-xs mt-1 ${
-                              message.sender === 'user' ? 'text-white/70' : 'text-slate-500 dark:text-slate-400'
-                              }`}
-                            >
-                              {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                  <div ref={publicMessagesEndRef} />
-                </div>
-
-                {/* Input Area */}
-                <div className="p-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700">
-                  <div className="flex items-center gap-2">
-                    <input
-                      ref={publicInputRef}
-                      type="text"
-                      value={publicInputValue}
-                      onChange={(e) => setPublicInputValue(e.target.value)}
-                      onKeyDown={handlePublicKeyPress}
-                    placeholder={isConnected ? 'Type a message...' : 'You can type while we connect...'}
-                      className="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 focus:border-transparent text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 text-sm transition-all duration-200"
-                      autoFocus
-                    />
-                    <button
-                      onClick={handleSendPublicMessage}
-                      disabled={!isConnected || !publicInputValue.trim()}
-                      className="w-10 h-10 bg-gradient-to-br from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-400 disabled:to-slate-500 text-white rounded-xl transition-all duration-200 flex items-center justify-center shadow-md hover:shadow-lg hover:scale-105 active:scale-95 disabled:cursor-not-allowed"
-                      aria-label="Send message"
-                    >
-                      <span className="material-symbols-outlined text-lg">send</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-          </div>
-        </motion.div>
+        ) : (
+          <p className="border-t border-slate-200 dark:border-slate-700 p-3 text-center text-xs text-slate-500">
+            {tr('This conversation is closed: the quote is no longer active.')}
+          </p>
+        )
       )}
-    </>
+    </motion.div>
   );
 };

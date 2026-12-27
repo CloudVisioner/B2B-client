@@ -1,3 +1,4 @@
+import { dateLocale, tr } from './i18n';
 /**
  * Backend DTO limits (UpdateUser / UpdateAdminProfile): enforce on the client so saves don’t loop on validation errors.
  */
@@ -17,13 +18,13 @@ export function clampUserDescription(raw: string): string {
 export function getUserNickValidationError(raw: string): string | null {
   const n = clampUserNick(raw);
   if (n.length < PROFILE_USER_NICK_MIN) {
-    return `Display name must be ${PROFILE_USER_NICK_MIN}–${PROFILE_USER_NICK_MAX} characters (spaces at the ends don’t count).`;
+    return tr('Display name must be {min}–{max} characters (spaces at the ends don’t count).', { min: PROFILE_USER_NICK_MIN, max: PROFILE_USER_NICK_MAX });
   }
   return null;
 }
 
 export function formatDate(date: string | Date): string {
-  return new Date(date).toLocaleDateString();
+  return new Date(date).toLocaleDateString(dateLocale());
 }
 
 export function formatCurrency(amount: number): string {

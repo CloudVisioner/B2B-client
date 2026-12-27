@@ -4,9 +4,12 @@ import { useReactiveVar, useQuery } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { GET_BUYER_ORGANIZATION, GET_MY_PROFILE } from '../../../apollo/user/query';
 import { getHeaders } from '../../../apollo/utils';
-import { isLoggedIn, getJwtToken, decodeJWT } from '../../auth';
+import { isLoggedIn, getJwtToken, decodeJWT, getTokenRole } from '../../auth';
 import { NotificationBell } from './NotificationBell';
+import { MenuButton } from './mobileMenu';
 import { GRAPHQL_URL } from '@/config/urls';
+import { tr } from '../../i18n';
+import LanguageSwitch from '../common/LanguageSwitch';
 
 interface HeaderProps {
   title?: string;
@@ -16,7 +19,7 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ title, subtitle }) => {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
-  const userName = currentUser?.userNick || 'User';
+  const userName = currentUser?.userNick || tr('User');
 
   // Initialize userVar from JWT token on mount if not already set
   useEffect(() => {
@@ -107,11 +110,10 @@ export const Header: React.FC<HeaderProps> = ({ title, subtitle }) => {
     return null;
   })();
   
-  const userImage = rawUserImage ? getImageUrl(rawUserImage) : null;
 
   // Fetch organization data
   const { data: orgData } = useQuery(GET_BUYER_ORGANIZATION, {
-    skip: !isLoggedIn(),
+    skip: !isLoggedIn() || getTokenRole() !== 'BUYER',
     fetchPolicy: 'cache-first',
     errorPolicy: 'all',
     context: {
@@ -120,53 +122,60 @@ export const Header: React.FC<HeaderProps> = ({ title, subtitle }) => {
   });
 
   const organization = orgData?.getBuyerOrganization;
+  // Own photo first, then the company logo, then the company's initials.
+  const displayName: string = organization?.organizationName || userName;
+  const image = rawUserImage || organization?.organizationImage;
+  const userImage = image ? getImageUrl(image) : null;
   const displaySubtitle = subtitle || (organization 
-    ? `Active Organization: ${organization.organizationName}${organization.organizationIndustry ? ` • ${organization.organizationIndustry}` : ''}`
-    : 'Create your organization in Settings');
+    ? `${tr('Active company: {name}', { name: organization.organizationName })}${organization.organizationIndustry ? ` • ${tr(organization.organizationIndustry)}` : ''}`
+    : tr('Create your company in Settings'));
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0">
-      <div>
-        <h1 className="text-xl font-bold text-slate-900">{title || `Welcome back, ${userName}!`}</h1>
+    <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 shrink-0">
+      <MenuButton />
+      <div className="min-w-0 flex-1">
+        <h1 className="text-xl font-bold text-slate-900 truncate">{title || tr('Welcome back, {userName}!', { userName: userName })}</h1>
         {displaySubtitle && (
-          <p className="text-xs text-slate-500 font-medium">{displaySubtitle}</p>
+          <p className="text-xs text-slate-500 font-medium truncate hidden sm:block">{displaySubtitle}</p>
         )}
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-1 sm:gap-4">
         <button
           onClick={() => router.push('/post-job')}
-          className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-bold text-sm flex items-center gap-2 shadow-sm transition-all"
+          className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-2 sm:px-5 py-2 sm:py-2.5 rounded-lg font-bold text-sm flex items-center gap-2 shadow-sm transition-all"
         >
           <span className="material-symbols-outlined text-[20px]">add</span>
-          Post New Job
+          <span className="hidden sm:inline">{tr('Post a request')}</span>
         </button>
 
-        <div className="h-8 w-px bg-slate-200 mx-2" />
+        <div className="hidden sm:block h-8 w-px bg-slate-200 mx-2" />
+
+        <LanguageSwitch />
 
         <NotificationBell userId={currentUser?._id} userRole={currentUser?.userRole} />
 
         <button
           type="button"
-          className="flex items-center gap-2 rounded-full border border-slate-200/80 py-1 pl-1 pr-2 leading-none transition-colors hover:bg-slate-50"
+          className="flex items-center gap-2 rounded-full border border-slate-200/80 p-1 sm:pr-2 leading-none transition-colors hover:bg-slate-50"
         >
           <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/80">
             {userImage ? (
               <img
-                alt="Profile"
+                alt={tr('Profile')}
                 className="block h-full w-full min-h-0 object-cover object-center"
                 src={userImage}
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
                   target.onerror = null;
-                  target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=4F46E5&color=fff`;
+                  target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=4F46E5&color=fff`;
                 }}
               />
             ) : (
               <img
-                alt="Profile"
+                alt={tr('Profile')}
                 className="block h-full w-full min-h-0 object-cover object-center"
-                src={`https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=4F46E5&color=fff`}
+                src={`https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=4F46E5&color=fff`}
               />
             )}
           </span>

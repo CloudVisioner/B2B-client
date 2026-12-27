@@ -6,7 +6,9 @@
     "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start -p 3001",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:dates": "node --test scripts/date-test.mjs",
+    "i18n:check": "node scripts/i18n.mjs check"
   },
   "dependencies": {
     "@apollo/client": "^3.5.10",

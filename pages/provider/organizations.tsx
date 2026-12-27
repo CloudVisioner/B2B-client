@@ -11,41 +11,43 @@ import { GET_PROVIDER_ORGANIZATION } from '../../apollo/user/query';
 import { GRAPHQL_URL } from '@/config/urls';
 import { getUploadErrorMessage } from '@/libs/utils/uploadError';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
+import { tr, msg } from '../../libs/i18n';
+import { demoCover } from '../../libs/components/marketplace/providerDisplay';
 
 /* ═══════════════════════════════════════════════════════════
    Category and SubCategory Options
    ═══════════════════════════════════════════════════════════ */
 const CATEGORIES = [
-  { value: 'IT_AND_SOFTWARE', label: 'IT & Software' },
-  { value: 'BUSINESS_SERVICES', label: 'Business Services' },
-  { value: 'MARKETING_AND_SALES', label: 'Marketing & Sales' },
-  { value: 'DESIGN_AND_CREATIVE', label: 'Design & Creative' },
+  { value: 'IT_AND_SOFTWARE', label: msg('IT & Software') },
+  { value: 'BUSINESS_SERVICES', label: msg('Business Services') },
+  { value: 'MARKETING_AND_SALES', label: msg('Marketing & Sales') },
+  { value: 'DESIGN_AND_CREATIVE', label: msg('Design & Creative') },
 ];
 
 const SUBCATEGORIES: Record<string, { value: string; label: string }[]> = {
   IT_AND_SOFTWARE: [
-    { value: 'WEB_APP_DEVELOPMENT', label: 'Web & App Development' },
-    { value: 'DATA_AND_AI', label: 'Data & AI' },
-    { value: 'SOFTWARE_TESTING_AND_QA', label: 'Software Testing & QA' },
-    { value: 'INFRASTRUCTURE_AND_CLOUD', label: 'Infrastructure & Cloud' },
+    { value: 'WEB_APP_DEVELOPMENT', label: msg('Web & App Development') },
+    { value: 'DATA_AND_AI', label: msg('Data & AI') },
+    { value: 'SOFTWARE_TESTING_AND_QA', label: msg('Software Testing & QA') },
+    { value: 'INFRASTRUCTURE_AND_CLOUD', label: msg('Infrastructure & Cloud') },
   ],
   BUSINESS_SERVICES: [
-    { value: 'ADMIN_AND_VIRTUAL_SUPPORT', label: 'Admin & Virtual Support' },
-    { value: 'FINANCIAL_AND_LEGAL', label: 'Financial & Legal' },
-    { value: 'STRATEGY_AND_CONSULTING', label: 'Strategy & Consulting' },
-    { value: 'HR_AND_OPERATIONS', label: 'HR & Operations' },
+    { value: 'ADMIN_AND_VIRTUAL_SUPPORT', label: msg('Admin & Virtual Support') },
+    { value: 'FINANCIAL_AND_LEGAL', label: msg('Financial & Legal') },
+    { value: 'STRATEGY_AND_CONSULTING', label: msg('Strategy & Consulting') },
+    { value: 'HR_AND_OPERATIONS', label: msg('HR & Operations') },
   ],
   MARKETING_AND_SALES: [
-    { value: 'DIGITAL_MARKETING', label: 'Digital Marketing' },
-    { value: 'SOCIAL_MEDIA_MANAGEMENT', label: 'Social Media Management' },
-    { value: 'CONTENT_AND_COPYWRITING', label: 'Content & Copywriting' },
-    { value: 'SALES_AND_LEAD_GEN', label: 'Sales & Lead Gen' },
+    { value: 'DIGITAL_MARKETING', label: msg('Digital Marketing') },
+    { value: 'SOCIAL_MEDIA_MANAGEMENT', label: msg('Social Media Management') },
+    { value: 'CONTENT_AND_COPYWRITING', label: msg('Content & Copywriting') },
+    { value: 'SALES_AND_LEAD_GEN', label: msg('Sales & Lead Gen') },
   ],
   DESIGN_AND_CREATIVE: [
-    { value: 'VISUAL_IDENTITY_AND_BRANDING', label: 'Visual Identity & Branding' },
-    { value: 'UI_UX_AND_WEB_DESIGN', label: 'UI/UX & Web Design' },
-    { value: 'MOTION_AND_VIDEO', label: 'Motion & Video' },
-    { value: 'ILLUSTRATION_AND_PRINT', label: 'Illustration & Print' },
+    { value: 'VISUAL_IDENTITY_AND_BRANDING', label: msg('Visual Identity & Branding') },
+    { value: 'UI_UX_AND_WEB_DESIGN', label: msg('UI/UX & Web Design') },
+    { value: 'MOTION_AND_VIDEO', label: msg('Motion & Video') },
+    { value: 'ILLUSTRATION_AND_PRINT', label: msg('Illustration & Print') },
   ],
 };
 
@@ -218,7 +220,7 @@ export default function ProviderOrganizationsPage() {
     },
     onError: (error) => {
       console.error('Error creating organization:', error);
-      const errorMessage = error?.graphQLErrors?.[0]?.message || error?.message || 'Failed to create organization. Please try again.';
+      const errorMessage = error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to create organization. Please try again.');
       alert(errorMessage);
     },
   });
@@ -236,7 +238,7 @@ export default function ProviderOrganizationsPage() {
     },
     onError: (error) => {
       console.error('Error updating organization:', error);
-      const errorMessage = error?.graphQLErrors?.[0]?.message || error?.message || 'Failed to update organization. Please try again.';
+      const errorMessage = error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to update organization. Please try again.');
       alert(errorMessage);
     },
   });
@@ -284,11 +286,11 @@ export default function ProviderOrganizationsPage() {
     const image = e.target.files?.[0];
     if (!image) return;
     if (!image.type.match(/^image\/(jpg|jpeg|png|webp)$/i)) {
-      alert('Please upload a valid image file (JPG, PNG, or WebP)');
+      alert(tr('Please upload a valid image file (JPG, PNG, or WebP)'));
       return;
     }
     if (image.size > 5 * 1024 * 1024) {
-      alert('Image size must be less than 5MB');
+      alert(tr('Image size must be less than 5MB'));
       return;
     }
     if (imageBlobUrlRef.current) {
@@ -344,7 +346,7 @@ export default function ProviderOrganizationsPage() {
     }
     const result = await response.json();
     if (result.errors) {
-      throw new Error(result.errors[0]?.message || 'Upload failed');
+      throw new Error(result.errors[0]?.message || tr('Upload failed'));
     }
     const uploadedUrl = result.data?.imageUploader;
     if (!uploadedUrl) {
@@ -355,7 +357,7 @@ export default function ProviderOrganizationsPage() {
 
   const handleSave = async () => {
     if (!formData.organizationName.trim()) {
-      alert('Please fill in the organization name (required).');
+      alert(tr('Please fill in the organization name (required).'));
       return;
     }
 
@@ -378,7 +380,7 @@ export default function ProviderOrganizationsPage() {
           if (isMountedRef.current) setImageFile(null);
         } catch (error: any) {
           console.error('Error uploading image:', error);
-          alert(`Failed to upload image: ${error.message || 'Please try again'}`);
+          alert(tr('Failed to upload image: {value}', { value: error.message || tr('Please try again') }));
           if (isMountedRef.current) setIsUploadingImage(false);
           return;
         } finally {
@@ -461,7 +463,7 @@ export default function ProviderOrganizationsPage() {
 
   if (!isLoggedIn()) return null;
 
-  const userName = currentUser?.userNick || 'Provider';
+  const userName = currentUser?.userNick || tr('Provider');
 
   return (
     <div className="flex h-screen w-full bg-slate-50 dark:bg-slate-900 overflow-hidden antialiased">
@@ -470,14 +472,14 @@ export default function ProviderOrganizationsPage() {
 
       {/* Main Content */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        <ProviderHeader title="Organizations" />
+        <ProviderHeader title={tr('Organizations')} />
 
         <main className="flex-1 overflow-y-auto p-8">
           <div className="max-w-7xl mx-auto space-y-8">
             {/* Loading State */}
             {orgLoading && !orgData && (
               <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center">
-                <p className="text-slate-600 dark:text-slate-400">Loading organization data...</p>
+                <p className="text-slate-600 dark:text-slate-400">{tr('Loading organization data...')}</p>
               </div>
             )}
 
@@ -486,9 +488,9 @@ export default function ProviderOrganizationsPage() {
                 <div className="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]">
                   <span className="material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
                   <div>
-                    <p className="font-bold text-sm">Success!</p>
+                    <p className="font-bold text-sm">{tr('Success!')}</p>
                     <p className="text-xs text-emerald-50">
-                      {organizationExists ? 'Organization updated successfully' : 'Organization created successfully'}
+                      {organizationExists ? tr('Organization updated successfully') : tr('Organization created successfully')}
                     </p>
                   </div>
                   <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
@@ -502,11 +504,11 @@ export default function ProviderOrganizationsPage() {
             <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8">
               <div className="flex items-start justify-between mb-6">
               <div>
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">Organization Profile</h2>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">{tr('Organization Profile')}</h2>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
                   {organizationExists 
-                    ? 'Update how clients see your provider organization in the marketplace.'
-                    : 'Create your provider organization profile to get started.'}
+                    ? tr('Update how clients see your provider organization in the marketplace.')
+                    : tr('Create your provider organization profile to get started.')}
                 </p>
               </div>
                 <div className="flex items-center gap-2">
@@ -516,7 +518,7 @@ export default function ProviderOrganizationsPage() {
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 dark:hover:bg-slate-800 border border-indigo-200 dark:border-slate-700 transition-colors"
                     >
                       <span className="material-symbols-outlined text-lg">edit</span>
-                      Edit
+                      {tr('Edit')}
                     </button>
                   ) : !orgLoading && !organizationExists ? (
                     !isEditMode ? (
@@ -525,7 +527,7 @@ export default function ProviderOrganizationsPage() {
                         className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 dark:hover:bg-slate-800 border border-indigo-200 dark:border-slate-700 transition-colors"
                       >
                         <span className="material-symbols-outlined text-lg">add</span>
-                        Create Organization
+                        {tr('Create Organization')}
                       </button>
                     ) : null
                   ) : null}
@@ -538,12 +540,15 @@ export default function ProviderOrganizationsPage() {
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
                     >
                       <span className="material-symbols-outlined text-lg">close</span>
-                      Cancel
+                      {tr('Cancel')}
                     </button>
                   )}
                 </div>
               </div>
 
+            {demoCover(formData.organizationImage) && (
+              <img src={demoCover(formData.organizationImage)} alt="" width={1600} height={600} className="mb-6 aspect-[8/3] max-h-56 w-full rounded-2xl object-cover" />
+            )}
             <div className="flex items-start gap-8">
               {/* Logo */}
               <div className="flex flex-col items-center gap-3">
@@ -552,7 +557,7 @@ export default function ProviderOrganizationsPage() {
                     <div className="relative h-24 w-24 overflow-hidden rounded-2xl border-2 border-slate-200 bg-slate-100 shadow-lg dark:border-slate-700 dark:bg-slate-800">
                       <img 
                         src={imagePreview || getImageUrl(formData.organizationImage)} 
-                        alt="Organization Logo" 
+                        alt={tr('Organization Logo')} 
                         className="block h-full w-full min-h-0 object-cover object-center"
                         onError={(e) => {
                           showInitialsOnError(e, formData.organizationName);
@@ -578,7 +583,7 @@ export default function ProviderOrganizationsPage() {
                             .map((n) => n[0])
                             .join('')
                             .toUpperCase()
-                            .slice(0, 2) || 'PR'}
+                            .slice(0, 2) || tr('PR')}
                     </div>
                   )}
                 </div>
@@ -597,7 +602,7 @@ export default function ProviderOrganizationsPage() {
                       htmlFor="organization-logo-input"
                       className={`text-xs font-bold text-[var(--primary)] hover:underline cursor-pointer ${isUploadingImage ? 'opacity-50 cursor-not-allowed' : ''}`}
                     >
-                      {imageFile ? 'Change Logo' : imagePreview ? 'Change Logo' : 'Upload Logo'}
+                      {imageFile ? tr('Change Logo') : imagePreview ? tr('Change Logo') : tr('Upload Logo')}
                     </label>
                   </>
                 )}
@@ -607,20 +612,20 @@ export default function ProviderOrganizationsPage() {
               <div className="flex-1 grid grid-cols-2 gap-6">
                 <div>
                   <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                    Organization Name <span className="text-red-400">*</span>
+                    {tr('Organization Name')}{' '}<span className="text-red-400">*</span>
                   </label>
                   <input
                     type="text"
                     value={formData.organizationName}
                     onChange={(e) => handleInputChange('organizationName', e.target.value)}
-                    placeholder="Tech Solutions Inc"
+                    placeholder={tr('Tech Solutions Inc')}
                     disabled={!isEditMode}
                     className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                    Contact Email
+                    {tr('Contact Email')}
                   </label>
                   <input
                     type="email"
@@ -633,26 +638,26 @@ export default function ProviderOrganizationsPage() {
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                    Country
+                    {tr('Country')}
                   </label>
                   <input
                     type="text"
                     value={formData.organizationCountry}
                     onChange={(e) => handleInputChange('organizationCountry', e.target.value)}
-                    placeholder="USA"
+                    placeholder={tr('USA')}
                     disabled={!isEditMode}
                     className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
                   />
                 </div>
                 <div className="col-span-2">
                   <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                    Organization Description
+                    {tr('Organization Description')}
                   </label>
                   <textarea
                     rows={6}
                     value={formData.organizationDescription}
                     onChange={(e) => handleInputChange('organizationDescription', e.target.value)}
-                    placeholder="Describe your organization, services, and expertise..."
+                    placeholder={tr('Describe your organization, services, and expertise...')}
                     disabled={!isEditMode}
                     className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 resize-y disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
                   />
@@ -663,16 +668,16 @@ export default function ProviderOrganizationsPage() {
 
             {/* Categories and Subcategories Section */}
             <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">Categories & Subcategories</h3>
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1">{tr('Categories & Subcategories')}</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">
-                Select your organization's specialties to help buyers find you.
+                {tr('Select your organization\'s specialties to help buyers find you.')}
               </p>
 
               <div className="space-y-6">
                 {/* Categories Selection */}
                 <div>
                   <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
-                    Categories
+                    {tr('Categories')}
                   </label>
                   <div className="flex flex-wrap gap-3">
                     {CATEGORIES.map((cat) => (
@@ -687,7 +692,7 @@ export default function ProviderOrganizationsPage() {
                             : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                         } ${!isEditMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                       >
-                        {cat.label}
+                        {tr(cat.label)}
                       </button>
                     ))}
                   </div>
@@ -697,7 +702,7 @@ export default function ProviderOrganizationsPage() {
                 {formData.organizationCategories.length > 0 && (
                   <div>
                     <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
-                      Subcategories
+                      {tr('Subcategories')}
                     </label>
                     {formData.organizationCategories.map((category) => {
                       const subCats = SUBCATEGORIES[category];
@@ -706,7 +711,7 @@ export default function ProviderOrganizationsPage() {
                       return (
                         <div key={category} className="mb-4">
                           <p className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                            {CATEGORIES.find((c) => c.value === category)?.label}
+                            {tr(CATEGORIES.find((c) => c.value === category)?.label)}
                           </p>
                           <div className="flex flex-wrap gap-3">
                             {subCats.map((subCat) => (
@@ -721,7 +726,7 @@ export default function ProviderOrganizationsPage() {
                                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                                 } ${!isEditMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                               >
-                                {subCat.label}
+                                {tr(subCat.label)}
                               </button>
                             ))}
                           </div>
@@ -729,7 +734,7 @@ export default function ProviderOrganizationsPage() {
                       );
                     })}
                     <p className="text-xs text-slate-400 dark:text-slate-500 mt-2">
-                      Select subcategories for each category you've chosen. You can select multiple subcategories.
+                      {tr('Select subcategories for each category you\'ve chosen. You can select multiple subcategories.')}
                     </p>
                   </div>
                 )}
@@ -746,12 +751,12 @@ export default function ProviderOrganizationsPage() {
                   {isSaving || isUploadingImage ? (
                     <>
                       <span className="material-symbols-outlined text-lg animate-spin">sync</span>
-                      {isUploadingImage ? 'Uploading Image...' : 'Saving...'}
+                      {isUploadingImage ? tr('Uploading Image...') : tr('Saving...')}
                     </>
                   ) : (
                     <>
                       <span className="material-symbols-outlined text-lg">save</span>
-                      {organizationExists ? 'Save Changes' : 'Create Organization'}
+                      {organizationExists ? tr('Save Changes') : tr('Create Organization')}
                     </>
                   )}
                 </button>
@@ -760,31 +765,31 @@ export default function ProviderOrganizationsPage() {
 
           {/* Footer - Matching Buyer Dashboard Style */}
           <div className="flex flex-wrap items-center gap-4 pt-8 border-t border-[var(--border)]">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">Management</p>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">{tr('Management')}</p>
             <button
               onClick={() => router.push('/provider/jobs')}
               className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
             >
               <span className="material-symbols-outlined text-lg">work</span>
-              Find Jobs
+              {tr('Find Jobs')}
             </button>
             <button
               onClick={() => router.push('/provider/organizations')}
               className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
             >
               <span className="material-symbols-outlined text-lg">settings_suggest</span>
-              Manage Organizations
+              {tr('Manage Organizations')}
             </button>
             <button 
               onClick={() => router.push('/provider/help-support')}
               className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
             >
               <span className="material-symbols-outlined text-lg">help</span>
-              Help & Support
+              {tr('Help & Support')}
             </button>
           </div>
           <div className="pb-8">
-            <p className="text-xs text-slate-400 font-medium">© 2026 SME Marketplace Provider v2.1</p>
+            <p className="text-xs text-slate-400 font-medium">{tr('© 2026 SME Marketplace Provider v2.1')}</p>
           </div>
           </div>
         </main>

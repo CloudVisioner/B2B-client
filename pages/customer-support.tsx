@@ -6,10 +6,12 @@ import Footer from '../libs/components/layout/Footer';
 import { GET_CS_CENTER_CONTENT } from '../apollo/admin/query';
 import { CREATE_SUPPORT_REQUEST } from '../apollo/user/mutation';
 import { PAGE_CONTAINER } from '../libs/components/articles/articleDisplay';
+import { tr, msg } from '../libs/i18n';
+import { localFaq } from '../libs/components/articles/articleDisplay';
 
 const SUPPORT_EMAIL = 'support@smeconnect.pro';
-const TOPICS = ['Buying', 'Providing', 'Account', 'Something is broken', 'Other'];
-const CATEGORY_ORDER = ['Buyers', 'Providers', 'Account & safety'];
+const TOPICS = [msg('Buying'), msg('Providing'), msg('Account'), msg('Something is broken'), msg('Other')];
+const CATEGORY_ORDER = [msg('Buyers'), msg('Providers'), msg('Account & safety')];
 
 interface Faq {
   _id: string;
@@ -76,7 +78,7 @@ const SupportIllustration: React.FC = () => (
 export default function CustomerSupportPage() {
   const faqRef = useRef<HTMLElement>(null);
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('All');
+  const [category, setCategory] = useState(msg('All'));
   const [open, setOpen] = useState<string | null>(null);
 
   // Contact form
@@ -90,14 +92,14 @@ export default function CustomerSupportPage() {
     errorPolicy: 'all',
   });
   const faqs: Faq[] = useMemo(
-    () => [...(data?.getCSCenterContent?.faqs || [])].sort((a: Faq, b: Faq) => (a.order || 0) - (b.order || 0)),
+    () => (data?.getCSCenterContent?.faqs || []).map((f: Faq) => localFaq(f)).sort((a: Faq, b: Faq) => (a.order || 0) - (b.order || 0)),
     [data],
   );
 
   const categories = useMemo(() => {
     const found = Array.from(new Set(faqs.map((f) => f.category).filter(Boolean)));
     const known = CATEGORY_ORDER.filter((c) => found.includes(c));
-    return ['All', ...known, ...found.filter((c) => !CATEGORY_ORDER.includes(c))];
+    return [msg('All'), ...known, ...found.filter((c) => !CATEGORY_ORDER.includes(c))];
   }, [faqs]);
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -107,14 +109,14 @@ export default function CustomerSupportPage() {
       words.every((w) => `${f.question} ${f.answer}`.toLowerCase().includes(w)),
   );
 
-  const openChat = () => window.dispatchEvent(new CustomEvent('smeconnect-open-chat'));
+  const openAssistant = () => (window as any).chatbase?.('open');
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
-    if (!form.name.trim()) return setFormError('Please enter your name.');
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setFormError('Please enter a valid email address.');
-    if (form.message.trim().length < 10) return setFormError('Please write at least a few words (10 characters) in your message.');
+    if (!form.name.trim()) return setFormError(tr('Please enter your name.'));
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setFormError(tr('Please enter a valid email address.'));
+    if (form.message.trim().length < 10) return setFormError(tr('Please write at least a few words (10 characters) in your message.'));
     try {
       await sendRequest({ variables: { input: { ...form, name: form.name.trim(), email: form.email.trim(), message: form.message.trim() } } });
       setSent(true);
@@ -123,8 +125,8 @@ export default function CustomerSupportPage() {
       const text = String(err?.message || '');
       setFormError(
         /several messages|too many/i.test(text)
-          ? 'You sent several messages already. Please try again in an hour, or write to us by email.'
-          : `We could not send your message. Please try again, or write to ${SUPPORT_EMAIL}.`,
+          ? tr('You sent several messages already. Please try again in an hour, or write to us by email.')
+          : tr('We could not send your message. Please try again, or write to {SUPPORT_EMAIL}.', { SUPPORT_EMAIL: SUPPORT_EMAIL }),
       );
     }
   };
@@ -142,17 +144,17 @@ export default function CustomerSupportPage() {
   return (
     <div className="app-container">
       <Head>
-        <title>Support | SME Connect</title>
+        <title>{tr('Support | SME Connect')}</title>
       </Head>
       <main className="main-content min-h-screen bg-slate-50 dark:bg-slate-900">
         <div className={`${PAGE_CONTAINER} space-y-20 pb-24 pt-32 sm:pt-36`}>
           {/* Hero */}
           <section className="grid items-center gap-12 lg:grid-cols-2">
             <div>
-              <p className="mb-3 text-base font-bold text-indigo-600 dark:text-indigo-400">Support</p>
-              <h1 className="mb-4 text-4xl font-bold text-slate-900 dark:text-white sm:text-5xl">How can we help?</h1>
+              <p className="mb-3 text-base font-bold text-indigo-600 dark:text-indigo-400">{tr('Support')}</p>
+              <h1 className="mb-4 text-4xl font-bold text-slate-900 dark:text-white sm:text-5xl">{tr('How can we help?')}</h1>
               <p className="mb-8 max-w-xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-                Search the answers to common questions, or contact us if you cannot find what you need.
+                {tr('Search the answers to common questions, or contact us if you cannot find what you need.')}
               </p>
               <form
                 role="search"
@@ -170,15 +172,13 @@ export default function CustomerSupportPage() {
                     setQuery(e.target.value);
                     setOpen(null);
                   }}
-                  placeholder="Search the FAQs"
-                  aria-label="Search the FAQs"
+                  placeholder={tr('Search the FAQs')}
+                  aria-label={tr('Search the FAQs')}
                   className="w-full rounded-2xl border border-slate-200 bg-white py-4 pl-14 pr-5 text-lg text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 />
               </form>
               {query.trim() && (
-                <p className="mt-3 text-base text-slate-500 dark:text-slate-400" aria-live="polite">
-                  {shown.length} {shown.length === 1 ? 'answer' : 'answers'} found below
-                </p>
+                <p className="mt-3 text-base text-slate-500 dark:text-slate-400" aria-live="polite">{tr('{count} {value} found below', { count: shown.length, value: shown.length === 1 ? tr('answer') : tr('answers') })}</p>
               )}
             </div>
             <SupportIllustration />
@@ -187,32 +187,32 @@ export default function CustomerSupportPage() {
           {/* Contact options */}
           <section aria-labelledby="contact-title">
             <h2 id="contact-title" className="mb-8 text-3xl font-bold text-slate-900 dark:text-white">
-              Contact us
+              {tr('Contact us')}
             </h2>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               <a href={`mailto:${SUPPORT_EMAIL}`} className={cardCls}>
                 <span className={iconCls}>
                   <Mail className="h-6 w-6" />
                 </span>
-                <h3 className="mb-1 text-xl font-bold text-slate-900 dark:text-white">Email</h3>
+                <h3 className="mb-1 text-xl font-bold text-slate-900 dark:text-white">{tr('Email')}</h3>
                 <p className="mb-4 text-base font-semibold text-indigo-600 dark:text-indigo-300">{SUPPORT_EMAIL}</p>
-                <p className="mt-auto text-base text-slate-600 dark:text-slate-300">We reply within 1–2 business days.</p>
+                <p className="mt-auto text-base text-slate-600 dark:text-slate-300">{tr('We reply within 1–2 business days.')}</p>
               </a>
-              <button type="button" onClick={openChat} className={`${cardCls} text-left`}>
+              <button type="button" onClick={openAssistant} className={`${cardCls} text-left`}>
                 <span className={iconCls}>
                   <MessageCircle className="h-6 w-6" />
                 </span>
-                <h3 className="mb-1 text-xl font-bold text-slate-900 dark:text-white">Chat</h3>
-                <p className="mb-4 text-base font-semibold text-indigo-600 dark:text-indigo-300">Open the chat window</p>
-                <p className="mt-auto text-base text-slate-600 dark:text-slate-300">Ask our assistant a quick question.</p>
+                <h3 className="mb-1 text-xl font-bold text-slate-900 dark:text-white">{tr('Chat')}</h3>
+                <p className="mb-4 text-base font-semibold text-indigo-600 dark:text-indigo-300">{tr('Open the chat window')}</p>
+                <p className="mt-auto text-base text-slate-600 dark:text-slate-300">{tr('Ask our assistant a quick question.')}</p>
               </button>
               <a href="#contact-form" className={cardCls}>
                 <span className={iconCls}>
                   <Send className="h-6 w-6" />
                 </span>
-                <h3 className="mb-1 text-xl font-bold text-slate-900 dark:text-white">Contact form</h3>
-                <p className="mb-4 text-base font-semibold text-indigo-600 dark:text-indigo-300">Write to us below</p>
-                <p className="mt-auto text-base text-slate-600 dark:text-slate-300">Your message goes straight to our team.</p>
+                <h3 className="mb-1 text-xl font-bold text-slate-900 dark:text-white">{tr('Contact form')}</h3>
+                <p className="mb-4 text-base font-semibold text-indigo-600 dark:text-indigo-300">{tr('Write to us below')}</p>
+                <p className="mt-auto text-base text-slate-600 dark:text-slate-300">{tr('Your message goes straight to our team.')}</p>
               </a>
             </div>
           </section>
@@ -220,32 +220,32 @@ export default function CustomerSupportPage() {
           {/* FAQs */}
           <section ref={faqRef} id="faq" className="scroll-mt-28" aria-labelledby="faq-title">
             <h2 id="faq-title" className="mb-6 text-3xl font-bold text-slate-900 dark:text-white">
-              Frequently asked questions
+              {tr('Frequently asked questions')}
             </h2>
-            <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+            <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label={tr('Filter by category')}>
               {categories.map((c) => (
                 <button key={c} type="button" aria-pressed={category === c} onClick={() => { setCategory(c); setOpen(null); }} className={chip(category === c)}>
-                  {c}
+                  {tr(c)}
                 </button>
               ))}
             </div>
 
             {faqLoading && faqs.length === 0 ? (
-              <p className="py-12 text-center text-lg text-slate-500 dark:text-slate-400">Loading answers...</p>
+              <p className="py-12 text-center text-lg text-slate-500 dark:text-slate-400">{tr('Loading answers...')}</p>
             ) : faqError && faqs.length === 0 ? (
               <p className="py-12 text-center text-lg text-slate-600 dark:text-slate-300">
-                We could not load the answers. Please try again, or write to us below.
+                {tr('We could not load the answers. Please try again, or write to us below.')}
               </p>
             ) : shown.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-800">
-                <p className="mb-2 text-xl font-bold text-slate-900 dark:text-white">No answers match</p>
-                <p className="mb-5 text-base text-slate-600 dark:text-slate-300">Try different words, or send us your question.</p>
+                <p className="mb-2 text-xl font-bold text-slate-900 dark:text-white">{tr('No answers match')}</p>
+                <p className="mb-5 text-base text-slate-600 dark:text-slate-300">{tr('Try different words, or send us your question.')}</p>
                 <button
                   type="button"
-                  onClick={() => { setQuery(''); setCategory('All'); }}
+                  onClick={() => { setQuery(''); setCategory(msg('All')); }}
                   className="rounded-xl bg-indigo-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-indigo-700"
                 >
-                  Clear search
+                  {tr('Clear search')}
                 </button>
               </div>
             ) : (
@@ -293,14 +293,14 @@ export default function CustomerSupportPage() {
             <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
               <div>
                 <h2 id="form-title" className="mb-3 text-3xl font-bold text-slate-900 dark:text-white">
-                  Send us a message
+                  {tr('Send us a message')}
                 </h2>
                 <p className="mb-4 text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-                  Tell us what you need. The more detail you give, the faster we can help. We reply within 1–2 business days.
+                  {tr('Tell us what you need. The more detail you give, the faster we can help. We reply within 1–2 business days.')}
                 </p>
                 <p className="flex items-start gap-2 text-base text-slate-500 dark:text-slate-400">
                   <Sparkles className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-                  Please do not send passwords or payment details.
+                  {tr('Please do not send passwords or payment details.')}
                 </p>
               </div>
 
@@ -310,37 +310,37 @@ export default function CustomerSupportPage() {
                     <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300">
                       <CheckCircle className="h-8 w-8" />
                     </span>
-                    <h3 className="mb-2 text-2xl font-bold text-slate-900 dark:text-white">Thank you, we got your message</h3>
-                    <p className="mb-6 text-lg text-slate-600 dark:text-slate-300">We will reply by email within 1–2 business days.</p>
+                    <h3 className="mb-2 text-2xl font-bold text-slate-900 dark:text-white">{tr('Thank you, we got your message')}</h3>
+                    <p className="mb-6 text-lg text-slate-600 dark:text-slate-300">{tr('We will reply by email within 1–2 business days.')}</p>
                     <button type="button" onClick={() => setSent(false)} className="rounded-xl border border-slate-300 px-5 py-2.5 text-base font-semibold text-slate-700 hover:border-indigo-400 hover:text-indigo-600 dark:border-slate-600 dark:text-slate-200">
-                      Send another message
+                      {tr('Send another message')}
                     </button>
                   </div>
                 ) : (
                   <form onSubmit={submit} noValidate className="space-y-5">
                     <div className="grid gap-5 sm:grid-cols-2">
                       <label className="block">
-                        <span className="mb-2 block text-base font-semibold text-slate-700 dark:text-slate-200">Name</span>
+                        <span className="mb-2 block text-base font-semibold text-slate-700 dark:text-slate-200">{tr('Name')}</span>
                         <input className={fieldCls} value={form.name} maxLength={100} autoComplete="name" onChange={(e) => setForm({ ...form, name: e.target.value })} />
                       </label>
                       <label className="block">
-                        <span className="mb-2 block text-base font-semibold text-slate-700 dark:text-slate-200">Email</span>
+                        <span className="mb-2 block text-base font-semibold text-slate-700 dark:text-slate-200">{tr('Email')}</span>
                         <input className={fieldCls} type="email" value={form.email} maxLength={200} autoComplete="email" onChange={(e) => setForm({ ...form, email: e.target.value })} />
                       </label>
                     </div>
                     <label className="block">
-                      <span className="mb-2 block text-base font-semibold text-slate-700 dark:text-slate-200">Topic</span>
+                      <span className="mb-2 block text-base font-semibold text-slate-700 dark:text-slate-200">{tr('Topic')}</span>
                       <select className={fieldCls} value={form.topic} onChange={(e) => setForm({ ...form, topic: e.target.value })}>
                         {TOPICS.map((t) => (
                           <option key={t} value={t}>
-                            {t}
+                            {tr(t)}
                           </option>
                         ))}
                       </select>
                     </label>
                     <label className="block">
                       <span className="mb-2 flex justify-between text-base font-semibold text-slate-700 dark:text-slate-200">
-                        Message
+                        {tr('Message')}
                         <span className="font-normal text-slate-400">{form.message.length}/2000</span>
                       </span>
                       <textarea className={`${fieldCls} min-h-[160px] resize-y`} value={form.message} maxLength={2000} onChange={(e) => setForm({ ...form, message: e.target.value })} />
@@ -355,7 +355,7 @@ export default function CustomerSupportPage() {
                       disabled={sending}
                       className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-7 py-3.5 text-base font-bold text-white transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {sending ? 'Sending...' : 'Send message'}
+                      {sending ? tr('Sending...') : tr('Send message')}
                       {!sending && <Send className="h-4 w-4" />}
                     </button>
                   </form>

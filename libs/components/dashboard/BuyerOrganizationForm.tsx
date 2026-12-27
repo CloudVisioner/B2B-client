@@ -7,6 +7,8 @@ import { getHeaders } from '../../../apollo/utils';
 import { uploadOrganizationImage } from '../../utils/uploadOrganizationImage';
 import { GRAPHQL_URL } from '@/config/urls';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
+import { tr, msg } from '../../i18n';
+import { demoCover } from '../marketplace/providerDisplay';
 
 export function BuyerOrganizationForm() {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -287,9 +289,9 @@ export function BuyerOrganizationForm() {
               check_circle
             </span>
             <div>
-              <p className="font-bold text-sm">Success!</p>
+              <p className="font-bold text-sm">{tr('Success!')}</p>
               <p className="text-xs text-emerald-50">
-                {organizationExists ? 'Organization updated successfully' : 'Organization created successfully'}
+                {organizationExists ? tr('Organization updated successfully') : tr('Organization created successfully')}
               </p>
             </div>
             <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
@@ -303,9 +305,9 @@ export function BuyerOrganizationForm() {
       <div className="bg-white border border-slate-200 rounded-xl p-8">
         <div className="flex items-start justify-between mb-6">
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Organization Profile</h3>
+            <h3 className="text-lg font-bold text-slate-900">{tr('Organization Profile')}</h3>
             <p className="text-sm text-slate-500 mt-0.5">
-              {organizationExists ? 'Update your organization information' : 'Create your organization to get started'}
+              {organizationExists ? tr('Update your organization information') : tr('Create your organization to get started')}
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -315,7 +317,7 @@ export function BuyerOrganizationForm() {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 border border-indigo-200 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">edit</span>
-                Edit
+                {tr('Edit')}
               </button>
             )}
             {isEditMode && (
@@ -324,7 +326,7 @@ export function BuyerOrganizationForm() {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 border border-slate-200 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">close</span>
-                Cancel
+                {tr('Cancel')}
               </button>
             )}
             {isSaved && (
@@ -332,12 +334,15 @@ export function BuyerOrganizationForm() {
                 <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>
                   check_circle
                 </span>
-                {organizationExists ? 'Saved' : 'Created'}
+                {organizationExists ? tr('Saved') : tr('Created')}
               </span>
             )}
           </div>
         </div>
 
+        {demoCover(logoPreview) && (
+          <img src={demoCover(logoPreview)} alt="" width={1600} height={600} className="mb-6 aspect-[8/3] max-h-56 w-full rounded-2xl object-cover" />
+        )}
         <div className="flex items-start gap-8">
           {/* Logo upload */}
           <div className="flex flex-col items-center gap-3">
@@ -346,7 +351,7 @@ export function BuyerOrganizationForm() {
                 <div className="relative h-24 w-24 overflow-hidden rounded-2xl border-2 border-slate-200 bg-slate-100 shadow-lg dark:bg-slate-800">
                   <img 
                     src={logoPreview} 
-                    alt="Organization logo" 
+                    alt={tr('Organization logo')} 
                     className="block h-full w-full min-h-0 object-cover object-center"
                     onError={(e) => {
                       showInitialsOnError(e, formData.orgName);
@@ -360,7 +365,7 @@ export function BuyerOrganizationForm() {
                 </div>
               ) : (
                 <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center text-white text-2xl font-bold shadow-lg shadow-indigo-200">
-                  {getInitials(formData.orgName || 'Organization')}
+                  {getInitials(formData.orgName || msg('Organization'))}
                 </div>
               )}
             </div>
@@ -380,12 +385,12 @@ export function BuyerOrganizationForm() {
                   isUploadingLogo ? 'opacity-50 cursor-not-allowed' : ''
                 }`}
               >
-                {logoFile ? 'Change Logo' : logoPreview ? 'Change Logo' : 'Upload Logo'}
+                {logoFile ? tr('Change Logo') : logoPreview ? tr('Change Logo') : tr('Upload Logo')}
               </label>
             )}
             {logoFile && (
               <p className="text-xs text-slate-500 text-center max-w-[96px]">
-                New logo selected. Click "Save Changes" to upload.
+                {tr('New logo selected. Click "Save Changes" to upload.')}
               </p>
             )}
           </div>
@@ -394,20 +399,20 @@ export function BuyerOrganizationForm() {
           <div className="flex-1 grid grid-cols-2 gap-6">
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Organization Name <span className="text-red-400">*</span>
+                {tr('Organization Name')}{' '}<span className="text-red-400">*</span>
               </label>
               <input
                 type="text"
                 value={formData.orgName}
                 onChange={(e) => handleInputChange('orgName', e.target.value)}
-                placeholder="Enter your organization name"
+                placeholder={tr('Enter your organization name')}
                 disabled={!isEditMode}
                 className="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 disabled:bg-white disabled:cursor-not-allowed disabled:text-slate-600"
               />
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Industry <span className="text-red-400">*</span>
+                {tr('Industry')}{' '}<span className="text-red-400">*</span>
               </label>
               <select
                 value={formData.industry}
@@ -415,45 +420,45 @@ export function BuyerOrganizationForm() {
                 disabled={!isEditMode}
                 className="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 disabled:bg-white disabled:cursor-not-allowed disabled:text-slate-600"
               >
-                <option value="">Select Industry</option>
-                <option value="Technology & Software">Technology & Software</option>
-                <option value="Finance & Banking">Finance & Banking</option>
-                <option value="Healthcare">Healthcare</option>
-                <option value="E-Commerce">E-Commerce</option>
-                <option value="Manufacturing">Manufacturing</option>
-                <option value="Retail">Retail</option>
-                <option value="Education">Education</option>
-                <option value="Real Estate">Real Estate</option>
-                <option value="Other">Other</option>
+                <option value="">{tr('Select Industry')}</option>
+                <option value={msg('Technology & Software')}>{tr('Technology & Software')}</option>
+                <option value={msg('Finance & Banking')}>{tr('Finance & Banking')}</option>
+                <option value={msg('Healthcare')}>{tr('Healthcare')}</option>
+                <option value="E-Commerce">{tr('E-Commerce')}</option>
+                <option value={msg('Manufacturing')}>{tr('Manufacturing')}</option>
+                <option value={msg('Retail')}>{tr('Retail')}</option>
+                <option value={msg('Education')}>{tr('Education')}</option>
+                <option value={msg('Real Estate')}>{tr('Real Estate')}</option>
+                <option value={msg('Other')}>{tr('Other')}</option>
               </select>
             </div>
             <div className="col-span-2">
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Location <span className="text-red-400">*</span>
+                {tr('Location')}{' '}<span className="text-red-400">*</span>
               </label>
               <input
                 type="text"
                 value={formData.location}
                 onChange={(e) => handleInputChange('location', e.target.value)}
-                placeholder="e.g., San Francisco, CA, USA"
+                placeholder={tr('e.g., San Francisco, CA, USA')}
                 disabled={!isEditMode}
                 className="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 disabled:bg-white disabled:cursor-not-allowed disabled:text-slate-600"
               />
             </div>
             <div className="col-span-2">
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Company Description <span className="text-red-400">*</span>
+                {tr('Company Description')}{' '}<span className="text-red-400">*</span>
               </label>
               <textarea
                 rows={12}
                 value={formData.description}
                 onChange={(e) => handleInputChange('description', e.target.value)}
-                placeholder="Provide a detailed description of your organization, including what you do, your mission, values, and any other relevant information that would help service providers understand your business..."
+                placeholder={tr('Provide a detailed description of your organization, including what you do, your mission, values, and any other relevant information that would help service providers understand your business...')}
                 disabled={!isEditMode}
                 className="w-full border border-slate-200 rounded-lg px-4 py-3.5 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 resize-y min-h-[300px] disabled:bg-white disabled:cursor-not-allowed disabled:text-slate-600"
               />
               <p className="text-xs text-slate-400 mt-1.5 text-right">
-                {formData.description.length} / 2000 characters
+                {tr('{n} / 2000 characters', { n: formData.description.length })}
               </p>
             </div>
           </div>
@@ -462,14 +467,14 @@ export function BuyerOrganizationForm() {
 
       {/* Business Verification (same pattern as settings) */}
       <div className="bg-white border border-slate-200 rounded-xl p-8">
-        <h3 className="text-lg font-bold text-slate-900 mb-1">Business Verification</h3>
-        <p className="text-sm text-slate-500 mb-6">Your verification status and documents</p>
+        <h3 className="text-lg font-bold text-slate-900 mb-1">{tr('Business Verification')}</h3>
+        <p className="text-sm text-slate-500 mb-6">{tr('Your verification status and documents')}</p>
 
         <div className="grid grid-cols-3 gap-4">
           {[
-            { label: 'Business License', status: 'Verified', icon: 'description', color: 'emerald' },
-            { label: 'Tax Registration', status: 'Verified', icon: 'receipt_long', color: 'emerald' },
-            { label: 'Bank Account', status: 'Pending', icon: 'account_balance', color: 'amber' },
+            { label: tr('Business License'), status: msg('Verified'), icon: 'description', color: 'emerald' },
+            { label: tr('Tax Registration'), status: msg('Verified'), icon: 'receipt_long', color: 'emerald' },
+            { label: tr('Bank Account'), status: msg('Pending'), icon: 'account_balance', color: 'amber' },
           ].map((doc) => (
             <div
               key={doc.label}
@@ -495,7 +500,7 @@ export function BuyerOrganizationForm() {
                     doc.color === 'emerald' ? 'text-emerald-600' : 'text-amber-600'
                   }`}
                 >
-                  {doc.status}
+                  {tr(doc.status)}
                 </p>
               </div>
               <span className="material-symbols-outlined text-slate-300 text-lg">chevron_right</span>
@@ -522,14 +527,14 @@ export function BuyerOrganizationForm() {
             {isCreating || isUploadingLogo ? (
               <>
                 <span className="material-symbols-outlined text-lg animate-spin">sync</span>
-                {isUploadingLogo ? 'Uploading Logo...' : organizationExists ? 'Saving...' : 'Creating...'}
+                {isUploadingLogo ? tr('Uploading Logo...') : organizationExists ? tr('Saving...') : tr('Creating...')}
               </>
             ) : (
               <>
                 <span className="material-symbols-outlined text-lg">
                   {organizationExists ? 'save' : 'add'}
                 </span>
-                {organizationExists ? 'Save Changes' : 'Create Organization'}
+                {organizationExists ? tr('Save Changes') : tr('Create Organization')}
               </>
             )}
           </button>

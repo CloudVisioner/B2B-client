@@ -1,41 +1,46 @@
 import type { CategoryId, Provider } from '../../types/index';
+import { tr, currency, msg } from '../../i18n';
 
 /** Display helpers for the marketplace provider cards (labels, price, rating, flag, cover photo). */
 
 // ---------- Countries: All, South Korea, United States, then the rest A to Z ----------
 export const COUNTRIES = [
-  { name: 'All Countries', flag: '🌍' },
-  { name: 'South Korea', flag: '🇰🇷' },
-  { name: 'United States', flag: '🇺🇸' },
-  { name: 'China', flag: '🇨🇳' },
-  { name: 'France', flag: '🇫🇷' },
-  { name: 'Germany', flag: '🇩🇪' },
-  { name: 'India', flag: '🇮🇳' },
-  { name: 'Japan', flag: '🇯🇵' },
-  { name: 'United Kingdom', flag: '🇬🇧' },
+  { name: msg('All Countries') },
+  { name: msg('South Korea') },
+  { name: msg('United States') },
+  { name: msg('China') },
+  { name: msg('France') },
+  { name: msg('Germany') },
+  { name: msg('India') },
+  { name: msg('Japan') },
+  { name: msg('United Kingdom') },
 ];
 
-export const flagFor = (location?: string | null): string =>
-  COUNTRIES.find((c) => c.name.toLowerCase() === (location || '').trim().toLowerCase())?.flag || '';
+/** Cities we can name in Korean. Any other city is shown as the company wrote it. */
+export const CITY_NAMES = [msg('Seoul'), msg('Busan'), msg('Incheon'), msg('Daegu'), msg('Daejeon'), msg('Gwangju'), msg('Seongnam'), msg('Suwon'), msg('Tokyo'), msg('San Francisco')];
+
+/** "City, Country" in the reader's language. */
+export const placeName = (city?: string | null, country?: string | null): string =>
+  [city, country].filter(Boolean).map((part) => tr(part as string)).join(', ');
 
 // ---------- Readable labels (never raw slugs like ILLUSTRATIVE-PRINT) ----------
 const SUBCATEGORY_NAMES: Record<string, string> = {
-  'web-app-development': 'Web & App Development',
-  'data-ai': 'Data & AI',
-  'software-testing-qa': 'Software Testing & QA',
-  'infrastructure-cloud': 'Infrastructure & Cloud',
-  'admin-virtual-support': 'Admin & Virtual Support',
-  'financial-legal': 'Financial & Legal',
-  'strategy-consulting': 'Strategy & Consulting',
+  'web-app-development': msg('Web & App Development'),
+  'data-ai': msg('Data & AI'),
+  'software-testing-qa': msg('Software Testing & QA'),
+  'infrastructure-cloud': msg('Infrastructure & Cloud'),
+  'admin-virtual-support': msg('Admin & Virtual Support'),
+  'financial-legal': msg('Financial & Legal'),
+  'strategy-consulting': msg('Strategy & Consulting'),
   'hr-operations': 'HR & Operations',
-  'digital-marketing': 'Digital Marketing',
-  'social-media-management': 'Social Media Management',
-  'content-copywriting': 'Content & Copywriting',
-  'sales-lead-gen': 'Sales & Lead Gen',
-  'visual-identity-branding': 'Visual Identity & Branding',
+  'digital-marketing': msg('Digital Marketing'),
+  'social-media-management': msg('Social Media Management'),
+  'content-copywriting': msg('Content & Copywriting'),
+  'sales-lead-gen': msg('Sales & Lead Gen'),
+  'visual-identity-branding': msg('Visual Identity & Branding'),
   'uiux-web-design': 'UI/UX & Web Design',
-  'motion-video': 'Motion & Video',
-  'illustrative-print': 'Illustrative & Print',
+  'motion-video': msg('Motion & Video'),
+  'illustrative-print': msg('Illustrative & Print'),
 };
 /** Backend enum value -> the kebab id above. */
 const BACKEND_TO_ID: Record<string, string> = {
@@ -59,11 +64,11 @@ const BACKEND_TO_ID: Record<string, string> = {
 
 export function subCategoryLabel(raw: string | string[] | null | undefined): string {
   const value = Array.isArray(raw) ? raw.find(Boolean) : raw;
-  if (!value) return 'Provider';
+  if (!value) return tr('Provider');
   const text = String(value).trim();
   const lower = text.toLowerCase();
   const id = SUBCATEGORY_NAMES[lower] ? lower : BACKEND_TO_ID[text.toUpperCase().replace(/[\s-]+/g, '_')];
-  if (id) return SUBCATEGORY_NAMES[id];
+  if (id) return tr(SUBCATEGORY_NAMES[id]);
   // Unknown slug: turn "SOME_NEW-THING" into "Some New Thing" instead of showing it raw.
   return lower
     .split(/[\s_-]+/)
@@ -74,7 +79,7 @@ export function subCategoryLabel(raw: string | string[] | null | undefined): str
 
 // ---------- Rating and price ----------
 export const hasRating = (p: Provider): boolean => Number(p.rating) > 0;
-export const ratingLabel = (p: Provider): string => (hasRating(p) ? Number(p.rating).toFixed(1) : 'New');
+export const ratingLabel = (p: Provider): string => (hasRating(p) ? Number(p.rating).toFixed(1) : tr('New'));
 
 /** Hourly price as a number, or null when the provider has no price yet. */
 export function hourlyRate(p: Provider): number | null {
@@ -90,11 +95,11 @@ export function priceDisplay(p: Provider): { label: string; value: string; unit:
     const text = String(raw).trim();
     const nums = (text.match(/[0-9][0-9,.]*/g) || []).map((n) => parseFloat(n.replace(/,/g, ''))).filter((n) => n > 0);
     if (nums.length > 0) {
-      return { label: 'Budget', value: '$' + nums.map((n) => n.toLocaleString('en-US')).join(' – $'), unit: '' };
+      return { label: tr('Budget'), value: currency() + nums.map((n) => n.toLocaleString('en-US')).join(' – ' + currency()), unit: '' };
     }
   }
-  if (hourly != null) return { label: 'From', value: '$' + hourly.toLocaleString('en-US'), unit: '/hr' };
-  return { label: '', value: 'Price on request', unit: '' };
+  if (hourly != null) return { label: tr('From'), value: currency() + hourly.toLocaleString('en-US'), unit: tr('/hr') };
+  return { label: '', value: tr('Price on request'), unit: '' };
 }
 
 // ---------- Cover photo: our category photos, a different crop per provider, always the same for one provider ----------
@@ -125,6 +130,14 @@ function hash(text: string): number {
   h = Math.imul(h, 2246822507);
   h ^= h >>> 13;
   return h >>> 0;
+}
+
+/** Demo companies have their own cover photo, found by the logo's file name. Real companies: undefined. */
+export function demoCover(logo: unknown): string | undefined {
+  const key = typeof logo === 'string' ? logo.match(/\/demo\/logos\/([a-z]+)\.svg$/)?.[1] : undefined;
+  if (!key) return undefined;
+  const own: Record<string, string> = { maru: 'demo-buyer', haneul: 'demo-provider' };
+  return `/demo/covers/${own[key] || key}.webp`;
 }
 
 export function coverFor(p: Provider): { src: string; x: number; y: number; zoom: number } {

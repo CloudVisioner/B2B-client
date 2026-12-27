@@ -1,19 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { deadlineBounds, deadlineError } from '../libs/utils/deadline';
+import { categoryCode, categoryLabel, subCategoryCode, subCategoryLabel } from '../libs/categories';
 import { showToast, toastError } from '../libs/utils/toast';
 import { friendlyError } from '../libs/utils/friendlyError';
 import { useRouter } from 'next/router';
-import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
+import { useReactiveVar, useQuery, useMutation, useApolloClient } from '@apollo/client';
 import { userVar } from '../apollo/store';
-import { isLoggedIn } from '../libs/auth';
+import { isLoggedIn, getTokenRole } from '../libs/auth';
 import { getHeaders } from '../apollo/utils';
 import { Sidebar } from '../libs/components/dashboard/Sidebar';
-import { NotificationBell } from '../libs/components/dashboard/NotificationBell';
 import { NotificationToast } from '../libs/components/common/NotificationToast';
-import { GET_BUYER_SERVICE_REQUESTS, GET_QUOTES_BY_REQUEST, GET_QUOTE_BY_ID, GET_MY_PROFILE, GET_BUYER_ORGANIZATION } from '../apollo/user/query';
+import { GET_BUYER_SERVICE_REQUESTS, GET_QUOTES_BY_REQUEST, GET_QUOTE_BY_ID, GET_BUYER_ORGANIZATION } from '../apollo/user/query';
 import { UPDATE_SERVICE_REQUEST, UPDATE_SERVICE_REQUEST_STATUS, ACCEPT_QUOTE, REJECT_QUOTE } from '../apollo/user/mutation';
-import { getJwtToken, decodeJWT } from '../libs/auth';
-import { GRAPHQL_URL } from '@/config/urls';
+import { openChat } from '../libs/utils/openChat';
+import { HiddenBadge } from '../libs/components/admin/Badges';
+import { tr, dateLocale, currency, msg } from '../libs/i18n';
+import { codeLabel } from '../libs/i18n/labels';
+import { Header } from '../libs/components/dashboard/Header';
+import { useDemoFocus } from '../libs/utils/demoFocus';
 
 /* ─── Service Request Interface ─── */
 /* ✅ Using correct field names from backend */
@@ -67,12 +71,12 @@ function StatusBadge({ status }: { status: string }) {
     CANCELLED: 'bg-red-50 text-red-700 border-red-100',
   };
   const labels: Record<string, string> = {
-    DRAFT: 'Draft',
-    OPEN: 'Open',
-    ACTIVE: 'Active',
-    COMPLETED: 'Completed',
-    CLOSED: 'Closed',
-    CANCELLED: 'Cancelled',
+    DRAFT: tr('Draft'),
+    OPEN: tr('Open'),
+    ACTIVE: tr('Active'),
+    COMPLETED: tr('Completed'),
+    CLOSED: tr('Closed'),
+    CANCELLED: tr('Cancelled'),
   };
   return (
     <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold border uppercase ${styles[status] || 'bg-slate-100 text-slate-600 border-slate-200'}`}>
@@ -85,15 +89,15 @@ function StatusBadge({ status }: { status: string }) {
 function actionLabel(status: string) {
   switch (status) {
     case 'OPEN':
-      return 'View Quotes';
+      return tr('View Quotes');
     case 'ACTIVE':
-      return 'View Progress';
+      return tr('View Progress');
     case 'DRAFT':
-      return 'Publish Request';
+      return tr('Publish Request');
     case 'COMPLETED':
-      return 'Review';
+      return tr('Review');
     default:
-      return 'View Details';
+      return tr('View Details');
   }
 }
 function actionIcon(status: string) {
@@ -105,35 +109,17 @@ function actionIcon(status: string) {
 /* ─── Format date helper ─── */
 function formatDate(dateString: string): string {
   const date = new Date(dateString);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return date.toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-/* ─── Map category helper ─── */
+/* ─── Category label (codes and labels live in libs/categories.ts) ─── */
 function mapCategory(category?: string): string {
-  if (!category) return 'Uncategorized';
-  const categoryMap: Record<string, string> = {
-    IT_AND_SOFTWARE: 'IT & Software',
-    BUSINESS_SERVICES: 'Business Services',
-    MARKETING_AND_SALES: 'Marketing & Sales',
-    DESIGN_AND_CREATIVE: 'Design & Creative',
-  };
-  return categoryMap[category] || category.replace(/_/g, ' ');
+  return category ? tr(categoryLabel(category)) : tr('Uncategorized');
 }
 
-/* ─── Reverse map category (frontend to backend) ─── */
-function mapCategoryToBackend(category: string): string {
-  const categoryMap: Record<string, string> = {
-    'IT & Software': 'IT_AND_SOFTWARE',
-    'Business Services': 'BUSINESS_SERVICES',
-    'Marketing & Sales': 'MARKETING_AND_SALES',
-    'Design & Creative': 'DESIGN_AND_CREATIVE',
-  };
-  return categoryMap[category] || category.toUpperCase().replace(/\s+/g, '_');
-}
-
-/* ─── Map subcategory to backend ─── */
-function mapSubCategoryToBackend(subcategory: string): string {
-  return subcategory.toUpperCase().replace(/\s+/g, '_').replace(/&/g, 'AND');
+/** The amount shown in the edit form: the first number of "$3,000" or "$3,000 - $5,000". */
+function firstAmount(budget?: string): string {
+  return (budget?.match(/\d[\d,]*/)?.[0] ?? '').replace(/,/g, '');
 }
 
 /* ─── Map urgency to backend ─── */
@@ -158,20 +144,20 @@ function mapUrgencyFromBackend(urgency?: string): 'normal' | 'urgent' | 'critica
 /* ─── Category data for edit form ─── */
 const CATEGORY_MAP: Record<string, { subcategories: string[]; skills: string[] }> = {
   'IT & Software': {
-    subcategories: ['Web & App Development', 'Data & AI', 'Software Testing & QA', 'Infrastructure & Cloud'],
+    subcategories: [msg('Web & App Development'), msg('Data & AI'), msg('Software Testing & QA'), msg('Infrastructure & Cloud')],
     skills: ['React', 'Python', 'Node.js', 'AWS', 'TypeScript', 'Docker', 'SQL', 'REST API'],
   },
   'Business Services': {
-    subcategories: ['Admin & Virtual Support', 'Financial & Legal', 'Strategy & Consulting', 'HR & Operations'],
-    skills: ['Business Analysis', 'Financial Modeling', 'Strategic Planning', 'Budgeting', 'Compliance', 'Project Management', 'Market Research', 'Contract Drafting'],
+    subcategories: [msg('Admin & Virtual Support'), msg('Financial & Legal'), msg('Strategy & Consulting'), 'HR & Operations'],
+    skills: [msg('Business Analysis'), msg('Financial Modeling'), msg('Strategic Planning'), msg('Budgeting'), msg('Compliance'), msg('Project Management'), msg('Market Research'), msg('Contract Drafting')],
   },
   'Marketing & Sales': {
-    subcategories: ['Digital Marketing', 'Social Media Management', 'Content & Copywriting', 'Sales & Lead Generation'],
-    skills: ['SEO', 'Google Ads', 'Content Strategy', 'Copywriting', 'Social Media', 'Email Marketing', 'Google Analytics', 'Lead Generation'],
+    subcategories: [msg('Digital Marketing'), msg('Social Media Management'), msg('Content & Copywriting'), msg('Sales & Lead Generation')],
+    skills: ['SEO', 'Google Ads', msg('Content Strategy'), msg('Copywriting'), msg('Social Media'), msg('Email Marketing'), 'Google Analytics', msg('Lead Generation')],
   },
   'Design & Creative': {
-    subcategories: ['Visual Identity & Branding', 'UI/UX & Web Design', 'Motion & Video', 'Illustration & Print'],
-    skills: ['Figma', 'Photoshop', 'Illustrator', 'UI/UX Design', 'Prototyping', 'Logo Design', 'After Effects', 'Brand Guidelines'],
+    subcategories: [msg('Visual Identity & Branding'), 'UI/UX & Web Design', msg('Motion & Video'), msg('Illustration & Print')],
+    skills: ['Figma', 'Photoshop', 'Illustrator', 'UI/UX Design', msg('Prototyping'), msg('Logo Design'), 'After Effects', msg('Brand Guidelines')],
   },
 };
 
@@ -182,6 +168,7 @@ const CATEGORY_NAMES = Object.keys(CATEGORY_MAP);
    ═══════════════════════════════════════════════════════════ */
 export default function ServiceRequestsPage() {
   const router = useRouter();
+  const client = useApolloClient();
   const currentUser = useReactiveVar(userVar);
   const [mounted, setMounted] = useState(false);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -237,60 +224,6 @@ export default function ServiceRequestsPage() {
 
   const serviceRequests = data?.getBuyerServiceRequests?.list || [];
   
-  // Fetch user profile for image
-  const getUserId = (): string | null => {
-    if (currentUser?._id && currentUser._id.length === 24) return currentUser._id;
-    const token = getJwtToken();
-    if (token) {
-      try {
-        const claims = decodeJWT(token);
-        return claims?._id || claims?.userId || null;
-      } catch (e) {
-        return null;
-      }
-    }
-    return null;
-  };
-
-  const validUserId = getUserId();
-  const { data: profileData } = useQuery(GET_MY_PROFILE, {
-    skip: !isLoggedIn() || !validUserId,
-    variables: { userId: validUserId || '' },
-    fetchPolicy: 'cache-and-network',
-    errorPolicy: 'all',
-    context: {
-      headers: isLoggedIn() ? getHeaders() : {},
-    },
-  });
-
-  // Helper function to convert relative image paths to full URLs
-  const getImageUrl = (imagePath: string | null | undefined): string => {
-    if (!imagePath) return '';
-    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-      return imagePath;
-    }
-    const apiUrl =
-      GRAPHQL_URL;
-    const baseUrl = apiUrl.replace('/graphql', '');
-    const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
-    return `${baseUrl}/${cleanPath}`;
-  };
-
-  const rawUserImage = profileData?.getUser?.userImage || currentUser?.userImage || (() => {
-    const token = getJwtToken();
-    if (token) {
-      try {
-        const claims = decodeJWT(token);
-        return claims?.userImage || null;
-      } catch (e) {
-        return null;
-      }
-    }
-    return null;
-  })();
-  
-  const userImage = rawUserImage ? getImageUrl(rawUserImage) : null;
-  
   // Fetch buyer organization
   const { data: orgData } = useQuery(GET_BUYER_ORGANIZATION, {
     skip: !isLoggedIn(),
@@ -300,6 +233,14 @@ export default function ServiceRequestsPage() {
       headers: isLoggedIn() ? getHeaders() : {},
     },
   });
+
+  // Dashboard cards link here with ?status=open (or active, completed, ...)
+  useEffect(() => {
+    const st = router.query.status;
+    if (router.isReady && typeof st === 'string' && ['draft', 'open', 'active', 'completed', 'closed', 'cancelled'].includes(st.toLowerCase())) {
+      setStatusFilter(st.toLowerCase());
+    }
+  }, [router.isReady, router.query.status]);
 
   // Handle quoteId from URL (from notification click)
   const quoteIdFromUrl = router.query.quoteId as string | undefined;
@@ -330,6 +271,20 @@ export default function ServiceRequestsPage() {
     }
   }, [quoteIdFromUrl, quoteData, serviceRequests, router]);
   
+  const openOne = isQuotesOpen ? quotesForRequest : isProgressModalOpen ? progressRequest : isModalOpen ? selectedRequest : null;
+  // the list is newer than the object the window was opened with (accepting a quote changes the status)
+  useDemoFocus(openOne && (serviceRequests.find((r: ServiceRequest) => r._id === openOne._id) || openOne));
+
+  // "Switch side" in the demo arrives with ?requestId=
+  useEffect(() => {
+    const wanted = router.query.requestId;
+    const request = typeof wanted === 'string' ? serviceRequests.find((r: ServiceRequest) => r._id === wanted) : undefined;
+    if (!request) return;
+    setQuotesForRequest(request);
+    setIsQuotesOpen(true);
+    router.replace('/service-requests', undefined, { shallow: true });
+  }, [router.query.requestId, serviceRequests, router]);
+
   // Fetch quotes for selected request
   const quotesRequestId = quotesForRequest?._id;
   const shouldFetchQuotes = isQuotesOpen && !!quotesRequestId && quotesRequestId.length > 0;
@@ -402,7 +357,7 @@ export default function ServiceRequestsPage() {
       // Success message could go here
     },
     onError: (error) => {
-      toastError(error, 'We could not accept this quote. Please try again.');
+      toastError(error, tr('We could not accept this quote. Please try again.'));
     },
   });
 
@@ -437,16 +392,16 @@ export default function ServiceRequestsPage() {
       setNotificationToast({
         isOpen: true,
         type: 'error',
-        title: 'Quote Rejection Failed',
-        message: error?.graphQLErrors?.[0]?.message || error?.message || 'Failed to reject quote. Please try again.',
+        title: tr('Quote Rejection Failed'),
+        message: error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to reject quote. Please try again.'),
       });
     },
     onCompleted: () => {
       setNotificationToast({
         isOpen: true,
         type: 'success',
-        title: 'Quote Rejected',
-        message: 'The quote has been successfully rejected.',
+        title: tr('Quote Rejected'),
+        message: tr('The quote has been successfully rejected.'),
       });
     },
   });
@@ -477,8 +432,7 @@ export default function ServiceRequestsPage() {
       setEditingRequest(null);
     },
     onError: (error) => {
-      console.error('Error updating service request:', error);
-      toastError(error, 'We could not save your changes. Please try again.');
+      toastError(error, tr('We could not save your changes. Please try again.'));
     },
   });
 
@@ -505,13 +459,14 @@ export default function ServiceRequestsPage() {
     awaitRefetchQueries: true,
     onError: (error) => {
       console.error('Error updating service request status:', error);
-      toastError(error, 'We could not update this request. Please try again.');
+      toastError(error, tr('We could not update this request. Please try again.'));
     },
   });
 
   useEffect(() => {
     setMounted(true);
     if (!isLoggedIn()) router.push('/login?reason=login');
+    else if (getTokenRole() === 'PROVIDER') router.replace('/provider/jobs'); // buyer pages only
   }, [router]);
 
   // Handle escape key to close modal
@@ -527,6 +482,28 @@ export default function ServiceRequestsPage() {
 
   /** HANDLERS **/
 
+  const handleCancelRequest = async (req: ServiceRequest) => {
+    if (!window.confirm(tr('Cancel this request? Providers can no longer quote on it, and waiting quotes are rejected.'))) return;
+    try {
+      await updateServiceRequestStatus({ variables: { requestId: req._id, status: 'CANCELLED' } });
+      setIsModalOpen(false);
+    } catch (error: any) {
+      toastError(error, tr('We could not cancel this request. Please try again.'));
+    }
+  };
+
+  /** The chat of an active or finished request is the one of its accepted quote. */
+  const messageProvider = async (requestId: string) => {
+    try {
+      const { data } = await client.query({ query: GET_QUOTES_BY_REQUEST, variables: { requestId }, fetchPolicy: 'network-only', context: { headers: getHeaders() } });
+      const accepted = data?.getQuotesByRequest?.find((q: any) => q.quoteStatus === 'ACCEPTED');
+      if (accepted) openChat(accepted._id);
+      else showToast(tr('There is no accepted quote on this request.'), 'info');
+    } catch (error: any) {
+      toastError(error, tr('We could not open the messages.'));
+    }
+  };
+
   const handlePrimaryAction = async (req: ServiceRequest) => {
     // DRAFT → publish immediately to OPEN
     if (req.reqStatus === 'DRAFT') {
@@ -540,9 +517,8 @@ export default function ServiceRequestsPage() {
         // Success - the refetchQueries will update the list automatically
         console.log('Request published successfully:', result);
       } catch (error: any) {
-        console.error('Failed to publish request:', error);
         // Show error to user
-        toastError(error, 'We could not publish this request. Please try again.');
+        toastError(error, tr('We could not publish this request. Please try again.'));
       }
       return;
     }
@@ -559,6 +535,15 @@ export default function ServiceRequestsPage() {
       setProgressRequest(req);
       setIsProgressModalOpen(true);
       return;
+    }
+
+    // COMPLETED → review: the review form is on the hired provider's profile
+    if (req.reqStatus === 'COMPLETED') {
+      const result = await client
+        .query({ query: GET_QUOTES_BY_REQUEST, variables: { requestId: req._id }, fetchPolicy: 'network-only', context: { headers: getHeaders() } })
+        .catch(() => null);
+      const hired = result?.data?.getQuotesByRequest?.find((q: any) => q.quoteStatus === 'ACCEPTED')?.quoteProviderOrgData?._id;
+      if (hired) return void router.push(`/provider/${hired}`);
     }
 
     // Other statuses → open details
@@ -598,56 +583,8 @@ export default function ServiceRequestsPage() {
       {/* Main content */}
       <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
         {/* ── Header ── */}
-        <header className="bg-white border-b border-slate-200 flex-shrink-0">
-          {/* Top row */}
-          <div className="h-16 flex items-center justify-between px-8">
-            <div>
-              <h1 className="text-xl font-bold text-slate-900">My Service Requests</h1>
-              <p className="text-xs text-slate-500 font-medium">
-                {loading ? 'Loading...' : `${metaCounter.total} Total Requests`}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => router.push('/post-job')}
-                className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-bold text-sm flex items-center gap-2 shadow-sm transition-all"
-              >
-                <span className="material-symbols-outlined text-[20px]">add</span>
-                Post New Job
-              </button>
-
-              <div className="h-8 w-px bg-slate-200 mx-2" />
-
-              <NotificationBell userId={currentUser?._id} userRole={currentUser?.userRole} />
-
-              <button
-                type="button"
-                className="flex items-center gap-2 rounded-full border border-slate-200/80 py-1 pl-1 pr-2 leading-none transition-colors hover:bg-slate-50"
-              >
-                <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/80">
-                  {userImage ? (
-                    <img
-                      alt="Profile"
-                      className="block h-full w-full min-h-0 object-cover object-center"
-                      src={userImage}
-                      onError={(e) => {
-                        const el = e.target as HTMLImageElement;
-                        el.onerror = null;
-                        el.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser?.userNick || 'U')}&background=4F46E5&color=fff`;
-                      }}
-                    />
-                  ) : (
-                    <img
-                      alt="Profile"
-                      className="block h-full w-full min-h-0 object-cover object-center"
-                      src={`https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser?.userNick || 'U')}&background=4F46E5&color=fff`}
-                    />
-                  )}
-                </span>
-              </button>
-            </div>
-          </div>
+        <div className="bg-white border-b border-slate-200 flex-shrink-0">
+          <Header title={tr('My Service Requests')} subtitle={loading ? tr('Loading...') : tr('{total} Total Requests', { total: metaCounter.total })} />
 
           {/* Search & filters */}
           <div className="px-8 py-3 bg-white border-t border-slate-100 flex items-center gap-4">
@@ -655,7 +592,7 @@ export default function ServiceRequestsPage() {
               <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
               <input
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-2.5 text-sm focus:ring-[var(--primary)] focus:border-[var(--primary)] placeholder:text-slate-400"
-                placeholder="Search requests..."
+                placeholder={tr('Search requests...')}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -667,26 +604,26 @@ export default function ServiceRequestsPage() {
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="bg-white border border-slate-200 rounded-lg text-sm font-medium focus:ring-[var(--primary)] focus:border-[var(--primary)] px-3 py-2.5 pr-10 min-w-[140px]"
               >
-                <option value="all">All Statuses</option>
-                <option value="draft">Draft</option>
-                <option value="open">Open</option>
-                <option value="active">Active</option>
-                <option value="completed">Completed</option>
-                <option value="closed">Closed</option>
-                <option value="cancelled">Cancelled</option>
+                <option value="all">{tr('All Statuses')}</option>
+                <option value="draft">{tr('Draft')}</option>
+                <option value="open">{tr('Open')}</option>
+                <option value="active">{tr('Active')}</option>
+                <option value="completed">{tr('Completed')}</option>
+                <option value="closed">{tr('Closed')}</option>
+                <option value="cancelled">{tr('Cancelled')}</option>
               </select>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="bg-white border border-slate-200 rounded-lg text-sm font-medium focus:ring-[var(--primary)] focus:border-[var(--primary)] px-3 py-2.5 pr-10 min-w-[140px]"
               >
-                <option value="newest">Newest First</option>
-                <option value="budget">Budget High-Low</option>
-                <option value="deadline">Deadline</option>
+                <option value="newest">{tr('Newest First')}</option>
+                <option value="budget">{tr('Budget High-Low')}</option>
+                <option value="deadline">{tr('Deadline')}</option>
               </select>
             </div>
           </div>
-        </header>
+        </div>
 
         {/* ── Scrollable body ── */}
         <main className="flex-1 overflow-y-auto bg-[#F9FAFB] p-8">
@@ -694,16 +631,16 @@ export default function ServiceRequestsPage() {
             {/* Summary row */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {[
-                { label: 'Total Requests', value: metaCounter.total || 0, sub: 'Lifetime' },
-                { label: 'Open', value: metaCounter.open || 0, sub: 'Published', subColor: 'text-emerald-600' },
-                { label: 'Active', value: metaCounter.inProgress || 0, sub: 'In Progress', subColor: 'text-blue-600' },
-                { label: 'Completed', value: metaCounter.completed || 0, sub: 'Delivered', subColor: 'text-purple-600' },
+                { label: tr('Total Requests'), value: metaCounter.total || 0, sub: msg('Lifetime') },
+                { label: tr('Open'), value: metaCounter.open || 0, sub: msg('Published'), subColor: 'text-emerald-600' },
+                { label: tr('Active'), value: metaCounter.inProgress || 0, sub: msg('In Progress'), subColor: 'text-blue-600' },
+                { label: tr('Completed'), value: metaCounter.completed || 0, sub: msg('Delivered'), subColor: 'text-purple-600' },
               ].map((card) => (
                 <div key={card.label} className="p-5 bg-white border border-transparent rounded-xl">
                   <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{card.label}</p>
                   <div className="flex items-baseline gap-2">
                     <span className="text-3xl font-bold text-slate-900">{card.value}</span>
-                    <span className={`text-sm font-semibold ${card.subColor || 'text-slate-500'}`}>{card.sub}</span>
+                    <span className={`text-sm font-semibold ${card.subColor || 'text-slate-500'}`}>{tr(card.sub)}</span>
                   </div>
                 </div>
               ))}
@@ -726,20 +663,20 @@ export default function ServiceRequestsPage() {
               </div>
             ) : error ? (
               <div className="bg-white border border-red-200 rounded-lg p-6 text-center">
-                <p className="text-red-600 font-bold">Error loading service requests</p>
-                <p className="text-sm text-red-500 mt-2">{friendlyError(error, 'your service requests')}</p>
+                <p className="text-red-600 font-bold">{tr('Error loading service requests')}</p>
+                <p className="text-sm text-red-500 mt-2">{friendlyError(error, msg('your service requests'))}</p>
               </div>
             ) : serviceRequests.length === 0 ? (
               <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
                 <span className="material-symbols-outlined text-6xl text-slate-300 mb-4">description</span>
-                <h3 className="text-lg font-bold text-slate-900 mb-2">No Service Requests Yet</h3>
-                <p className="text-sm text-slate-500 mb-6">Create your first service request to get started</p>
+                <h3 className="text-lg font-bold text-slate-900 mb-2">{tr('No Service Requests Yet')}</h3>
+                <p className="text-sm text-slate-500 mb-6">{tr('Create your first service request to get started')}</p>
                 <button
                   onClick={() => router.push('/post-job')}
                   className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2 mx-auto"
                 >
                   <span className="material-symbols-outlined text-lg">add</span>
-                  Post New Service Request
+                  {tr('Post New Service Request')}
                 </button>
               </div>
             ) : (
@@ -765,6 +702,7 @@ export default function ServiceRequestsPage() {
                             <h3 className="text-lg font-bold text-slate-900 leading-tight">{req.reqTitle}</h3>
                           </div>
                           <StatusBadge status={req.reqStatus} />
+                          <HiddenBadge show={(req as any).isHidden} />
                         </div>
 
                         {/* Meta grid */}
@@ -772,22 +710,22 @@ export default function ServiceRequestsPage() {
                           <div className="flex items-center gap-2">
                             <span className="material-symbols-outlined text-slate-400">payments</span>
                             <div>
-                              <p className="text-slate-400 text-[11px] font-bold uppercase tracking-wide">Budget</p>
-                              <p className="font-bold text-slate-700 text-sm">{req.reqBudgetRange || 'Not set'}</p>
+                              <p className="text-slate-400 text-[11px] font-bold uppercase tracking-wide">{tr('Budget')}</p>
+                              <p className="font-bold text-slate-700 text-sm">{req.reqBudgetRange || tr('Not set')}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="material-symbols-outlined text-slate-400">calendar_month</span>
                             <div>
-                              <p className="text-slate-400 text-[11px] font-bold uppercase tracking-wide">Deadline</p>
-                              <p className="font-bold text-slate-700 text-sm">{req.reqDeadline ? formatDate(req.reqDeadline) : 'Not set'}</p>
+                              <p className="text-slate-400 text-[11px] font-bold uppercase tracking-wide">{tr('Deadline')}</p>
+                              <p className="font-bold text-slate-700 text-sm">{req.reqDeadline ? formatDate(req.reqDeadline) : tr('Not set')}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
                             <span className="material-symbols-outlined text-slate-400">sell</span>
                             <div>
-                              <p className="text-slate-400 text-[11px] font-bold uppercase tracking-wide">Category</p>
-                              <p className="font-bold text-slate-700 text-sm">{req.reqCategory ? mapCategory(req.reqCategory) : 'Uncategorized'}</p>
+                              <p className="text-slate-400 text-[11px] font-bold uppercase tracking-wide">{tr('Category')}</p>
+                              <p className="font-bold text-slate-700 text-sm">{req.reqCategory ? mapCategory(req.reqCategory) : tr('Uncategorized')}</p>
                             </div>
                           </div>
                         </div>
@@ -797,12 +735,10 @@ export default function ServiceRequestsPage() {
                           <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
                             <div className="flex items-center gap-4">
                               {req.reqTotalQuotes != null && req.reqTotalQuotes > 0 && (
-                                <p className="text-sm font-bold text-slate-700">{req.reqTotalQuotes} Quotes Received</p>
+                                <p className="text-sm font-bold text-slate-700">{tr('{reqTotalQuotes} Quotes Received', { reqTotalQuotes: req.reqTotalQuotes })}</p>
                               )}
                               {req.reqNewQuotesCount && req.reqNewQuotesCount > 0 && (
-                                <span className="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                                  +{req.reqNewQuotesCount} New
-                                </span>
+                                <span className="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">{tr('+{reqNewQuotesCount} New', { reqNewQuotesCount: req.reqNewQuotesCount })}</span>
                               )}
                             </div>
                           </div>
@@ -810,14 +746,14 @@ export default function ServiceRequestsPage() {
 
                         {isDraft && (
                           <div className="p-4 bg-slate-50 rounded-lg border border-dashed border-slate-300 flex items-center justify-center">
-                            <p className="text-sm font-medium text-slate-500 italic">Review required before publishing to marketplace</p>
+                            <p className="text-sm font-medium text-slate-500 italic">{tr('Review required before publishing to marketplace')}</p>
                           </div>
                         )}
 
                         {isActive && (
                           <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
                             <div className="flex items-center justify-between mb-2">
-                              <p className="text-sm font-bold text-blue-700">Work in Progress</p>
+                              <p className="text-sm font-bold text-blue-700">{tr('Work in Progress')}</p>
                               <span className="text-xs font-bold text-blue-600">50%</span>
                             </div>
                             <div className="w-full h-2 bg-blue-200 rounded-full overflow-hidden">
@@ -836,8 +772,14 @@ export default function ServiceRequestsPage() {
                           }}
                           className="px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 rounded-lg transition-colors border border-slate-200"
                         >
-                          View Details
+                          {tr('View Details')}
                         </button>
+                        {(req.reqStatus === 'ACTIVE' || req.reqStatus === 'COMPLETED') && (
+                          <button type="button" onClick={() => messageProvider(req._id)} className="ml-auto mr-2 px-4 py-2 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
+                            <span className="material-symbols-outlined text-sm">chat</span>
+                            {tr('Message')}
+                          </button>
+                        )}
                         <button 
                           onClick={() => handlePrimaryAction(req)}
                           disabled={isUpdatingStatus}
@@ -858,39 +800,37 @@ export default function ServiceRequestsPage() {
             {/* Pagination - Show only if there are requests */}
             {serviceRequests.length > 0 && (
               <div className="flex flex-col items-center gap-3 py-8">
-                <p className="text-sm text-slate-400 font-medium">
-                  Displaying {serviceRequests.length} of {metaCounter.total} Service Request{metaCounter.total !== 1 ? 's' : ''}
-                </p>
+                <p className="text-sm text-slate-400 font-medium">{tr('Displaying {count} of {total} Service Request{s}', { count: serviceRequests.length, total: metaCounter.total, s: metaCounter.total !== 1 ? 's' : '' })}</p>
               </div>
             )}
 
             {/* Management Footer */}
             <div className="flex flex-wrap items-center gap-4 pt-8 border-t border-[var(--border)]">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">Management</p>
+              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">{tr('Management')}</p>
               <button
                 onClick={() => router.push('/marketplace')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">groups</span>
-                Browse Talent
+                {tr('Browse Talent')}
               </button>
               <button
                 onClick={() => router.push('/organizations')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">settings_suggest</span>
-                Manage Organizations
+                {tr('Manage Organizations')}
               </button>
               <button
                 onClick={() => router.push('/help-support')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">help</span>
-                Help &amp; Support
+                {tr('Help & Support')}
               </button>
             </div>
             <div className="pb-8">
-              <p className="text-xs text-slate-400 font-medium">© 2024 SME Connect. Enterprise Buyer Protocol v2.4.1</p>
+              <p className="text-xs text-slate-400 font-medium">{tr('© 2024 SME Connect. Enterprise Buyer Protocol v2.4.1')}</p>
             </div>
           </div>
         </main>
@@ -981,7 +921,7 @@ export default function ServiceRequestsPage() {
                       <StatusBadge status={progressRequest.reqStatus} />
                     </div>
                     <h2 className="text-3xl font-black text-white mb-2">{progressRequest.reqTitle}</h2>
-                    <p className="text-indigo-100 font-medium">Active Project Progress</p>
+                    <p className="text-indigo-100 font-medium">{tr('Active Project Progress')}</p>
                   </div>
                   <button
                     onClick={() => setIsProgressModalOpen(false)}
@@ -1006,33 +946,33 @@ export default function ServiceRequestsPage() {
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center shadow-lg">
                           <span className="material-symbols-outlined text-white">business</span>
                         </div>
-                        <h3 className="text-lg font-black text-slate-900">Company Request Information</h3>
+                        <h3 className="text-lg font-black text-slate-900">{tr('Company Request Information')}</h3>
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-3">
                           <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Organization</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Organization')}</p>
                             <p className="text-base font-bold text-slate-900">{buyerOrganization?.organizationName || 'N/A'}</p>
                           </div>
                           <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Industry</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Industry')}</p>
                             <p className="text-base font-medium text-slate-700">{buyerOrganization?.organizationIndustry || 'N/A'}</p>
                           </div>
                         </div>
                         <div className="space-y-3">
                           <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Category</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Category')}</p>
                             <p className="text-base font-medium text-slate-700">{mapCategory(progressRequest.reqCategory)}</p>
                           </div>
                           <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Budget Range</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Budget Range')}</p>
                             <p className="text-base font-bold text-indigo-600">{progressRequest.reqBudgetRange || 'N/A'}</p>
                           </div>
                         </div>
                       </div>
                       {progressRequest.reqDescription && (
                         <div className="mt-4 pt-4 border-t border-slate-200">
-                          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Description</p>
+                          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">{tr('Description')}</p>
                           <p className="text-sm text-slate-700 leading-relaxed">{progressRequest.reqDescription}</p>
                         </div>
                       )}
@@ -1045,29 +985,29 @@ export default function ServiceRequestsPage() {
                           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-lg">
                             <span className="material-symbols-outlined text-white">verified</span>
                           </div>
-                          <h3 className="text-lg font-black text-slate-900">Accepted Quote Provider</h3>
+                          <h3 className="text-lg font-black text-slate-900">{tr('Accepted Quote Provider')}</h3>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-3">
                             <div>
-                              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Provider Organization</p>
+                              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Provider Organization')}</p>
                               <p className="text-base font-bold text-slate-900">{acceptedQuote.quoteProviderOrgData?.organizationName || 'N/A'}</p>
                             </div>
                             <div>
-                              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Quote Amount</p>
-                              <p className="text-2xl font-black text-emerald-600">${acceptedQuote.quoteAmount?.toLocaleString() || '0'}</p>
+                              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Quote Amount')}</p>
+                              <p className="text-2xl font-black text-emerald-600">{currency()}{acceptedQuote.quoteAmount?.toLocaleString() || '0'}</p>
                             </div>
                           </div>
                           <div className="space-y-3">
                             <div>
-                              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Status</p>
+                              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Status')}</p>
                               <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
                                 <span className="material-symbols-outlined text-sm mr-1">check_circle</span>
-                                ACCEPTED
+                                {tr('ACCEPTED')}
                               </span>
                             </div>
                             <div>
-                              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Valid Until</p>
+                              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Valid Until')}</p>
                               <p className="text-base font-medium text-slate-700">
                                 {acceptedQuote.quoteValidUntil ? formatDate(acceptedQuote.quoteValidUntil) : 'N/A'}
                               </p>
@@ -1076,7 +1016,7 @@ export default function ServiceRequestsPage() {
                         </div>
                         {acceptedQuote.quoteMessage && (
                           <div className="mt-4 pt-4 border-t border-emerald-200">
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Provider Message</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">{tr('Provider Message')}</p>
                             <p className="text-sm text-slate-700 leading-relaxed bg-white p-3 rounded-lg border border-slate-200">{acceptedQuote.quoteMessage}</p>
                           </div>
                         )}
@@ -1089,7 +1029,7 @@ export default function ServiceRequestsPage() {
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center shadow-lg">
                           <span className="material-symbols-outlined text-white">schedule</span>
                         </div>
-                        <h3 className="text-lg font-black text-slate-900">Project Timeline</h3>
+                        <h3 className="text-lg font-black text-slate-900">{tr('Project Timeline')}</h3>
                       </div>
                       <div className="space-y-4">
                         <div className="flex items-center gap-4">
@@ -1097,7 +1037,7 @@ export default function ServiceRequestsPage() {
                             <span className="material-symbols-outlined text-indigo-600">event</span>
                           </div>
                           <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Deadline</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{tr('Deadline')}</p>
                             <p className="text-base font-bold text-slate-900">{progressRequest.reqDeadline ? formatDate(progressRequest.reqDeadline) : 'N/A'}</p>
                           </div>
                         </div>
@@ -1106,8 +1046,8 @@ export default function ServiceRequestsPage() {
                             <span className="material-symbols-outlined text-amber-600">priority_high</span>
                           </div>
                           <div>
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Urgency</p>
-                            <p className="text-base font-bold text-slate-900 capitalize">{progressRequest.reqUrgency?.toLowerCase() || 'Normal'}</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{tr('Urgency')}</p>
+                            <p className="text-base font-bold text-slate-900">{codeLabel('urgency', progressRequest.reqUrgency)}</p>
                           </div>
                         </div>
                       </div>
@@ -1122,7 +1062,7 @@ export default function ServiceRequestsPage() {
                   onClick={() => setIsProgressModalOpen(false)}
                   className="px-6 py-3 border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-white transition-all shadow-sm"
                 >
-                  Close
+                  {tr('Close')}
                 </button>
                 <button
                   onClick={() => {
@@ -1133,7 +1073,7 @@ export default function ServiceRequestsPage() {
                   className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-all shadow-lg flex items-center gap-2"
                 >
                   <span className="material-symbols-outlined text-lg">visibility</span>
-                  View Full Details
+                  {tr('View Full Details')}
                 </button>
               </div>
             </div>
@@ -1179,11 +1119,11 @@ export default function ServiceRequestsPage() {
                 <div>
                   <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                     <span className="material-symbols-outlined text-base">description</span>
-                    Description
+                    {tr('Description')}
                   </h3>
                   <div className="bg-slate-50 rounded-xl p-5 border border-slate-200">
                     <p className="text-slate-700 leading-relaxed whitespace-pre-wrap">
-                      {selectedRequest.reqDescription || 'No description provided.'}
+                      {selectedRequest.reqDescription || tr('No description provided.')}
                     </p>
                   </div>
                 </div>
@@ -1196,8 +1136,8 @@ export default function ServiceRequestsPage() {
                         <span className="material-symbols-outlined text-white text-xl">payments</span>
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Budget Range</p>
-                        <p className="text-lg font-bold text-slate-900">{selectedRequest.reqBudgetRange || 'Not specified'}</p>
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{tr('Budget Range')}</p>
+                        <p className="text-lg font-bold text-slate-900">{selectedRequest.reqBudgetRange || tr('Not specified')}</p>
                       </div>
                     </div>
                   </div>
@@ -1208,9 +1148,9 @@ export default function ServiceRequestsPage() {
                         <span className="material-symbols-outlined text-white text-xl">calendar_month</span>
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Deadline</p>
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{tr('Deadline')}</p>
                         <p className="text-lg font-bold text-slate-900">
-                          {selectedRequest.reqDeadline ? formatDate(selectedRequest.reqDeadline) : 'Not set'}
+                          {selectedRequest.reqDeadline ? formatDate(selectedRequest.reqDeadline) : tr('Not set')}
                         </p>
                       </div>
                     </div>
@@ -1222,12 +1162,12 @@ export default function ServiceRequestsPage() {
                         <span className="material-symbols-outlined text-white text-xl">sell</span>
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Category</p>
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{tr('Category')}</p>
                         <p className="text-lg font-bold text-slate-900">
-                          {selectedRequest.reqCategory ? mapCategory(selectedRequest.reqCategory) : 'Uncategorized'}
+                          {selectedRequest.reqCategory ? mapCategory(selectedRequest.reqCategory) : tr('Uncategorized')}
                         </p>
                         {selectedRequest.reqSubCategory && (
-                          <p className="text-sm text-slate-600 mt-1">{selectedRequest.reqSubCategory.replace(/_/g, ' ')}</p>
+                          <p className="text-sm text-slate-600 mt-1">{tr(subCategoryLabel(selectedRequest.reqSubCategory))}</p>
                         )}
                       </div>
                     </div>
@@ -1239,9 +1179,9 @@ export default function ServiceRequestsPage() {
                         <span className="material-symbols-outlined text-white text-xl">speed</span>
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Urgency</p>
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{tr('Urgency')}</p>
                         <p className="text-lg font-bold text-slate-900 capitalize">
-                          {selectedRequest.reqUrgency?.toLowerCase() || 'Normal'}
+                          {codeLabel('urgency', selectedRequest.reqUrgency)}
                         </p>
                       </div>
                     </div>
@@ -1253,7 +1193,7 @@ export default function ServiceRequestsPage() {
                   <div>
                     <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
                       <span className="material-symbols-outlined text-base">psychology</span>
-                      Required Skills
+                      {tr('Required Skills')}
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {selectedRequest.reqSkillsNeeded.map((skill, index) => (
@@ -1276,7 +1216,7 @@ export default function ServiceRequestsPage() {
                   <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">Quotes Received</p>
+                        <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Quotes Received')}</p>
                         {selectedRequest.reqTotalQuotes != null && selectedRequest.reqTotalQuotes > 0 && (
                         <p className="text-2xl font-bold text-emerald-700">
                             {selectedRequest.reqTotalQuotes}
@@ -1285,9 +1225,7 @@ export default function ServiceRequestsPage() {
                       </div>
                       {selectedRequest.reqNewQuotesCount && selectedRequest.reqNewQuotesCount > 0 && (
                         <div className="flex items-center gap-2">
-                          <span className="bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-full">
-                            +{selectedRequest.reqNewQuotesCount} New
-                          </span>
+                          <span className="bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-full">{tr('+{reqNewQuotesCount} New', { reqNewQuotesCount: selectedRequest.reqNewQuotesCount })}</span>
                         </div>
                       )}
                     </div>
@@ -1297,13 +1235,13 @@ export default function ServiceRequestsPage() {
                 {/* Timestamps */}
                 <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-200">
                   <div>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Created</p>
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Created')}</p>
                     <p className="text-sm font-semibold text-slate-600">
                       {selectedRequest.createdAt ? formatDate(selectedRequest.createdAt) : 'N/A'}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Last Updated</p>
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Last Updated')}</p>
                     <p className="text-sm font-semibold text-slate-600">
                       {selectedRequest.updatedAt ? formatDate(selectedRequest.updatedAt) : 'N/A'}
                     </p>
@@ -1318,7 +1256,7 @@ export default function ServiceRequestsPage() {
                 onClick={() => setIsModalOpen(false)}
                 className="px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-white rounded-lg transition-colors border border-slate-200"
               >
-                Close
+                {tr('Close')}
               </button>
               <div className="flex items-center gap-3">
                 {(selectedRequest.reqStatus === 'DRAFT' || selectedRequest.reqStatus === 'OPEN') && (
@@ -1331,7 +1269,17 @@ export default function ServiceRequestsPage() {
                     className="px-5 py-2.5 text-sm font-bold text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors border border-indigo-200 flex items-center gap-2"
                   >
                     <span className="material-symbols-outlined text-base">edit</span>
-                    Edit
+                    {tr('Edit')}
+                  </button>
+                )}
+                {(selectedRequest.reqStatus === 'DRAFT' || selectedRequest.reqStatus === 'OPEN') && (
+                  <button
+                    onClick={() => handleCancelRequest(selectedRequest)}
+                    disabled={isUpdatingStatus}
+                    className="px-5 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-red-200 flex items-center gap-2 disabled:opacity-50"
+                  >
+                    <span className="material-symbols-outlined text-base">block</span>
+                    {tr('Cancel request')}
                   </button>
                 )}
                 <button 
@@ -1367,7 +1315,10 @@ export default function ServiceRequestsPage() {
 
               if (formData.title) input.reqTitle = formData.title.trim();
               if (formData.description) input.reqDescription = formData.description.trim();
-              if (formData.budgetRange) input.reqBudgetRange = formData.budgetRange.trim();
+              // Sent only when changed, so a saved range like "3,000 - 5,000" is not cut to one number.
+              if (formData.budgetRange && formData.budgetRange !== firstAmount(editingRequest.reqBudgetRange)) {
+                input.reqBudgetRange = '$' + Number(formData.budgetRange).toLocaleString('en-US');
+              }
               const oldDeadline = editingRequest.reqDeadline ? new Date(editingRequest.reqDeadline).toISOString().split('T')[0] : '';
               if (formData.deadline && formData.deadline !== oldDeadline) {
                 const deadlineMsg = deadlineError(formData.deadline);
@@ -1377,10 +1328,12 @@ export default function ServiceRequestsPage() {
                 }
                 input.reqDeadline = new Date(formData.deadline).toISOString();
               }
-              if (formData.category) input.reqCategory = mapCategoryToBackend(formData.category);
-              if (formData.subcategory) input.reqSubCategory = mapSubCategoryToBackend(formData.subcategory);
+              if (formData.category) {
+                input.reqCategory = categoryCode(formData.category);
+                input.reqSubCategory = subCategoryCode(formData.subcategory) ?? null;
+              }
               if (formData.urgency) input.reqUrgency = mapUrgencyToBackend(formData.urgency);
-              if (formData.skills && formData.skills.length > 0) input.reqSkillsNeeded = formData.skills;
+              input.reqSkillsNeeded = formData.skills;
               // Note: reqStatus is not updated here - only editable when DRAFT or OPEN
               // Status changes should use UPDATE_SERVICE_REQUEST_STATUS mutation
 
@@ -1479,9 +1432,9 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
         <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-xl font-semibold text-slate-900 dark:text-white">Quotes Received</h3>
+              <h3 className="text-xl font-semibold text-slate-900 dark:text-white">{tr('Quotes Received')}</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                {request.reqTitle || `Request #${request._id.slice(-6).toUpperCase()}`}
+                {request.reqTitle || tr('Request #{value}', { value: request._id.slice(-6).toUpperCase() })}
               </p>
             </div>
             <button 
@@ -1500,7 +1453,7 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
               <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-3 flex items-center justify-center">
                 <span className="material-symbols-outlined text-slate-400 text-2xl animate-spin">sync</span>
               </div>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Loading quotes...</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{tr('Loading quotes...')}</p>
             </div>
           ) : quotes.length === 0 ? (
             <div className="text-center py-12">
@@ -1509,8 +1462,8 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
                   <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </div>
-              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">No quotes yet</p>
-              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Providers haven't submitted quotes for this request</p>
+              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{tr('No quotes yet')}</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">{tr('Providers haven\'t submitted quotes for this request')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -1527,13 +1480,13 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1">
-                      <p className="text-xs text-slate-500 dark:text-slate-400 mb-0.5">Provider</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mb-0.5">{tr('Provider')}</p>
                       <p className="text-base font-semibold text-slate-900 dark:text-white">
-                        {quote.quoteProviderOrgData?.organizationName || 'Unknown Provider'}
+                        {quote.quoteProviderOrgData?.organizationName || tr('Unknown Provider')}
                       </p>
                     </div>
                     <div className="text-right ml-4">
-                      <p className="text-lg font-semibold text-slate-900 dark:text-white">${quote.quoteAmount?.toLocaleString()}</p>
+                      <p className="text-lg font-semibold text-slate-900 dark:text-white">{currency()}{quote.quoteAmount?.toLocaleString()}</p>
                     </div>
                   </div>
 
@@ -1546,14 +1499,12 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
                   <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-700">
                     <div className="flex items-center gap-3">
                       <span className="text-xs text-slate-400">
-                        {new Date(quote.createdAt).toLocaleDateString()}
+                        {new Date(quote.createdAt).toLocaleDateString(dateLocale())}
                       </span>
                       {quote.quoteValidUntil && (
                         <>
                           <span className="text-slate-300">•</span>
-                          <span className="text-xs text-slate-400">
-                            Valid until {new Date(quote.quoteValidUntil).toLocaleDateString()}
-                          </span>
+                          <span className="text-xs text-slate-400">{tr('Valid until {value}', { value: new Date(quote.quoteValidUntil).toLocaleDateString(dateLocale()) })}</span>
                         </>
                       )}
                     </div>
@@ -1565,8 +1516,12 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
                           ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
                           : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
                       }`}>
-                        {quote.quoteStatus}
+                        {codeLabel('quote', quote.quoteStatus)}
                       </span>
+                      <button type="button" onClick={() => openChat(quote._id)} className="px-3 py-1.5 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-sm">chat</span>
+                        {tr('Message')}
+                      </button>
                       {quote.quoteStatus === 'PENDING' && (
                         <>
                           <button
@@ -1577,12 +1532,12 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
                             {(rejectingQuote === quote._id || isRejecting) ? (
                               <>
                                 <span className="material-symbols-outlined text-sm animate-spin">sync</span>
-                                Rejecting...
+                                {tr('Rejecting...')}
                               </>
                             ) : (
                               <>
                                 <span className="material-symbols-outlined text-sm">close</span>
-                                Reject
+                                {tr('Reject')}
                               </>
                             )}
                           </button>
@@ -1594,12 +1549,12 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
                             {(acceptingQuote === quote._id || isAccepting) ? (
                               <>
                                 <span className="material-symbols-outlined text-sm animate-spin">sync</span>
-                                Accepting...
+                                {tr('Accepting...')}
                               </>
                             ) : (
                               <>
                                 <span className="material-symbols-outlined text-sm">check_circle</span>
-                                Accept
+                                {tr('Accept')}
                               </>
                             )}
                           </button>
@@ -1643,10 +1598,8 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
   const [formData, setFormData] = useState<EditFormData>({
     title: request.reqTitle || '',
     category: request.reqCategory ? mapCategory(request.reqCategory) : '',
-    subcategory: request.reqSubCategory ? request.reqSubCategory.replace(/_/g, ' ') : '',
-    budgetRange: request.reqBudgetRange
-      ? request.reqBudgetRange.replace(/[^0-9]/g, '')
-      : '',
+    subcategory: subCategoryLabel(request.reqSubCategory),
+    budgetRange: firstAmount(request.reqBudgetRange),
     deadline: request.reqDeadline ? new Date(request.reqDeadline).toISOString().split('T')[0] : '',
     description: request.reqDescription || '',
     skills: request.reqSkillsNeeded || [],
@@ -1660,10 +1613,8 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
       setFormData({
         title: request.reqTitle || '',
         category: request.reqCategory ? mapCategory(request.reqCategory) : '',
-        subcategory: request.reqSubCategory ? request.reqSubCategory.replace(/_/g, ' ') : '',
-        budgetRange: request.reqBudgetRange
-          ? request.reqBudgetRange.replace(/[^0-9]/g, '')
-          : '',
+        subcategory: subCategoryLabel(request.reqSubCategory),
+        budgetRange: firstAmount(request.reqBudgetRange),
         deadline: request.reqDeadline ? new Date(request.reqDeadline).toISOString().split('T')[0] : '',
         description: request.reqDescription || '',
         skills: request.reqSkillsNeeded || [],
@@ -1702,7 +1653,7 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title.trim() || !formData.description.trim()) {
-      showToast('Please fill in the title and the description.', 'error');
+      showToast(tr('Please fill in the title and the description.'), 'error');
       return;
     }
     await onSave(formData);
@@ -1728,8 +1679,8 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
                   <span className="material-symbols-outlined text-white text-xl">edit</span>
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold text-slate-900">Edit Service Request</h2>
-                  <p className="text-sm text-slate-500 mt-0.5">Update your request details</p>
+                  <h2 className="text-2xl font-bold text-slate-900">{tr('Edit Service Request')}</h2>
+                  <p className="text-sm text-slate-500 mt-0.5">{tr('Update your request details')}</p>
                 </div>
               </div>
             </div>
@@ -1749,13 +1700,13 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
             {/* Title */}
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Request Title <span className="text-red-400">*</span>
+                {tr('Request Title')}{' '}<span className="text-red-400">*</span>
               </label>
               <input
                 type="text"
                 value={formData.title}
                 onChange={(e) => update('title', e.target.value)}
-                placeholder="e.g. Web Design & Brand Identity Refresh"
+                placeholder={tr('e.g. Web Design & Brand Identity Refresh')}
                 className="w-full border border-slate-200 rounded-lg px-4 py-3.5 text-sm font-medium text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-slate-50/50 placeholder:text-slate-300"
                 required
                 disabled={isSaving}
@@ -1766,7 +1717,7 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                  Category <span className="text-red-400">*</span>
+                  {tr('Category')}{' '}<span className="text-red-400">*</span>
                 </label>
                 <select
                   value={formData.category}
@@ -1779,17 +1730,17 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
                   required
                   disabled={isSaving}
                 >
-                  <option value="">Select Category</option>
+                  <option value="">{tr('Select Category')}</option>
                   {CATEGORY_NAMES.map((cat) => (
                     <option key={cat} value={cat}>
-                      {cat}
+                      {tr(cat)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                  Subcategory
+                  {tr('Subcategory')}
                 </label>
                 <select
                   value={formData.subcategory}
@@ -1797,10 +1748,10 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
                   className="w-full border border-slate-200 rounded-lg px-4 py-3.5 text-sm font-medium text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-slate-50/50"
                   disabled={!formData.category || isSaving}
                 >
-                  <option value="">Select Subcategory</option>
+                  <option value="">{tr('Select Subcategory')}</option>
                   {formData.category && CATEGORY_MAP[formData.category]?.subcategories.map((sub) => (
                     <option key={sub} value={sub}>
-                      {sub}
+                      {tr(sub)}
                     </option>
                   ))}
                 </select>
@@ -1811,10 +1762,10 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                  Budget Range <span className="text-red-400">*</span>
+                  {tr('Budget Range')}{' '}<span className="text-red-400">*</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">$</span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">{currency()}</span>
                   <input
                     type="number"
                     min={0}
@@ -1829,7 +1780,7 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
               </div>
               <div>
                 <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                  Deadline <span className="text-red-400">*</span>
+                  {tr('Deadline')}{' '}<span className="text-red-400">*</span>
                 </label>
                 <input
                   type="date"
@@ -1847,7 +1798,7 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
             {/* Urgency */}
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Urgency
+                {tr('Urgency')}
               </label>
               <div className="flex gap-2">
                 {(['normal', 'urgent', 'critical'] as const).map((u) => (
@@ -1875,13 +1826,13 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
             {/* Description */}
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Description <span className="text-red-400">*</span>
+                {tr('Description')}{' '}<span className="text-red-400">*</span>
               </label>
               <textarea
                 rows={8}
                 value={formData.description}
                 onChange={(e) => update('description', e.target.value)}
-                placeholder="Describe the scope of work, deliverables, and any special requirements..."
+                placeholder={tr('Describe the scope of work, deliverables, and any special requirements...')}
                 className="w-full border border-slate-200 rounded-lg px-4 py-3.5 text-sm font-medium text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-slate-50/50 resize-y placeholder:text-slate-300"
                 required
                 disabled={isSaving}
@@ -1892,7 +1843,7 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
             {/* Skills */}
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Required Skills
+                {tr('Required Skills')}
               </label>
               <div className="flex flex-wrap items-center gap-2 p-3 border border-slate-200 rounded-lg bg-slate-50/50 mb-4 min-h-[48px]">
                 {formData.skills.map((s) => (
@@ -1922,7 +1873,7 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
                       addSkill(skillInput);
                     }
                   }}
-                  placeholder={formData.skills.length ? 'Add more...' : 'Type a skill and press Enter...'}
+                  placeholder={formData.skills.length ? tr('Add more...') : tr('Type a skill and press Enter...')}
                   className="flex-1 min-w-[120px] bg-transparent border-none outline-none text-sm text-slate-900 placeholder:text-slate-300"
                   disabled={isSaving}
                 />
@@ -1956,7 +1907,7 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
             disabled={isSaving}
             className="px-5 py-2.5 text-sm font-bold text-slate-600 hover:bg-white rounded-lg transition-colors border border-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Cancel
+            {tr('Cancel')}
           </button>
           <button
             type="submit"
@@ -1967,12 +1918,12 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
             {isSaving ? (
               <>
                 <span className="material-symbols-outlined text-lg animate-spin">sync</span>
-                Saving...
+                {tr('Saving...')}
               </>
             ) : (
               <>
                 <span className="material-symbols-outlined text-lg">save</span>
-                Save Changes
+                {tr('Save Changes')}
               </>
             )}
           </button>

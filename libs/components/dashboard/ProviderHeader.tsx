@@ -1,4 +1,6 @@
 import React, { useEffect } from 'react';
+import { MenuButton } from './mobileMenu';
+import { useGreeting } from './dashKit';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery } from '@apollo/client';
@@ -8,22 +10,18 @@ import { getHeaders } from '../../../apollo/utils';
 import { isLoggedIn, getJwtToken, decodeJWT } from '../../auth';
 import { NotificationBell } from './NotificationBell';
 import { GRAPHQL_URL } from '@/config/urls';
+import { tr } from '../../i18n';
+import LanguageSwitch from '../common/LanguageSwitch';
 
 interface ProviderHeaderProps {
   title?: string;
 }
 
-function getGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
-}
-
 export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
-  const userName = currentUser?.userNick || 'Provider';
+  const userName = currentUser?.userNick || tr('Provider');
+  const greeting = useGreeting();
 
   // Initialize userVar from JWT token on mount if not already set
   useEffect(() => {
@@ -99,7 +97,6 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
     return null;
   })();
   
-  const userImage = rawUserImage ? getImageUrl(rawUserImage) : null;
 
   // Fetch provider organization data
   const { data: orgData } = useQuery(GET_PROVIDER_ORGANIZATION, {
@@ -140,6 +137,10 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
   });
 
   const organization = orgData?.getProviderOrganization;
+  // Who is logged in, as the sidebar shows it: the company. Own photo first, then the company logo, then initials.
+  const displayName: string = organization?.organizationName || userName;
+  const image = rawUserImage || organization?.organizationImage;
+  const userImage = image ? getImageUrl(image) : null;
   const displayTitle = title || (organization
     ? `${organization.organizationName || userName}`
     : `Welcome, ${userName}`);
@@ -160,12 +161,12 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
   };
 
   return (
-    <header className="relative bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0 overflow-hidden" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <header className="relative bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0" style={{ fontFamily: 'Inter, sans-serif' }}>
       {/* Background Image */}
-      <div className="absolute inset-0 opacity-20">
+      <div className="absolute inset-0 overflow-hidden opacity-20">
         <Image
           src="/images/dashboardNavbar.webp"
-          alt="Dashboard"
+          alt={tr('Dashboard')}
           fill
           className="object-cover"
           priority
@@ -176,20 +177,22 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
       
       <div className="relative z-10">
         {/* Top Bar */}
-        <div className="h-20 flex items-center justify-between px-6 lg:px-8">
-          <div className="flex items-center gap-6 flex-1 min-w-0">
+        <div className="h-20 flex items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 sm:gap-6 flex-1 min-w-0">
+            <MenuButton />
             <div className="min-w-0">
-              <h1 className="text-lg font-black text-slate-900 dark:text-white truncate">
+              <h1 className="text-sm sm:text-lg font-black text-slate-900 dark:text-white truncate">
                 {displayTitle}
               </h1>
               {organization && !title && (
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
-                  {organization.organizationIndustry || 'Provider Organization'}
+                  {organization.organizationIndustry || tr('Provider Organization')}
                 </p>
               )}
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
+            <LanguageSwitch />
             <NotificationBell userId={currentUser?._id} userRole={currentUser?.userRole} />
             <div className="h-8 w-[1px] bg-slate-200 dark:bg-slate-800"></div>
             <button
@@ -201,18 +204,18 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
                 <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-slate-100 shadow-lg ring-2 ring-indigo-500/20 transition-all hover:ring-indigo-500/40 dark:bg-slate-800">
                   <img
                     src={userImage}
-                    alt={userName}
+                    alt={displayName}
                     className="block h-full w-full min-h-0 object-cover object-center"
                     onError={(e) => {
                       const el = e.target as HTMLImageElement;
                       el.onerror = null;
-                      el.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=4F46E5&color=fff`;
+                      el.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=4F46E5&color=fff`;
                     }}
                   />
                 </span>
               ) : (
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-lg hover:from-indigo-600 hover:to-indigo-700 transition-all" style={{ display: 'flex' }}>
-                  {getInitials(userName)}
+                  {getInitials(displayName)}
                 </div>
               )}
             </button>
@@ -224,10 +227,10 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
           <div className="px-6 lg:px-8 pb-6 border-t border-slate-200/60 dark:border-slate-800/60">
             <div className="pt-6 mb-6">
               <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-2">
-                {getGreeting()}, {userName.split(' ')[0]} 👋
+                {greeting}, {userName.split(' ')[0]} 👋
               </h2>
               <p className="text-base text-slate-600 dark:text-slate-400 font-medium">
-                It's time to grow your business. Welcome to the B2B Service Marketplace.
+                {tr('It\'s time to grow your business. Welcome to the B2B Service Marketplace.')}
               </p>
             </div>
 
@@ -237,13 +240,13 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
               <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 p-5">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Available Requests</p>
+                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">{tr('Available Requests')}</p>
                     <p className="text-4xl font-black text-slate-900 dark:text-white mb-3">{availableRequests.length}</p>
                     <button
                       onClick={() => router.push('/provider/jobs')}
                       className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-1 group"
                     >
-                      Browse Jobs
+                      {tr('Browse Jobs')}
                       <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
                     </button>
                   </div>
@@ -257,11 +260,11 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
               <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 p-5">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">My Quotes</p>
+                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">{tr('My Quotes')}</p>
                     <p className="text-4xl font-black text-slate-900 dark:text-white mb-3">{myQuotes.length}</p>
                     <div className="flex items-center gap-3 text-xs font-semibold">
-                      <span className="text-emerald-600 dark:text-emerald-400">{acceptedQuotes.length} Accepted</span>
-                      <span className="text-amber-600 dark:text-amber-400">{pendingQuotes.length} Pending</span>
+                      <span className="text-emerald-600 dark:text-emerald-400">{tr('{count} Accepted', { count: acceptedQuotes.length })}</span>
+                      <span className="text-amber-600 dark:text-amber-400">{tr('{count} Pending', { count: pendingQuotes.length })}</span>
                     </div>
                   </div>
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-200 dark:from-emerald-900/30 dark:to-emerald-800/30 flex items-center justify-center flex-shrink-0">
@@ -274,13 +277,13 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
               <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 p-5">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Active Orders</p>
+                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">{tr('Active Orders')}</p>
                     <p className="text-4xl font-black text-slate-900 dark:text-white mb-3">{activeOrders.length}</p>
                     <button
                       onClick={() => router.push('/orders')}
                       className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center gap-1 group"
                     >
-                      View Orders
+                      {tr('View Orders')}
                       <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
                     </button>
                   </div>

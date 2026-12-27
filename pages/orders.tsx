@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { userVar } from '../apollo/store';
-import { isLoggedIn } from '../libs/auth';
+import { isLoggedIn, getTokenRole } from '../libs/auth';
 import { getHeaders } from '../apollo/utils';
 import { Sidebar } from '../libs/components/dashboard/Sidebar';
 import { Header } from '../libs/components/dashboard/Header';
@@ -11,6 +11,8 @@ import { ProviderHeader } from '../libs/components/dashboard/ProviderHeader';
 import { GET_MY_ORDERS } from '../apollo/user/query';
 import { showToast, toastError } from '../libs/utils/toast';
 import { CANCEL_ORDER, COMPLETE_ORDER, DELIVER_ORDER, START_ORDER } from '../apollo/user/mutation';
+import { openChat } from '../libs/utils/openChat';
+import { tr, msg, dateLocale, currency } from '../libs/i18n';
 
 /**
  * Orders page for buyers and providers (real data, no payments).
@@ -23,11 +25,11 @@ import { CANCEL_ORDER, COMPLETE_ORDER, DELIVER_ORDER, START_ORDER } from '../apo
 type OrderStatus = 'NEW' | 'IN_PROGRESS' | 'DELIVERED' | 'COMPLETED' | 'CANCELLED' | string;
 
 const STATUS_LABEL: Record<string, string> = {
-  NEW: 'New',
-  IN_PROGRESS: 'In progress',
-  DELIVERED: 'Delivered',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
+  NEW: msg('New'),
+  IN_PROGRESS: msg('In progress'),
+  DELIVERED: msg('Delivered'),
+  COMPLETED: msg('Completed'),
+  CANCELLED: msg('Cancelled'),
 };
 
 const STATUS_STYLE: Record<string, string> = {
@@ -42,28 +44,28 @@ const STEPS = ['NEW', 'IN_PROGRESS', 'DELIVERED', 'COMPLETED'];
 const FILTERS = ['ALL', 'NEW', 'IN_PROGRESS', 'DELIVERED', 'COMPLETED', 'CANCELLED'];
 const PAGE_SIZE = 10;
 
-const money = (n: number | null | undefined) => '$' + Number(n || 0).toLocaleString();
-const day = (d: string | null | undefined) => (d ? new Date(d).toLocaleDateString() : '');
+const money = (n: number | null | undefined) => currency() + Number(n || 0).toLocaleString();
+const day = (d: string | null | undefined) => (d ? new Date(d).toLocaleDateString(dateLocale()) : '');
 
 /** Which main button does this role get at this status? (Same rules as the backend.) */
 function actionFor(role: string, status: OrderStatus): { label: string; kind: 'start' | 'deliver' | 'complete' } | null {
   if (role === 'PROVIDER') {
-    if (status === 'NEW') return { label: 'Start work', kind: 'start' };
-    if (status === 'IN_PROGRESS') return { label: 'Mark as delivered', kind: 'deliver' };
+    if (status === 'NEW') return { label: tr('Start work'), kind: 'start' };
+    if (status === 'IN_PROGRESS') return { label: tr('Mark as delivered'), kind: 'deliver' };
   }
   if (role === 'BUYER') {
-    if (status === 'DELIVERED') return { label: 'Confirm completed', kind: 'complete' };
+    if (status === 'DELIVERED') return { label: tr('Confirm completed'), kind: 'complete' };
   }
   return null;
 }
 
 function waitingText(role: string, status: OrderStatus): string {
   if (role === 'BUYER') {
-    if (status === 'NEW') return 'Waiting for the provider to start.';
-    if (status === 'IN_PROGRESS') return 'The provider is working on it.';
+    if (status === 'NEW') return tr('Waiting for the provider to start.');
+    if (status === 'IN_PROGRESS') return tr('The provider is working on it.');
   }
   if (role === 'PROVIDER') {
-    if (status === 'DELIVERED') return 'Waiting for the buyer to confirm.';
+    if (status === 'DELIVERED') return tr('Waiting for the buyer to confirm.');
   }
   return '';
 }
@@ -75,19 +77,19 @@ function StatusBadge({ status }: { status: OrderStatus }) {
         'px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider border ' + (STATUS_STYLE[status] || STATUS_STYLE.NEW)
       }
     >
-      {STATUS_LABEL[status] || status}
+      {tr(STATUS_LABEL[status]) || status}
     </span>
   );
 }
 
 function StepLine({ status }: { status: OrderStatus }) {
-  if (status === 'CANCELLED') return <p className="text-xs text-slate-400">This order was cancelled.</p>;
+  if (status === 'CANCELLED') return <p className="text-xs text-slate-400">{tr('This order was cancelled.')}</p>;
   const current = STEPS.indexOf(status);
   return (
     <ol className="flex items-center gap-2 text-[11px] font-semibold text-slate-400">
       {STEPS.map((s, i) => (
         <li key={s} className="flex items-center gap-2">
-          <span className={i <= current ? 'text-indigo-600' : ''}>{STATUS_LABEL[s]}</span>
+          <span className={i <= current ? 'text-indigo-600' : ''}>{tr(STATUS_LABEL[s])}</span>
           {i < STEPS.length - 1 && <span className={i < current ? 'text-indigo-400' : 'text-slate-300'}>→</span>}
         </li>
       ))}
@@ -98,11 +100,20 @@ function StepLine({ status }: { status: OrderStatus }) {
 export default function OrdersPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
-  const role = String(currentUser?.userRole || '').toUpperCase();
+  const role = String(currentUser?.userRole || getTokenRole()).toUpperCase();
   const [mounted, setMounted] = useState(false);
   const [filter, setFilter] = useState('ALL');
   const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  // Dashboard cards link here with ?status=COMPLETED (or NEW, IN_PROGRESS, ...)
+  useEffect(() => {
+    const st = router.query.status;
+    if (router.isReady && typeof st === 'string' && FILTERS.includes(st.toUpperCase())) {
+      setFilter(st.toUpperCase());
+      setPage(1);
+    }
+  }, [router.isReady, router.query.status]);
 
   useEffect(() => {
     setMounted(true);
@@ -128,14 +139,14 @@ export default function OrdersPage() {
 
   const run = async (kind: 'start' | 'deliver' | 'complete' | 'cancel', orderId: string) => {
     const mutate = { start: startOrder, deliver: deliverOrder, complete: completeOrder, cancel: cancelOrder }[kind];
-    if (kind === 'cancel' && !window.confirm('Cancel this order? The job will be closed and cannot be reopened.')) return;
-    if (kind === 'complete' && !window.confirm('Confirm that the work is done and accepted?')) return;
+    if (kind === 'cancel' && !window.confirm(tr('Cancel this order? The job will be closed and cannot be reopened.'))) return;
+    if (kind === 'complete' && !window.confirm(tr('Confirm that the work is done and accepted?'))) return;
     setBusyId(orderId);
     try {
       await mutate({ variables: { orderId }, context: { headers: getHeaders() } });
-      showToast('Order updated.', 'success');
+      showToast(tr('Order updated.'), 'success');
     } catch (e: any) {
-      toastError(e, 'We could not update this order. Please try again.');
+      toastError(e, tr('We could not update this order. Please try again.'));
     } finally {
       setBusyId(null);
       refetch();
@@ -155,14 +166,14 @@ export default function OrdersPage() {
       <Side />
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {isProvider ? (
-          <ProviderHeader title="Orders" />
+          <ProviderHeader title={tr('Orders')} />
         ) : (
-          <Header title="My Orders" subtitle="Follow the work from accepted quote to completed" />
+          <Header title={tr('My Orders')} subtitle={tr('Follow the work from accepted quote to completed')} />
         )}
         <main className="flex-1 overflow-y-auto">
           <div className="max-w-5xl mx-auto px-6 py-8 space-y-6">
             <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
-              Payment is arranged outside the app. Orders only track the status of the work.
+              {tr('Payment is arranged outside the app. Orders only track the status of the work.')}
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -178,21 +189,21 @@ export default function OrdersPage() {
                     (filter === f ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50')
                   }
                 >
-                  {f === 'ALL' ? 'All' : STATUS_LABEL[f]}
+                  {f === 'ALL' ? tr('All') : tr(STATUS_LABEL[f])}
                 </button>
               ))}
             </div>
 
-            {loading && !data && <p className="text-sm text-slate-500">Loading orders…</p>}
-            {error && !data && <p className="text-sm text-red-600">Could not load your orders. Please try again later.</p>}
+            {loading && !data && <p className="text-sm text-slate-500">{tr('Loading orders…')}</p>}
+            {error && !data && <p className="text-sm text-red-600">{tr('Could not load your orders. Please try again later.')}</p>}
 
             {!loading && !error && orders.length === 0 && (
               <div className="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-500">
                 {filter === 'ALL'
                   ? isProvider
-                    ? 'No orders yet. An order appears here when a buyer accepts your quote.'
-                    : 'No orders yet. An order is created when you accept a quote on one of your jobs.'
-                  : 'No orders with this status.'}
+                    ? tr('No orders yet. An order appears here when a buyer accepts your quote.')
+                    : tr('No orders yet. An order is created when you accept a quote on one of your jobs.')
+                  : tr('No orders with this status.')}
               </div>
             )}
 
@@ -206,10 +217,8 @@ export default function OrdersPage() {
                   <div key={o._id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="text-base font-bold text-slate-900 truncate">{o.orderServiceReqData?.reqTitle || 'Service request'}</h3>
-                        <p className="text-sm text-slate-500">
-                          {isProvider ? 'Buyer' : 'Provider'}: {other || 'Unknown'} · Order #{String(o._id).slice(-6)} · {day(o.createdAt)}
-                        </p>
+                        <h3 className="text-base font-bold text-slate-900 truncate">{o.orderServiceReqData?.reqTitle || tr('Service request')}</h3>
+                        <p className="text-sm text-slate-500">{tr('{value}: {value2} · Order #{value3} · {value4}', { value: isProvider ? tr('Buyer') : tr('Provider'), value2: other || tr('Unknown'), value3: String(o._id).slice(-6), value4: day(o.createdAt) })}</p>
                       </div>
                       <div className="text-right">
                         <div className="text-lg font-bold text-slate-900">{money(o.orderAmount)}</div>
@@ -228,7 +237,13 @@ export default function OrdersPage() {
                           onClick={() => run(action.kind, o._id)}
                           className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50"
                         >
-                          {busyId === o._id ? 'Please wait…' : action.label}
+                          {busyId === o._id ? tr('Please wait…') : action.label}
+                        </button>
+                      )}
+                      {o.orderQuoteData?._id && (
+                        <button type="button" onClick={() => openChat(o.orderQuoteData!._id)} className="px-3 py-1.5 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
+                          <span className="material-symbols-outlined text-sm">chat</span>
+                          {tr('Message')}
                         </button>
                       )}
                       {canCancel && (
@@ -237,11 +252,11 @@ export default function OrdersPage() {
                           onClick={() => run('cancel', o._id)}
                           className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50"
                         >
-                          Cancel order
+                          {tr('Cancel order')}
                         </button>
                       )}
                       {!action && !canCancel && waiting && <span className="text-sm text-slate-500">{waiting}</span>}
-                      {canCancel && <span className="text-xs text-slate-400">You can cancel until the provider starts.</span>}
+                      {canCancel && <span className="text-xs text-slate-400">{tr('You can cancel until the provider starts.')}</span>}
                     </div>
                   </div>
                 );
@@ -255,17 +270,15 @@ export default function OrdersPage() {
                   onClick={() => setPage((p) => p - 1)}
                   className="px-3 py-1.5 rounded border border-slate-200 bg-white text-sm disabled:opacity-40"
                 >
-                  Previous
+                  {tr('Previous')}
                 </button>
-                <span className="text-sm text-slate-500">
-                  Page {page} of {totalPages}
-                </span>
+                <span className="text-sm text-slate-500">{tr('Page {page} of {totalPages}', { page: page, totalPages: totalPages })}</span>
                 <button
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => p + 1)}
                   className="px-3 py-1.5 rounded border border-slate-200 bg-white text-sm disabled:opacity-40"
                 >
-                  Next
+                  {tr('Next')}
                 </button>
               </div>
             )}

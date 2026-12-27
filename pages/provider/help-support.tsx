@@ -2,13 +2,14 @@ import React from 'react';
 import Image from 'next/image';
 import { ProviderSidebar } from '../../libs/components/dashboard/ProviderSidebar';
 import { ProviderHeader } from '../../libs/components/dashboard/ProviderHeader';
+import { tr } from '../../libs/i18n';
 
 export default function ProviderHelpSupportPage() {
   return (
     <div className="flex h-screen w-full bg-gradient-to-br from-slate-50 via-white to-slate-50 overflow-hidden antialiased" style={{ fontFamily: 'Inter, sans-serif' }}>
       <ProviderSidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
-        <ProviderHeader title="Help & Support" />
+        <ProviderHeader title={tr('Help & Support')} />
         <main className="flex-1 overflow-y-auto p-8">
           <div className="max-w-5xl mx-auto space-y-8">
             {/* Header (clean gradient, no external photo) */}
@@ -16,9 +17,9 @@ export default function ProviderHelpSupportPage() {
               <div className="relative h-80 flex items-center justify-center">
                 <div className="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_top,_#ffffff40,_transparent_55%),radial-gradient(circle_at_bottom,_#0f172a80,_transparent_55%)]" />
                 <div className="relative text-center px-8">
-                  <h1 className="text-5xl font-black text-white mb-4">Help &amp; Support Center</h1>
+                  <h1 className="text-5xl font-black text-white mb-4">{tr('Help & Support Center')}</h1>
                   <p className="text-xl font-semibold text-white/95 max-w-2xl mx-auto">
-                    Find answers to frequently asked questions and get the help you need
+                    {tr('Find answers to frequently asked questions and get the help you need')}
                   </p>
                 </div>
               </div>
@@ -32,8 +33,8 @@ export default function ProviderHelpSupportPage() {
                     <span className="material-symbols-outlined text-indigo-600 dark:text-indigo-400">rocket_launch</span>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white">Getting Started</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">New to the platform?</p>
+                    <h3 className="font-semibold text-slate-900 dark:text-white">{tr('Getting Started')}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{tr('New to the platform?')}</p>
                   </div>
                 </div>
               </a>
@@ -43,8 +44,8 @@ export default function ProviderHelpSupportPage() {
                     <span className="material-symbols-outlined text-emerald-600 dark:text-emerald-400">request_quote</span>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white">Quotes & Bidding</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Manage your quotes</p>
+                    <h3 className="font-semibold text-slate-900 dark:text-white">{tr('Quotes & Bidding')}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{tr('Manage your quotes')}</p>
                   </div>
                 </div>
               </a>
@@ -54,8 +55,8 @@ export default function ProviderHelpSupportPage() {
                     <span className="material-symbols-outlined text-amber-600 dark:text-amber-400">shopping_bag</span>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white">Orders & Projects</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Working on projects</p>
+                    <h3 className="font-semibold text-slate-900 dark:text-white">{tr('Orders & Projects')}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{tr('Working on projects')}</p>
                   </div>
                 </div>
               </a>
@@ -67,25 +68,25 @@ export default function ProviderHelpSupportPage() {
               <section id="getting-started" className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                   <span className="material-symbols-outlined text-indigo-600 dark:text-indigo-400">rocket_launch</span>
-                  Getting Started
+                  {tr('Getting Started')}
                 </h2>
                 <div className="space-y-4">
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">How do I create my provider profile?</h3>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I create my provider profile?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Go to Settings → Organization and fill in your organization details, including name, description, category, and services. This helps buyers find you when searching for providers.
+                      {tr('Go to Settings → Organization and fill in your organization details, including name, description, category, and services. This helps buyers find you when searching for providers.')}
                     </p>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">What information should I include in my profile?</h3>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('What information should I include in my profile?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Include a clear description of your services, your expertise areas, portfolio examples, and any certifications. The more detailed your profile, the more likely buyers will choose you.
+                      {tr('Include a clear description of your services, your expertise areas, portfolio examples, and any certifications. The more detailed your profile, the more likely buyers will choose you.')}
                     </p>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">How do I find jobs to bid on?</h3>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I find jobs to bid on?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Navigate to "Find Jobs" in the sidebar. You can filter by category, subcategory, budget, and urgency. Browse open service requests and submit quotes for projects that match your expertise.
+                      {tr('Navigate to "Find Jobs" in the sidebar. You can filter by category, subcategory, budget, and urgency. Browse open service requests and submit quotes for projects that match your expertise.')}
                     </p>
                   </div>
                 </div>
@@ -95,31 +96,31 @@ export default function ProviderHelpSupportPage() {
               <section id="quotes" className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                   <span className="material-symbols-outlined text-emerald-600 dark:text-emerald-400">request_quote</span>
-                  Quotes & Bidding
+                  {tr('Quotes & Bidding')}
                 </h2>
                 <div className="space-y-4">
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">How do I submit a quote?</h3>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I submit a quote?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Click "Propose" on any open job listing. Fill in your quote amount, message explaining your approach, and valid until date. Make sure your quote is competitive and clearly explains why you're the best fit.
+                      {tr('Click "Propose" on any open job listing. Fill in your quote amount, message explaining your approach, and valid until date. Make sure your quote is competitive and clearly explains why you\'re the best fit.')}
                     </p>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">Can I edit or delete my quote?</h3>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('Can I edit or delete my quote?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Yes! For PENDING quotes, you can edit or delete them. Go to "View Quotes" on the job, then use the "Edit Quote" or "Delete Quote" buttons. Once a quote is accepted or rejected, you cannot modify it.
+                      {tr('Yes! For PENDING quotes, you can edit or delete them. Go to "View Quotes" on the job, then use the "Edit Quote" or "Delete Quote" buttons. Once a quote is accepted or rejected, you cannot modify it.')}
                     </p>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">What happens after I submit a quote?</h3>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('What happens after I submit a quote?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      The buyer will review your quote along with others. If they accept your quote, you'll receive a notification and an order will be created. You can then start working on the project.
+                      {tr('The buyer will review your quote along with others. If they accept your quote, you\'ll receive a notification and an order will be created. You can then start working on the project.')}
                     </p>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">How do I see all my quotes?</h3>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I see all my quotes?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Go to Dashboard → My Quotes to see all quotes you've submitted, their status (Pending, Accepted, Rejected), and manage them.
+                      {tr('Go to Dashboard → My Quotes to see all quotes you\'ve submitted, their status (Pending, Accepted, Rejected), and manage them.')}
                     </p>
                   </div>
                 </div>
@@ -129,25 +130,25 @@ export default function ProviderHelpSupportPage() {
               <section id="orders" className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                   <span className="material-symbols-outlined text-amber-600 dark:text-amber-400">shopping_bag</span>
-                  Orders & Projects
+                  {tr('Orders & Projects')}
                 </h2>
                 <div className="space-y-4">
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">What happens when my quote is accepted?</h3>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('What happens when my quote is accepted?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      An order is automatically created. You'll see it in Dashboard → Active Orders. You can communicate with the buyer and start working on the project deliverables.
+                      {tr('An order is automatically created. You\'ll see it in Dashboard → Active Orders. You can communicate with the buyer and start working on the project deliverables.')}
                     </p>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">How do I track my active projects?</h3>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I track my active projects?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Go to Dashboard → Active Orders to see all your active projects, their status, deadlines, and communicate with buyers.
+                      {tr('Go to Dashboard → Active Orders to see all your active projects, their status, deadlines, and communicate with buyers.')}
                     </p>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">What if I need to communicate with the buyer?</h3>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('What if I need to communicate with the buyer?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Use the messaging system within each order to communicate with buyers. Keep all project-related discussions in one place for better organization.
+                      {tr('Use the messaging system within each order to communicate with buyers. Keep all project-related discussions in one place for better organization.')}
                     </p>
                   </div>
                 </div>
@@ -157,19 +158,19 @@ export default function ProviderHelpSupportPage() {
               <section id="account" className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                   <span className="material-symbols-outlined text-slate-600 dark:text-slate-400">settings</span>
-                  Account & Settings
+                  {tr('Account & Settings')}
                 </h2>
                 <div className="space-y-4">
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">How do I update my profile information?</h3>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I update my profile information?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Go to Settings → Profile to update your personal information, or Settings → Organization to update your organization details.
+                      {tr('Go to Settings → Profile to update your personal information, or Settings → Organization to update your organization details.')}
                     </p>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">How do I change my password?</h3>
+                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I change my password?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Navigate to Settings → Security to change your password. Make sure to use a strong, unique password.
+                      {tr('Navigate to Settings → Security to change your password. Make sure to use a strong, unique password.')}
                     </p>
                   </div>
                 </div>
@@ -179,10 +180,10 @@ export default function ProviderHelpSupportPage() {
               <section className="bg-gradient-to-r from-indigo-50 to-indigo-100 dark:from-indigo-900/20 dark:to-indigo-800/20 rounded-xl border border-indigo-200 dark:border-indigo-800 p-6">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                   <span className="material-symbols-outlined text-indigo-600 dark:text-indigo-400">support_agent</span>
-                  Still Need Help?
+                  {tr('Still Need Help?')}
                 </h2>
                 <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                  If you couldn't find the answer you're looking for, our support team is here to help.
+                  {tr('If you couldn\'t find the answer you\'re looking for, our support team is here to help.')}
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <a 
@@ -190,14 +191,14 @@ export default function ProviderHelpSupportPage() {
                     className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2"
                   >
                     <span className="material-symbols-outlined text-sm">email</span>
-                    Email Support
+                    {tr('Email Support')}
                   </a>
                   <button 
                     type="button"
                     className="px-4 py-2 bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-default"
                   >
                     <span className="material-symbols-outlined text-sm">phone</span>
-                    Call Support
+                    {tr('Call Support')}
                   </button>
                 </div>
               </section>

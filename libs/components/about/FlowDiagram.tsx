@@ -1,15 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { useReducedMotion } from '../home/useLoop';
+import { tr, msg } from '../../i18n';
 
 const STEPS = [
-  { label: 'Request', text: 'A buyer posts a job: title, description, category, budget and deadline.' },
-  { label: 'AI fills the form', text: 'The buyer describes the job in plain words and Gemini suggests the form fields. The buyer checks them first.' },
-  { label: 'Matching', text: 'We pick up to 3 matching providers from our own database. The AI only explains why they fit.' },
-  { label: 'Quotes', text: 'Providers send a quote with a message, an amount and a valid-until date. Old quotes expire by themselves.' },
-  { label: 'Accept', text: 'The buyer accepts one quote. The other waiting quotes are rejected.' },
-  { label: 'Order tracked', text: 'An order is created and moves step by step: New, In progress, Delivered.' },
-  { label: 'Completed', text: 'The buyer confirms the delivery. The order and the job are marked completed.' },
+  { label: msg('Request'), text: msg('A buyer posts a job: title, description, category, budget and deadline.') },
+  { label: msg('AI fills the form'), text: msg('The buyer describes the job in plain words and Gemini suggests the form fields. The buyer checks them first.') },
+  { label: msg('Matching'), text: msg('We pick up to 3 matching providers from our own database. The AI only explains why they fit.') },
+  { label: msg('Quotes'), text: msg('Providers send a quote with a message, an amount and a valid-until date. Old quotes expire by themselves.') },
+  { label: msg('Accept'), text: msg('The buyer accepts one quote. The other waiting quotes are rejected.') },
+  { label: msg('Order tracked'), text: msg('An order is created and moves step by step: New, In progress, Delivered.') },
+  { label: msg('Completed'), text: msg('The buyer confirms the delivery. The order and the job are marked completed.') },
 ];
 const LAST = STEPS.length - 1;
 
@@ -118,7 +119,7 @@ const FlowDiagram: React.FC = () => {
                     <Check className="h-3 w-3" strokeWidth={3} />
                   </span>
                 )}
-                <span className="line-clamp-2 text-base font-bold leading-snug">{step.label}</span>
+                <span className="line-clamp-2 text-base font-bold leading-snug">{tr(step.label)}</span>
               </button>
 
               {i < LAST && (
@@ -148,8 +149,8 @@ const FlowDiagram: React.FC = () => {
         className="mt-10 min-h-[5.5rem] rounded-2xl border border-slate-200 bg-white px-5 py-4 text-lg leading-relaxed text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
       >
         <p key={textIndex} className={reduced ? '' : 'flow-fade'}>
-          <span className="font-bold text-indigo-600 dark:text-indigo-400">{STEPS[textIndex].label}: </span>
-          {STEPS[textIndex].text}
+          <span className="font-bold text-indigo-600 dark:text-indigo-400">{tr(STEPS[textIndex].label)}: </span>
+          {tr(STEPS[textIndex].text)}
         </p>
       </div>
 

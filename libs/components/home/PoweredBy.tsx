@@ -1,5 +1,6 @@
 import React from 'react';
 import { SERVICE_LOGOS } from './serviceLogos';
+import { tr } from '../../i18n';
 
 /** One copy of the logo row. The track holds two copies, so the loop has no visible seam. */
 const LogoSet = ({ copy }: { copy?: boolean }) => (
@@ -20,7 +21,7 @@ const LogoSet = ({ copy }: { copy?: boolean }) => (
 const PoweredBy: React.FC = () => (
   <section className="relative px-4 pb-20 pt-4">
     <p className="mb-8 text-center text-sm font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-300">
-      Powered by
+      {tr('Powered by')}
     </p>
     <div className="logo-marquee-container mx-auto max-w-6xl">
       <div className="logo-marquee-track">

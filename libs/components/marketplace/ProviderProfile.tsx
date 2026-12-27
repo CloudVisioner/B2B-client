@@ -7,15 +7,18 @@ import {
   Linkedin, Mail, MapPin, Phone, Star, Twitter, Users, Wallet,
 } from 'lucide-react';
 import { errorKind, friendlyError } from '../../utils/friendlyError';
-import { toastError } from '../../utils/toast';
+import { showToast, toastError } from '../../utils/toast';
 import { initialsAvatarUrl } from '../../utils/initialsAvatar';
-import { GET_PROVIDER_DETAIL, GET_PROVIDER_DETAIL_FALLBACK } from '../../../apollo/user/query';
+import { GET_PROVIDER_DETAIL } from '../../../apollo/user/query';
 import { RATE_ORGANIZATION } from '../../../apollo/user/mutation';
 import { getHeaders } from '../../../apollo/utils';
 import { isLoggedIn } from '../../auth';
 import { GRAPHQL_URL } from '@/config/urls';
 import { CATEGORIES } from './Marketplace';
 import { mapCategoryFromBackend, mapSubCategoryFromBackend } from '../../utils/providerMapper';
+import { tr, msg, currency } from '../../i18n';
+import { placeName, demoCover } from './providerDisplay';
+import Flag, { flagCode } from '../common/Flag';
 
 interface ProviderProfileProps {
   providerId: string | null;
@@ -84,7 +87,7 @@ const Picture: React.FC<{ name: string; src: string }> = ({ name, src }) => {
   return (
     <img
       src={src && !failed ? src : initialsAvatarUrl(name, 256)}
-      alt={`${name} profile picture`}
+      alt={tr('{name} profile picture', { name: name })}
       onError={() => setFailed(true)}
       className="h-28 w-28 rounded-2xl border-4 border-white bg-slate-100 object-cover shadow-md dark:border-slate-900 dark:bg-slate-800 sm:h-36 sm:w-36"
     />
@@ -103,7 +106,7 @@ const StatusScreen: React.FC<{ title: string; text: string; children: React.Reac
 );
 
 const Skeleton = () => (
-  <div className="min-h-screen bg-slate-50 py-8 dark:bg-slate-950" aria-label="Loading provider profile">
+  <div className="min-h-screen bg-slate-50 py-8 dark:bg-slate-950" aria-label={tr('Loading provider profile')}>
     <div className="mx-auto max-w-6xl animate-pulse space-y-6 px-4">
       <div className="h-72 rounded-2xl bg-slate-200 dark:bg-slate-800" />
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -116,20 +119,19 @@ const Skeleton = () => (
 
 const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseServices }) => {
   const router = useRouter();
-  const [useFallbackQuery, setUseFallbackQuery] = useState(false);
   const [myRating, setMyRating] = useState(0);
   const [hovered, setHovered] = useState(0);
+  const [reviewText, setReviewText] = useState('');
   // The login is stored in the browser, so read it after mounting (the server does not know it).
   // null = not known yet. The query waits, so a logged-in user gets their rating and contact details.
   const [login, setLogin] = useState<boolean | null>(null);
   useEffect(() => setLogin(isLoggedIn()), []);
   const loggedIn = login === true;
 
-  const query = useFallbackQuery ? GET_PROVIDER_DETAIL_FALLBACK : GET_PROVIDER_DETAIL;
   const context = { headers: loggedIn ? getHeaders() : {} };
   const variables = { orgId: providerId || '' };
 
-  const { data, loading, error, refetch } = useQuery(query, {
+  const { data, loading, error, refetch } = useQuery(GET_PROVIDER_DETAIL, {
     variables,
     skip: !providerId || login === null,
     fetchPolicy: 'cache-and-network',
@@ -139,14 +141,12 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
 
   const [rateOrganization, { loading: saving }] = useMutation(RATE_ORGANIZATION, {
     context,
-    refetchQueries: [{ query, variables, context }],
+    refetchQueries: [{ query: GET_PROVIDER_DETAIL, variables, context }],
   });
 
-  // Old records can have no average rating; ask again without that field.
   useEffect(() => {
-    if (error && !useFallbackQuery && error.message?.includes('orgAverageRating')) setUseFallbackQuery(true);
-    else if (error) console.error('Error fetching provider detail:', error);
-  }, [error, useFallbackQuery]);
+    if (error) console.warn(tr('Error fetching provider detail:'), error);
+  }, [error]);
 
   const org = data?.getProviderDetail;
 
@@ -156,23 +156,25 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
     setMyRating(Number(org.myRating) || Number(key && localStorage.getItem(key)) || 0);
   }, [org?._id, org?.myRating]);
 
+  useEffect(() => setReviewText(org?.myComment || ''), [org?._id, org?.myComment]);
+
   if (!org) {
     if (!providerId || login === null || loading) return <Skeleton />;
     const notFound = !error || errorKind(error) === 'not-found';
     return (
       <StatusScreen
-        title={notFound ? 'Provider not found' : 'Could not load this provider'}
-        text={notFound ? "This provider doesn't exist or is no longer available." : friendlyError(error, 'this provider')}
+        title={notFound ? tr('Provider not found') : tr('Could not load this provider')}
+        text={notFound ? tr('This provider doesn\'t exist or is no longer available.') : friendlyError(error, msg('this provider'))}
       >
         {!notFound && (
-          <button type="button" onClick={() => refetch()} className={`${primaryButton} !w-full`}>Try again</button>
+          <button type="button" onClick={() => refetch()} className={`${primaryButton} !w-full`}>{tr('Try again')}</button>
         )}
-        <button type="button" onClick={onBrowseServices} className={`${secondaryButton} !w-full`}>Browse providers</button>
+        <button type="button" onClick={onBrowseServices} className={`${secondaryButton} !w-full`}>{tr('Browse providers')}</button>
       </StatusScreen>
     );
   }
 
-  const name: string = org.organizationName || 'Provider';
+  const name: string = org.organizationName || tr('Provider');
   const categories = list(org.categoryId)
     .map((id) => CATEGORIES.find((c) => c.id === mapCategoryFromBackend(id)))
     .filter((c): c is (typeof CATEGORIES)[number] => !!c);
@@ -180,15 +182,15 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
     const id = mapSubCategoryFromBackend(value) as string;
     for (const category of CATEGORIES) {
       const found = category.subCategories.find((s) => s.id === id);
-      if (found) return found.name;
+      if (found) return tr(found.name);
     }
     return value;
   });
   const skills = Array.from(new Set([...list(org.orgSkills), ...list(org.organizationSpecialties)]));
   const industries = list(org.industries);
-  const headline: string = org.serviceTitle || services.join(' · ') || categories.map((c) => c.name).join(' · ');
+  const headline: string = org.serviceTitle || services.join(' · ') || categories.map((c) => tr(c.name)).join(' · ');
   const about: string = org.bio || org.organizationDescription || '';
-  const place = [org.orgCity, org.organizationCountry || org.organizationLocation].filter(Boolean).join(', ');
+  const place = placeName(org.orgCity, org.organizationCountry || org.organizationLocation);
   const reviews = Number(org.reviewsCount) || 0;
   const average = Number(org.orgAverageRating) || 0;
   const hourly = Number(org.organizationHourlyRate) || 0;
@@ -196,28 +198,31 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
   const website = webUrl(org.organizationWebsiteUrl);
   const socials = [
     { label: 'LinkedIn', icon: Linkedin, href: webUrl(org.linkedIn) },
-    { label: 'Twitter', icon: Twitter, href: webUrl(org.twitter) },
+    { label: tr('Twitter'), icon: Twitter, href: webUrl(org.twitter) },
     { label: 'GitHub', icon: Github, href: webUrl(org.github) },
   ].filter((s) => s.href);
 
   const price = hourly > 0
-    ? { label: 'Hourly rate', value: `$${hourly.toLocaleString()}`, unit: '/hr' }
+    ? { label: tr('Hourly rate'), value: `${currency()}${hourly.toLocaleString()}`, unit: tr('/hr') }
     : org.budgetRange
-      ? { label: 'Project budget', value: `$${org.budgetRange}`, unit: '' }
-      : { label: 'Price', value: 'On request', unit: '' };
+      ? { label: tr('Project budget'), value: `${currency()}${org.budgetRange}`, unit: '' }
+      : { label: tr('Price'), value: tr('On request'), unit: '' };
+
+  const priced: Array<{ name: string; price?: number; unit?: string }> = org.orgServices || [];
+  const portfolio: Array<{ title: string; image: string }> = org.orgPortfolio || [];
+  const written: Array<{ rating: number; comment: string; authorName?: string; projectTitle?: string; createdAt: string }> = org.orgReviews || [];
 
   const hasContact = !!(website || org.organizationEmail || org.organizationPhoneNumber || socials.length);
 
-  // Show the saved flag only when it is an emoji, not a code or a file path.
-  const flag = /^\p{Regional_Indicator}{2}$/u.test(org.flag || '') ? org.flag : '';
+  const flag = flagCode(org.flag) || flagCode(org.location);
 
   const facts = [
-    { icon: Briefcase, label: 'Category', value: categories.map((c) => c.name).join(', ') },
-    { icon: Users, label: 'Team size', value: org.organizationTeamSize > 0 ? `${org.organizationTeamSize} people` : '' },
-    { icon: Calendar, label: 'Founded', value: org.establishmentYear ? String(org.establishmentYear) : '' },
-    { icon: Building2, label: 'Projects', value: org.orgTotalProjects > 0 ? String(org.orgTotalProjects) : '' },
-    { icon: Wallet, label: 'Minimum project', value: org.minProjectSize > 0 ? `$${org.minProjectSize.toLocaleString()}` : '' },
-    { icon: MapPin, label: 'Location', value: place ? [flag, place].filter(Boolean).join(' ') : '' },
+    { icon: Briefcase, label: tr('Category'), value: categories.map((c) => tr(c.name)).join(', ') },
+    { icon: Users, label: tr('Team size'), value: org.organizationTeamSize > 0 ? tr('{n} people', { n: org.organizationTeamSize }) : '' },
+    { icon: Calendar, label: tr('Founded'), value: org.establishmentYear ? String(org.establishmentYear) : '' },
+    { icon: Building2, label: tr('Projects'), value: org.orgTotalProjects > 0 ? String(org.orgTotalProjects) : '' },
+    { icon: Wallet, label: tr('Minimum project'), value: org.minProjectSize > 0 ? `${currency()}${org.minProjectSize.toLocaleString()}` : '' },
+    { icon: MapPin, label: tr('Location'), value: place ? <span className="inline-flex items-center gap-1.5"><Flag code={flag} />{place}</span> : '' },
   ].filter((f) => f.value);
 
   const postRequest = () => router.push(loggedIn ? '/post-job' : '/login');
@@ -233,7 +238,16 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
       if (key) localStorage.setItem(key, String(rating));
     } catch (err) {
       setMyRating(before);
-      toastError(err as Error, 'Could not save your rating.');
+      toastError(err as Error, tr('Could not save your rating.'));
+    }
+  };
+
+  const saveReview = async () => {
+    try {
+      await rateOrganization({ variables: { input: { orgId: providerId, rating: myRating, comment: reviewText.trim() } } });
+      showToast(tr('Your review is saved.'), 'success');
+    } catch (err) {
+      toastError(err as Error, tr('Could not save your review.'));
     }
   };
 
@@ -242,25 +256,29 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
       <div className="mx-auto max-w-6xl space-y-8 px-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
         {/* A div, not <nav>: a global style pins every <nav> to the top of the page. */}
-        <div role="navigation" aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
-          <Link href="/marketplace" className="hover:text-indigo-600">Marketplace</Link>
+        <div role="navigation" aria-label={tr('Breadcrumb')} className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          <Link href="/marketplace" className="hover:text-indigo-600">{tr('Marketplace')}</Link>
           <span>/</span>
           {categories[0] && (
             <>
-              <Link href={`/marketplace?category=${categories[0].id}`} className="hover:text-indigo-600">{categories[0].name}</Link>
+              <Link href={`/marketplace?category=${categories[0].id}`} className="hover:text-indigo-600">{tr(categories[0].name)}</Link>
               <span>/</span>
             </>
           )}
           <span className="text-slate-700 dark:text-slate-300">{name}</span>
         </div>
           <button type="button" onClick={onBrowseServices} className="text-sm font-medium text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400">
-            ← Back to results
+            {tr('← Back to results')}
           </button>
         </div>
 
         {/* ---------- header ---------- */}
         <header className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-[0_1px_8px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900">
-          <div className="h-40 bg-gradient-to-br from-indigo-100 via-purple-50 to-white dark:from-indigo-950/70 dark:via-purple-950/30 dark:to-slate-900" />
+          {demoCover(org.organizationImage) ? (
+            <img src={demoCover(org.organizationImage)} alt="" width={1600} height={600} className="aspect-[8/3] max-h-64 w-full object-cover" />
+          ) : (
+            <div className="h-40 bg-gradient-to-br from-indigo-100 via-purple-50 to-white dark:from-indigo-950/70 dark:via-purple-950/30 dark:to-slate-900" />
+          )}
           <div className="px-6 pb-8 sm:px-10 sm:pb-10">
             <div className="-mt-14 sm:-mt-16">
               <Picture name={name} src={picture} />
@@ -271,7 +289,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
                   <h1 className="break-words text-3xl font-bold text-slate-900 dark:text-white">{name}</h1>
                   {org.orgVerified && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300">
-                      <BadgeCheck className="h-4 w-4" /> Verified
+                      <BadgeCheck className="h-4 w-4" />{' '}{tr('Verified')}
                     </span>
                   )}
                 </div>
@@ -282,7 +300,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
                   )}
                   <span className="inline-flex items-center gap-1.5">
                     <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                    {reviews > 0 ? `${average.toFixed(1)} (${reviews} rating${reviews === 1 ? '' : 's'})` : 'No reviews yet'}
+                    {reviews > 0 ? tr('{average} ({reviews} rating{s})', { average: average.toFixed(1), reviews: reviews, s: reviews === 1 ? '' : 's' }) : tr('No reviews yet')}
                   </span>
                 </div>
               </div>
@@ -293,13 +311,13 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
         {/* ---------- body ---------- */}
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_20rem]">
           <div className="min-w-0 space-y-8">
-            <Section title="About">
+            <Section title={tr('About')}>
               <p className="max-w-[70ch] whitespace-pre-line break-words text-[17px] leading-8 text-slate-600 dark:text-slate-300">
-                {about || `${name} has not written a description yet.`}
+                {about || tr('{name} has not written a description yet.', { name: name })}
               </p>
             </Section>
             {services.length > 0 && (
-              <Section title="Services">
+              <Section title={tr('Services')}>
                 <ul className="grid gap-4 sm:grid-cols-2">
                   {services.map((service) => (
                     <li key={service} className="flex items-center gap-3 rounded-xl border border-slate-100 px-5 py-4 font-semibold text-slate-800 dark:border-slate-800 dark:text-slate-200">
@@ -310,11 +328,57 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
                 </ul>
               </Section>
             )}
+            {priced.length > 0 && (
+              <Section title={tr('Prices')}>
+                <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {priced.map((s) => (
+                    <li key={s.name} className="flex items-center justify-between gap-4 py-3">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">{tr(s.name)}</span>
+                      {s.price ? (
+                        <span className="shrink-0 text-sm text-slate-500">
+                          {tr('from')}{' '}<span className="text-base font-bold text-slate-900 dark:text-white">{currency()}{s.price.toLocaleString('en-US')}</span>
+                          {s.unit ? ` / ${s.unit}` : ''}
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
+            {portfolio.length > 0 && (
+              <Section title={tr('Portfolio')}>
+                <ul className="grid gap-4 sm:grid-cols-3">
+                  {portfolio.map((item) => (
+                    <li key={item.title}>
+                      <img src={imageUrl(item.image)} alt={item.title} loading="lazy" className="aspect-[3/2] w-full rounded-xl bg-slate-100 object-cover dark:bg-slate-800" />
+                      <p className="mt-2 text-sm font-semibold text-slate-700 dark:text-slate-300">{item.title}</p>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
+            {written.length > 0 && (
+              <Section title={tr('Reviews from completed orders')}>
+                <ul className="space-y-5">
+                  {written.map((r) => (
+                    <li key={`${r.authorName}-${r.projectTitle}`} className="border-b border-slate-100 pb-5 last:border-0 last:pb-0 dark:border-slate-800">
+                      <div className="flex gap-0.5" aria-label={tr('{rating} of 5 stars', { rating: r.rating })}>
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star key={star} className={`h-4 w-4 ${star <= r.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300 dark:text-slate-600'}`} />
+                        ))}
+                      </div>
+                      <p className="mt-2 text-slate-700 dark:text-slate-300">{r.comment}</p>
+                      <p className="mt-1 text-sm text-slate-500">{[r.authorName, r.projectTitle].filter(Boolean).join(' · ')}</p>
+                    </li>
+                  ))}
+                </ul>
+              </Section>
+            )}
             {skills.length > 0 && (
-              <Section title="Skills"><Chips items={skills} /></Section>
+              <Section title={tr('Skills')}><Chips items={skills} /></Section>
             )}
             {industries.length > 0 && (
-              <Section title="Industries"><Chips items={industries} /></Section>
+              <Section title={tr('Industries')}><Chips items={industries} /></Section>
             )}
           </div>
 
@@ -325,7 +389,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
                 {price.value}
                 <span className="text-base font-medium text-slate-500">{price.unit}</span>
               </p>
-              <button type="button" onClick={postRequest} className={`${primaryButton} !w-full !py-3`}>Post a job</button>
+              <button type="button" onClick={postRequest} className={`${primaryButton} !w-full !py-3`}>{tr('Post a job')}</button>
               {facts.length > 0 && (
                 <dl className="mt-6 space-y-4 border-t border-slate-100 pt-6 dark:border-slate-800">
                   {facts.map(({ icon: Icon, label, value }) => (
@@ -342,12 +406,12 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
 
             {hasContact && (
               <div className={card}>
-                <h2 className="mb-4 text-base font-bold text-slate-900 dark:text-white">Contact</h2>
+                <h2 className="mb-4 text-base font-bold text-slate-900 dark:text-white">{tr('Contact')}</h2>
                 <ul className="space-y-3 break-all text-sm text-slate-600 dark:text-slate-300">
                   {website && (
                     <li>
                       <a href={website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-indigo-600 hover:underline dark:text-indigo-400">
-                        <Globe className="h-4 w-4 flex-shrink-0" /> Website
+                        <Globe className="h-4 w-4 flex-shrink-0" />{' '}{tr('Website')}
                       </a>
                     </li>
                   )}
@@ -375,7 +439,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
             {loggedIn && (
               <div className={card}>
                 <h2 className="mb-2 text-base font-bold text-slate-900 dark:text-white">
-                  {myRating ? 'Your rating' : 'Rate this provider'}
+                  {myRating ? tr('Your rating') : tr('Rate this provider')}
                 </h2>
                 <div className="flex gap-1" onMouseLeave={() => setHovered(0)}>
                   {[1, 2, 3, 4, 5].map((star) => (
@@ -383,7 +447,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
                       key={star}
                       type="button"
                       disabled={saving}
-                      aria-label={`${star} star${star === 1 ? '' : 's'}`}
+                      aria-label={tr('{star} star{s}', { star: star, s: star === 1 ? '' : 's' })}
                       aria-pressed={star === myRating}
                       onMouseEnter={() => setHovered(star)}
                       onClick={() => rate(star)}
@@ -392,6 +456,21 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
                       <Star className={`h-7 w-7 ${star <= (hovered || myRating) ? 'fill-amber-400 text-amber-400' : 'text-slate-300 dark:text-slate-600'}`} />
                     </button>
                   ))}
+                </div>
+                <textarea
+                  value={reviewText}
+                  onChange={(e) => setReviewText(e.target.value)}
+                  maxLength={500}
+                  rows={3}
+                  aria-label={tr('Your review')}
+                  placeholder={tr('Write a short review (optional)')}
+                  className="mt-3 w-full resize-y rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-900 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+                />
+                <div className="mt-2 flex items-center justify-between gap-3">
+                  <span className="text-xs text-slate-400">{reviewText.length} / 500</span>
+                  <button type="button" onClick={saveReview} disabled={saving || !myRating} className={`${secondaryButton} disabled:opacity-50`}>
+                    {tr('Save review')}
+                  </button>
                 </div>
               </div>
             )}

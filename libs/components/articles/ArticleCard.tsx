@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArticleItem, articleCategory, articleCover, formatArticleDate, readMinutes } from './articleDisplay';
+import { ArticleItem, articleCategory, articleCover, formatArticleDate, readMinutes, localArticle } from './articleDisplay';
+import { tr } from '../../i18n';
 
 /** Card for the grid and for "Related articles": lifts on hover, the cover zooms. */
 const ArticleCard: React.FC<{ article: ArticleItem }> = ({ article }) => {
@@ -22,15 +23,13 @@ const ArticleCard: React.FC<{ article: ArticleItem }> = ({ article }) => {
       </div>
       <div className="flex flex-1 flex-col p-6">
         <span className="mb-3 w-fit rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-200">
-          {articleCategory(article)}
+          {tr(articleCategory(article))}
         </span>
         <h3 className="mb-2 text-xl font-bold leading-snug text-slate-900 transition-colors group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-300">
-          {article.title}
+          {localArticle(article).title}
         </h3>
-        <p className="mb-5 line-clamp-3 text-base leading-relaxed text-slate-600 dark:text-slate-300">{article.shortDescription}</p>
-        <p className="mt-auto text-sm text-slate-500 dark:text-slate-400">
-          {formatArticleDate(article.publishedAt)} · {readMinutes(article.body)} min read
-        </p>
+        <p className="mb-5 line-clamp-3 text-base leading-relaxed text-slate-600 dark:text-slate-300">{localArticle(article).shortDescription}</p>
+        <p className="mt-auto text-sm text-slate-500 dark:text-slate-400">{tr('{value} · {value2} min read', { value: formatArticleDate(article.publishedAt), value2: readMinutes(localArticle(article).body) })}</p>
       </div>
     </Link>
   );

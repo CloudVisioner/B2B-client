@@ -1,4 +1,5 @@
 import React from 'react';
+import { useMobileSidebar } from './mobileMenu';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery } from '@apollo/client';
@@ -7,22 +8,23 @@ import { logOut, isLoggedIn } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
 import { GET_PROVIDER_ORGANIZATION } from '../../../apollo/user/query';
 import { GRAPHQL_URL } from '@/config/urls';
+import { tr, msg } from '../../i18n';
 
 const NAV_ITEMS = [
-  { icon: 'dashboard', label: 'Dashboard', href: '/provider/dashboard' },
-  { icon: 'work', label: 'Find Jobs', href: '/provider/jobs' },
-  { icon: 'request_quote', label: 'My Quotes', href: '/provider/my-quotes' },
-  { icon: 'assignment', label: 'Orders', href: '/orders' },
-  { icon: 'notifications', label: 'Notifications', href: '/notifications' },
-  { icon: 'corporate_fare', label: 'Organizations', href: '/provider/organizations' },
-  { icon: 'group', label: 'Team Members', href: '/provider/team' },
-  { icon: 'settings', label: 'Settings', href: '/provider/settings' },
+  { icon: 'dashboard', label: msg('Dashboard'), href: '/provider/dashboard' },
+  { icon: 'work', label: msg('Find Jobs'), href: '/provider/jobs' },
+  { icon: 'request_quote', label: msg('My Quotes'), href: '/provider/my-quotes' },
+  { icon: 'assignment', label: msg('Orders'), href: '/orders' },
+  { icon: 'notifications', label: msg('Notifications'), href: '/notifications' },
+  { icon: 'corporate_fare', label: msg('Organizations'), href: '/provider/organizations' },
+  { icon: 'settings', label: msg('Settings'), href: '/provider/settings' },
 ];
 
 export const ProviderSidebar: React.FC = () => {
+  const { asideClass, backdrop } = useMobileSidebar();
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
-  const userName = currentUser?.userNick || 'User';
+  const userName = currentUser?.userNick || tr('User');
 
   // Fetch organization data to get the logo
   const { data: orgData } = useQuery(GET_PROVIDER_ORGANIZATION, {
@@ -60,7 +62,9 @@ export const ProviderSidebar: React.FC = () => {
   };
 
   return (
-    <aside className="w-64 flex-shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col h-full">
+    <>
+    {backdrop}
+    <aside className={`${asideClass} w-64 flex-shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex-col h-full`}>
       {/* Brand */}
       <div className="h-16 flex items-center px-6 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
         <Link 
@@ -101,11 +105,11 @@ export const ProviderSidebar: React.FC = () => {
               .map((n) => n[0])
               .join('')
               .toUpperCase()
-              .slice(0, 2) || 'OR'}
+              .slice(0, 2) || tr('OR')}
           </div>
           <div className="min-w-0 flex-1 flex flex-col">
             <span className="text-sm font-bold leading-snug text-slate-900 break-words dark:text-white">{organizationName}</span>
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Provider</span>
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">{tr('Provider')}</span>
           </div>
         </div>
       </div>
@@ -130,7 +134,7 @@ export const ProviderSidebar: React.FC = () => {
               >
                 {item.icon}
               </span>
-              <span>{item.label}</span>
+              <span>{tr(item.label)}</span>
             </Link>
           );
         })}
@@ -144,23 +148,24 @@ export const ProviderSidebar: React.FC = () => {
           className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors text-left"
         >
           <span className="material-symbols-outlined text-[22px]">home</span>
-          <span className="text-sm font-medium">Go to Home</span>
+          <span className="text-sm font-medium">{tr('Go to Home')}</span>
         </button>
         <Link
           href="/provider/help-support"
           className="w-full flex items-center gap-3 px-3 py-2 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
         >
           <span className="material-symbols-outlined text-[22px]">help</span>
-          <span className="text-sm font-medium">Help & Support</span>
+          <span className="text-sm font-medium">{tr('Help & Support')}</span>
         </Link>
         <button
           onClick={handleLogout}
           className="w-full flex items-center gap-3 px-3 py-2 text-slate-500 dark:text-slate-400 hover:text-red-500 dark:hover:text-red-400 transition-colors"
         >
           <span className="material-symbols-outlined text-[22px]">logout</span>
-          <span className="text-sm font-medium">Logout</span>
+          <span className="text-sm font-medium">{tr('Logout')}</span>
         </button>
       </div>
     </aside>
+    </>
   );
 };

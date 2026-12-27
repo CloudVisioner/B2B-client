@@ -79,7 +79,8 @@ html.dark {
 
   body {
     line-height: 1.6;
-    overflow-x: hidden;
+    overflow-x: hidden; /* old browsers */
+    overflow-x: clip; /* keeps position: sticky working */
     font-family: 'Inter', sans-serif;
   }
 
@@ -374,3 +375,53 @@ html.dark {
   width: 100% !important;
   height: 100% !important;
 }
+
+/* ───────── Dashboard motion (buyer + provider). Subtle, 200-400ms, ease-out. All off for reduced motion. ───────── */
+.dk-skeleton { background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; }
+.dark .dk-skeleton { background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%); background-size: 200% 100%; }
+.dk-bar { transform-origin: bottom; transform: scaleY(0); }
+.dk-bar-on { transform: scaleY(1); }
+@keyframes dk-shimmer { to { background-position: -200% 0; } }
+@keyframes dk-slide { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes dk-highlight { from { background-color: rgba(99, 102, 241, 0.16); } to { background-color: transparent; } }
+@keyframes dk-soft-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45); } 50% { box-shadow: 0 0 0 5px rgba(99, 102, 241, 0); } }
+@keyframes dk-ping { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .dk-skeleton { animation: dk-shimmer 1.4s linear infinite; }
+  .dk-slide-in { animation: dk-slide 300ms ease-out, dk-highlight 1600ms ease-out; }
+  .dk-step-fill { transition: width 400ms ease-out; }
+  .dk-pulse { animation: dk-soft-pulse 2s ease-out infinite; }
+  .dk-ping { animation: dk-ping 1.6s ease-out infinite; }
+  .dk-bar { transition: transform 400ms ease-out; }
+  .dk-badge { transition: background-color 300ms ease-out, color 300ms ease-out, border-color 300ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-bar { transform: scaleY(1); }
+}
+
+/* A field the AI filled: light purple outline and a small tag. It goes away when the buyer edits the field. */
+.ai-filled {
+  position: relative;
+  outline: 2px solid #c4b5fd;
+  outline-offset: 6px;
+  border-radius: 0.75rem;
+}
+.ai-filled::after {
+  content: 'AI filled — check it';
+  position: absolute;
+  top: -16px;
+  right: 6px;
+  padding: 1px 8px;
+  border-radius: 9999px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  pointer-events: none;
+}
+
+/* Korean: a Korean font, and lines break between words, never inside one. :where keeps icon fonts working. */
+:where(html:lang(ko)) * { font-family: 'Inter', 'Noto Sans KR', sans-serif; }
+:where(html:lang(ko)) body { word-break: keep-all; overflow-wrap: break-word; }
+

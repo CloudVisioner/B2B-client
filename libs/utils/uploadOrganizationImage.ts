@@ -1,6 +1,7 @@
 import { getJwtToken } from '../auth';
 import { GRAPHQL_URL } from '@/config/urls';
 import { getUploadErrorMessage } from '@/libs/utils/uploadError';
+import { tr } from '../i18n';
 
 /** Same GraphQL HTTP endpoint as `apollo/client` `createUploadLink`. */
 function getGraphqlUri(): string {
@@ -45,7 +46,7 @@ export async function uploadOrganizationImage(file: File): Promise<string> {
 
   const result = await response.json();
   if (result.errors?.length) {
-    throw new Error(result.errors[0]?.message || 'Upload failed');
+    throw new Error(result.errors[0]?.message || tr('Upload failed'));
   }
 
   const url = result.data?.imageUploader;

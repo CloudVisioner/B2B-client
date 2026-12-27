@@ -1,18 +1,20 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { notificationText } from '../libs/i18n/notifications';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
 import { userVar } from '../apollo/store';
-import { isLoggedIn } from '../libs/auth';
+import { isLoggedIn, getTokenRole } from '../libs/auth';
 import { getHeaders } from '../apollo/utils';
 import { Sidebar } from '../libs/components/dashboard/Sidebar';
 import { ProviderSidebar } from '../libs/components/dashboard/ProviderSidebar';
 import { Header } from '../libs/components/dashboard/Header';
 import { ProviderHeader } from '../libs/components/dashboard/ProviderHeader';
 import { GET_NOTIFICATIONS, GET_UNREAD_NOTIFICATION_COUNT, MARK_NOTIFICATION_AS_READ, MARK_ALL_NOTIFICATIONS_AS_READ, DELETE_ALL_NOTIFICATIONS, DELETE_NOTIFICATION } from '../apollo/user/notification';
+import { tr, dateLocale, msg } from '../libs/i18n';
 
 interface Notification {
   _id: string;
-  type: 'QUOTE_SENT' | 'QUOTE_ACCEPTED' | 'QUOTE_REJECTED' | null;
+  type: 'QUOTE_SENT' | 'QUOTE_ACCEPTED' | 'QUOTE_REJECTED' | 'QUOTE_WITHDRAWN' | 'QUOTE_EXPIRED' | `ORDER_${string}` | null;
   message: string;
   read: boolean;
   createdAt: string;
@@ -24,19 +26,19 @@ interface Notification {
   };
 }
 
-const FILTER_TABS = ['All', 'Unread', 'Archived'] as const;
+const FILTER_TABS = [msg('All'), msg('Unread'), msg('Archived')] as const;
 type FilterTab = typeof FILTER_TABS[number];
 
 export default function NotificationsPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
   const [mounted, setMounted] = useState(false);
-  const [activeFilter, setActiveFilter] = useState<FilterTab>('All');
+  const [activeFilter, setActiveFilter] = useState<FilterTab>(msg('All'));
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isMarkingAll, setIsMarkingAll] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
 
-  const isProvider = currentUser?.userRole === 'PROVIDER' || currentUser?.userRole === 'provider';
+  const isProvider = String(currentUser?.userRole || getTokenRole()).toUpperCase() === 'PROVIDER';
 
   useEffect(() => {
     setMounted(true);
@@ -137,7 +139,7 @@ export default function NotificationsPage() {
         // Ensure type is never null - default to 'QUOTE_SENT' if null
         type: n.type || 'QUOTE_SENT',
         // Ensure other required fields have defaults
-        message: n.message || 'Notification',
+        message: notificationText(n),
         read: n.read ?? false,
         createdAt: n.createdAt || new Date().toISOString(),
       }));
@@ -185,7 +187,11 @@ export default function NotificationsPage() {
 
     // Navigate based on notification type and related quote
     // If it's quote-related, navigate directly to the quote popup
-    if (notification.relatedQuoteId) {
+    if (notification.type?.startsWith('ORDER_')) {
+      router.push('/orders');
+    } else if (notification.type === 'QUOTE_WITHDRAWN') {
+      router.push('/service-requests');
+    } else if (notification.relatedQuoteId) {
       // Navigate with quoteId - the pages will handle fetching and opening the quote view modal
       if (isProvider) {
         router.push(`/provider/jobs?quoteId=${notification.relatedQuoteId}`);
@@ -209,7 +215,7 @@ export default function NotificationsPage() {
       await deleteNotificationMutation({ variables: { notificationId } });
     } catch (error: any) {
       console.error('Failed to delete notification:', error);
-      alert(error?.graphQLErrors?.[0]?.message || error?.message || 'Failed to delete notification. Please try again.');
+      alert(error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to delete notification. Please try again.'));
     }
   };
 
@@ -223,7 +229,7 @@ export default function NotificationsPage() {
   });
 
   const handleDeleteAll = async () => {
-    if (!confirm(`Are you sure you want to delete all ${filteredNotifications.length} notification${filteredNotifications.length !== 1 ? 's' : ''}? This action cannot be undone.`)) {
+    if (!confirm(tr('Are you sure you want to delete all {count} notification{s}? This action cannot be undone.', { count: filteredNotifications.length, s: filteredNotifications.length !== 1 ? 's' : '' }))) {
       return;
     }
 
@@ -233,7 +239,7 @@ export default function NotificationsPage() {
       if (refetch) await refetch();
     } catch (error: any) {
       console.error('Failed to delete all notifications:', error);
-      alert(error?.graphQLErrors?.[0]?.message || error?.message || 'Failed to delete notifications. Please try again.');
+      alert(error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to delete notifications. Please try again.'));
     } finally {
       setIsDeletingAll(false);
     }
@@ -247,10 +253,10 @@ export default function NotificationsPage() {
     const diffHours = Math.floor(diffMs / 3600000);
     const diffDays = Math.floor(diffMs / 86400000);
 
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    if (diffMins < 60) return tr('{diffMins}m ago', { diffMins: diffMins });
+    if (diffHours < 24) return tr('{diffHours}h ago', { diffHours: diffHours });
+    if (diffDays < 7) return tr('{diffDays}d ago', { diffDays: diffDays });
+    return date.toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' });
   };
 
   if (!mounted) {
@@ -270,16 +276,16 @@ export default function NotificationsPage() {
       {isProvider ? <ProviderSidebar /> : <Sidebar />}
       
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {isProvider ? <ProviderHeader title="Notifications" /> : <Header title="Notifications" />}
+        {isProvider ? <ProviderHeader title={tr('Notifications')} /> : <Header title={tr('Notifications')} />}
         
         <main className="flex-1 overflow-y-auto bg-slate-50">
           <div className="max-w-4xl mx-auto px-6 py-8">
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h1 className="text-2xl font-semibold text-slate-900">Notifications</h1>
+                <h1 className="text-2xl font-semibold text-slate-900">{tr('Notifications')}</h1>
                 {unreadCount > 0 && (
-                  <p className="text-sm text-slate-500 mt-1">{unreadCount} unread</p>
+                  <p className="text-sm text-slate-500 mt-1">{tr('{unreadCount} unread', { unreadCount: unreadCount })}</p>
                 )}
               </div>
               <div className="flex items-center gap-3">
@@ -289,7 +295,7 @@ export default function NotificationsPage() {
                   disabled={isMarkingAll}
                   className="px-4 py-2 text-sm font-medium text-indigo-600 hover:text-indigo-700 disabled:opacity-50 transition-colors"
                 >
-                  {isMarkingAll ? 'Marking...' : 'Mark all as read'}
+                  {isMarkingAll ? tr('Marking...') : tr('Mark all as read')}
                 </button>
               )}
                 {filteredNotifications.length > 0 && (
@@ -301,12 +307,12 @@ export default function NotificationsPage() {
                     {isDeletingAll ? (
                       <>
                         <span className="material-symbols-outlined text-base animate-spin">sync</span>
-                        Deleting...
+                        {tr('Deleting...')}
                       </>
                     ) : (
                       <>
                         <span className="material-symbols-outlined text-base">delete</span>
-                        Delete all
+                        {tr('Delete all')}
                       </>
                     )}
                   </button>
@@ -326,7 +332,7 @@ export default function NotificationsPage() {
                       : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 border border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
                   }`}
                 >
-                  {tab}
+                  {tr(tab)}
                 </button>
               ))}
             </div>
@@ -337,7 +343,7 @@ export default function NotificationsPage() {
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-100 to-indigo-200 dark:from-indigo-900/30 dark:to-indigo-800/30 mx-auto mb-4 flex items-center justify-center">
                   <span className="material-symbols-outlined text-indigo-600 dark:text-indigo-400 text-2xl animate-spin">sync</span>
                 </div>
-                <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Loading notifications...</p>
+                <p className="text-sm font-medium text-slate-600 dark:text-slate-400">{tr('Loading notifications...')}</p>
               </div>
             ) : filteredNotifications.length === 0 ? (
               <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-16 text-center">
@@ -353,10 +359,10 @@ export default function NotificationsPage() {
                   </svg>
                 </div>
                 <p className="text-base font-semibold text-slate-700 dark:text-slate-300">
-                  {activeFilter === 'All' ? 'No notifications yet' : activeFilter === 'Unread' ? 'No unread notifications' : 'No archived notifications'}
+                  {activeFilter === 'All' ? tr('No notifications yet') : activeFilter === 'Unread' ? tr('No unread notifications') : tr('No archived notifications')}
                 </p>
                 <p className="text-sm text-slate-400 dark:text-slate-500 mt-1.5">
-                  {activeFilter === 'All' ? 'You\'ll see notifications here when you receive them' : activeFilter === 'Unread' ? 'All caught up!' : 'No notifications have been archived yet'}
+                  {activeFilter === 'All' ? tr('You\'ll see notifications here when you receive them') : activeFilter === 'Unread' ? tr('All caught up!') : tr('No notifications have been archived yet')}
                 </p>
               </div>
             ) : (
@@ -368,9 +374,14 @@ export default function NotificationsPage() {
                       !notification.read ? 'bg-gradient-to-r from-indigo-50/50 to-white dark:from-indigo-900/10 dark:to-slate-900' : ''
                     }`}
                   >
-                    <button
+                    <div
+                      role="button"
+                      tabIndex={0}
                       onClick={() => handleNotificationClick(notification)}
-                      className="w-full px-6 py-5 text-left hover:bg-gradient-to-r hover:from-slate-50 hover:to-white dark:hover:from-slate-800/50 dark:hover:to-slate-900/50 transition-all relative"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && e.target === e.currentTarget) handleNotificationClick(notification);
+                      }}
+                      className="cursor-pointer w-full px-6 py-5 text-left hover:bg-gradient-to-r hover:from-slate-50 hover:to-white dark:hover:from-slate-800/50 dark:hover:to-slate-900/50 transition-all relative"
                   >
                     {/* Modern Active Indicator */}
                     {!notification.read && (
@@ -429,12 +440,12 @@ export default function NotificationsPage() {
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
-                            if (confirm('Are you sure you want to delete this notification?')) {
+                            if (confirm(tr('Are you sure you want to delete this notification?'))) {
                               handleDeleteNotification(notification._id);
                             }
                           }}
                           className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300"
-                          title="Delete notification"
+                          title={tr('Delete notification')}
                         >
                           <span className="material-symbols-outlined text-lg">delete</span>
                         </button>
@@ -449,7 +460,7 @@ export default function NotificationsPage() {
                         </span>
                       </div>
                     </div>
-                  </button>
+                  </div>
                   </div>
                 ))}
               </div>

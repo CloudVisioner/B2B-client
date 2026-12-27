@@ -42,6 +42,10 @@ export const GET_PROVIDER_DETAIL = gql`
   query GetProviderDetail($orgId: String!) {
     getProviderDetail(orgId: $orgId) {
       _id
+      orgServices { name price unit }
+      orgPortfolio { title image }
+      orgReviews { rating comment authorName projectTitle createdAt }
+      myComment
       organizationName
       organizationDescription
       organizationImage
@@ -107,102 +111,7 @@ export const GET_PROVIDER_DETAIL = gql`
   }
 `;
 
-/**
- * Get Provider Detail (Fallback - without orgAverageRating)
- * Used as fallback when orgAverageRating is null but schema requires non-null
- */
-export const GET_PROVIDER_DETAIL_FALLBACK = gql`
-  query GetProviderDetailFallback($orgId: String!) {
-    getProviderDetail(orgId: $orgId) {
-      _id
-      organizationName
-      organizationDescription
-      organizationImage
-      avatar
-      organizationEmail
-      organizationPhoneNumber
-      organizationWebsiteUrl
-      organizationCountry
-      orgCity
-      organizationLocation
-      flag
-      
-      # Rating & Social Proof (orgAverageRating omitted - will default to 0 in mapper)
-      reviewsCount
-      myRating
-      orgTotalLikes
-      orgTotalViews
-      orgTotalProjects
-      orgVerified
-      
-      # Budget & Pricing
-      budgetRange
-      organizationHourlyRate
-      minProjectSize
-      
-      # Services & Categorization
-      categoryId
-      subCategory
-      serviceTitle
-      organizationSpecialties
-      industries
-      orgSkills
-      
-      # Additional Profile Info
-      bio
-      organizationIndustry
-      establishmentYear
-      organizationTeamSize
-      badges
-      color
-      
-      # Social Links
-      linkedIn
-      twitter
-      github
-      
-      # Owner Information
-      orgOwnerUserId
-      orgOwnerData {
-        _id
-        userNick
-        userEmail
-        userImage
-      }
-      
-      # Metadata
-      organizationType
-      organizationStatus
-      createdAt
-      updatedAt
-    }
-  }
-`;
 
-export const GET_PROVIDER_DETAIL_WITH_OWNER = gql`
-  query ProviderDetailWithOwner($orgId: String!) {
-    getProviderDetail(orgId: $orgId) {
-      _id
-      organizationName
-      organizationCountry
-      organizationDescription
-      organizationImage
-      categoryId
-      subCategory
-      orgOwnerData {
-        _id
-        userNick
-        userEmail
-        userPhone
-        userImage
-        userRole
-        userStatus
-      }
-      createdAt
-      deletedAt
-    }
-  }
-`;
 
 /**
  * Get Providers Sorted
@@ -231,241 +140,6 @@ export const GET_PROVIDERS_SORTED = gql`
       metaCounter {
         total
       }
-    }
-  }
-`;
-
-// ============================================
-// LEGACY QUERIES (Keep for backward compatibility)
-// ============================================
-
-/**
- * @deprecated Use GET_PROVIDERS_BY_CATEGORY or GET_PROVIDERS_SORTED instead
- */
-export const GET_PROVIDERS = gql`
-  query GetProviders($input: ProviderSearchInput!) {
-    getProviders(input: $input) {
-      _id
-      categoryId
-      subCategory
-      serviceTitle
-      name
-      description
-      bio
-      avatar
-      badges
-      rating
-      reviewsCount
-      projectsCompleted
-      responseTime
-      startingRate
-      location
-      city
-      flag
-      expertise
-      caseStudies {
-        title
-        metricLabel
-        metricValue
-        image
-      }
-      color
-    }
-  }
-`;
-
-/**
- * @deprecated Use GET_PROVIDER_DETAIL instead
- */
-export const GET_PROVIDER = gql`
-  query GetProvider($id: String!) {
-    getProvider(id: $id) {
-      _id
-      categoryId
-      subCategory
-      serviceTitle
-      name
-      description
-      bio
-      avatar
-      badges
-      rating
-      reviewsCount
-      projectsCompleted
-      responseTime
-      startingRate
-      location
-      city
-      flag
-      expertise
-      caseStudies {
-        title
-        metricLabel
-        metricValue
-        image
-      }
-      establishmentYear
-      teamSize
-      industries
-      minProjectSize
-      color
-    }
-  }
-`;
-
-// ============================================
-// PORTFOLIO QUERIES
-// ============================================
-
-/**
- * Get Provider Portfolio / Case Studies
- * Public query - fetches portfolio items for a provider's profile page
- */
-export const GET_PROVIDER_PORTFOLIO = gql`
-  query GetProviderPortfolio($providerId: String!) {
-    getProviderPortfolio(providerId: $providerId) {
-      _id
-      title
-      description
-      images
-      coverImage
-      metrics {
-        label
-        value
-      }
-      tags
-      clientName
-      clientLogo
-      industry
-      projectUrl
-      completedAt
-      createdAt
-    }
-  }
-`;
-
-// ============================================
-// TESTIMONIAL QUERIES
-// ============================================
-
-/**
- * Get Provider Testimonials
- * Public query - fetches client testimonials for a provider
- */
-export const GET_PROVIDER_TESTIMONIALS = gql`
-  query GetProviderTestimonials($input: TestimonialInput!) {
-    getProviderTestimonials(input: $input) {
-      list {
-        _id
-        providerId
-        text
-        rating
-        authorName
-        authorRole
-        authorCompany
-        authorAvatar
-        projectTitle
-        isVerified
-        createdAt
-      }
-      metaCounter {
-        total
-      }
-    }
-  }
-`;
-
-// ============================================
-// LANDING PAGE / STATISTICS QUERIES
-// ============================================
-
-/**
- * Get Landing Page Statistics
- * Public query - fetches dynamic stats for landing page (About Us section)
- * Returns: total providers, total projects completed, industries served count, etc.
- */
-export const GET_LANDING_STATISTICS = gql`
-  query GetLandingStatistics {
-    getLandingStatistics {
-      totalProviders
-      totalProjectsCompleted
-      totalIndustriesServed
-      totalClientsServed
-      totalCountriesReached
-      averageSatisfactionRate
-      totalActiveServiceRequests
-      platformEstablishedYear
-    }
-  }
-`;
-
-
-/**
- * Get Featured Portfolios for Landing Page
- * Public query - fetches highlighted portfolio items/case studies for the homepage
- */
-export const GET_FEATURED_PORTFOLIOS = gql`
-  query GetFeaturedPortfolios($limit: Int) {
-    getFeaturedPortfolios(limit: $limit) {
-      _id
-      title
-      description
-      coverImage
-      images
-      metrics {
-        label
-        value
-      }
-      tags
-      clientName
-      clientLogo
-      industry
-      providerId
-      providerName
-      providerAvatar
-      completedAt
-      createdAt
-    }
-  }
-`;
-
-// ============================================
-// CONTACT & RECOMMENDATION QUERIES
-// ============================================
-
-export const GET_PROVIDER_CONTACT = gql`
-  query GetProviderContact($providerId: String!) {
-    getProviderContact(providerId: $providerId) {
-      email
-      phone
-      website
-      socialLinks {
-        linkedin
-        twitter
-        github
-      }
-    }
-  }
-`;
-
-export const GET_RECOMMENDED_PROVIDERS = gql`
-  query GetRecommendedProviders($providerId: String!, $categoryId: String!) {
-    getRecommendedProviders(providerId: $providerId, categoryId: $categoryId) {
-      _id
-      organizationName
-      serviceTitle
-      orgAverageRating
-      organizationHourlyRate
-      avatar
-      badges
-      organizationLocation
-      flag
-      organizationDescription
-      reviewsCount
-      orgTotalProjects
-      orgResponseTimeAvg
-      subCategory
-      color
     }
   }
 `;
@@ -540,6 +214,7 @@ export const GET_QUOTES_BY_ORGANIZATION = gql`
       quoteMessage
       quoteAmount
       quoteStatus
+      isHidden
       quoteValidUntil
       createdAt
       updatedAt
@@ -556,49 +231,6 @@ export const GET_QUOTES_BY_ORGANIZATION = gql`
         _id
         organizationName
       }
-    }
-  }
-`;
-
-// ============================================
-// LEGACY QUERIES (Keep for backward compatibility)
-// ============================================
-
-export const GET_AGENTS = gql`
-  query GetAgents($input: AgentsInquiry!) {
-    getAgents(input: $input) {
-      list {
-        _id
-        memberNick
-        memberImage
-      }
-      metaCounter {
-        total
-      }
-    }
-  }
-`;
-
-export const GET_PROPERTIES = gql`
-  query GetProperties($input: PropertiesInquiry!) {
-    getProperties(input: $input) {
-      list {
-        _id
-        propertyTitle
-      }
-      metaCounter {
-        total
-      }
-    }
-  }
-`;
-
-export const GET_MEMBER = gql`
-  query GetMember($input: String!) {
-    getMember(input: $input) {
-      _id
-      memberNick
-      memberImage
     }
   }
 `;
@@ -737,6 +369,7 @@ export const GET_BUYER_SERVICE_REQUESTS = gql`
         reqTitle
         reqDescription
         reqStatus
+        isHidden
         reqBudgetRange
         reqDeadline
         reqUrgency
@@ -822,127 +455,6 @@ export const GET_SERVICE_REQUESTS = gql`
   }
 `;
 
-/**
- * Get Single Service Request Details
- * Fetches full details of a specific service request
- * Includes buyer organization details, creator info, and all quotes
- * 
- * ✅ CORRECT Field Names:
- * - reqBuyerOrgData (not buyerOrg)
- * - reqCreatedByUserData (not createdBy)
- */
-export const GET_SERVICE_REQUEST = gql`
-  query GetServiceRequest($requestId: String!) {
-    getServiceRequest(requestId: $requestId) {
-      _id
-      reqTitle
-      reqDescription
-      reqBuyerOrgId
-      reqCategory
-      reqSubCategory
-      reqBudgetRange
-      reqDeadline
-      reqUrgency
-      reqSkillsNeeded
-      reqAttachments
-      reqStatus
-      reqTotalLikes
-      reqTotalViews
-      reqTotalQuotes
-      reqNewQuotesCount
-      reqCreatedByUserId
-      createdAt
-      updatedAt
-      reqBuyerOrgData {
-        _id
-        organizationName
-        organizationIndustry
-        organizationCountry
-        organizationDescription
-        organizationImage
-        organizationContactEmail
-        organizationType
-        organizationStatus
-      }
-      reqCreatedByUserData {
-        _id
-        userNick
-        userEmail
-        userPhone
-      }
-      quotes {
-        _id
-        quotePrice
-        quoteDescription
-        quoteStatus
-        createdAt
-      }
-    }
-  }
-`;
-
-// ============================================
-// REVIEW QUERIES
-// ============================================
-
-/**
- * Get Reviews by Provider Organization
- * Fetches all reviews for a provider organization
- */
-export const GET_REVIEWS_BY_PROVIDER = gql`
-  query GetReviewsByProvider($input: ReviewFilterInput!) {
-    getReviewsByProvider(input: $input) {
-      list {
-        _id
-        providerOrgId
-        buyerId
-        rating
-        comment
-        buyerData {
-          _id
-          userNick
-          userEmail
-          userImage
-        }
-        createdAt
-        updatedAt
-      }
-      metaCounter {
-        total
-        averageRating
-      }
-    }
-  }
-`;
-
-/**
- * Get My Reviews
- * Fetches reviews created by the current user
- */
-export const GET_MY_REVIEWS = gql`
-  query GetMyReviews($input: ReviewFilterInput) {
-    getMyReviews(input: $input) {
-      list {
-        _id
-        providerOrgId
-        buyerId
-        rating
-        comment
-        providerOrgData {
-          _id
-          organizationName
-          organizationImage
-        }
-        createdAt
-        updatedAt
-      }
-      metaCounter {
-        total
-      }
-    }
-  }
-`;
-
 // ============================================
 // ORDERS
 // ============================================
@@ -979,5 +491,11 @@ export const GET_MY_ORDERS = gql`
         total
       }
     }
+  }
+`;
+
+export const DEMO_LOGIN_AVAILABLE = gql`
+  query DemoLoginAvailable {
+    demoLoginAvailable
   }
 `;

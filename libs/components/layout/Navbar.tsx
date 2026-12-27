@@ -7,13 +7,15 @@ import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { isLoggedIn, normalizeRole, isAdminPortalRole } from '../../auth';
 import { useTheme } from '../../contexts/ThemeContext';
+import { tr, msg } from '../../i18n';
+import LanguageSwitch from '../common/LanguageSwitch';
 
 const NAV_LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/marketplace', label: 'Marketplace' },
-  { href: '/results', label: 'About Us' },
-  { href: '/articles', label: 'Articles' },
-  { href: '/customer-support', label: 'Support' },
+  { href: '/', label: msg('Home') },
+  { href: '/marketplace', label: msg('Marketplace') },
+  { href: '/results', label: msg('About Us') },
+  { href: '/articles', label: msg('Articles') },
+  { href: '/customer-support', label: msg('Support') },
 ] as const;
 
 /** Single active nav item from current pathname (Pages Router). */
@@ -74,7 +76,7 @@ const Navbar: React.FC = () => {
     return (
       <nav
         className={`${shellClass} h-[5.25rem] bg-white/80 dark:bg-slate-950/75`}
-        aria-label="Main"
+        aria-label={tr('Main')}
       >
         <div className="mx-auto flex h-full max-w-[min(1400px,calc(100%-2rem))] items-center justify-between px-6 lg:px-12">
           <Link href="/" className="text-2xl font-extrabold tracking-tight">
@@ -97,7 +99,7 @@ const Navbar: React.FC = () => {
             ? 'h-[4.25rem] bg-white/85 dark:bg-slate-950/88 shadow-[0_1px_0_rgba(0,0,0,0.04)] dark:shadow-[0_1px_0_rgba(255,255,255,0.04)]'
             : 'h-[5.25rem] bg-white/75 dark:bg-slate-950/70'
         }`}
-        aria-label="Main"
+        aria-label={tr('Main')}
       >
         <div className="mx-auto flex h-full max-w-[min(1400px,calc(100%-2rem))] items-center justify-between px-6 lg:px-12">
           <motion.div
@@ -111,9 +113,9 @@ const Navbar: React.FC = () => {
             </Link>
           </motion.div>
 
-          <div className="absolute left-1/2 hidden -translate-x-1/2 transform md:flex">
+          <div className="hidden min-[1100px]:flex">
             <LayoutGroup id="main-nav">
-              <div className="flex items-center gap-6 lg:gap-10">
+              <div className="flex items-center gap-5 xl:gap-10">
                 {NAV_LINKS.map((link) => {
                   const isActive = isNavLinkActive(link.href, pathname);
                   return (
@@ -126,7 +128,7 @@ const Navbar: React.FC = () => {
                             : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                         }`}
                       >
-                        <span className="relative z-10 whitespace-nowrap">{link.label}</span>
+                        <span className="relative z-10 whitespace-nowrap">{tr(link.label)}</span>
                         {isActive ? (
                           <motion.span
                             layoutId="navbar-active-underline"
@@ -142,7 +144,8 @@ const Navbar: React.FC = () => {
             </LayoutGroup>
           </div>
 
-          <div className="flex flex-shrink-0 items-center gap-4 lg:gap-5">
+          <div className="flex flex-shrink-0 items-center gap-2 sm:gap-4 lg:gap-5">
+            <LanguageSwitch className="!hidden min-[1100px]:!inline-flex" />
             <motion.button
               type="button"
               onClick={() => {
@@ -150,8 +153,8 @@ const Navbar: React.FC = () => {
                   window.dispatchEvent(new CustomEvent('smeconnect-open-chat'));
                 }
               }}
-              className="hidden items-center justify-center rounded-xl bg-slate-900/90 p-3 text-white shadow-sm ring-1 ring-slate-900/10 transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:ring-white/20 dark:hover:bg-slate-100 md:flex"
-              aria-label="Open chat"
+              className="hidden items-center justify-center rounded-xl bg-slate-900/90 p-3 text-white shadow-sm ring-1 ring-slate-900/10 transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:ring-white/20 dark:hover:bg-slate-100 min-[1100px]:flex"
+              aria-label={tr('Open messages')}
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.97 }}
             >
@@ -162,7 +165,7 @@ const Navbar: React.FC = () => {
               type="button"
               onClick={toggleTheme}
               className="relative flex items-center justify-center overflow-hidden rounded-xl p-3 transition-colors hover:bg-slate-100/80 dark:hover:bg-slate-800/80"
-              aria-label="Toggle dark mode"
+              aria-label={tr('Toggle dark mode')}
               suppressHydrationWarning
               whileHover={{ scale: 1.06 }}
               whileTap={{ scale: 0.96 }}
@@ -178,9 +181,9 @@ const Navbar: React.FC = () => {
               <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                 <Link
                   href={getDashboardPath()}
-                  className="relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-indigo-500/25 ring-1 ring-inset ring-white/25 transition hover:from-indigo-500 hover:via-purple-500 hover:to-pink-500 hover:shadow-indigo-500/35"
+                  className="relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-4 sm:px-6 py-3 text-base font-semibold text-white shadow-lg shadow-indigo-500/25 ring-1 ring-inset ring-white/25 transition hover:from-indigo-500 hover:via-purple-500 hover:to-pink-500 hover:shadow-indigo-500/35"
                 >
-                  {isAdminPortalRole(currentUser?.userRole) ? 'Admin' : 'Dashboard'}
+                  {isAdminPortalRole(currentUser?.userRole) ? tr('Admin') : tr('Dashboard')}
                 </Link>
               </motion.div>
             ) : (
@@ -189,14 +192,14 @@ const Navbar: React.FC = () => {
                   href="/signup"
                   className="hidden text-base font-semibold tracking-tight text-slate-700 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white sm:block"
                 >
-                  Sign up
+                  {tr('Sign up')}
                 </Link>
                 <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                   <Link
                     href="/login"
-                    className="relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 px-6 py-3 text-base font-semibold text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15)] ring-1 ring-inset ring-white/20 transition hover:from-indigo-500 hover:via-indigo-500 hover:to-violet-500"
+                    className="relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 px-4 sm:px-6 py-3 text-base font-semibold text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15)] ring-1 ring-inset ring-white/20 transition hover:from-indigo-500 hover:via-indigo-500 hover:to-violet-500"
                   >
-                    Login
+                    {tr('Login')}
                   </Link>
                 </motion.div>
               </>
@@ -205,8 +208,8 @@ const Navbar: React.FC = () => {
             <motion.button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="rounded-xl p-2.5 transition-colors hover:bg-slate-100/80 dark:hover:bg-slate-800/80 md:hidden"
-              aria-label="Toggle menu"
+              className="rounded-xl p-2.5 transition-colors hover:bg-slate-100/80 dark:hover:bg-slate-800/80 min-[1100px]:hidden"
+              aria-label={tr('Toggle menu')}
               aria-expanded={mobileMenuOpen}
               whileTap={{ scale: 0.96 }}
             >
@@ -228,7 +231,7 @@ const Navbar: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="fixed inset-0 z-[99] bg-black/20 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-[99] bg-black/20 backdrop-blur-sm min-[1100px]:hidden"
               onClick={() => setMobileMenuOpen(false)}
             />
             <motion.div
@@ -236,7 +239,7 @@ const Navbar: React.FC = () => {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 32, stiffness: 320 }}
-              className="fixed bottom-0 right-0 top-0 z-[100] w-[min(20rem,100vw)] overflow-y-auto border-l border-black/[0.06] bg-white/95 backdrop-blur-[12px] dark:border-white/[0.06] dark:bg-slate-950/95 md:hidden"
+              className="fixed bottom-0 right-0 top-0 z-[100] w-[min(20rem,100vw)] overflow-y-auto border-l border-black/[0.06] bg-white/95 backdrop-blur-[12px] dark:border-white/[0.06] dark:bg-slate-950/95 min-[1100px]:hidden"
             >
               <div className="p-6">
                 <div className="mb-8 flex items-center justify-between">
@@ -253,7 +256,9 @@ const Navbar: React.FC = () => {
                   </button>
                 </div>
 
-                <nav className="space-y-3" aria-label="Mobile">
+                <LanguageSwitch className="mb-6 px-4" />
+
+                <nav className="space-y-3" aria-label={tr('Mobile')}>
                   {NAV_LINKS.map((item) => {
                     const isActive = isNavLinkActive(item.href, pathname);
                     return (
@@ -267,7 +272,7 @@ const Navbar: React.FC = () => {
                               : 'text-slate-600 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-900'
                           }`}
                         >
-                          {item.label}
+                          {tr(item.label)}
                         </Link>
                       </motion.div>
                     );
@@ -281,7 +286,7 @@ const Navbar: React.FC = () => {
                       onClick={() => setMobileMenuOpen(false)}
                       className="block w-full rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 py-3.5 text-center text-base font-semibold text-white shadow-lg shadow-indigo-500/25 ring-1 ring-inset ring-white/25"
                     >
-                      {isAdminPortalRole(currentUser?.userRole) ? 'Admin panel' : 'Go to Dashboard'}
+                      {isAdminPortalRole(currentUser?.userRole) ? tr('Admin panel') : tr('Go to Dashboard')}
                     </Link>
                   ) : (
                     <>
@@ -290,14 +295,14 @@ const Navbar: React.FC = () => {
                         onClick={() => setMobileMenuOpen(false)}
                         className="block w-full rounded-xl py-3.5 text-center text-base font-semibold text-slate-700 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
                       >
-                        Sign up
+                        {tr('Sign up')}
                       </Link>
                       <Link
                         href="/login"
                         onClick={() => setMobileMenuOpen(false)}
                         className="block w-full rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 py-3.5 text-center text-base font-semibold text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15)] ring-1 ring-inset ring-white/20"
                       >
-                        Login
+                        {tr('Login')}
                       </Link>
                     </>
                   )}

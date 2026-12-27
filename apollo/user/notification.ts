@@ -15,34 +15,8 @@ export const GET_NOTIFICATIONS = gql`
         _id
         type
         message
-        read
-        relatedQuoteId
-        senderUserId
-        receiverUserId
-        createdAt
-        updatedAt
-        senderUserData {
-          _id
-          userNick
-          userEmail
-        }
-      }
-      metaCounter {
-        total
-      }
-    }
-  }
-`;
-
-// Alternative query that handles nullable type field (if backend allows it)
-// Note: This is a fallback - the backend should fix the null type issue
-export const GET_NOTIFICATIONS_SAFE = gql`
-  query GetMyNotificationsSafe($input: NotificationInquiry!) {
-    getMyNotifications(input: $input) {
-      list {
-        _id
-        type
-        message
+        messageKey
+        messageArg
         read
         relatedQuoteId
         senderUserId
@@ -86,6 +60,8 @@ export const MARK_NOTIFICATION_AS_READ = gql`
       _id
       type
       message
+      messageKey
+      messageArg
       read
       relatedQuoteId
       createdAt

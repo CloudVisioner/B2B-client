@@ -1,12 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
+import { tr, msg } from '../../i18n';
 
 /** Matches `CATEGORIES` in Marketplace — keep ids in sync for `/marketplace?category=` deep links. */
 const MARKETPLACE_FOOTER_CATEGORIES = [
   { id: 'it-software', name: 'IT & Software' },
-  { id: 'business', name: 'Business Services' },
-  { id: 'marketing-sales', name: 'Marketing & Sales' },
-  { id: 'design-creative', name: 'Design & Creative' },
+  { id: 'business', name: msg('Business Services') },
+  { id: 'marketing-sales', name: msg('Marketing & Sales') },
+  { id: 'design-creative', name: msg('Design & Creative') },
 ] as const;
 
 const Footer: React.FC = () => {
@@ -25,14 +26,14 @@ const Footer: React.FC = () => {
               </span>
             </div>
             <p className="max-w-sm text-base font-medium leading-relaxed text-slate-500 dark:text-slate-400">
-              A marketplace where companies post jobs, providers send quotes, and orders are tracked to completion.
+              {tr('A marketplace where companies post jobs, providers send quotes, and orders are tracked to completion.')}
             </p>
           </div>
 
           {/* Marketplace — same categories as app marketplace */}
           <div className="lg:col-span-2">
             <h4 className="mb-5 text-xs font-black uppercase tracking-[0.2em] text-slate-900 dark:text-white">
-              Marketplace
+              {tr('Marketplace')}
             </h4>
             <ul className="space-y-3.5">
               {MARKETPLACE_FOOTER_CATEGORIES.map((cat) => (
@@ -41,7 +42,7 @@ const Footer: React.FC = () => {
                     href={{ pathname: '/marketplace', query: { category: cat.id } }}
                     className="text-base font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
                   >
-                    {cat.name}
+                    {tr(cat.name)}
                   </Link>
                 </li>
               ))}
@@ -51,7 +52,7 @@ const Footer: React.FC = () => {
           {/* Company */}
           <div className="lg:col-span-3">
             <h4 className="mb-5 text-xs font-black uppercase tracking-[0.2em] text-slate-900 dark:text-white">
-              Company
+              {tr('Company')}
             </h4>
             <ul className="space-y-3.5">
               <li>
@@ -59,7 +60,7 @@ const Footer: React.FC = () => {
                   href="/results"
                   className="text-base font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
                 >
-                  About us
+                  {tr('About us')}
                 </Link>
               </li>
               <li>
@@ -67,7 +68,7 @@ const Footer: React.FC = () => {
                   href="/articles"
                   className="text-base font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
                 >
-                  Articles
+                  {tr('Articles')}
                 </Link>
               </li>
               <li>
@@ -75,7 +76,7 @@ const Footer: React.FC = () => {
                   href="/customer-support"
                   className="text-base font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
                 >
-                  Support
+                  {tr('Support')}
                 </Link>
               </li>
             </ul>
@@ -83,8 +84,9 @@ const Footer: React.FC = () => {
         </div>
 
         <div className="flex flex-col items-center justify-between gap-6 border-t border-slate-200 pt-8 dark:border-slate-800 md:flex-row">
-          <p className="text-center text-sm font-medium text-slate-400 dark:text-slate-500 md:text-left">
-            © {new Date().getFullYear()} SME Connect. All rights reserved.
+          <p className="text-center text-sm font-medium text-slate-400 dark:text-slate-500 md:text-left">{tr('© {value} SME Connect. All rights reserved.', { value: new Date().getFullYear() })}</p>
+          <p className="text-center text-xs font-medium text-slate-400 dark:text-slate-500">
+            {tr('Demo data: sample companies, people and reviews are invented.')}
           </p>
         </div>
       </div>

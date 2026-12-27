@@ -1,13 +1,16 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { notificationText } from '../../i18n/notifications';
 import { useRouter } from 'next/router';
 import { useQuery, useMutation } from '@apollo/client';
 import { GET_NOTIFICATIONS, GET_UNREAD_NOTIFICATION_COUNT, MARK_NOTIFICATION_AS_READ, MARK_ALL_NOTIFICATIONS_AS_READ, DELETE_NOTIFICATION } from '../../../apollo/user/notification';
 import { getHeaders } from '../../../apollo/utils';
 import { isLoggedIn, getJwtToken, decodeJWT } from '../../auth';
+import { MessagesButton } from './MessagesButton';
+import { tr, dateLocale } from '../../i18n';
 
 interface Notification {
   _id: string;
-  type: 'QUOTE_SENT' | 'QUOTE_ACCEPTED' | 'QUOTE_REJECTED' | null;
+  type: 'QUOTE_SENT' | 'QUOTE_ACCEPTED' | 'QUOTE_REJECTED' | 'QUOTE_WITHDRAWN' | 'QUOTE_EXPIRED' | `ORDER_${string}` | null;
   message: string;
   read: boolean;
   createdAt: string;
@@ -90,7 +93,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
   // Handle errors using useEffect instead of onError callback (Apollo best practice)
   useEffect(() => {
     if (error) {
-      console.warn('Notification query error (handled gracefully):', error);
+      console.warn(tr('Notification query error (handled gracefully):'), error);
       // Don't throw - let errorPolicy: 'all' handle it
     }
   }, [error]);
@@ -143,7 +146,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
         // Ensure type is never null - default to 'QUOTE_SENT' if null
         type: n.type || 'QUOTE_SENT',
         // Ensure other required fields have defaults
-        message: n.message || 'Notification',
+        message: notificationText(n),
         read: n.read ?? false,
         createdAt: n.createdAt || new Date().toISOString(),
       }));
@@ -178,12 +181,16 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
       try {
         await markAsRead({ variables: { notificationId: notification._id } });
       } catch (error) {
-        console.error('Failed to mark notification as read:', error);
+        console.error(tr('Failed to mark notification as read:'), error);
       }
     }
 
     // Navigate based on notification type and related quote
-    if (notification.relatedQuoteId) {
+    if (notification.type?.startsWith('ORDER_')) {
+      router.push('/orders');
+    } else if (notification.type === 'QUOTE_WITHDRAWN') {
+      router.push('/service-requests');
+    } else if (notification.relatedQuoteId) {
       // Navigate with quoteId - the pages will handle fetching and opening the quote view modal
       if (userRole === 'BUYER' || userRole === 'buyer') {
         router.push(`/service-requests?quoteId=${notification.relatedQuoteId}`);
@@ -202,7 +209,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
     try {
       await deleteNotificationMutation({ variables: { notificationId } });
     } catch (error) {
-      console.error('Failed to delete notification:', error);
+      console.error(tr('Failed to delete notification:'), error);
     }
   };
 
@@ -211,7 +218,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
       await markAllAsReadMutation();
       if (refetch) await refetch();
     } catch (error) {
-      console.error('Failed to mark all as read:', error);
+      console.error(tr('Failed to mark all as read:'), error);
     }
   };
 
@@ -221,7 +228,8 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
   const hasUnread = unreadCount > 0;
 
   return (
-    <div className="relative">
+    <div className="relative flex items-center gap-1">
+      <MessagesButton />
       {/* Modern Bell Button */}
       <button
         ref={bellRef}
@@ -274,7 +282,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center">
                 <span className="material-symbols-outlined text-white text-sm">notifications</span>
               </div>
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Notifications</h3>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{tr('Notifications')}</h3>
               {unreadCount > 0 && (
                 <span className="px-2 py-0.5 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold rounded-full">
                   {unreadCount}
@@ -290,7 +298,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
                 className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors flex items-center gap-1.5"
               >
                 <span className="material-symbols-outlined text-sm">done_all</span>
-                Mark all as read
+                {tr('Mark all as read')}
               </button>
             )}
           </div>
@@ -302,19 +310,19 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
                 <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-3 flex items-center justify-center">
                   <span className="material-symbols-outlined text-slate-400 text-lg animate-spin">sync</span>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Loading...</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{tr('Loading...')}</p>
               </div>
             ) : error ? (
               <div className="px-5 py-8 text-center">
                 <div className="w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/20 mx-auto mb-3 flex items-center justify-center">
                   <span className="material-symbols-outlined text-red-500 text-lg">error</span>
                 </div>
-                <p className="text-xs text-red-500 dark:text-red-400 font-medium">Failed to load notifications</p>
+                <p className="text-xs text-red-500 dark:text-red-400 font-medium">{tr('Failed to load notifications')}</p>
                 <button
                   onClick={() => refetch()}
                   className="mt-2 text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
                 >
-                  Retry
+                  {tr('Retry')}
                 </button>
               </div>
             ) : recentNotifications.length === 0 ? (
@@ -330,8 +338,8 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
                     />
                   </svg>
                 </div>
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">You're all caught up</p>
-                <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">No new notifications</p>
+                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{tr('You\'re all caught up')}</p>
+                <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">{tr('No new notifications')}</p>
               </div>
             ) : (
               <div className="divide-y divide-slate-200/50 dark:divide-slate-700/50">
@@ -384,14 +392,14 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
                         </p>
                         <div className="flex items-center gap-2">
                           <p className="text-xs text-slate-400 dark:text-slate-500">
-                            {new Date(notification.createdAt).toLocaleTimeString('en-US', {
+                            {new Date(notification.createdAt).toLocaleTimeString(dateLocale(), {
                               hour: 'numeric',
                               minute: '2-digit',
                             })}
                           </p>
                           <span className="text-slate-300 dark:text-slate-600">•</span>
                           <p className="text-xs text-slate-400 dark:text-slate-500">
-                            {new Date(notification.createdAt).toLocaleDateString('en-US', {
+                            {new Date(notification.createdAt).toLocaleDateString(dateLocale(), {
                               month: 'short',
                               day: 'numeric',
                             })}
@@ -403,7 +411,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
                         <button
                           onClick={(e) => handleDeleteNotification(e, notification._id)}
                           className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300"
-                          title="Delete notification"
+                          title={tr('Delete notification')}
                         >
                           <span className="material-symbols-outlined text-base">delete</span>
                         </button>
@@ -430,7 +438,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
                 }}
                 className="w-full text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-all flex items-center justify-center gap-2 py-2 rounded-lg hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20 group"
               >
-                View all notifications
+                {tr('View all notifications')}
                 <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-0.5">arrow_forward</span>
               </button>
             </div>

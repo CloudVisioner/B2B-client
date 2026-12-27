@@ -4,6 +4,7 @@ import OrderFlowCard from './OrderFlowCard';
 import Reveal from './Reveal';
 import NetworkLines from './NetworkLines';
 import { useReducedMotion } from './useLoop';
+import { tr, msg } from '../../i18n';
 
 const Galaxy = dynamic(() => import('./Galaxy'), { ssr: false, loading: () => null });
 
@@ -51,25 +52,25 @@ const HomePremiumInteractive: React.FC = () => {
       <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col px-4 sm:px-6 lg:px-8">
         <div className="mb-12 text-center md:mb-14">
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-slate-600 dark:text-slate-400">
-            Network
+            {tr('Network')}
           </p>
           <h2 className="mb-5 font-sans text-3xl font-bold leading-tight tracking-tight text-slate-900 dark:text-white md:text-4xl lg:text-[2.5rem]">
-            Your partner network, in perspective
+            {tr('Your partner network, in perspective')}
           </h2>
           <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-700 dark:text-slate-300 md:text-lg">
-            SME Connect brings providers, buyers, and projects into one cohesive space
+            {tr('SME Connect brings providers, buyers, and projects into one cohesive space')}
           </p>
         </div>
 
         <Reveal className="mx-auto w-full max-w-5xl">
           <OrderFlowCard />
           <ul className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            {['4 categories', 'AI-assisted job posts', 'Quotes expire automatically', 'Every order tracked to completion'].map((fact) => (
+            {[msg('4 categories'), msg('AI-assisted job posts'), msg('Quotes expire automatically'), msg('Every order tracked to completion')].map((fact) => (
               <li
                 key={fact}
                 className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-800 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
               >
-                {fact}
+                {tr(fact)}
               </li>
             ))}
           </ul>

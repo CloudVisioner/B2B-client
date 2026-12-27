@@ -3,7 +3,9 @@ import Image from 'next/image';
 import { ArrowRight, CheckCircle, MapPin, Star } from 'lucide-react';
 import type { Provider } from '../../types/index';
 import { initialsAvatarUrl, showInitialsOnError } from '../../utils/initialsAvatar';
-import { coverFor, flagFor, hasRating, priceDisplay, ratingLabel, subCategoryLabel } from './providerDisplay';
+import { coverFor, demoCover, hasRating, priceDisplay, ratingLabel, subCategoryLabel, placeName } from './providerDisplay';
+import Flag, { flagCode } from '../common/Flag';
+import { tr } from '../../i18n';
 
 interface ProviderCardProps {
   provider: Provider;
@@ -18,11 +20,12 @@ interface ProviderCardProps {
  * The avatar (logo or initials) overlaps the bottom edge of the cover.
  */
 const ProviderCard: React.FC<ProviderCardProps> = ({ provider, onSelect, resolveImage }) => {
-  const cover = coverFor(provider);
+  const own = demoCover(provider.avatar);
+  const cover = own ? { src: own, x: 50, y: 50, zoom: 1 } : coverFor(provider);
   const price = priceDisplay(provider);
   const verified = provider.badges?.includes('VERIFIED') || provider.orgVerified;
-  const flag = provider.flag || flagFor(provider.location);
-  const place = [provider.city, provider.location].filter(Boolean).join(', ');
+  const flag = flagCode(provider.flag) || flagCode(provider.location);
+  const place = placeName(provider.city, provider.location);
   const logo = provider.avatar ? (resolveImage ? resolveImage(provider.avatar) : provider.avatar) : '';
 
   return (
@@ -59,7 +62,7 @@ const ProviderCard: React.FC<ProviderCardProps> = ({ provider, onSelect, resolve
         {verified && (
           <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-indigo-700 shadow-sm backdrop-blur-sm dark:bg-slate-900/90 dark:text-indigo-300">
             <CheckCircle className="h-3.5 w-3.5" />
-            Verified
+            {tr('Verified')}
           </span>
         )}
       </div>
@@ -92,13 +95,13 @@ const ProviderCard: React.FC<ProviderCardProps> = ({ provider, onSelect, resolve
                   )}
                 </>
               ) : (
-                <span className="rounded bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">New</span>
+                <span className="rounded bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">{tr('New')}</span>
               )}
             </span>
           </div>
           {place && (
             <p className="flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
-              {flag ? <span aria-hidden>{flag}</span> : <MapPin className="h-3.5 w-3.5" />}
+              {flag ? <Flag code={flag} /> : <MapPin className="h-3.5 w-3.5" />}
               <span className="truncate">{place}</span>
             </p>
           )}
@@ -113,7 +116,7 @@ const ProviderCard: React.FC<ProviderCardProps> = ({ provider, onSelect, resolve
             {price.unit && <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{price.unit}</span>}
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 px-3 py-2 text-sm font-semibold text-indigo-600 transition-colors duration-300 group-hover:bg-indigo-600 group-hover:text-white dark:bg-indigo-900/30 dark:text-indigo-300 dark:group-hover:bg-indigo-500 dark:group-hover:text-white">
-            See details
+            {tr('See details')}
             <ArrowRight className="h-4 w-4" />
           </span>
         </div>

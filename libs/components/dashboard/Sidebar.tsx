@@ -3,28 +3,31 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
-import { logOut, isLoggedIn } from '../../auth';
+import { logOut, isLoggedIn, getTokenRole } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
 import { GET_BUYER_ORGANIZATION } from '../../../apollo/user/query';
 import { GRAPHQL_URL } from '@/config/urls';
+import { useMobileSidebar } from './mobileMenu';
+import { tr, msg } from '../../i18n';
 
 const NAV_ITEMS = [
-  { icon: 'dashboard', label: 'Dashboard', href: '/dashboard' },
-  { icon: 'corporate_fare', label: 'Organizations', href: '/organizations' },
-  { icon: 'description', label: 'My Service Requests', href: '/service-requests' },
-  { icon: 'assignment', label: 'Orders', href: '/orders' },
-  { icon: 'notifications', label: 'Notifications', href: '/notifications' },
-  { icon: 'settings', label: 'Settings', href: '/settings' },
+  { icon: 'dashboard', label: msg('Dashboard'), href: '/dashboard' },
+  { icon: 'corporate_fare', label: msg('Organizations'), href: '/organizations' },
+  { icon: 'description', label: msg('My Service Requests'), href: '/service-requests' },
+  { icon: 'assignment', label: msg('Orders'), href: '/orders' },
+  { icon: 'notifications', label: msg('Notifications'), href: '/notifications' },
+  { icon: 'settings', label: msg('Settings'), href: '/settings' },
 ];
 
 export const Sidebar: React.FC = () => {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
-  const userName = currentUser?.userNick || 'User';
+  const { asideClass, backdrop } = useMobileSidebar();
+  const userName = currentUser?.userNick || tr('User');
 
   // Fetch organization data to get the logo
   const { data: orgData } = useQuery(GET_BUYER_ORGANIZATION, {
-    skip: !isLoggedIn(),
+    skip: !isLoggedIn() || getTokenRole() !== 'BUYER',
     fetchPolicy: 'cache-first',
     errorPolicy: 'all',
     context: {
@@ -58,7 +61,9 @@ export const Sidebar: React.FC = () => {
   };
 
   return (
-    <aside className="w-64 flex-shrink-0 bg-white border-r border-slate-200 flex flex-col h-full">
+    <>
+    {backdrop}
+    <aside className={`${asideClass} w-64 flex-shrink-0 bg-white border-r border-slate-200 flex-col h-full`}>
       {/* Brand */}
       <div className="h-16 flex items-center px-6 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
         <Link 
@@ -99,11 +104,11 @@ export const Sidebar: React.FC = () => {
               .map((n) => n[0])
               .join('')
               .toUpperCase()
-              .slice(0, 2) || 'OR'}
+              .slice(0, 2) || tr('OR')}
           </div>
           <div className="min-w-0 flex-1 flex flex-col">
             <span className="text-sm font-bold leading-snug text-slate-900 break-words">{organizationName}</span>
-            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Buyer</span>
+            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">{tr('Buyer')}</span>
           </div>
         </div>
       </div>
@@ -128,7 +133,7 @@ export const Sidebar: React.FC = () => {
               >
                 {item.icon}
               </span>
-              <span>{item.label}</span>
+              <span>{tr(item.label)}</span>
             </Link>
           );
         })}
@@ -142,23 +147,24 @@ export const Sidebar: React.FC = () => {
           className="w-full flex items-center gap-3 px-4 py-2.5 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all rounded-lg text-sm font-medium text-left"
         >
           <span className="material-symbols-outlined text-[22px]">home</span>
-          <span>Go to Home</span>
+          <span>{tr('Go to Home')}</span>
         </button>
         <Link
           href="/help-support"
           className="w-full flex items-center gap-3 px-4 py-2.5 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all rounded-lg text-sm font-medium"
         >
           <span className="material-symbols-outlined text-[22px]">help</span>
-          <span>Help & Support</span>
+          <span>{tr('Help & Support')}</span>
         </Link>
         <button
           onClick={handleLogout}
           className="w-full flex items-center gap-3 px-4 py-2.5 text-slate-600 hover:bg-red-50 hover:text-red-600 transition-all rounded-lg text-sm font-medium"
         >
           <span className="material-symbols-outlined text-[22px]">logout</span>
-          <span>Logout</span>
+          <span>{tr('Logout')}</span>
         </button>
       </div>
     </aside>
+    </>
   );
 };

@@ -8,6 +8,7 @@ import { Sidebar } from '../libs/components/dashboard/Sidebar';
 import { Header } from '../libs/components/dashboard/Header';
 import { BuyerOrganizationForm } from '../libs/components/dashboard/BuyerOrganizationForm';
 import { GET_BUYER_ORGANIZATION } from '../apollo/user/query';
+import { tr } from '../libs/i18n';
 
 export default function BuyerOrganizationsPage() {
   const router = useRouter();
@@ -52,21 +53,21 @@ export default function BuyerOrganizationsPage() {
 
   if (!isLoggedIn()) return null;
 
-  const userName = currentUser?.userNick || 'Buyer';
+  const userName = currentUser?.userNick || tr('Buyer');
 
   return (
     <div className="flex h-screen w-full bg-[#F9FAFB] overflow-hidden antialiased">
       <Sidebar />
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <Header title="Organizations" />
+        <Header title={tr('Organizations')} />
         <main className="flex-1 overflow-y-auto bg-[#F9FAFB]">
           <div className="max-w-5xl mx-auto px-10 py-10">
             {/* Title */}
             <div className="mb-8">
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Organizations</h1>
+              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{tr('Organizations')}</h1>
               <p className="text-sm text-slate-500 font-medium mt-1">
-                Manage your buyer organization details used across requests and billing.
+                {tr('Manage your buyer organization details used across requests and billing.')}
               </p>
             </div>
 
@@ -79,14 +80,14 @@ export default function BuyerOrganizationsPage() {
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 border border-indigo-200 transition-colors bg-white shadow-sm"
                 >
                   <span className="material-symbols-outlined text-lg">edit</span>
-                  Edit
+                  {tr('Edit')}
                 </button>
               </div>
             </div>
 
             <div className="pb-8 mt-10 border-t border-[var(--border)] pt-6 flex items-center gap-3">
               <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">
-                Linked to account
+                {tr('Linked to account')}
               </p>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-slate-50">
                 <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>
@@ -97,31 +98,31 @@ export default function BuyerOrganizationsPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-4 pt-8 border-t border-[var(--border)]">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">Management</p>
+              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">{tr('Management')}</p>
               <button
                 onClick={() => router.push('/marketplace')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">groups</span>
-                Browse Talent
+                {tr('Browse Talent')}
               </button>
               <button
                 onClick={() => router.push('/organizations')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">settings_suggest</span>
-                Manage Organizations
+                {tr('Manage Organizations')}
               </button>
               <button
                 onClick={() => router.push('/help-support')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">help</span>
-                Help & Support
+                {tr('Help & Support')}
               </button>
             </div>
             <div className="pb-8">
-              <p className="text-xs text-slate-400 font-medium">© 2026 SME Marketplace Provider v2.1</p>
+              <p className="text-xs text-slate-400 font-medium">{tr('© 2026 SME Marketplace Provider v2.1')}</p>
             </div>
           </div>
         </main>

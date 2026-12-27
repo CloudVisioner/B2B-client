@@ -5,12 +5,17 @@ import Link from 'next/link';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
 import { userVar } from '../../apollo/store';
 import { isLoggedIn } from '../../libs/auth';
-import { validUntilToIso } from '../../libs/utils/quoteDate';
+import { validUntilToIso, validUntilBounds, validUntilError } from '../../libs/utils/quoteDate';
+import { toDateTimeValue } from '@/libs/utils/dateInput';
 import { ProviderSidebar } from '../../libs/components/dashboard/ProviderSidebar';
 import { ProviderHeader } from '../../libs/components/dashboard/ProviderHeader';
 import { GET_SERVICE_REQUESTS, GET_PROVIDER_ORGANIZATION, GET_QUOTES_BY_REQUEST, GET_QUOTE_BY_ID } from '../../apollo/user/query';
 import { getHeaders } from '../../apollo/utils';
 import { CREATE_QUOTE, UPDATE_QUOTE, DELETE_QUOTE } from '../../apollo/user/mutation';
+import { openChat } from '../../libs/utils/openChat';
+import { tr, dateLocale, currency } from '../../libs/i18n';
+import { codeLabel } from '../../libs/i18n/labels';
+import { useDemoFocus } from '../../libs/utils/demoFocus';
 
 interface ServiceRequest {
   _id: string;
@@ -61,11 +66,11 @@ const formatTimeAgo = (dateString: string): string => {
   const diffDays = Math.floor(diffMs / 86400000);
 
   if (diffMins < 60) {
-    return `${diffMins} minute${diffMins !== 1 ? 's' : ''} ago`;
+    return tr('{diffMins} minute{s} ago', { diffMins: diffMins, s: diffMins !== 1 ? 's' : '' });
   } else if (diffHours < 24) {
-    return `${diffHours} hour${diffHours !== 1 ? 's' : ''} ago`;
+    return tr('{diffHours} hour{s} ago', { diffHours: diffHours, s: diffHours !== 1 ? 's' : '' });
   } else {
-    return `${diffDays} day${diffDays !== 1 ? 's' : ''} ago`;
+    return tr('{diffDays} day{s} ago', { diffDays: diffDays, s: diffDays !== 1 ? 's' : '' });
   }
 };
 
@@ -140,10 +145,9 @@ export default function ProviderJobsPage() {
       setQuoteMessage('');
       setQuoteValidUntil('');
       await refetch();
-      await refetchQuotes();
     },
     onError: (err) => {
-      toastError(err, 'We could not send your quote. Please try again.');
+      toastError(err, tr('We could not send your quote. Please try again.'));
     },
   });
 
@@ -156,10 +160,9 @@ export default function ProviderJobsPage() {
       setQuoteMessage('');
       setQuoteValidUntil('');
       await refetch();
-      await refetchQuotes();
     },
     onError: (err) => {
-      toastError(err, 'We could not update your quote. Please try again.');
+      toastError(err, tr('We could not update your quote. Please try again.'));
     },
   });
 
@@ -167,10 +170,9 @@ export default function ProviderJobsPage() {
     context: { headers: isLoggedIn() ? getHeaders() : {} },
     onCompleted: async () => {
       await refetch();
-      await refetchQuotes();
     },
     onError: (err) => {
-      toastError(err, 'We could not delete your quote. Please try again.');
+      toastError(err, tr('We could not delete your quote. Please try again.'));
     },
   });
 
@@ -193,7 +195,6 @@ export default function ProviderJobsPage() {
   const {
     data: quotesData,
     loading: quotesLoading,
-    refetch: refetchQuotes,
   } = useQuery(GET_QUOTES_BY_REQUEST, {
     variables: { requestId: isValidRequestId ? currentRequestId : '' },
     skip: !shouldFetchQuotes || !isValidRequestId,
@@ -218,41 +219,41 @@ export default function ProviderJobsPage() {
   // ========== CONSTANTS ==========
   const CATEGORY_MAP: Record<string, { label: string; subcategories: string[] }> = {
     'IT_AND_SOFTWARE': {
-      label: 'IT & Software',
+      label: tr('IT & Software'),
       subcategories: ['WEB_APP_DEVELOPMENT', 'DATA_AND_AI', 'SOFTWARE_TESTING_AND_QA', 'INFRASTRUCTURE_AND_CLOUD'],
     },
     'BUSINESS_SERVICES': {
-      label: 'Business Services',
+      label: tr('Business Services'),
       subcategories: ['ADMIN_AND_VIRTUAL_SUPPORT', 'FINANCIAL_AND_LEGAL', 'STRATEGY_AND_CONSULTING', 'HR_AND_OPERATIONS'],
     },
     'MARKETING_AND_SALES': {
-      label: 'Marketing & Sales',
-      subcategories: ['DIGITAL_MARKETING', 'SOCIAL_MEDIA_MANAGEMENT', 'CONTENT_AND_COPYWRITING', 'SALES_AND_LEAD_GENERATION'],
+      label: tr('Marketing & Sales'),
+      subcategories: ['DIGITAL_MARKETING', 'SOCIAL_MEDIA_MANAGEMENT', 'CONTENT_AND_COPYWRITING', 'SALES_AND_LEAD_GEN'],
     },
     'DESIGN_AND_CREATIVE': {
-      label: 'Design & Creative',
+      label: tr('Design & Creative'),
       subcategories: ['VISUAL_IDENTITY_AND_BRANDING', 'UI_UX_AND_WEB_DESIGN', 'MOTION_AND_VIDEO', 'ILLUSTRATION_AND_PRINT'],
     },
   };
 
   // Subcategory labels for display
   const SUBCATEGORY_LABELS: Record<string, string> = {
-    'WEB_APP_DEVELOPMENT': 'Web & App Development',
-    'DATA_AND_AI': 'Data & AI',
-    'SOFTWARE_TESTING_AND_QA': 'Software Testing & QA',
-    'INFRASTRUCTURE_AND_CLOUD': 'Infrastructure & Cloud',
-    'ADMIN_AND_VIRTUAL_SUPPORT': 'Admin & Virtual Support',
-    'FINANCIAL_AND_LEGAL': 'Financial & Legal',
-    'STRATEGY_AND_CONSULTING': 'Strategy & Consulting',
-    'HR_AND_OPERATIONS': 'HR & Operations',
-    'DIGITAL_MARKETING': 'Digital Marketing',
-    'SOCIAL_MEDIA_MANAGEMENT': 'Social Media Management',
-    'CONTENT_AND_COPYWRITING': 'Content & Copywriting',
-    'SALES_AND_LEAD_GENERATION': 'Sales & Lead Generation',
-    'VISUAL_IDENTITY_AND_BRANDING': 'Visual Identity & Branding',
-    'UI_UX_AND_WEB_DESIGN': 'UI/UX & Web Design',
-    'MOTION_AND_VIDEO': 'Motion & Video',
-    'ILLUSTRATION_AND_PRINT': 'Illustration & Print',
+    'WEB_APP_DEVELOPMENT': tr('Web & App Development'),
+    'DATA_AND_AI': tr('Data & AI'),
+    'SOFTWARE_TESTING_AND_QA': tr('Software Testing & QA'),
+    'INFRASTRUCTURE_AND_CLOUD': tr('Infrastructure & Cloud'),
+    'ADMIN_AND_VIRTUAL_SUPPORT': tr('Admin & Virtual Support'),
+    'FINANCIAL_AND_LEGAL': tr('Financial & Legal'),
+    'STRATEGY_AND_CONSULTING': tr('Strategy & Consulting'),
+    'HR_AND_OPERATIONS': tr('HR & Operations'),
+    'DIGITAL_MARKETING': tr('Digital Marketing'),
+    'SOCIAL_MEDIA_MANAGEMENT': tr('Social Media Management'),
+    'CONTENT_AND_COPYWRITING': tr('Content & Copywriting'),
+    'SALES_AND_LEAD_GEN': tr('Sales & Lead Generation'),
+    'VISUAL_IDENTITY_AND_BRANDING': tr('Visual Identity & Branding'),
+    'UI_UX_AND_WEB_DESIGN': tr('UI/UX & Web Design'),
+    'MOTION_AND_VIDEO': tr('Motion & Video'),
+    'ILLUSTRATION_AND_PRINT': tr('Illustration & Print'),
   };
 
   const CATEGORY_NAMES = ['all', ...Object.keys(CATEGORY_MAP)];
@@ -279,6 +280,22 @@ export default function ProviderJobsPage() {
       }
     }
   }, [quoteIdFromUrl, quoteData, openRequests, router]);
+
+  useDemoFocus(isQuotesViewOpen ? quotesTarget : isQuoteOpen ? quoteTarget : null);
+
+  // "Switch side" in the demo arrives with ?requestId=: bring that job into view and outline it
+  const wantedRequest = typeof router.query.requestId === 'string' ? router.query.requestId : '';
+  useEffect(() => {
+    if (!wantedRequest || openRequests.length === 0) return;
+    const index = filteredJobs.findIndex((job) => job._id === wantedRequest);
+    if (index < 0) return;
+    const page = Math.floor(index / cardsPerPage) + 1;
+    if (page !== currentPage) return setCurrentPage(page);
+    const card = document.getElementById(`job-${wantedRequest}`);
+    if (!card) return;
+    card.scrollIntoView({ block: 'center' });
+    card.classList.add('ring-4', 'ring-indigo-500');
+  }, [wantedRequest, openRequests.length, currentPage]);
 
   // ========== COMPUTED VALUES ==========
   const categories = CATEGORY_NAMES;
@@ -362,14 +379,14 @@ export default function ProviderJobsPage() {
     <div className="flex h-screen w-full bg-slate-50 dark:bg-slate-900 overflow-hidden antialiased">
       <ProviderSidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
-        <ProviderHeader title="Find Jobs" />
+        <ProviderHeader title={tr('Find Jobs')} />
         <main className="flex-1 overflow-y-auto p-8">
           <div className="max-w-7xl mx-auto space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Find Jobs</h1>
+                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{tr('Find Jobs')}</h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                  Discover premium opportunities from businesses looking for your expertise
+                  {tr('Discover premium opportunities from businesses looking for your expertise')}
                 </p>
               </div>
             </div>
@@ -378,7 +395,7 @@ export default function ProviderJobsPage() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="md:col-span-2">
                   <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                    Search Jobs
+                    {tr('Search Jobs')}
                   </label>
                   <div className="relative">
                     <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg">
@@ -391,7 +408,7 @@ export default function ProviderJobsPage() {
                         setSearchQuery(e.target.value);
                         setCurrentPage(1); // Reset to first page
                       }}
-                      placeholder="Search by title or description..."
+                      placeholder={tr('Search by title or description...')}
                       className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
                     />
                   </div>
@@ -399,7 +416,7 @@ export default function ProviderJobsPage() {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                    Category
+                    {tr('Category')}
                   </label>
                     <select
                       value={selectedCategory}
@@ -412,7 +429,7 @@ export default function ProviderJobsPage() {
                   >
                     {categories.map(cat => (
                       <option key={cat} value={cat}>
-                        {cat === 'all' ? 'All Categories' : CATEGORY_MAP[cat]?.label || cat}
+                        {cat === 'all' ? tr('All Categories') : CATEGORY_MAP[cat]?.label || cat}
                       </option>
                     ))}
                   </select>
@@ -420,7 +437,7 @@ export default function ProviderJobsPage() {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                    Subcategory
+                    {tr('Subcategory')}
                   </label>
                     <select
                       value={selectedSubcategory}
@@ -433,7 +450,7 @@ export default function ProviderJobsPage() {
                   >
                     {availableSubcategories.map(sub => (
                       <option key={sub} value={sub}>
-                        {sub === 'all' ? 'All Subcategories' : SUBCATEGORY_LABELS[sub] || sub}
+                        {sub === 'all' ? tr('All Subcategories') : SUBCATEGORY_LABELS[sub] || sub}
                       </option>
                     ))}
                   </select>
@@ -443,10 +460,9 @@ export default function ProviderJobsPage() {
 
             <div className="flex items-center justify-between">
               <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">
-                Found <span className="text-indigo-600 dark:text-indigo-400 font-bold">{filteredJobs.length}</span> job{filteredJobs.length !== 1 ? 's' : ''}
-              </p>
+                {tr('Found')}{' '}<span className="text-indigo-600 dark:text-indigo-400 font-bold">{filteredJobs.length}</span>{' '}{tr('job{s}', { s: filteredJobs.length !== 1 ? 's' : '' })}</p>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sort:</span>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{tr('Sort:')}</span>
                 <select 
                   value={sortBy}
                   onChange={(e) => {
@@ -455,9 +471,9 @@ export default function ProviderJobsPage() {
                   }}
                   className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500"
                 >
-                  <option value="newest">Newest First</option>
-                  <option value="budget">Highest Budget</option>
-                  <option value="urgent">Most Urgent</option>
+                  <option value="newest">{tr('Newest First')}</option>
+                  <option value="budget">{tr('Highest Budget')}</option>
+                  <option value="urgent">{tr('Most Urgent')}</option>
                 </select>
               </div>
             </div>
@@ -467,19 +483,19 @@ export default function ProviderJobsPage() {
                 <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-4 flex items-center justify-center">
                   <span className="material-symbols-outlined text-slate-400 text-3xl animate-spin">sync</span>
                 </div>
-                <p className="text-slate-500 dark:text-slate-400 font-medium">Loading available jobs...</p>
+                <p className="text-slate-500 dark:text-slate-400 font-medium">{tr('Loading available jobs...')}</p>
               </div>
             ) : error ? (
               <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-12 text-center">
                 <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-4 flex items-center justify-center">
                   <span className="material-symbols-outlined text-slate-400 text-3xl">work_off</span>
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">No Jobs Available</h3>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">{tr('No Jobs Available')}</h3>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
-                  We couldn't find any open job opportunities at the moment.
+                  {tr('We couldn\'t find any open job opportunities at the moment.')}
                 </p>
                 <p className="text-xs text-slate-400 dark:text-slate-500 mb-6">
-                  Try adjusting your filters or check back later for new opportunities.
+                  {tr('Try adjusting your filters or check back later for new opportunities.')}
                 </p>
                 <button
                   onClick={() => {
@@ -491,7 +507,7 @@ export default function ProviderJobsPage() {
                   className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 mx-auto"
                 >
                   <span className="material-symbols-outlined text-base">refresh</span>
-                  Reset Filters
+                  {tr('Reset Filters')}
                 </button>
               </div>
             ) : (
@@ -501,8 +517,8 @@ export default function ProviderJobsPage() {
                     <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-4 flex items-center justify-center">
                       <span className="material-symbols-outlined text-slate-400 text-3xl">work_off</span>
                     </div>
-                    <p className="text-slate-500 dark:text-slate-400 font-medium">No open jobs found</p>
-                    <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">Try adjusting your filters or check back later</p>
+                    <p className="text-slate-500 dark:text-slate-400 font-medium">{tr('No open jobs found')}</p>
+                    <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">{tr('Try adjusting your filters or check back later')}</p>
                   </div>
                 ) : (
                   <>
@@ -513,6 +529,7 @@ export default function ProviderJobsPage() {
                       return filteredJobs.slice(startIndex, endIndex).map((job) => (
                         <div
                           key={job._id}
+                          id={`job-${job._id}`}
                           className="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col"
                           >
                           <div className="p-6 flex flex-col flex-1">
@@ -529,17 +546,17 @@ export default function ProviderJobsPage() {
                                     ? 'bg-amber-100 text-amber-700 border border-amber-200'
                                     : 'bg-blue-100 text-blue-700 border border-blue-200'
                                   }`}>
-                                    {getUrgencyLabel(job.reqUrgency)}
+                                    {codeLabel('urgency', job.reqUrgency)}
                                   </span>
                                 )}
                               <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
-                                  OPEN
+                                  {tr('OPEN')}
                                 </span>
                               </div>
                               
                               {/* Title */}
                             <h3 className="text-xl font-bold text-slate-900 mb-3 leading-tight line-clamp-2">
-                                {job.reqTitle || 'Untitled Request'}
+                                {job.reqTitle || tr('Untitled Request')}
                               </h3>
                               
                               {/* Description */}
@@ -560,7 +577,7 @@ export default function ProviderJobsPage() {
                                 {job.reqTotalQuotes !== undefined && job.reqTotalQuotes > 0 && (
                                 <div className="flex items-center gap-2">
                                   <span className="material-symbols-outlined text-base text-amber-500">people</span>
-                                  <span className="text-sm font-semibold text-amber-600">{job.reqTotalQuotes} quotes</span>
+                                  <span className="text-sm font-semibold text-amber-600">{tr('{reqTotalQuotes} quotes', { reqTotalQuotes: job.reqTotalQuotes })}</span>
                                   </div>
                                 )}
                               {job.reqBuyerOrgData?.organizationName && (
@@ -574,7 +591,7 @@ export default function ProviderJobsPage() {
                                 {job.reqBuyerOrgData?.organizationCountry && (
                                 <div className="flex items-center gap-2">
                                     <span className="material-symbols-outlined text-base text-slate-400">location_on</span>
-                                  <span className="text-xs text-slate-500">{job.reqBuyerOrgData.organizationCountry}</span>
+                                  <span className="text-xs text-slate-500">{tr(job.reqBuyerOrgData.organizationCountry)}</span>
                                   </div>
                                 )}
                                 {job.reqCategory && (
@@ -596,7 +613,7 @@ export default function ProviderJobsPage() {
                                   }}
                                 className="px-4 py-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-all"
                                 >
-                                  View
+                                  {tr('View')}
                                 </button>
                                 <button 
                                   onClick={(e) => {
@@ -606,7 +623,7 @@ export default function ProviderJobsPage() {
                                   }}
                                 className="px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-all shadow-sm"
                                 >
-                                  Propose
+                                  {tr('Propose')}
                                 </button>
                             </div>
                           </div>
@@ -624,7 +641,7 @@ export default function ProviderJobsPage() {
                         className="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                       >
                         <span className="material-symbols-outlined text-base">chevron_left</span>
-                        Previous
+                        {tr('Previous')}
                       </button>
                       <div className="flex items-center gap-1">
                         {Array.from({ length: Math.ceil(filteredJobs.length / cardsPerPage) }, (_, i) => i + 1).map((page) => (
@@ -646,7 +663,7 @@ export default function ProviderJobsPage() {
                         disabled={currentPage >= Math.ceil(filteredJobs.length / cardsPerPage)}
                         className="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                       >
-                        Next
+                        {tr('Next')}
                         <span className="material-symbols-outlined text-base">chevron_right</span>
                       </button>
                     </div>
@@ -658,31 +675,31 @@ export default function ProviderJobsPage() {
 
 
             <div className="flex flex-wrap items-center gap-4 pt-8 border-t border-[var(--border)]">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">Management</p>
+              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">{tr('Management')}</p>
               <button
                 onClick={() => router.push('/provider/jobs')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">work</span>
-                Find Jobs
+                {tr('Find Jobs')}
               </button>
               <button
                 onClick={() => router.push('/provider/organizations')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">settings_suggest</span>
-                Manage Organizations
+                {tr('Manage Organizations')}
               </button>
               <Link
                 href="/provider/help-support"
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
                 <span className="material-symbols-outlined text-lg">help</span>
-                Help & Support
+                {tr('Help & Support')}
               </Link>
             </div>
             <div className="pb-8">
-              <p className="text-xs text-slate-400 font-medium">© 2026 SME Marketplace Provider v2.1</p>
+              <p className="text-xs text-slate-400 font-medium">{tr('© 2026 SME Marketplace Provider v2.1')}</p>
             </div>
           </div>
         </main>
@@ -709,9 +726,14 @@ export default function ProviderJobsPage() {
           initialValidUntil={quoteValidUntil}
           onSubmit={({ amount, message, validUntil }) => {
             if (!providerOrgId || !quoteTarget) return;
+            const validUntilIso = validUntilToIso(validUntil, quoteTarget.reqDeadline);
+            if (!validUntilIso) {
+              showToast(validUntilError(validUntil, quoteTarget.reqDeadline) || tr('Please choose a Valid Until date.'), 'error');
+              return;
+            }
             // Disallow quoting if request is not OPEN
             if (quoteTarget.reqStatus !== 'OPEN') {
-              showToast('This request is not open for quotes.', 'error');
+              showToast(tr('This request is not open for quotes.'), 'error');
               return;
             }
             // Check if quote already exists
@@ -728,7 +750,7 @@ export default function ProviderJobsPage() {
                     quoteId: existingQuote._id, // Use quoteId (not _id) as per API spec
                     quoteMessage: message.trim(),
                     quoteAmount: amount,
-                    quoteValidUntil: validUntilToIso(validUntil),
+                    quoteValidUntil: validUntilIso,
                   },
                 },
               });
@@ -742,12 +764,12 @@ export default function ProviderJobsPage() {
                     quoteServiceReqId: quoteTarget._id,
                     quoteMessage: message.trim(),
                     quoteAmount: amount,
-                    quoteValidUntil: validUntilToIso(validUntil),
+                    quoteValidUntil: validUntilIso,
                   },
                 },
               });
             } else if (existingQuote && existingQuote.quoteStatus === 'ACCEPTED') {
-              showToast('You already have an accepted quote for this request.', 'error');
+              showToast(tr('You already have an accepted quote for this request.'), 'error');
               return;
             } else {
               // Create new quote (no existing quote or first time submitting)
@@ -758,7 +780,7 @@ export default function ProviderJobsPage() {
                     quoteServiceReqId: quoteTarget._id,
                     quoteMessage: message.trim(),
                     quoteAmount: amount,
-                    quoteValidUntil: validUntilToIso(validUntil),
+                    quoteValidUntil: validUntilIso,
                   },
                 },
               });
@@ -787,7 +809,7 @@ export default function ProviderJobsPage() {
             setQuoteMessage(quote.quoteMessage);
             if (quote.quoteValidUntil) {
               const date = new Date(quote.quoteValidUntil);
-              setQuoteValidUntil(date.toISOString().slice(0, 16));
+              setQuoteValidUntil(toDateTimeValue(date));
             } else {
               setQuoteValidUntil('');
             }
@@ -808,7 +830,7 @@ export default function ProviderJobsPage() {
             setQuoteMessage(quote.quoteMessage);
             if (quote.quoteValidUntil) {
               const date = new Date(quote.quoteValidUntil);
-              setQuoteValidUntil(date.toISOString().slice(0, 16));
+              setQuoteValidUntil(toDateTimeValue(date));
             } else {
               setQuoteValidUntil('');
             }
@@ -823,7 +845,7 @@ export default function ProviderJobsPage() {
             }, 100);
           }}
           onDeleteQuote={(quoteId) => {
-            if (confirm('Are you sure you want to delete this quote? You can submit a new one after deletion.')) {
+            if (confirm(tr('Are you sure you want to delete this quote? You can submit a new one after deletion.'))) {
               deleteQuote({ variables: { quoteId } });
             }
           }}
@@ -875,7 +897,7 @@ function ProposeQuoteModal({
         setMessage(existingQuote.quoteMessage || '');
         if (existingQuote.quoteValidUntil) {
           const date = new Date(existingQuote.quoteValidUntil);
-          setValidUntil(date.toISOString().slice(0, 16));
+          setValidUntil(toDateTimeValue(date));
         } else {
           setValidUntil('');
         }
@@ -893,7 +915,9 @@ function ProposeQuoteModal({
   }, [open, initialAmount, initialMessage, initialValidUntil, existingQuote]);
 
   if (!open || !job) return null;
-  const canSubmit = !!providerOrgId && typeof amount === 'number' && amount > 0 && message.trim().length > 0 && validUntil;
+  const dateBounds = validUntilBounds(job.reqDeadline);
+  const dateError = validUntilError(validUntil, job.reqDeadline);
+  const canSubmit = !!providerOrgId && typeof amount === 'number' && amount > 0 && message.trim().length > 0 && !!validUntil && !dateError;
   const isEditing = !!existingQuote;
 
   return (
@@ -905,10 +929,10 @@ function ProposeQuoteModal({
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-xl font-semibold text-slate-900 dark:text-white">
-                {isEditing ? 'Edit Quote' : 'Propose Quote'}
+                {isEditing ? tr('Edit Quote') : tr('Propose Quote')}
               </h3>
               <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                {job.reqTitle || `Request #${job._id.slice(-6)}`}
+                {job.reqTitle || tr('Request #{value}', { value: job._id.slice(-6) })}
               </p>
             </div>
             <button 
@@ -925,7 +949,7 @@ function ProposeQuoteModal({
           {!providerOrgId && (
             <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
               <p className="text-sm text-amber-800 dark:text-amber-300">
-                You must create your provider organization profile before sending quotes.
+                {tr('You must create your provider organization profile before sending quotes.')}
               </p>
             </div>
           )}
@@ -933,17 +957,17 @@ function ProposeQuoteModal({
           {isEditing && existingQuote && (
             <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                Status: <span className="font-semibold">{existingQuote.quoteStatus}</span>
+                {tr('Status:')}{' '}<span className="font-semibold">{codeLabel('quote', existingQuote.quoteStatus)}</span>
               </p>
             </div>
           )}
 
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-              Quote Amount <span className="text-red-500">*</span>
+              {tr('Quote Amount')}{' '}<span className="text-red-500">*</span>
             </label>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">{currency()}</span>
               <input
                 type="number"
                 min={0}
@@ -958,25 +982,32 @@ function ProposeQuoteModal({
 
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-              Valid Until <span className="text-red-500">*</span>
+              {tr('Valid Until')}{' '}<span className="text-red-500">*</span>
             </label>
             <input
               type="datetime-local"
+              aria-label={tr('Valid Until')}
+              aria-invalid={!!dateError}
+              min={dateBounds.min}
+              max={dateBounds.max}
               value={validUntil}
               onChange={(e) => setValidUntil(e.target.value)}
               className="w-full px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
             />
+            {dateError && (
+              <p role="alert" className="mt-2 text-sm text-red-600 dark:text-red-400">{dateError}</p>
+            )}
           </div>
 
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-              Message <span className="text-red-500">*</span>
+              {tr('Message')}{' '}<span className="text-red-500">*</span>
             </label>
             <textarea
               rows={6}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Describe your approach, timeline, and scope..."
+              placeholder={tr('Describe your approach, timeline, and scope...')}
               className="w-full px-4 py-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all resize-y"
             />
           </div>
@@ -988,14 +1019,14 @@ function ProposeQuoteModal({
             onClick={onClose} 
             className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors"
           >
-            Cancel
+            {tr('Cancel')}
           </button>
           <button
             disabled={!canSubmit || disabled}
             onClick={() => onSubmit({ amount: amount as number, message, validUntil })}
             className="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            {isEditing ? 'Update' : 'Submit'}
+            {isEditing ? tr('Update') : tr('Submit')}
           </button>
         </div>
       </div>
@@ -1054,7 +1085,7 @@ function ViewQuotesModal({
         <div className="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-xl font-semibold text-slate-900 dark:text-white">Quotes</h3>
+              <h3 className="text-xl font-semibold text-slate-900 dark:text-white">{tr('Quotes')}</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">{job.reqTitle || job._id.slice(-6)}</p>
             </div>
             <button 
@@ -1073,21 +1104,19 @@ function ViewQuotesModal({
               <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-3 flex items-center justify-center">
                 <span className="material-symbols-outlined text-slate-400 text-2xl animate-spin">sync</span>
               </div>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Loading quotes...</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{tr('Loading quotes...')}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Others Left */}
               <div>
-                <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">
-                  Other Quotes ({others.length})
-                </h4>
+                <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">{tr('Other Quotes ({count})', { count: others.length })}</h4>
                 {others.length === 0 ? (
                   <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
                     <div className="w-12 h-12 rounded-full bg-slate-100 mx-auto mb-3 flex items-center justify-center">
                       <span className="material-symbols-outlined text-slate-400">inbox</span>
                     </div>
-                    <p className="text-sm font-medium text-slate-600">No other quotes yet</p>
+                    <p className="text-sm font-medium text-slate-600">{tr('No other quotes yet')}</p>
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -1095,19 +1124,19 @@ function ViewQuotesModal({
                       <div key={q._id} className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
                         <div className="flex items-start justify-between mb-4">
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Provider</p>
+                            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Provider')}</p>
                             <p className="text-base font-bold text-slate-900 truncate">
-                              {q.quoteProviderOrgData?.organizationName || 'Unknown Org'}
+                              {q.quoteProviderOrgData?.organizationName || tr('Unknown Org')}
                             </p>
                           </div>
                           <div className="text-right ml-4">
-                            <p className="text-2xl font-bold text-slate-900">${q.quoteAmount?.toLocaleString()}</p>
+                            <p className="text-2xl font-bold text-slate-900">{currency()}{q.quoteAmount?.toLocaleString()}</p>
                           </div>
                         </div>
                         <p className="text-sm text-slate-700 mb-4 leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">{q.quoteMessage}</p>
                         <div className="flex items-center justify-between pt-4 border-t border-slate-100">
                           <span className="text-xs font-medium text-slate-500">
-                            {new Date(q.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                            {new Date(q.createdAt).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })}
                           </span>
                           <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                             q.quoteStatus === 'ACCEPTED' 
@@ -1116,7 +1145,7 @@ function ViewQuotesModal({
                               ? 'bg-red-100 text-red-700 border border-red-200'
                               : 'bg-slate-100 text-slate-600 border border-slate-200'
                           }`}>
-                            {q.quoteStatus}
+                            {codeLabel('quote', q.quoteStatus)}
                           </span>
                         </div>
                       </div>
@@ -1127,31 +1156,31 @@ function ViewQuotesModal({
 
               {/* Mine Right */}
               <div>
-                <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">My Quote</h4>
+                <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">{tr('My Quote')}</h4>
                 {!myQuote ? (
                   <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
                     <div className="w-12 h-12 rounded-full bg-slate-100 mx-auto mb-3 flex items-center justify-center">
                       <span className="material-symbols-outlined text-slate-400">request_quote</span>
                     </div>
-                    <p className="text-sm font-medium text-slate-600">You have not proposed a quote for this request.</p>
+                    <p className="text-sm font-medium text-slate-600">{tr('You have not proposed a quote for this request.')}</p>
                   </div>
                 ) : (
                   <div className="bg-white border-2 border-indigo-200 rounded-xl p-6 shadow-lg">
                     <div className="flex items-start justify-between mb-4">
                       <div className="flex-1">
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">My Organization</p>
+                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('My Organization')}</p>
                         <p className="text-base font-bold text-slate-900">
-                          {myQuote.quoteProviderOrgData?.organizationName || 'My Organization'}
+                          {myQuote.quoteProviderOrgData?.organizationName || tr('My Organization')}
                         </p>
                       </div>
                       <div className="text-right ml-4">
-                        <p className="text-2xl font-bold text-indigo-600">${myQuote.quoteAmount?.toLocaleString()}</p>
+                        <p className="text-2xl font-bold text-indigo-600">{currency()}{myQuote.quoteAmount?.toLocaleString()}</p>
                       </div>
                     </div>
                     <p className="text-sm text-slate-700 mb-4 leading-relaxed bg-indigo-50 p-3 rounded-lg border border-indigo-100">{myQuote.quoteMessage}</p>
                     <div className="flex items-center justify-between pt-4 border-t border-slate-100 mb-4">
                       <span className="text-xs font-medium text-slate-500">
-                        {new Date(myQuote.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                        {new Date(myQuote.createdAt).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })}
                       </span>
                       <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                         myQuote.quoteStatus === 'ACCEPTED' 
@@ -1160,10 +1189,17 @@ function ViewQuotesModal({
                           ? 'bg-red-100 text-red-700 border border-red-200'
                           : 'bg-indigo-100 text-indigo-700 border border-indigo-200'
                       }`}>
-                        {myQuote.quoteStatus}
+                        {codeLabel('quote', myQuote.quoteStatus)}
                       </span>
                     </div>
                     
+                    <div className="mb-3 flex justify-end">
+                      <button type="button" onClick={() => openChat(myQuote._id)} className="px-3 py-1.5 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-sm">chat</span>
+                        {tr('Message buyer')}
+                      </button>
+                    </div>
+
                     {/* Edit & Delete Buttons for PENDING quotes */}
                     {canEditDelete && (
                       <div className="pt-4 border-t border-slate-100 flex gap-3">
@@ -1175,13 +1211,13 @@ function ViewQuotesModal({
                             className="flex-1 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-2 shadow-sm"
                           >
                             <span className="material-symbols-outlined text-base">edit</span>
-                            Edit Quote
+                            {tr('Edit Quote')}
                           </button>
                         )}
                         {onDeleteQuote && (
                           <button
                             onClick={() => {
-                              if (confirm('Are you sure you want to delete this quote? You can submit a new one after deletion.')) {
+                              if (confirm(tr('Are you sure you want to delete this quote? You can submit a new one after deletion.'))) {
                                 onDeleteQuote(myQuote._id);
                               }
                             }}
@@ -1191,12 +1227,12 @@ function ViewQuotesModal({
                             {deletingQuote ? (
                               <>
                                 <span className="material-symbols-outlined text-base animate-spin">sync</span>
-                                Deleting...
+                                {tr('Deleting...')}
                               </>
                             ) : (
                               <>
                                 <span className="material-symbols-outlined text-base">delete</span>
-                                Delete
+                                {tr('Delete')}
                               </>
                             )}
                           </button>
@@ -1214,10 +1250,10 @@ function ViewQuotesModal({
                           className="w-full px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-2 shadow-sm"
                         >
                           <span className="material-symbols-outlined text-base">refresh</span>
-                          Resubmit Modified Quote
+                          {tr('Resubmit Modified Quote')}
                         </button>
                         <p className="text-xs text-slate-500 mt-2 text-center">
-                          Submit a revised quote with updated terms, pricing, or approach
+                          {tr('Submit a revised quote with updated terms, pricing, or approach')}
                         </p>
                       </div>
                     )}
