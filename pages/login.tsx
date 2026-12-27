@@ -5,6 +5,10 @@ import { CheckCircle } from 'lucide-react';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../apollo/store';
 import { logInWithEmail, googleLogIn, normalizeRole, isValidRole } from '../libs/auth';
+import { tr } from '../libs/i18n';
+import LanguageSwitch from '../libs/components/common/LanguageSwitch';
+import { AI_PATH } from '../libs/components/common/AiLink';
+import DemoButtons from '../libs/components/common/DemoButtons';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -20,8 +24,9 @@ export default function LoginPage() {
   // Message when another page sent us here (not logged in, or the server rejected the token).
   useEffect(() => {
     const reason = router.query.reason;
-    if (reason === 'login') setError('Please log in to see that page.');
-    else if (reason === 'session') setError('Your session ended. Please log in again.');
+    if (reason === 'login') setError(tr('Please log in to see that page.'));
+    else if (reason === 'session') setError(tr('Your session ended. Please log in again.'));
+    else if (reason === 'suspended') setError(tr('Your account is suspended. Contact support.'));
   }, [router.query.reason]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -39,7 +44,7 @@ export default function LoginPage() {
     setLoading(true);
 
     if (!formData.userNick || !formData.userPassword) {
-      setError('Please fill in all fields');
+      setError(tr('Please fill in all fields'));
       setLoading(false);
       return;
     }
@@ -54,29 +59,31 @@ export default function LoginPage() {
       const expectedRole = normalizeRole(selectedRole);
 
       if (!tokenRole || !isValidRole(tokenRole)) {
-        setError('Unable to determine your account role. Please try again.');
+        setError(tr('Unable to determine your account role. Please try again.'));
         setLoading(false);
         return;
       }
 
       if (tokenRole !== expectedRole) {
-        const actualLabel = tokenRole === 'PROVIDER' ? 'Provider' : 'Buyer';
+        const actualLabel = tokenRole === 'PROVIDER' ? tr('Provider') : tr('Buyer');
         setError(
-          `This account is registered as a ${actualLabel}. Please select "${actualLabel}" above to log in, or use a different account.`
+          tr('This account is registered as a {actualLabel}. Please select "{actualLabel2}" above to log in, or use a different account.', { actualLabel: actualLabel, actualLabel2: actualLabel })
         );
         setLoading(false);
         return;
       }
 
-      if (tokenRole === 'PROVIDER') {
+      if (router.query.next === 'ai') {
+        router.push(AI_PATH); // a provider gets the "buyers only" message there
+      } else if (tokenRole === 'PROVIDER') {
         router.push('/provider/dashboard');
       } else {
         router.push('/dashboard');
       }
     } catch (err: any) {
-      const errorMessage = err?.message || 'Login failed. Please check your credentials.';
+      const errorMessage = err?.message || tr('Login failed. Please check your credentials.');
       setError(errorMessage);
-      console.error('Login error:', err);
+      console.warn('Login error:', err);
       setLoading(false);
     }
   };
@@ -88,11 +95,11 @@ export default function LoginPage() {
     try {
       // TODO: Implement Google OAuth flow
       // For now, show a message
-      setError('Google login coming soon. Please use email/password.');
+      setError(tr('Google login coming soon. Please use email/password.'));
       // await googleLogIn(googleToken);
       // router.push('/');
     } catch (err: any) {
-      setError(err.message || 'Google login failed');
+      setError(err.message || tr('Google login failed'));
     } finally {
       setLoading(false);
     }
@@ -102,9 +109,12 @@ export default function LoginPage() {
     <div className="login-page">
       <div className="login-container">
         <div className="login-header">
-          <h1 className="login-title">Log in to SME Connect</h1>
-          <p className="login-subtitle">Choose your dashboard to continue</p>
+          <LanguageSwitch className="mb-4" />
+          <h1 className="login-title">{tr('Log in to SME Connect')}</h1>
+          <p className="login-subtitle">{tr('Choose your dashboard to continue')}</p>
         </div>
+
+        <DemoButtons disabled={loading} />
 
         <div className="role-selection">
           <button
@@ -117,8 +127,8 @@ export default function LoginPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
             </div>
-            <h3 className="role-title">Login as Buyer</h3>
-            <p className="role-description">Manage your requests and hire experts.</p>
+            <h3 className="role-title">{tr('Login as Buyer')}</h3>
+            <p className="role-description">{tr('Manage your requests and hire experts.')}</p>
           </button>
 
           <button
@@ -131,8 +141,8 @@ export default function LoginPage() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
             </div>
-            <h3 className="role-title">Login as Provider</h3>
-            <p className="role-description">Browse jobs and manage your quotes.</p>
+            <h3 className="role-title">{tr('Login as Provider')}</h3>
+            <p className="role-description">{tr('Browse jobs and manage your quotes.')}</p>
           </button>
         </div>
 
@@ -151,14 +161,14 @@ export default function LoginPage() {
           )}
 
           <div className="form-group">
-            <label className="form-label" htmlFor="userNick">Username</label>
+            <label className="form-label" htmlFor="userNick">{tr('Username')}</label>
             <input
               className="form-input"
               id="userNick"
               name="userNick"
               value={formData.userNick}
               onChange={handleInputChange}
-              placeholder="Enter your username"
+              placeholder={tr('Enter your username')}
               type="text"
               required
               disabled={loading}
@@ -167,9 +177,9 @@ export default function LoginPage() {
 
           <div className="form-group">
             <div className="form-label-row">
-              <label className="form-label" htmlFor="userPassword">Password</label>
+              <label className="form-label" htmlFor="userPassword">{tr('Password')}</label>
               <a className="form-link" href="#">
-                Forgot password?
+                {tr('Forgot password?')}
               </a>
             </div>
             <input
@@ -178,7 +188,7 @@ export default function LoginPage() {
               name="userPassword"
               value={formData.userPassword}
               onChange={handleInputChange}
-              placeholder="Enter your password"
+              placeholder={tr('Enter your password')}
               type="password"
               required
               disabled={loading}
@@ -191,13 +201,13 @@ export default function LoginPage() {
             disabled={loading}
             style={{ opacity: loading ? 0.6 : 1, cursor: loading ? 'not-allowed' : 'pointer' }}
           >
-            {loading ? 'Signing In...' : 'Sign In'}
+            {loading ? tr('Signing In...') : tr('Sign In')}
           </button>
 
           <div className="form-divider">
             <div className="form-divider-line"></div>
             <div className="form-divider-text">
-              <span>Or</span>
+              <span>{tr('Or')}</span>
             </div>
           </div>
 
@@ -214,15 +224,15 @@ export default function LoginPage() {
               <path d="M3.96409 10.71C3.78409 10.17 3.68182 9.59318 3.68182 9C3.68182 8.40682 3.78409 7.83 3.96409 7.29V4.95818H0.957275C0.347727 6.17318 0 7.54773 0 9C0 10.4523 0.347727 11.8268 0.957275 13.0418L3.96409 10.71Z" fill="#FBBC05"></path>
               <path d="M9 3.57955C10.3214 3.57955 11.5077 4.03364 12.4405 4.92545L15.0218 2.34409C13.4632 0.891818 11.4259 0 9 0C5.48182 0 2.43818 2.01682 0.957275 4.95818L3.96409 7.29C4.67182 5.16273 6.65591 3.57955 9 3.57955Z" fill="#EA4335"></path>
             </svg>
-            Sign in with Google
+            {tr('Sign in with Google')}
           </button>
         </form>
 
         <div className="login-footer">
           <p className="login-footer-text">
-            New to SME Connect?{' '}
+            {tr('New to SME Connect?')}{' '}
             <Link href="/signup" className="login-footer-link">
-              Sign up
+              {tr('Sign up')}
             </Link>
           </p>
         </div>
@@ -234,7 +244,7 @@ export default function LoginPage() {
             className="text-slate-400 hover:text-slate-600 dark:text-slate-300 dark:hover:text-white text-sm transition-colors inline-flex items-center gap-2"
           >
             <span className="material-symbols-outlined text-base">arrow_back</span>
-            <span>Back to Home</span>
+            <span>{tr('Back to Home')}</span>
           </Link>
         </div>
       </div>

@@ -1,4 +1,5 @@
-/**
+
+import { tr } from '../i18n';/**
  * One simple toast for the whole app. Call showToast() / toastError() from anywhere (also outside components).
  * <ToastHost /> in _app.tsx shows it. Only one toast is visible at a time.
  */
@@ -32,15 +33,17 @@ const TECHNICAL = /should not exist|should not be empty|must be (a|an|one)|prope
 
 export function friendlyMessage(error: any, fallback: string): string {
   const raw: string | undefined = error?.graphQLErrors?.[0]?.message;
-  if (!raw) return fallback;
-  if (/no data found/i.test(raw)) return 'We could not find that. It may have been removed.';
-  if (/expired/i.test(raw)) return 'This quote has expired.';
+  const code = error?.graphQLErrors?.[0]?.extensions?.errorCode;
+  if (!raw || code === 'TOKEN_INVALID') return fallback;
+  if (code === 'NO_DATA_FOUND') return tr('We could not find that. It may have been removed.');
+  if (code === 'QUOTE_EXPIRED') return tr('This quote has expired.');
   if (raw.length > 160 || TECHNICAL.test(raw)) return fallback;
   return raw;
 }
 
 export function toastError(error: any, fallback: string): void {
   // Details stay in the console for the developer, never on screen.
-  console.error(error);
+  console.warn(error);
+  if (error?.graphQLErrors?.[0]?.extensions?.errorCode === 'DEMO_ENDED') return; // DemoEnded covers the page
   showToast(friendlyMessage(error, fallback), 'error');
 }

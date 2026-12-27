@@ -4,12 +4,14 @@ import { User } from '../../apollo/store';
 import { initializeApollo } from '../../apollo/client';
 import { LOGIN, GOOGLE_LOGIN, SIGNUP } from '../../apollo/user/mutation';
 import { ADMIN_LOGIN, ADMIN_SIGNUP } from '../../apollo/admin/query';
+import { tr } from '../i18n';
+import { clearDemoEnded } from '../utils/demoEnded';
 
 export function decodeJWT<T = any>(token: string): T | null {
   try {
     return decode(token) as T;
   } catch (error) {
-    console.error('Error decoding JWT:', error);
+    console.error(tr('Error decoding JWT:'), error);
     return null;
   }
 }
@@ -32,7 +34,7 @@ export function isValidRole(role: string): boolean {
 /** Admin UI (Nestar API): `ADMIN` or bootstrap `SUPER_ADMIN`. */
 export function isAdminPortalRole(role: string | undefined | null): boolean {
   const r = normalizeRole(role);
-  return r === 'ADMIN' || r === 'SUPER_ADMIN';
+  return r === 'ADMIN' || r === 'SUPER_ADMIN' || r === 'CONTENT_ADMIN';
 }
 
 function applyAdminAuthPayload(loginData: {
@@ -100,50 +102,43 @@ export function getJwtToken(): string | null {
 function updateStorage({ jwtToken }: { jwtToken: string }): void {
   if (typeof window !== 'undefined') {
     localStorage.setItem('accessToken', jwtToken);
+    clearDemoEnded();
   }
 }
 
-/**
- * Admin portal login — matches Nestar `AdminLoginInput`: `userEmail`, `password`.
- * Falls back to unified `login` (same credentials) if `adminLogin` is unavailable.
- */
+/** What to tell someone whose login failed. Decided by the server's error code, never by its wording. */
+function loginError(err: any): Error {
+  const code = err?.graphQLErrors?.[0]?.extensions?.errorCode;
+  if (code === 'ACCOUNT_SUSPENDED') return new Error(tr('Your account is suspended. Contact support.'));
+  if (code === 'ADMIN_REQUIRED') return new Error(tr('Access denied. This account is not an administrator.'));
+  if (err?.networkError && !err?.graphQLErrors?.length) {
+    return new Error(tr('We could not reach the server. Please check your connection and try again.'));
+  }
+  // Wrong name and wrong password get the same words on purpose.
+  return new Error(tr('Login failed. Please check your credentials.'));
+}
+
+/** Admin portal login: `userEmail` and `password`. Throws an Error whose message is ready to show in the form. */
 export async function adminLogInWithEmail(
   userEmail: string,
   password: string,
 ): Promise<void> {
   const apolloClient = await initializeApollo();
-  const email = userEmail.trim().toLowerCase();
 
+  let loginData: any;
   try {
     const result = await apolloClient.mutate({
       mutation: ADMIN_LOGIN,
-      variables: { input: { userEmail: email, password } },
+      variables: { input: { userEmail: userEmail.trim().toLowerCase(), password } },
       fetchPolicy: 'network-only',
     });
-    const loginData = result?.data?.adminLogin;
-    if (loginData?.token) {
-      applyAdminAuthPayload(loginData);
-      return;
-    }
-  } catch {
-    // Fall through to unified login (e.g. older deployments).
+    loginData = result?.data?.adminLogin;
+  } catch (err) {
+    console.warn('admin login err', err);
+    throw loginError(err);
   }
-
-  try {
-    await logInWithEmail(email, password);
-  } catch (e) {
-    await logOut();
-    throw e instanceof Error ? e : new Error('Login failed. Please check your credentials.');
-  }
-
-  if (isAdminPortalRole(userVar()?.userRole)) {
-    return;
-  }
-
-  await logOut();
-  throw new Error(
-    'Access denied. This account is not an administrator. Use an admin or SUPER_ADMIN account.',
-  );
+  if (!loginData?.token) throw loginError(null);
+  applyAdminAuthPayload(loginData);
 }
 
 /**
@@ -172,63 +167,37 @@ export async function adminSignUp(input: {
 
     const data = result?.data?.adminSignup;
     if (!data?.token) {
-      throw new Error('No access token received');
+      throw new Error(tr('No access token received'));
     }
     applyAdminAuthPayload(data);
   } catch (err: any) {
     const message =
-      err?.graphQLErrors?.[0]?.message || err?.message || 'Admin signup failed';
+      err?.graphQLErrors?.[0]?.message || err?.message || tr('Admin signup failed');
     throw new Error(message);
   }
 }
 
+/** Buyer and provider login. Throws an Error whose message is ready to show in the form. */
 export async function logInWithEmail(
   userNick: string,
   userPassword: string
 ): Promise<void> {
   try {
-    const { jwtToken, user } = await requestJwtToken({ userNick, userPassword });
-    if (jwtToken) {
-      updateStorage({ jwtToken });
-      updateUserInfo(jwtToken);
-    }
-  } catch (err) {
-    console.warn('login err', err);
-    logOut();
-    throw new Error('Login failed. Please check your credentials.');
-  }
-}
-
-async function requestJwtToken({
-  userNick,
-  userPassword,
-}: {
-  userNick: string;
-  userPassword: string;
-}): Promise<{ jwtToken: string; user: any }> {
-  const apolloClient = await initializeApollo();
-
-  try {
+    const apolloClient = await initializeApollo();
     const result = await apolloClient.mutate({
       mutation: LOGIN,
       variables: { input: { userNick, userPassword } },
       fetchPolicy: 'network-only',
     });
-
     const loginData = result?.data?.login;
-    if (!loginData?.accessToken) {
-      throw new Error('No access token received');
-    }
-    
+    if (!loginData?.accessToken) throw new Error('No access token received');
     userVar(loginData);
-    
-    return { jwtToken: loginData.accessToken, user: loginData };
-  } catch (err: any) {
-    const errorMessage =
-      err?.graphQLErrors?.[0]?.message ||
-      err?.message ||
-      'Failed to authenticate';
-    throw new Error(errorMessage);
+    updateStorage({ jwtToken: loginData.accessToken });
+    updateUserInfo(loginData.accessToken);
+  } catch (err) {
+    console.warn('login err', err);
+    await logOut().catch(() => undefined);
+    throw loginError(err);
   }
 }
 
@@ -246,13 +215,13 @@ export async function googleLogIn(token: string): Promise<void> {
       updateStorage({ jwtToken: accessToken });
       updateUserInfo(accessToken);
     } else {
-      throw new Error('No access token received');
+      throw new Error(tr('No access token received'));
     }
   } catch (err: any) {
     const errorMessage =
       err?.graphQLErrors?.[0]?.message ||
       err?.message ||
-      'Google login failed';
+      tr('Google login failed');
     throw new Error(errorMessage);
   }
 }
@@ -271,7 +240,7 @@ export async function signUpNew(input: {
     const userEmail = input.email || '';
     
     if (!userNick || !userEmail || !input.password) {
-      throw new Error('Please fill in all required fields');
+      throw new Error(tr('Please fill in all required fields'));
     }
     
     // SignupInput matches login (LoginInput): required `userPassword`, not `password`.
@@ -282,7 +251,7 @@ export async function signUpNew(input: {
       userRole: input.memberType.toUpperCase() as 'BUYER' | 'PROVIDER',
     };
 
-    console.log('Sending signup request:', {
+    console.log(tr('Sending signup request:'), {
       input: {
         ...userInput,
         userPassword: '***',
@@ -297,7 +266,7 @@ export async function signUpNew(input: {
 
     const signupResponse = result?.data?.signup;
     if (!signupResponse?.accessToken) {
-      throw new Error('No access token received');
+      throw new Error(tr('No access token received'));
     }
     
     const { accessToken, user } = signupResponse;
@@ -309,14 +278,14 @@ export async function signUpNew(input: {
     });
     updateStorage({ jwtToken: accessToken });
   } catch (err: any) {
-    console.error('Signup error details:', {
+    console.warn(tr('Signup error details:'), {
       graphQLErrors: err?.graphQLErrors,
       networkError: err?.networkError,
       message: err?.message,
       fullError: err,
     });
 
-    let errorMessage = 'Signup failed. Please try again.';
+    let errorMessage = tr('Signup failed. Please try again.');
     
     if (err?.graphQLErrors && err.graphQLErrors.length > 0) {
       const graphQLError = err.graphQLErrors[0];
@@ -333,7 +302,7 @@ export async function signUpNew(input: {
         ).join('; ') || errorMessage;
       }
     } else if (err?.networkError) {
-      errorMessage = 'Network error. Please check your connection.';
+      errorMessage = tr('Network error. Please check your connection.');
     } else if (err?.message) {
       errorMessage = err.message;
     }
@@ -356,13 +325,25 @@ export function signUp(token: string): void {
   }
 }
 
+/** True while the visitor is logged in to a private demo sandbox. */
+export function isDemoSandbox(): boolean {
+  if (typeof window === 'undefined') return false;
+  const token = getJwtToken();
+  return !!(token && (decodeJWT(token) as any)?.demoSandboxId);
+}
+
 export async function logOut(): Promise<void> {
   if (typeof window !== 'undefined') {
-    localStorage.removeItem('accessToken');
-    userVar({});
-    
     const { initializeApollo } = await import('../../apollo/client');
     const apolloClient = initializeApollo();
+    // Delete the demo sandbox while we still have its token. If this fails, the server removes it when it expires.
+    if (isDemoSandbox()) {
+      const { END_DEMO_SANDBOX } = await import('../../apollo/user/mutation');
+      await apolloClient.mutate({ mutation: END_DEMO_SANDBOX }).catch(() => undefined);
+    }
+
+    localStorage.removeItem('accessToken');
+    userVar({});
     await apolloClient.clearStore();
   }
 }
@@ -371,6 +352,18 @@ function isJwtExpired(token: string): boolean {
   const claims = decodeJWT<{ exp?: number }>(token);
   if (claims?.exp == null) return false;
   return Date.now() >= claims.exp * 1000;
+}
+
+/** The logged-in user's id, read from the token: userVar is empty after a page reload. */
+export function getTokenUserId(): string {
+  const token = getJwtToken();
+  return String((token && decodeJWT(token)?._id) || '');
+}
+
+/** BUYER, PROVIDER or ADMIN, read from the token: known on the very first render, unlike userVar. */
+export function getTokenRole(): string {
+  const token = getJwtToken();
+  return String((token && decodeJWT(token)?.userRole) || '').toUpperCase();
 }
 
 export function isLoggedIn(): boolean {

@@ -7,6 +7,11 @@ import { createUploadLink } from 'apollo-upload-client';
 import { getHeaders } from './utils';
 import { getJwtToken, logOut } from '../libs/auth';
 import { GRAPHQL_URL, GRAPHQL_WS_URL } from '@/config/urls';
+import { stripLocale, localePath, getLocale } from '../libs/i18n';
+import { koreanError } from '../libs/i18n/errors-ko';
+import { localizeDemoData } from '../libs/i18n/demo-ko';
+import { markDemoEnded } from '../libs/utils/demoEnded';
+import { userVar } from './store';
 
 let apolloClient: ApolloClient<any>;
 
@@ -36,40 +41,51 @@ if (typeof window !== 'undefined') {
 }
 
 const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) => {
+  // The demo sandbox expired: drop its token and offer a new demo instead of showing an error.
+  if (typeof window !== 'undefined' && graphQLErrors?.some((e) => e.extensions?.errorCode === 'DEMO_ENDED') && getJwtToken()) {
+    localStorage.removeItem('accessToken');
+    userVar({});
+    markDemoEnded();
+  }
+
   if (graphQLErrors) {
-    graphQLErrors.forEach(({ message, locations, path, extensions }) => {
+    graphQLErrors.forEach((graphQLError) => {
+      const { message, locations, path, extensions } = graphQLError;
       // The server rejected our login token (old, changed secret, user blocked). Log out and ask to log in again.
       // Wrong-role errors ("Allowed only for members with specific roles") are NOT handled here.
+      // Suspended while logged in: log out and say why.
+      // The login pages show their own message, so no redirect there.
+      const onLoginPage = typeof window !== 'undefined' && /^\/(login|signup|admin\/login)/.test(stripLocale(window.location.pathname));
+      if (typeof window !== 'undefined' && extensions?.errorCode === 'ACCOUNT_SUSPENDED' && getJwtToken() && !onLoginPage) {
+        const admin = stripLocale(window.location.pathname).startsWith('/admin');
+        void logOut().then(() => window.location.assign(localePath(`${admin ? '/admin' : ''}/login?reason=suspended`)));
+        return;
+      }
       if (
         typeof window !== 'undefined' &&
         getJwtToken() &&
-        !/^\/(login|signup|admin\/login)/.test(window.location.pathname) &&
-        /jwt expired|invalid token|invalid signature|jwt malformed|not authenticated/i.test(message || '')
+        !onLoginPage &&
+        ['TOKEN_INVALID', 'NOT_AUTHENTICATED'].includes(extensions?.errorCode as string)
       ) {
-        void logOut().then(() => window.location.assign('/login?reason=session'));
+        void logOut().then(() => window.location.assign(localePath('/login?reason=session')));
         return;
       }
-      if (message && message.includes('Expected Iterable')) {
-        console.warn(
-          `[GraphQL warning]: Field ${path?.join('.') || 'unknown'} returned non-iterable value. This will be normalized to an empty array.`
-        );
-      } else if (
-        message &&
-        message.includes('organizationImage') &&
-        message.includes('conflict')
-      ) {
-        // Apollo cache invariant sometimes surfaces here; handled via evict + mutation field omission.
-        console.warn('[Apollo cache]', message);
-      } else {
-        console.error(
-          `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
-        );
-      }
+      // The page shows these to the user, so they are warnings, not crashes.
+      console.warn(
+        `[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`
+      );
+    });
+  }
+
+  // Pages show error.message, so in Korean it is replaced by the text for the error code (after the checks above).
+  if (getLocale() === 'ko') {
+    graphQLErrors?.forEach((e: any) => {
+      e.message = koreanError(e.extensions?.errorCode, e.extensions?.errorArgs);
     });
   }
 
   if (networkError) {
-    console.error(`[Network error]: ${networkError}`);
+    console.warn(`[Network error]: ${networkError}`);
   }
 });
 
@@ -81,6 +97,21 @@ const authLink = new ApolloLink((operation, forward) => {
     },
   }));
   return forward(operation);
+});
+
+/** Queries whose answer fills the company edit forms: short demo words stay as stored there. */
+const OWN_COMPANY_QUERIES = ['GetBuyerOrganization', 'GetProviderOrganization'];
+
+/** In Korean, shows the invented demo content in Korean (see libs/i18n/demo-ko). */
+const demoLink = new ApolloLink((operation, forward) => {
+  const definition = getMainDefinition(operation.query);
+  const isMutation = definition.kind === 'OperationDefinition' && definition.operation === 'mutation';
+  if (isMutation) return forward(operation);
+  return forward(operation).map((result) =>
+    getLocale() === 'ko' && result.data
+      ? { ...result, data: localizeDemoData(result.data, !OWN_COMPANY_QUERIES.includes(operation.operationName)) }
+      : result,
+  );
 });
 
 const httpLink = createUploadLink({
@@ -142,7 +173,7 @@ const organizationImageFieldPolicy = {
 
 function createApolloClient() {
   return new ApolloClient({
-    link: ApolloLink.from([errorLink, authLink, splitLink]),
+    link: ApolloLink.from([errorLink, demoLink, authLink, splitLink]),
     cache: new InMemoryCache({
       typePolicies: {
         Query: {
