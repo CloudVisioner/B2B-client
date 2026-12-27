@@ -35,3 +35,4 @@ dist-ssr
 *.tsbuildinfo
 
 !README.md
+!public/demo/CREDITS.md

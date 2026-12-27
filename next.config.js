@@ -24,6 +24,9 @@ function imageHostPattern() {
 
 const nextConfig = {
   reactStrictMode: true,
+  devIndicators: false,
+  // Korean under /ko, English addresses unchanged. Detection is in middleware.ts (cookie, then browser language).
+  i18n: { locales: ['en', 'ko'], defaultLocale: 'en', localeDetection: false },
   // Old mock pages were removed. Their addresses go to the provider dashboard.
   async redirects() {
     return [

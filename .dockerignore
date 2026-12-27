@@ -1,0 +1,18 @@
+# never send local env files into the image
+.env
+.env.*
+*.pem
+*.key
+
+node_modules
+.next
+.git
+.github
+*.log
+*.tsbuildinfo
+.DS_Store
+Dockerfile
+.dockerignore
+docker-compose*.yml
+deploy.sh
+setup-env.sh

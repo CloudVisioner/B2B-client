@@ -13,7 +13,7 @@ Next.js web app for **SMEConnect**. Companies (buyers) post jobs, service provid
 - **Buyers**: post a job (with the AI assistant), compare and accept quotes, follow orders.
 - **Providers**: browse open jobs, send quotes, move orders (start, deliver).
 - **Admin** area: users, organizations, jobs, quotes, orders, articles, support content.
-- Live chat for logged-in users (websocket) and a Chatbase AI widget.
+- Live public chat (websocket, no login needed) and a Chatbase AI widget.
 - **AI assistant** on the post-job page: "Describe what you need" fills the form, shows the missing details as questions, and suggests 3 matching providers. The buyer always checks and clicks Post.
 
 ## Tech stack
