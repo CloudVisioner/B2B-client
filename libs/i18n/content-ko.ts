@@ -1,5 +1,5 @@
 /**
- * Korean text of the seeded articles and FAQs (backend/scripts/seed-articles.mjs, seed-faqs.mjs).
+ * Korean text of the seeded articles and FAQs (backend/apps/nestar-api/src/libs/seed-articles.data.ts, seed-faqs.mjs).
  * Keyed by the English title/question: an article or FAQ written later by an admin is shown as written.
  * If an admin rewrites a seeded one but keeps its title, update or remove the entry here.
  */
