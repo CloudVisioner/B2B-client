@@ -7,6 +7,7 @@ import { ApolloProvider } from '@apollo/client';
 import { useApollo } from '../apollo/client';
 import { ThemeProvider } from '../libs/contexts/ThemeContext';
 import { ChatWidgets } from '../libs/components/chat/ChatWidgets';
+import ChatbaseWidget from '../libs/components/chat/ChatbaseWidget';
 import ToastHost from '../libs/components/common/ToastHost';
 import DemoBanner from '../libs/components/common/DemoBanner';
 import DemoEnded from '../libs/components/common/DemoEnded';
@@ -45,7 +46,8 @@ export default function App({ Component, pageProps }: AppProps) {
         <AppShell key={locale}>
           <Component {...pageProps} />
         </AppShell>
-<ChatWidgets />
+        <ChatWidgets />
+        <ChatbaseWidget />
         <ToastHost />
         <DemoBanner />
         <DemoEnded />
