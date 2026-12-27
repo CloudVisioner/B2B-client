@@ -1,24 +1,35 @@
-
 import { msg } from './i18n';
+import { Category, SubCategory } from './graphql/schema.generated';
 
-/** Labels and backend codes of categories. Forms show the label and send the code; never build one from the other. */
-export const CATEGORIES = [
-  { code: 'IT_AND_SOFTWARE', label: msg('IT & Software'), subs: [
-    ['WEB_APP_DEVELOPMENT', msg('Web & App Development')], ['DATA_AND_AI', msg('Data & AI')],
-    ['SOFTWARE_TESTING_AND_QA', msg('Software Testing & QA')], ['INFRASTRUCTURE_AND_CLOUD', msg('Infrastructure & Cloud')]] },
-  { code: 'BUSINESS_SERVICES', label: msg('Business Services'), subs: [
-    ['ADMIN_AND_VIRTUAL_SUPPORT', msg('Admin & Virtual Support')], ['FINANCIAL_AND_LEGAL', msg('Financial & Legal')],
-    ['STRATEGY_AND_CONSULTING', msg('Strategy & Consulting')], ['HR_AND_OPERATIONS', msg('HR & Operations')]] },
-  { code: 'MARKETING_AND_SALES', label: msg('Marketing & Sales'), subs: [
-    ['DIGITAL_MARKETING', msg('Digital Marketing')], ['SOCIAL_MEDIA_MANAGEMENT', msg('Social Media Management')],
-    ['CONTENT_AND_COPYWRITING', msg('Content & Copywriting')], ['SALES_AND_LEAD_GEN', msg('Sales & Lead Generation')]] },
-  { code: 'DESIGN_AND_CREATIVE', label: msg('Design & Creative'), subs: [
-    ['VISUAL_IDENTITY_AND_BRANDING', msg('Visual Identity & Branding')], ['UI_UX_AND_WEB_DESIGN', msg('UI/UX & Web Design')],
-    ['MOTION_AND_VIDEO', msg('Motion & Video')], ['ILLUSTRATION_AND_PRINT', msg('Illustration & Print')]] },
+/**
+ * Categories as options: `value` is the API code, `label` is the English text for tr().
+ * Forms keep and send `value`, and only show tr(label). Never send a label.
+ */
+export const CATEGORIES: { value: Category; label: string; subs: { value: SubCategory; label: string }[] }[] = [
+  { value: Category.IT_AND_SOFTWARE, label: msg('IT & Software'), subs: [
+    { value: SubCategory.WEB_APP_DEVELOPMENT, label: msg('Web & App Development') },
+    { value: SubCategory.DATA_AND_AI, label: msg('Data & AI') },
+    { value: SubCategory.SOFTWARE_TESTING_AND_QA, label: msg('Software Testing & QA') },
+    { value: SubCategory.INFRASTRUCTURE_AND_CLOUD, label: msg('Infrastructure & Cloud') }] },
+  { value: Category.BUSINESS_SERVICES, label: msg('Business Services'), subs: [
+    { value: SubCategory.ADMIN_AND_VIRTUAL_SUPPORT, label: msg('Admin & Virtual Support') },
+    { value: SubCategory.FINANCIAL_AND_LEGAL, label: msg('Financial & Legal') },
+    { value: SubCategory.STRATEGY_AND_CONSULTING, label: msg('Strategy & Consulting') },
+    { value: SubCategory.HR_AND_OPERATIONS, label: msg('HR & Operations') }] },
+  { value: Category.MARKETING_AND_SALES, label: msg('Marketing & Sales'), subs: [
+    { value: SubCategory.DIGITAL_MARKETING, label: msg('Digital Marketing') },
+    { value: SubCategory.SOCIAL_MEDIA_MANAGEMENT, label: msg('Social Media Management') },
+    { value: SubCategory.CONTENT_AND_COPYWRITING, label: msg('Content & Copywriting') },
+    { value: SubCategory.SALES_AND_LEAD_GEN, label: msg('Sales & Lead Generation') }] },
+  { value: Category.DESIGN_AND_CREATIVE, label: msg('Design & Creative'), subs: [
+    { value: SubCategory.VISUAL_IDENTITY_AND_BRANDING, label: msg('Visual Identity & Branding') },
+    { value: SubCategory.UI_UX_AND_WEB_DESIGN, label: msg('UI/UX & Web Design') },
+    { value: SubCategory.MOTION_AND_VIDEO, label: msg('Motion & Video') },
+    { value: SubCategory.ILLUSTRATION_AND_PRINT, label: msg('Illustration & Print') }] },
 ];
 
 const allSubs = CATEGORIES.flatMap((c) => c.subs);
-export const categoryLabel = (code?: string) => CATEGORIES.find((c) => c.code === code)?.label ?? (code ? code.replace(/_/g, ' ') : '');
-export const categoryCode = (label: string) => CATEGORIES.find((c) => c.label === label)?.code;
-export const subCategoryLabel = (code?: string) => allSubs.find((s) => s[0] === code)?.[1] ?? '';
-export const subCategoryCode = (label: string) => allSubs.find((s) => s[1] === label)?.[0];
+export const categoryOption = (code?: string) => CATEGORIES.find((c) => c.value === code);
+export const subOptions = (code?: string) => categoryOption(code)?.subs ?? [];
+export const categoryLabel = (code?: string) => categoryOption(code)?.label ?? (code ? code.replace(/_/g, ' ') : '');
+export const subCategoryLabel = (code?: string) => allSubs.find((s) => s.value === code)?.label ?? '';

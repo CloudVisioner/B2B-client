@@ -1,3 +1,5 @@
+import { oneOf } from '../../libs/graphql/oneOf';
+import { UserRole, UserStatus } from '../../libs/graphql/schema.generated';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
@@ -16,8 +18,8 @@ export default function AdminUsersPage() {
   const currentUser = useReactiveVar(userVar);
   const [mounted, setMounted] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [roleFilter, setRoleFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | UserStatus>('all');
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
@@ -156,7 +158,7 @@ export default function AdminUsersPage() {
                     <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Role')}</label>
                     <select
                       value={roleFilter}
-                      onChange={(e) => setRoleFilter(e.target.value)}
+                      onChange={(e) => setRoleFilter(oneOf(UserRole, e.target.value, 'all' as const))}
                       className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                     >
                       <option value="all">{tr('All Roles')}</option>
@@ -169,7 +171,7 @@ export default function AdminUsersPage() {
                     <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Status')}</label>
                     <select
                       value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
+                      onChange={(e) => setStatusFilter(oneOf(UserStatus, e.target.value, 'all' as const))}
                       className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                     >
                       <option value="all">{tr('All Status')}</option>

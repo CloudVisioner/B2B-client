@@ -1,3 +1,5 @@
+import { oneOf } from '../../libs/graphql/oneOf';
+import { OrderStatus } from '../../libs/graphql/schema.generated';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
@@ -20,7 +22,7 @@ export default function AdminOrdersPage() {
   const currentUser = useReactiveVar(userVar);
   const [mounted, setMounted] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | OrderStatus>('all');
   const [dateRangeFilter, setDateRangeFilter] = useState<string>('all');
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
@@ -83,7 +85,7 @@ export default function AdminOrdersPage() {
   const handleChangeStatus = async () => {
     if (!selectedOrder || !newStatus) return;
     try {
-      await changeOrderStatus({ variables: { input: { orderId: selectedOrder._id, orderStatus: newStatus, adminNotes: adminNotes || undefined } } });
+      await changeOrderStatus({ variables: { input: { orderId: selectedOrder._id, orderStatus: oneOf(OrderStatus, newStatus, selectedOrder.orderStatus), adminNotes: adminNotes || undefined } } });
       await refetchOrders();
       alert(tr('Order status updated successfully'));
       setSelectedOrder(null);
@@ -166,7 +168,7 @@ export default function AdminOrdersPage() {
                     <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Status')}</label>
                     <select
                       value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
+                      onChange={(e) => setStatusFilter(oneOf(OrderStatus, e.target.value, 'all' as const))}
                       className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     >
                       <option value="all">{tr('All Status')}</option>

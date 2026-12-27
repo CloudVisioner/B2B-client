@@ -1,3 +1,4 @@
+import type { Doc } from '../../libs/graphql/schema.generated';
 import { gql } from '@apollo/client';
 
 // ============================================
@@ -8,7 +9,7 @@ import { gql } from '@apollo/client';
  * Get Providers by Category (with filters)
  * Public query - no authentication required
  */
-export const GET_PROVIDERS_BY_CATEGORY = gql`
+export const GET_PROVIDERS_BY_CATEGORY: Doc<'GET_PROVIDERS_BY_CATEGORY'> = gql`
   query GetProvidersByCategory($input: ProviderCategoryInput!) {
     getProvidersByCategory(input: $input) {
       list {
@@ -38,7 +39,7 @@ export const GET_PROVIDERS_BY_CATEGORY = gql`
  * Get Provider Detail
  * Public query - email/phone only shown if user is logged in (pass auth token)
  */
-export const GET_PROVIDER_DETAIL = gql`
+export const GET_PROVIDER_DETAIL: Doc<'GET_PROVIDER_DETAIL'> = gql`
   query GetProviderDetail($orgId: String!) {
     getProviderDetail(orgId: $orgId) {
       _id
@@ -118,7 +119,7 @@ export const GET_PROVIDER_DETAIL = gql`
  * Get Providers Sorted
  * Public query - supports sorting by rating, projects, responseTime, startingRate
  */
-export const GET_PROVIDERS_SORTED = gql`
+export const GET_PROVIDERS_SORTED: Doc<'GET_PROVIDERS_SORTED'> = gql`
   query GetProvidersSorted($input: ProviderSortInput!) {
     getProvidersSorted(input: $input) {
       list {
@@ -152,7 +153,7 @@ export const GET_PROVIDERS_SORTED = gql`
 /**
  * Get Quote by ID (to get requestId from quoteId)
  */
-export const GET_QUOTE_BY_ID = gql`
+export const GET_QUOTE_BY_ID: Doc<'GET_QUOTE_BY_ID'> = gql`
   query GetQuoteById($quoteId: String!) {
     getQuoteById(quoteId: $quoteId) {
       _id
@@ -183,7 +184,7 @@ export const GET_QUOTE_BY_ID = gql`
 /**
  * Get Quotes by Service Request (Buyer/Provider views)
  */
-export const GET_QUOTES_BY_REQUEST = gql`
+export const GET_QUOTES_BY_REQUEST: Doc<'GET_QUOTES_BY_REQUEST'> = gql`
   query QuotesByRequest($requestId: String!) {
     getQuotesByRequest(requestId: $requestId) {
       _id
@@ -208,7 +209,7 @@ export const GET_QUOTES_BY_REQUEST = gql`
 /**
  * Get Quotes by Provider Organization
  */
-export const GET_QUOTES_BY_ORGANIZATION = gql`
+export const GET_QUOTES_BY_ORGANIZATION: Doc<'GET_QUOTES_BY_ORGANIZATION'> = gql`
   query QuotesByOrganization($orgId: String!) {
     getQuotesByOrganization(orgId: $orgId) {
       _id
@@ -245,7 +246,7 @@ export const GET_QUOTES_BY_ORGANIZATION = gql`
  * Fetches the current user's profile information
  * Requires authentication - uses authenticated user's ID automatically
  */
-export const GET_MY_PROFILE = gql`
+export const GET_MY_PROFILE: Doc<'GET_MY_PROFILE'> = gql`
   query GetMyProfile($userId: String!) {
     getUser(userId: $userId) {
       _id
@@ -264,7 +265,7 @@ export const GET_MY_PROFILE = gql`
  * Current session user (Bearer) — use for PROVIDER/BUYER self profile; no userId variable.
  * Prefer this over getUser(userId) when the schema exposes getMyProfile.
  */
-export const GET_MY_PROFILE_SELF = gql`
+export const GET_MY_PROFILE_SELF: Doc<'GET_MY_PROFILE_SELF'> = gql`
   query GetMyProfileSelf {
     getMyProfile {
       _id
@@ -303,7 +304,7 @@ export const GET_MY_PROFILE_SELF = gql`
  * - createdAt - Created timestamp
  * - updatedAt - Updated timestamp
  */
-export const GET_BUYER_ORGANIZATION = gql`
+export const GET_BUYER_ORGANIZATION: Doc<'GET_BUYER_ORGANIZATION'> = gql`
   query GetBuyerOrganization {
     getBuyerOrganization {
       _id
@@ -326,7 +327,7 @@ export const GET_BUYER_ORGANIZATION = gql`
  * Get Provider Organization
  * Fetches the provider organization for the logged-in provider
  */
-export const GET_PROVIDER_ORGANIZATION = gql`
+export const GET_PROVIDER_ORGANIZATION: Doc<'GET_PROVIDER_ORGANIZATION'> = gql`
   query GetProviderOrganization {
     getProviderOrganization {
       _id
@@ -362,7 +363,7 @@ export const GET_PROVIDER_ORGANIZATION = gql`
  * Fetches all service requests created by the logged-in buyer
  * Uses backend field names: reqTitle, reqStatus, reqBudgetRange, etc.
  */
-export const GET_BUYER_SERVICE_REQUESTS = gql`
+export const GET_BUYER_SERVICE_REQUESTS: Doc<'GET_BUYER_SERVICE_REQUESTS'> = gql`
   query GetBuyerServiceRequests($input: BuyerServiceRequestFilterInput) {
     getBuyerServiceRequests(input: $input) {
       list {
@@ -409,7 +410,7 @@ export const GET_BUYER_SERVICE_REQUESTS = gql`
  * - organizationType (not orgType)
  * - organizationStatus (not orgStatus)
  */
-export const GET_SERVICE_REQUESTS = gql`
+export const GET_SERVICE_REQUESTS: Doc<'GET_SERVICE_REQUESTS'> = gql`
   query GetServiceRequests($input: ServiceRequestInquiry!) {
     getServiceRequests(input: $input) {
       list {
@@ -461,7 +462,7 @@ export const GET_SERVICE_REQUESTS = gql`
 // ============================================
 
 /** Orders of the logged-in buyer or provider (admin: all). The backend decides who sees what. */
-export const GET_MY_ORDERS = gql`
+export const GET_MY_ORDERS: Doc<'GET_MY_ORDERS'> = gql`
   query GetMyOrders($input: OrderInquiry!) {
     getMyOrders(input: $input) {
       list {
@@ -496,7 +497,7 @@ export const GET_MY_ORDERS = gql`
   }
 `;
 
-export const DEMO_LOGIN_AVAILABLE = gql`
+export const DEMO_LOGIN_AVAILABLE: Doc<'DEMO_LOGIN_AVAILABLE'> = gql`
   query DemoLoginAvailable {
     demoLoginAvailable
   }

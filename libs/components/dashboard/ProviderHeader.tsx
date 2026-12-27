@@ -1,3 +1,4 @@
+import { ServiceRequestStatus, SortOrder } from '../../graphql/schema.generated';
 import React, { useEffect } from 'react';
 import { MenuButton } from './mobileMenu';
 import { useGreeting } from './dashKit';
@@ -128,9 +129,9 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
         page: 1,
         limit: 5,
         sort: 'createdAt',
-        sortOrder: 'desc',
+        sortOrder: SortOrder.desc,
         search: {
-          reqStatus: 'OPEN',
+          reqStatus: ServiceRequestStatus.OPEN,
         },
       },
     },

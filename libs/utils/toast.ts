@@ -35,6 +35,9 @@ export function friendlyMessage(error: any, fallback: string): string {
   const raw: string | undefined = error?.graphQLErrors?.[0]?.message;
   const code = error?.graphQLErrors?.[0]?.extensions?.errorCode;
   if (!raw || code === 'TOKEN_INVALID') return fallback;
+  // set by apollo/client.ts when the server's answer has no sentence of its own
+  const reason: string | undefined = error?.graphQLErrors?.[0]?.reason;
+  if (reason) return `${fallback} (${reason})`;
   if (code === 'NO_DATA_FOUND') return tr('We could not find that. It may have been removed.');
   if (code === 'QUOTE_EXPIRED') return tr('This quote has expired.');
   if (raw.length > 160 || TECHNICAL.test(raw)) return fallback;

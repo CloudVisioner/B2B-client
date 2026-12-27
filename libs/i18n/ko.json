@@ -43,7 +43,6 @@
  "Accepted Quote Provider": "수락한 견적의 파트너",
  "Accepting...": "수락 중...",
  "Access denied. This account is not an administrator.": "접근할 수 없어요. 관리자 계정이 아니에요.",
- "Access denied. This account is not an administrator. Use an admin or SUPER_ADMIN account.": "접근할 수 없어요. 관리자 계정이 아니에요. 관리자 또는 SUPER_ADMIN 계정을 사용해 주세요.",
  "Access high-end technical expertise for your business infrastructure.": "비즈니스 인프라를 위한 수준 높은 기술 전문성을 만나 보세요.",
  "Account": "계정",
  "Account & Settings": "계정 및 설정",
@@ -272,7 +271,6 @@
  "Customer Support": "고객센터",
  "Customer Support Center": "고객센터",
  "Cybersecurity, cloud infrastructure, network architecture, and managed help desk.": "사이버 보안, 클라우드 인프라, 네트워크 설계, 관리형 헬프데스크.",
- "DRAFT": "임시저장",
  "DRAFT requests are saved but not visible to providers. OPEN requests are published and providers can submit quotes. You can publish a draft when you're ready.": "임시저장한 의뢰는 저장만 되고 파트너에게는 보이지 않아요. 견적 모집 중인 의뢰는 게시되어 파트너가 견적을 보낼 수 있어요. 준비되면 임시저장 의뢰를 게시해 주세요.",
  "Daegu": "대구",
  "Daejeon": "대전",
@@ -369,7 +367,6 @@
  "Facts": "주요 사실",
  "Failed to activate user": "사용자를 활성화하지 못했어요",
  "Failed to add admin notes": "관리자 메모를 추가하지 못했어요",
- "Failed to authenticate": "인증에 실패했어요",
  "Failed to change password. Please try again.": "비밀번호를 변경하지 못했어요. 다시 시도해 주세요.",
  "Failed to close service request": "의뢰를 마감하지 못했어요",
  "Failed to create organization. Please try again.": "회사를 등록하지 못했어요. 다시 시도해 주세요.",
@@ -1398,5 +1395,6 @@
  "Messages to handle": "처리할 문의",
  "Not now": "나중에",
  "Rate your providers": "파트너 평가하기",
- "You can rate after a completed order with this company.": "이 회사와 거래를 완료하면 평가할 수 있어요."
+ "You can rate after a completed order with this company.": "이 회사와 거래를 완료하면 평가할 수 있어요.",
+ "invalid value in \"{field}\"": "\"{field}\" 값이 올바르지 않아요"
 }

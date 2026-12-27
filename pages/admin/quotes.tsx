@@ -1,3 +1,5 @@
+import { oneOf } from '../../libs/graphql/oneOf';
+import { QuoteStatus, HideableContent } from '../../libs/graphql/schema.generated';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
@@ -17,7 +19,7 @@ export default function AdminQuotesPage() {
   const currentUser = useReactiveVar(userVar);
   const [mounted, setMounted] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | QuoteStatus>('all');
   const [dateRangeFilter, setDateRangeFilter] = useState<string>('all');
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
@@ -72,7 +74,7 @@ export default function AdminQuotesPage() {
   const handleHide = async (id: string, hidden: boolean) => {
     if (hidden && !confirm(tr('Hide this from other users? Nothing is deleted.'))) return;
     try {
-      await setHidden({ variables: { type: 'QUOTE', id, hidden } });
+      await setHidden({ variables: { type: HideableContent.QUOTE, id, hidden } });
       await refetchQuotes();
     } catch (error: any) {
       alert(tr('Error: {value}', { value: error.message }));
@@ -135,16 +137,12 @@ export default function AdminQuotesPage() {
                     <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Status')}</label>
                     <select
                       value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value)}
+                      onChange={(e) => setStatusFilter(oneOf(QuoteStatus, e.target.value, 'all' as const))}
                       className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     >
                       <option value="all">{tr('All Status')}</option>
-                      <option value="PENDING">{tr('Pending')}</option>
-                      <option value="ACCEPTED">{tr('Accepted')}</option>
-                      <option value="REJECTED">{tr('Rejected')}</option>
-                      <option value="CANCELLED">{tr('Cancelled')}</option>
-                      <option value="EXPIRED">{codeLabel('quote', 'EXPIRED')}</option>
-                    </select>
+                      {Object.values(QuoteStatus).map((s) => <option key={s} value={s}>{codeLabel('quote', s)}</option>)}
+</select>
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Date Range')}</label>

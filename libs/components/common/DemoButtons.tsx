@@ -1,3 +1,4 @@
+import { UserRole } from '../../graphql/schema.generated';
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useMutation, useQuery } from '@apollo/client';
@@ -20,7 +21,7 @@ export default function DemoButtons({ heading, disabled }: { heading?: string; d
     setBusy(true);
     try {
       if (isDemoSandbox()) await logOut(); // do not leave the old sandbox behind
-      const res = await demoLogin({ variables: { role } });
+      const res = await demoLogin({ variables: { role: role === 'BUYER' ? UserRole.BUYER : UserRole.PROVIDER } });
       logIn(res.data.demoLogin.accessToken);
       // A full page load, so nothing of an earlier account stays in the cache.
       const home = role === 'PROVIDER' ? '/provider/dashboard' : '/dashboard';

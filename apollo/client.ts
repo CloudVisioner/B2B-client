@@ -8,8 +8,9 @@ import { getHeaders } from './utils';
 import { getJwtToken, logOut } from '../libs/auth';
 import { GRAPHQL_URL, GRAPHQL_WS_URL } from '@/config/urls';
 import { stripLocale, localePath, getLocale } from '../libs/i18n';
+import { errorReason } from '../libs/utils/errorReason';
 import { koreanError } from '../libs/i18n/errors-ko';
-import { localizeDemoData } from '../libs/i18n/demo-ko';
+import { localizeDemoData, restoreDemoData } from '../libs/i18n/demo-ko';
 import { markDemoEnded } from '../libs/utils/demoEnded';
 import { userVar } from './store';
 
@@ -77,12 +78,21 @@ const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) 
     });
   }
 
+  const serverMessages = (graphQLErrors || []).map((e) => e.message); // before translation
   // Pages show error.message, so in Korean it is replaced by the text for the error code (after the checks above).
   if (getLocale() === 'ko') {
     graphQLErrors?.forEach((e: any) => {
       e.message = koreanError(e.extensions?.errorCode, e.extensions?.errorArgs);
     });
   }
+  // Errors without their own sentence also say what the server refused, instead of only "try again".
+  graphQLErrors?.forEach((e: any, i) => {
+    const reason = errorReason(e.extensions?.errorCode, serverMessages[i]);
+    if (reason) {
+      e.reason = reason;
+      if (!String(e.message).includes(reason.replace(/\.\.\.$/, ''))) e.message = `${e.message} (${reason})`;
+    }
+  });
 
   if (networkError) {
     console.warn(`[Network error]: ${networkError}`);
@@ -106,7 +116,10 @@ const OWN_COMPANY_QUERIES = ['GetBuyerOrganization', 'GetProviderOrganization'];
 const demoLink = new ApolloLink((operation, forward) => {
   const definition = getMainDefinition(operation.query);
   const isMutation = definition.kind === 'OperationDefinition' && definition.operation === 'mutation';
-  if (isMutation) return forward(operation);
+  if (isMutation) {
+    if (getLocale() === 'ko') operation.variables = restoreDemoData(operation.variables);
+    return forward(operation);
+  }
   return forward(operation).map((result) =>
     getLocale() === 'ko' && result.data
       ? { ...result, data: localizeDemoData(result.data, !OWN_COMPANY_QUERIES.includes(operation.operationName)) }

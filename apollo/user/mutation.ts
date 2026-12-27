@@ -1,10 +1,11 @@
+import type { Doc } from '../../libs/graphql/schema.generated';
 import { gql } from '@apollo/client';
 
 // ============================================
 // AUTHENTICATION MUTATIONS
 // ============================================
 
-export const LOGIN = gql`
+export const LOGIN: Doc<'LOGIN'> = gql`
   mutation Login($input: LoginInput!) {
     login(input: $input) {
       _id
@@ -19,20 +20,7 @@ export const LOGIN = gql`
   }
 `;
 
-export const GOOGLE_LOGIN = gql`
-  mutation GoogleLogin($token: String!) {
-    googleLogIn(token: $token) {
-      _id
-      memberNick
-      memberType
-      memberStatus
-      memberImage
-      accessToken
-    }
-  }
-`;
-
-export const SIGNUP = gql`
+export const SIGNUP: Doc<'SIGNUP'> = gql`
   mutation Signup($input: SignupInput!) {
     signup(input: $input) {
       accessToken
@@ -67,7 +55,7 @@ export const SIGNUP = gql`
  * Updates the current user's profile information
  * Requires authentication - backend uses auth token to identify user
  */
-export const UPDATE_MY_PROFILE = gql`
+export const UPDATE_MY_PROFILE: Doc<'UPDATE_MY_PROFILE'> = gql`
   mutation UpdateMyProfile($input: UserUpdate!) {
     updateUser(input: $input) {
       _id
@@ -87,7 +75,7 @@ export const UPDATE_MY_PROFILE = gql`
  * Changes the current user's password
  * Requires current password for verification
  */
-export const CHANGE_MY_PASSWORD = gql`
+export const CHANGE_MY_PASSWORD: Doc<'CHANGE_MY_PASSWORD'> = gql`
   mutation ChangeMyPassword($input: ChangePasswordInput!) {
     changeMyPassword(input: $input)
   }
@@ -97,7 +85,7 @@ export const CHANGE_MY_PASSWORD = gql`
  * Upload Profile Image
  * Uploads a profile image for the current user
  */
-export const UPLOAD_PROFILE_IMAGE = gql`
+export const UPLOAD_PROFILE_IMAGE: Doc<'UPLOAD_PROFILE_IMAGE'> = gql`
   mutation UploadProfileImage($file: Upload!, $target: String!) {
     imageUploader(file: $file, target: $target)
   }
@@ -107,7 +95,7 @@ export const UPLOAD_PROFILE_IMAGE = gql`
 // ORGANIZATION MUTATIONS (Buyer)
 // ============================================
 
-export const CREATE_ORGANIZATION = gql`
+export const CREATE_ORGANIZATION: Doc<'CREATE_ORGANIZATION'> = gql`
 mutation CreateOrUpdateBuyerOrganization($input: BuyerOrganizationInput!) {
   createOrUpdateBuyerOrganization(input: $input) {
     _id
@@ -134,7 +122,7 @@ mutation CreateOrUpdateBuyerOrganization($input: BuyerOrganizationInput!) {
  * Creates a new service request/job posting
  * Uses backend field names: reqTitle, reqDescription, reqBuyerOrgId, etc.
  */
-export const CREATE_SERVICE_REQUEST = gql`
+export const CREATE_SERVICE_REQUEST: Doc<'CREATE_SERVICE_REQUEST'> = gql`
   mutation CreateServiceRequest($input: ServiceRequestInput!) {
     createServiceRequest(input: $input) {
       _id
@@ -158,54 +146,12 @@ export const CREATE_SERVICE_REQUEST = gql`
  * Get Buyer Service Requests (My Requests)
  * Fetches all service requests created by the logged-in buyer
  */
-export const GET_BUYER_SERVICE_REQUESTS = gql`
-  query GetBuyerServiceRequests($input: ServiceRequestFilterInput) {
-    getBuyerServiceRequests(input: $input) {
-      list {
-        _id
-        title
-        description
-        category
-        subCategory
-        budgetMin
-        budgetMax
-        deadline
-        urgency
-        skills
-        status
-        quotesCount
-        newQuotesCount
-        organizationId
-        buyerId
-        providerId
-        provider {
-          _id
-          orgName
-          orgAverageRating
-          reviewsCount
-          avatar
-        }
-        phase
-        createdAt
-        updatedAt
-      }
-      metaCounter {
-        total
-        open
-        inProgress
-        closed
-        draft
-      }
-    }
-  }
-`;
-
 /**
  * Update Service Request
  * Updates a service request (editable only when status is DRAFT or OPEN)
  * Supports partial updates - only provided fields are updated
  */
-export const UPDATE_SERVICE_REQUEST = gql`
+export const UPDATE_SERVICE_REQUEST: Doc<'UPDATE_SERVICE_REQUEST'> = gql`
   mutation UpdateServiceRequest($input: ServiceRequestUpdate!) {
     updateServiceRequest(input: $input) {
       _id
@@ -235,7 +181,7 @@ export const UPDATE_SERVICE_REQUEST = gql`
  * Update Service Request Status
  * Updates the status of a service request (e.g., publish draft, close request)
  */
-export const UPDATE_SERVICE_REQUEST_STATUS = gql`
+export const UPDATE_SERVICE_REQUEST_STATUS: Doc<'UPDATE_SERVICE_REQUEST_STATUS'> = gql`
   mutation UpdateServiceRequestStatus($requestId: String!, $status: ServiceRequestStatus!) {
     updateServiceRequestStatus(requestId: $requestId, status: $status) {
       _id
@@ -254,7 +200,7 @@ export const UPDATE_SERVICE_REQUEST_STATUS = gql`
  * Role: PROVIDER
  * Args: orgId, input: QuoteInput
  */
-export const CREATE_QUOTE = gql`
+export const CREATE_QUOTE: Doc<'CREATE_QUOTE'> = gql`
   mutation CreateQuote($orgId: String!, $input: QuoteInput!) {
     createQuote(orgId: $orgId, input: $input) {
       _id
@@ -285,7 +231,7 @@ export const CREATE_QUOTE = gql`
  * Accept Quote (Buyer)
  * Role: BUYER
  */
-export const ACCEPT_QUOTE = gql`
+export const ACCEPT_QUOTE: Doc<'ACCEPT_QUOTE'> = gql`
   mutation AcceptQuote($quoteId: String!) {
     acceptQuote(quoteId: $quoteId) {
       quote {
@@ -322,7 +268,7 @@ export const ACCEPT_QUOTE = gql`
  * Reject Quote (Buyer)
  * Role: BUYER
  */
-export const REJECT_QUOTE = gql`
+export const REJECT_QUOTE: Doc<'REJECT_QUOTE'> = gql`
   mutation RejectQuote($quoteId: String!) {
     rejectQuote(quoteId: $quoteId) {
       _id
@@ -342,7 +288,7 @@ export const REJECT_QUOTE = gql`
  * Role: PROVIDER
  * Updates a PENDING quote created by the current provider org
  */
-export const UPDATE_QUOTE = gql`
+export const UPDATE_QUOTE: Doc<'UPDATE_QUOTE'> = gql`
   mutation UpdateQuote($input: QuoteUpdate!) {
     updateQuote(input: $input) {
       _id
@@ -374,7 +320,7 @@ export const UPDATE_QUOTE = gql`
  * Role: PROVIDER
  * Deletes a PENDING quote created by the current provider org
  */
-export const DELETE_QUOTE = gql`
+export const DELETE_QUOTE: Doc<'DELETE_QUOTE'> = gql`
   mutation DeleteQuote($quoteId: String!) {
     deleteQuote(quoteId: $quoteId) {
       _id
@@ -391,7 +337,7 @@ export const DELETE_QUOTE = gql`
  * Create Provider Organization Profile
  * Role: PROVIDER only
  */
-export const CREATE_PROVIDER_ORG_PROF = gql`
+export const CREATE_PROVIDER_ORG_PROF: Doc<'CREATE_PROVIDER_ORG_PROF'> = gql`
   mutation CreateProviderOrgProf($input: ProviderOrganizationInput!) {
     createProviderOrgProf(input: $input) {
       _id
@@ -415,7 +361,7 @@ export const CREATE_PROVIDER_ORG_PROF = gql`
  * Update Provider Organization Profile
  * Role: PROVIDER only
  */
-export const UPDATE_PROVIDER_ORG_PROF = gql`
+export const UPDATE_PROVIDER_ORG_PROF: Doc<'UPDATE_PROVIDER_ORG_PROF'> = gql`
   mutation UpdateProviderOrgProf($input: UpdateProviderOrganizationInput!) {
     updateProviderOrgProf(input: $input) {
       _id
@@ -439,7 +385,7 @@ export const UPDATE_PROVIDER_ORG_PROF = gql`
  * Update Provider User Profile
  * Role: PROVIDER only — maps providerDisplayName → userNick, providerFullName → userDescription, etc.
  */
-export const UPDATE_PROVIDER_PROFILE = gql`
+export const UPDATE_PROVIDER_PROFILE: Doc<'UPDATE_PROVIDER_PROFILE'> = gql`
   mutation UpdateProviderProfile($input: UpdateProviderProfileInput!) {
     updateProviderProfile(input: $input) {
       _id
@@ -464,7 +410,7 @@ export const UPDATE_PROVIDER_PROFILE = gql`
  * Allows users to rate a provider organization (1-5 stars)
  * Updates totalRatingValue, reviewsCount, and recalculates orgAverageRating
  */
-export const RATE_ORGANIZATION = gql`
+export const RATE_ORGANIZATION: Doc<'RATE_ORGANIZATION'> = gql`
   mutation RateOrganization($input: RateOrganizationInput!) {
     rateOrganization(input: $input) {
       _id
@@ -479,7 +425,7 @@ export const RATE_ORGANIZATION = gql`
 // ORDER STEPS (NEW -> IN_PROGRESS -> DELIVERED -> COMPLETED, or NEW -> CANCELLED)
 // ============================================
 
-export const START_ORDER = gql`
+export const START_ORDER: Doc<'START_ORDER'> = gql`
   mutation StartOrder($orderId: String!) {
     startOrder(orderId: $orderId) {
       _id
@@ -488,7 +434,7 @@ export const START_ORDER = gql`
   }
 `;
 
-export const DELIVER_ORDER = gql`
+export const DELIVER_ORDER: Doc<'DELIVER_ORDER'> = gql`
   mutation DeliverOrder($orderId: String!) {
     deliverOrder(orderId: $orderId) {
       _id
@@ -497,7 +443,7 @@ export const DELIVER_ORDER = gql`
   }
 `;
 
-export const COMPLETE_ORDER = gql`
+export const COMPLETE_ORDER: Doc<'COMPLETE_ORDER'> = gql`
   mutation CompleteOrder($orderId: String!) {
     completeOrder(orderId: $orderId) {
       _id
@@ -507,7 +453,7 @@ export const COMPLETE_ORDER = gql`
   }
 `;
 
-export const CANCEL_ORDER = gql`
+export const CANCEL_ORDER: Doc<'CANCEL_ORDER'> = gql`
   mutation CancelOrder($orderId: String!) {
     cancelOrder(orderId: $orderId) {
       _id
@@ -520,7 +466,7 @@ export const CANCEL_ORDER = gql`
  * AI request assistant (buyers only). Sends the buyer's short text, gets back only real post-job form fields,
  * up to 3 questions and up to 3 matching providers. It never posts anything.
  */
-export const AI_FILL_JOB_FORM = gql`
+export const AI_FILL_JOB_FORM: Doc<'AI_FILL_JOB_FORM'> = gql`
   mutation AiFillJobForm($input: AiFillJobFormInput!) {
     aiFillJobForm(input: $input) {
       fields {
@@ -552,7 +498,7 @@ export const AI_FILL_JOB_FORM = gql`
 `;
 
 /** Public contact form on the Support page */
-export const CREATE_SUPPORT_REQUEST = gql`
+export const CREATE_SUPPORT_REQUEST: Doc<'CREATE_SUPPORT_REQUEST'> = gql`
   mutation CreateSupportRequest($input: CreateSupportRequestInput!) {
     createSupportRequest(input: $input) {
       _id
@@ -560,13 +506,13 @@ export const CREATE_SUPPORT_REQUEST = gql`
   }
 `;
 
-export const END_DEMO_SANDBOX = gql`
+export const END_DEMO_SANDBOX: Doc<'END_DEMO_SANDBOX'> = gql`
   mutation EndDemoSandbox {
     endDemoSandbox
   }
 `;
 
-export const DEMO_LOGIN = gql`
+export const DEMO_LOGIN: Doc<'DEMO_LOGIN'> = gql`
   mutation DemoLogin($role: String!) {
     demoLogin(role: $role) {
       _id
@@ -576,7 +522,7 @@ export const DEMO_LOGIN = gql`
 `;
 
 /** Demo only: a token for the other account of the same sandbox. */
-export const DEMO_SWITCH_ROLE = gql`
+export const DEMO_SWITCH_ROLE: Doc<'DEMO_SWITCH_ROLE'> = gql`
   mutation DemoSwitchRole {
     demoSwitchRole {
       _id

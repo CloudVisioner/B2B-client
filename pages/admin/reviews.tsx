@@ -1,3 +1,4 @@
+import { HideableContent } from '../../libs/graphql/schema.generated';
 import React, { useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client';
 import { GET_ALL_REVIEWS } from '../../apollo/admin/query';
@@ -24,7 +25,7 @@ export default function AdminReviewsPage() {
   const toggle = async (id: string, hidden: boolean) => {
     if (hidden && !confirm(tr('Hide this from other users? Nothing is deleted.'))) return;
     try {
-      await setHidden({ variables: { type: 'REVIEW', id, hidden } });
+      await setHidden({ variables: { type: HideableContent.REVIEW, id, hidden } });
       await refetch();
     } catch (e: any) {
       alert(tr('Error: {value}', { value: e.message }));

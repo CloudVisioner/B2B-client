@@ -111,7 +111,7 @@ export const UnifiedChatWidget: React.FC = () => {
   });
   const chat = useQuery(GET_CHAT_CONVERSATION, {
     skip: !isOpen || !token || !quoteId,
-    variables: { quoteId },
+    variables: { quoteId: quoteId ?? '' },
     fetchPolicy: 'network-only',
     pollInterval: FALLBACK_POLL_MS,
     context,

@@ -243,7 +243,10 @@ function analyse(path, code) {
       const fname = f?.name?.getText() || (f?.parent && ts.isVariableDeclaration(f.parent) ? f.parent.name.getText() : '');
       const e = n.expression;
       const sentence = ts.isStringLiteral(e) ? /^[A-Z][a-z]/.test(e.text) : true;
-      if (LABEL_FUNCTIONS.test(fname) && sentence) value(e);
+      // 'DRAFT' : 'OPEN' are codes for the API, not words for people (mapStatus once sent the Korean for them).
+      const code = (x) => ts.isStringLiteral(x) && /^[A-Z][A-Z0-9_]+$/.test(x.text);
+      const codes = ts.isConditionalExpression(e) && code(e.whenTrue) && code(e.whenFalse);
+      if (LABEL_FUNCTIONS.test(fname) && sentence && !codes) value(e);
     }
     ts.forEachChild(n, visit);
   }

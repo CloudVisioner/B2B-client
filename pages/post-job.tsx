@@ -1,7 +1,9 @@
 
 
 import { deadlineBounds, deadlineError } from '../libs/utils/deadline';
-import { categoryCode, subCategoryCode } from '../libs/categories';
+import { CATEGORIES, categoryLabel, subCategoryLabel, subOptions } from '../libs/categories';
+import { Category, SubCategory, ServiceRequestStatus, Urgency, ServiceRequestInput } from '../libs/graphql/schema.generated';
+import { oneOf } from '../libs/graphql/oneOf';
 import React, { useState, useEffect, useRef } from 'react';
 import { showToast, toastError } from '../libs/utils/toast';
 import { useRouter } from 'next/router';
@@ -18,70 +20,13 @@ import { GRAPHQL_URL } from '@/config/urls';
 import { tr, dateLocale, currency, msg } from '../libs/i18n';
 import { codeLabel } from '../libs/i18n/labels';
 
-interface CategoryData {
-  icon: string;
-  color: string;
-  subcategories: string[];
-  skills: string[];
-}
-
-const CATEGORY_MAP: Record<string, CategoryData> = {
-  'IT & Software': {
-    icon: 'code',
-    color: 'indigo',
-    subcategories: [
-      msg('Web & App Development'),
-      msg('Data & AI'),
-      msg('Software Testing & QA'),
-      msg('Infrastructure & Cloud'),
-    ],
-    skills: ['React', 'Python', 'Node.js', 'AWS', 'TypeScript', 'Docker', 'SQL', 'REST API'],
-  },
-  'Business Services': {
-    icon: 'business_center',
-    color: 'indigo',
-    subcategories: [
-      msg('Admin & Virtual Support'),
-      msg('Financial & Legal'),
-      msg('Strategy & Consulting'),
-      'HR & Operations',
-    ],
-    skills: [msg('Business Analysis'), msg('Financial Modeling'), msg('Strategic Planning'), msg('Budgeting'), msg('Compliance'), msg('Project Management'), msg('Market Research'), msg('Contract Drafting')],
-  },
-  'Marketing & Sales': {
-    icon: 'campaign',
-    color: 'indigo',
-    subcategories: [
-      msg('Digital Marketing'),
-      msg('Social Media Management'),
-      msg('Content & Copywriting'),
-      msg('Sales & Lead Generation'),
-    ],
-    skills: ['SEO', 'Google Ads', msg('Content Strategy'), msg('Copywriting'), msg('Social Media'), msg('Email Marketing'), 'Google Analytics', msg('Lead Generation')],
-  },
-  'Design & Creative': {
-    icon: 'palette',
-    color: 'indigo',
-    subcategories: [
-      msg('Visual Identity & Branding'),
-      'UI/UX & Web Design',
-      msg('Motion & Video'),
-      msg('Illustration & Print'),
-    ],
-    skills: ['Figma', 'Photoshop', 'Illustrator', 'UI/UX Design', msg('Prototyping'), msg('Logo Design'), 'After Effects', msg('Brand Guidelines')],
-  },
+/** Icon and suggested skills of each category (names and codes: libs/categories). */
+const CATEGORY_EXTRAS: Record<Category, { icon: string; skills: string[] }> = {
+  [Category.IT_AND_SOFTWARE]: { icon: 'code', skills: ['React', 'Python', 'Node.js', 'AWS', 'TypeScript', 'Docker', 'SQL', 'REST API'] },
+  [Category.BUSINESS_SERVICES]: { icon: 'business_center', skills: [msg('Business Analysis'), msg('Financial Modeling'), msg('Strategic Planning'), msg('Budgeting'), msg('Compliance'), msg('Project Management'), msg('Market Research'), msg('Contract Drafting')] },
+  [Category.MARKETING_AND_SALES]: { icon: 'campaign', skills: ['SEO', 'Google Ads', msg('Content Strategy'), msg('Copywriting'), msg('Social Media'), msg('Email Marketing'), 'Google Analytics', msg('Lead Generation')] },
+  [Category.DESIGN_AND_CREATIVE]: { icon: 'palette', skills: ['Figma', 'Photoshop', 'Illustrator', 'UI/UX Design', msg('Prototyping'), msg('Logo Design'), 'After Effects', msg('Brand Guidelines')] },
 };
-
-const CATEGORY_NAMES = Object.keys(CATEGORY_MAP);
-
-/** Backend codes in the SAME order as CATEGORY_MAP and its subcategory lists (used to show what the AI returned). */
-const CATEGORY_CODES = ['IT_AND_SOFTWARE', 'BUSINESS_SERVICES', 'MARKETING_AND_SALES', 'DESIGN_AND_CREATIVE'];
-const SUBCATEGORY_CODES: string[][] = [
-  ['WEB_APP_DEVELOPMENT', 'DATA_AND_AI', 'SOFTWARE_TESTING_AND_QA', 'INFRASTRUCTURE_AND_CLOUD'],
-  ['ADMIN_AND_VIRTUAL_SUPPORT', 'FINANCIAL_AND_LEGAL', 'STRATEGY_AND_CONSULTING', 'HR_AND_OPERATIONS'],
-  ['DIGITAL_MARKETING', 'SOCIAL_MEDIA_MANAGEMENT', 'CONTENT_AND_COPYWRITING', 'SALES_AND_LEAD_GEN'],
-  ['VISUAL_IDENTITY_AND_BRANDING', 'UI_UX_AND_WEB_DESIGN', 'MOTION_AND_VIDEO', 'ILLUSTRATION_AND_PRINT'],
-];
 
 /** Messages written for people (from our backend). Anything else becomes the plain "AI is busy" text. */
 const AI_BUSY_TEXT = msg('AI is busy, please fill the form yourself.');
@@ -96,13 +41,13 @@ const aiErrorText = (error: any): string => {
    ═══════════════════════════════════════════════════════════ */
 interface FormData {
   title: string;
-  category: string;
-  subcategory: string;
+  category: Category | '';
+  subcategory: SubCategory | '';
   budgetRange: string;
   deadline: string;
   description: string;
   skills: string[];
-  urgency: 'normal' | 'urgent' | 'critical';
+  urgency: Urgency;
 }
 
 const INITIAL: FormData = {
@@ -113,7 +58,7 @@ const INITIAL: FormData = {
   deadline: '',
   description: '',
   skills: [],
-  urgency: 'normal',
+  urgency: Urgency.NORMAL,
 };
 
 /* ═══════════════════════════════════════════════════════════
@@ -179,17 +124,17 @@ function PreviewCard({ form, userOrganization }: { form: FormData; userOrganizat
         <div className="flex flex-wrap gap-2">
           {form.category && (
             <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
-              {tr(form.category)}
+              {tr(categoryLabel(form.category))}
             </span>
           )}
           {form.subcategory && (
             <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
-              {tr(form.subcategory)}
+              {tr(subCategoryLabel(form.subcategory))}
             </span>
           )}
           <span className={`px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${
-            form.urgency === 'critical' ? 'bg-red-50 text-red-700 border border-red-100'
-              : form.urgency === 'urgent' ? 'bg-amber-50 text-amber-700 border border-amber-100'
+            form.urgency === Urgency.CRITICAL ? 'bg-red-50 text-red-700 border border-red-100'
+              : form.urgency === Urgency.URGENT ? 'bg-amber-50 text-amber-700 border border-amber-100'
               : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
           }`}>
             {codeLabel('urgency', form.urgency)}
@@ -388,22 +333,23 @@ export default function PostJobPage() {
         const next = { ...prev };
         if (f.title && canSet('title', !prev.title.trim())) { next.title = f.title; filled.add('title'); }
         if (f.description && canSet('description', !prev.description.trim())) { next.description = f.description; filled.add('description'); }
-        const catIdx = f.category ? CATEGORY_CODES.indexOf(f.category) : -1;
-        if (catIdx >= 0 && canSet('category', !prev.category)) {
-          next.category = CATEGORY_NAMES[catIdx];
+        const category = oneOf(Category, f.category, null);
+        const fits = (c: Category) => subOptions(c).find((s) => s.value === f.subCategory)?.value;
+        if (category && canSet('category', !prev.category)) {
+          next.category = category;
           filled.add('category');
-          const subIdx = f.subCategory ? SUBCATEGORY_CODES[catIdx].indexOf(f.subCategory) : -1;
-          if (subIdx >= 0) { next.subcategory = CATEGORY_MAP[CATEGORY_NAMES[catIdx]].subcategories[subIdx]; filled.add('subcategory'); }
-          else next.subcategory = '';
-        } else if (catIdx >= 0 && prev.category === CATEGORY_NAMES[catIdx] && f.subCategory) {
-          const subIdx = SUBCATEGORY_CODES[catIdx].indexOf(f.subCategory);
-          if (subIdx >= 0 && canSet('subcategory', !prev.subcategory)) { next.subcategory = CATEGORY_MAP[prev.category].subcategories[subIdx]; filled.add('subcategory'); }
+          const found = fits(category);
+          if (found) filled.add('subcategory');
+          next.subcategory = found ?? '';
+        } else if (category && prev.category === category) {
+          const found = fits(category);
+          if (found && canSet('subcategory', !prev.subcategory)) { next.subcategory = found; filled.add('subcategory'); }
         }
         if (typeof f.budgetUsd === 'number' && canSet('budgetRange', !prev.budgetRange)) { next.budgetRange = String(f.budgetUsd); filled.add('budgetRange'); }
         if (f.deadline && canSet('deadline', !prev.deadline)) { next.deadline = f.deadline; filled.add('deadline'); }
-        if (f.urgency && canSet('urgency', prev.urgency === 'normal')) {
-          next.urgency = f.urgency.toLowerCase() as FormData['urgency'];
-          if (f.urgency !== 'NORMAL') filled.add('urgency');
+        if (f.urgency && canSet('urgency', prev.urgency === Urgency.NORMAL)) {
+          next.urgency = oneOf(Urgency, f.urgency, Urgency.NORMAL);
+          if (f.urgency !== Urgency.NORMAL) filled.add('urgency');
         }
         if (f.skills?.length && canSet('skills', prev.skills.length === 0)) { next.skills = f.skills; filled.add('skills'); }
         return next;
@@ -473,22 +419,6 @@ export default function PostJobPage() {
   const filledFields = [form.title, form.category, form.budgetRange, form.deadline, form.description].filter(Boolean).length;
   const progressPct = Math.round((filledFields / 5) * 100);
 
-  // Map urgency from form to backend format
-  const mapUrgency = (urgency: string): string => {
-    switch (urgency.toLowerCase()) {
-      case 'urgent': return 'URGENT';
-      case 'critical': return 'CRITICAL';
-      default: return 'NORMAL';
-    }
-  };
-
-  // Map status to backend format (simplified enums)
-  const mapStatus = (status: 'DRAFT' | 'PUBLISHED'): string => {
-    // DRAFT → Editing/private
-    // PUBLISHED → OPEN (Published, Quotes allowed, Editable)
-    return status === 'DRAFT' ? tr('DRAFT') : tr('OPEN');
-  };
-
   const handleSubmit = async (status: 'DRAFT' | 'PUBLISHED') => {
     if (!organizationId) {
       showToast(tr('Please create an organization first before posting a service request.'), 'error');
@@ -522,20 +452,20 @@ export default function PostJobPage() {
     setIsSubmitting(true);
 
     try {
-      const input: any = {
+      const input: ServiceRequestInput = {
         reqTitle: form.title.trim(),
         reqDescription: form.description.trim(),
         reqBuyerOrgId: organizationId,
-        reqCategory: categoryCode(form.category),
+        reqCategory: form.category,
         reqBudgetRange: `$${Number(form.budgetRange.trim())}`,
         reqDeadline: new Date(form.deadline).toISOString(),
-        reqUrgency: mapUrgency(form.urgency),
-        reqStatus: mapStatus(status), // Use simplified enum mapping
+        reqUrgency: form.urgency,
+        reqStatus: status === 'DRAFT' ? ServiceRequestStatus.DRAFT : ServiceRequestStatus.OPEN,
       };
 
       // Optional fields
       if (form.subcategory) {
-        input.reqSubCategory = subCategoryCode(form.subcategory);
+        input.reqSubCategory = form.subcategory;
       }
       if (form.skills.length > 0) {
         input.reqSkillsNeeded = form.skills;
@@ -718,8 +648,8 @@ export default function PostJobPage() {
                             {tr('Category')}{' '}<span className="text-red-400">*</span>
                           </label>
                           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                            {CATEGORY_NAMES.map((cat) => {
-                              const data = CATEGORY_MAP[cat];
+                            {CATEGORIES.map(({ value: cat, label }) => {
+                              const data = CATEGORY_EXTRAS[cat];
                               const isSelected = form.category === cat;
                               return (
                                 <button
@@ -748,7 +678,7 @@ export default function PostJobPage() {
                                     }`}>{data.icon}</span>
                                   </div>
                                   <span className={`text-sm font-bold leading-tight ${isSelected ? 'text-indigo-700' : 'text-slate-700'}`}>
-                                    {tr(cat)}
+                                    {tr(label)}
                                   </span>
                                   {isSelected && (
                                     <span className="material-symbols-outlined text-base text-indigo-700" style={{ fontVariationSettings: "'FILL' 1" }}>
@@ -762,13 +692,13 @@ export default function PostJobPage() {
                         </div>
 
                         {/* Subcategory Pills */}
-                        {form.category && CATEGORY_MAP[form.category] && (
+                        {form.category && (
                           <div className={hl('subcategory')}>
                             <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
                               {tr('Subcategory')}{' '}<span className="text-red-400">*</span>
                             </label>
                             <div className="flex flex-wrap gap-2">
-                              {CATEGORY_MAP[form.category].subcategories.map((sub) => {
+                              {subOptions(form.category).map(({ value: sub, label }) => {
                                 const isActive = form.subcategory === sub;
                                 return (
                                   <button
@@ -780,7 +710,7 @@ export default function PostJobPage() {
                                         : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'
                                     }`}
                                   >
-                                    {tr(sub)}
+                                    {tr(label)}
                                   </button>
                                 );
                               })}
@@ -794,14 +724,14 @@ export default function PostJobPage() {
                             {tr('Urgency')}
                           </label>
                           <div className="flex gap-2">
-                            {(['normal', 'urgent', 'critical'] as const).map((u) => (
+                            {Object.values(Urgency).map((u) => (
                               <button
                                 key={u}
                                 onClick={() => update('urgency', u)}
                                 className={`flex-1 py-3 rounded-lg text-sm font-bold capitalize transition-all border ${
                                   form.urgency === u
-                                    ? u === 'critical' ? 'bg-red-50 text-red-700 border-red-200'
-                                      : u === 'urgent' ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                    ? u === Urgency.CRITICAL ? 'bg-red-50 text-red-700 border-red-200'
+                                      : u === Urgency.URGENT ? 'bg-amber-50 text-amber-700 border-amber-200'
                                       : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                     : 'bg-white text-slate-400 border-slate-200 hover:border-slate-300'
                                 }`}
@@ -880,7 +810,7 @@ export default function PostJobPage() {
                       </h3>
                       <p className="text-sm text-slate-500 mb-6">
                         {form.category
-                          ? <>{tr('Skills for')}{' '}<span className="font-bold text-slate-700">{tr(form.category)}</span>{' '}{tr('— click to add or type your own')}</>
+                          ? <>{tr('Skills for')}{' '}<span className="font-bold text-slate-700">{tr(categoryLabel(form.category))}</span>{' '}{tr('— click to add or type your own')}</>
                           : tr('Select a category above to see relevant skills')
                         }
                       </p>
@@ -906,9 +836,9 @@ export default function PostJobPage() {
                       </div>
 
                       {/* Dynamic suggestions based on selected category */}
-                      {form.category && CATEGORY_MAP[form.category] ? (
+                      {form.category ? (
                         <div className="flex flex-wrap gap-2">
-                          {CATEGORY_MAP[form.category].skills
+                          {CATEGORY_EXTRAS[form.category].skills
                             .filter((s) => !form.skills.includes(s))
                             .map((s) => (
                               <button
@@ -961,8 +891,8 @@ export default function PostJobPage() {
                                 </span>
                               )}
                               <span className={`px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider ${
-                                form.urgency === 'critical' ? 'bg-red-50 text-red-700 border border-red-100'
-                                  : form.urgency === 'urgent' ? 'bg-amber-50 text-amber-700 border border-amber-100'
+                                form.urgency === Urgency.CRITICAL ? 'bg-red-50 text-red-700 border border-red-100'
+                                  : form.urgency === Urgency.URGENT ? 'bg-amber-50 text-amber-700 border border-amber-100'
                                   : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
                               }`}>
                                 {codeLabel('urgency', form.urgency)}
@@ -1003,7 +933,7 @@ export default function PostJobPage() {
                               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Category')}</p>
                               <p className="text-sm font-bold text-slate-700">{form.category || '—'}</p>
                               {form.subcategory && (
-                                <p className="text-xs text-slate-500 mt-0.5">{tr(form.subcategory)}</p>
+                                <p className="text-xs text-slate-500 mt-0.5">{tr(subCategoryLabel(form.subcategory))}</p>
                               )}
                             </div>
                           </div>

@@ -1,0 +1,317 @@
+// Clicks through the main flows in a real browser, once per language. It FAILS when
+//   - any GraphQL answer has an error (BAD_USER_INPUT and friends),
+//   - any request carries Korean text (the test only types English, so it is a translated label),
+//   - an expected request is never sent.
+// Needs a running web app, API and THROWAWAY database (see e2e/README.md). Never point it at real data.
+import { chromium } from 'playwright-core';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+
+const WEB = process.env.WEB_URL || 'http://localhost:3201';
+const API = process.env.API_URL || 'http://localhost:4301/graphql';
+const MONGO = process.env.MONGO_CONTAINER || 'b2b-mongo';
+const DB = process.env.E2E_DB || 'ServiceMarketplace_e2e_test';
+if (!DB.endsWith('_test') || !API.includes('localhost')) throw new Error('This test only runs on a local *_test database.');
+const LOCALES = (process.env.LOCALES || 'en,ko').split(',');
+const KO = JSON.parse(readFileSync(new URL('../libs/i18n/ko.json', import.meta.url), 'utf8'));
+const HANGUL = /[가-힣]/;
+const PASSWORD = 'Passw0rd!e2e';
+
+const mongo = (js) => execFileSync('docker', ['exec', MONGO, 'mongosh', '--quiet', DB, '--eval', js]).toString().trim();
+const failures = [];
+let sent = 0;
+
+function watch(context, where) {
+  context.on('request', (r) => {
+    if (r.url() !== API || r.method() !== 'POST') return;
+    const body = r.postData() || '';
+    if (!body.startsWith('{')) return; // file upload
+    sent++;
+    const { operationName, variables } = JSON.parse(body);
+    if (HANGUL.test(JSON.stringify(variables ?? {}))) failures.push(`${where()} ${operationName}: translated text sent: ${JSON.stringify(variables)}`);
+  });
+  context.on('response', async (res) => {
+    if (res.url() !== API || res.request().method() !== 'POST') return;
+    const json = await res.json().catch(() => null);
+    for (const e of json?.errors || []) failures.push(`${where()} ${res.request().postDataJSON()?.operationName}: ${e.message}`);
+  });
+}
+
+async function run(locale) {
+  const tag = `${locale}${Date.now().toString(36).slice(-5)}`;
+  let step = 'start';
+  const where = () => `[${locale}] ${step}:`;
+  const t = (key) => (locale === 'ko' ? KO[key] || key : key).replace(/^[a-z]+\|/, '');
+  const url = (path) => `${WEB}${locale === 'ko' ? '/ko' : ''}${path}`;
+  const browser = await chromium.launch({ channel: 'chrome' });
+  const actor = async () => {
+    const context = await browser.newContext({ locale: locale === 'ko' ? 'ko-KR' : 'en-US', viewport: { width: 1440, height: 1000 } });
+    await context.addCookies([{ name: 'NEXT_LOCALE', value: locale, url: WEB }]);
+    watch(context, where);
+    const page = await context.newPage();
+    page.setDefaultTimeout(20000);
+    page.on('dialog', (d) => d.accept());
+    page.on('pageerror', (e) => failures.push(`${where()} page crashed: ${e.message}`));
+    return page;
+  };
+  /** Does the action and waits for the named request to be answered without an error. */
+  const op = async (page, name, action) => {
+    const answer = page.waitForResponse((r) => r.url() === API && (r.request().postData() || '').includes(`"operationName":"${name}"`));
+    answer.catch(() => {});
+    await action();
+    const res = await answer;
+    const json = await res.json();
+    if (json.errors) throw new Error(`${name} refused: ${json.errors[0].message}`);
+    return { data: json.data, variables: res.request().postDataJSON().variables };
+  };
+  const button = (page, key) => page.getByRole('button', { name: t(key) }).first();
+  const byPlaceholder = (page, key) => page.getByPlaceholder(t(key)).first();
+  const select = (page, value) => page.locator(`select:has(option[value="${value}"])`).first();
+  const check = (ok, what) => { if (!ok) failures.push(`${where()} ${what}`); };
+
+  const signup = async (role, nick) => {
+    const page = await actor();
+    await page.goto(url('/signup'));
+    await page.locator(`label:has(input[name="role"][value="${role}"])`).click();
+    await page.fill('#userNick', nick);
+    await page.fill('#email', `${nick}@e2e.test`);
+    await page.fill('#password', PASSWORD);
+    await op(page, 'Signup', () => page.locator('form button[type="submit"]').click());
+    await page.waitForURL((u) => !u.pathname.endsWith('/signup'));
+    return page;
+  };
+
+  try {
+    step = 'sign up';
+    const buyer = await signup('buyer', `b${tag}`);
+    const provider = await signup('provider', `p${tag}`);
+
+    step = 'buyer company profile';
+    await buyer.goto(url('/organizations'));
+    await byPlaceholder(buyer, 'Enter your organization name').fill(`Buyer Co ${tag}`);
+    const industry = buyer.locator('select').filter({ has: buyer.locator('option[value=""]') }).first();
+    await industry.selectOption({ index: 1 });
+    await byPlaceholder(buyer, 'e.g., San Francisco, CA, USA').fill('Seoul, South Korea');
+    await buyer.locator('textarea').first().fill('We buy services for our small shop.');
+    await op(buyer, 'CreateOrUpdateBuyerOrganization', () => button(buyer, 'Create Organization').click());
+
+    step = 'provider company profile';
+    await provider.goto(url('/provider/organizations'));
+    await provider.waitForLoadState('networkidle');
+    // without a company the form may already be open
+    if (await byPlaceholder(provider, 'Tech Solutions Inc').isDisabled()) await button(provider, 'Create Organization').click();
+    await byPlaceholder(provider, 'Tech Solutions Inc').fill(`Studio ${tag}`);
+    await provider.getByPlaceholder('contact@example.com').fill(`studio${tag}@e2e.test`);
+    await byPlaceholder(provider, 'USA').fill('South Korea');
+    await provider.locator('textarea').first().fill('We build websites for small shops.');
+    await button(provider, 'IT & Software').click();
+    await button(provider, 'Web & App Development').click();
+    await op(provider, 'CreateProviderOrgProf', () => provider.locator('button', { hasText: t('Create Organization') }).last().click());
+
+    const title = `Website ${tag}`;
+    const fillRequest = async (name) => {
+      await byPlaceholder(buyer, 'e.g. Web Design & Brand Identity Refresh').fill(name);
+      await button(buyer, 'IT & Software').click();
+      await button(buyer, 'Web & App Development').click();
+      await button(buyer, 'urgency|Urgent').click();
+      await byPlaceholder(buyer, 'Describe the scope of work, deliverables, and any special requirements...').fill('A small website with online ordering.');
+      await buyer.getByPlaceholder('3500').fill('2000');
+      await buyer.locator('input[type="date"]').fill(new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10));
+    };
+    const post = async (buttonKey) => {
+      if (buttonKey === 'Publish Request') await buyer.locator('button', { hasText: t('Preview') }).last().click(); // step 2
+      return op(buyer, 'CreateServiceRequest', () => buyer.locator('button', { hasText: t(buttonKey) }).last().click());
+    };
+
+    step = 'post request (normal form)';
+    await buyer.goto(url('/post-job'));
+    await buyer.getByText(`Buyer Co ${tag}`).first().waitFor();
+    await fillRequest(title);
+    const posted = await post('Publish Request');
+    check(posted.variables.input.reqStatus === 'OPEN', 'published request is not OPEN');
+
+    step = 'save a draft';
+    await buyer.goto(url('/post-job'));
+    await buyer.getByText(`Buyer Co ${tag}`).first().waitFor();
+    await fillRequest(`Draft ${tag}`);
+    await post('Save as Draft');
+
+    step = 'post request (AI fill)';
+    // The AI itself is replaced by a fixed answer unless REAL_AI=1; posting is real.
+    if (!process.env.REAL_AI) {
+      await buyer.route(API, async (route) => {
+        if (!(route.request().postData() || '').includes('"operationName":"AiFillJobForm"')) return route.fallback();
+        await route.fulfill({ json: { data: { aiFillJobForm: { __typename: 'AiFillResult', fields: { __typename: 'AiFields', title: `AI ${tag}`, description: 'Logo and menu design for a cafe.', category: 'DESIGN_AND_CREATIVE', subCategory: 'VISUAL_IDENTITY_AND_BRANDING', budgetUsd: 900, deadline: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), urgency: 'CRITICAL', skills: ['Figma'] }, questions: [], providers: [], providersMessage: null, providersExplainedByAi: false, location: null } } } });
+      });
+    }
+    await buyer.goto(url('/post-job?ai=1'));
+    await buyer.getByText(`Buyer Co ${tag}`).first().waitFor();
+    await buyer.locator(`textarea[aria-label="${t('Describe what you need')}"]`).fill(`I need a logo and menu design for my cafe ${tag}, about $900, in one month, very urgent.`);
+    await op(buyer, 'AiFillJobForm', () => button(buyer, 'Fill with AI').click());
+    await buyer.waitForTimeout(3000); // fields are filled one after another
+    if (process.env.REAL_AI) {
+      // the real model may leave a field empty: complete it like a person would
+      if (!(await buyer.getByPlaceholder('3500').inputValue())) await buyer.getByPlaceholder('3500').fill('900');
+      if (!(await buyer.locator('input[type="date"]').inputValue())) await buyer.locator('input[type="date"]').fill(new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10));
+    }
+    const ai = await post('Publish Request');
+    if (!process.env.REAL_AI) check(ai.variables.input.reqCategory === 'DESIGN_AND_CREATIVE' && ai.variables.input.reqUrgency === 'CRITICAL', 'AI values did not reach the request');
+
+    step = 'my requests: filters and sort';
+    await buyer.goto(url('/service-requests'));
+    await buyer.getByText(title).first().waitFor();
+    for (const value of ['draft', 'open', 'active', 'completed', 'closed', 'cancelled', 'all']) {
+      await select(buyer, 'cancelled').selectOption(value);
+      await buyer.waitForTimeout(400);
+    }
+    for (const value of ['budget', 'deadline', 'newest']) await select(buyer, 'budget').selectOption(value), await buyer.waitForTimeout(400);
+    await byPlaceholder(buyer, 'Search requests...').fill(title);
+    await buyer.waitForTimeout(800);
+    await byPlaceholder(buyer, 'Search requests...').fill('');
+
+    const openCard = async (name) => {
+      await byPlaceholder(buyer, 'Search requests...').fill(name);
+      await buyer.waitForTimeout(1200);
+      await button(buyer, 'View Details').click();
+    };
+    step = 'edit request';
+    await openCard(title);
+    await button(buyer, 'Edit').click();
+    await select(buyer, 'MARKETING_AND_SALES').selectOption('MARKETING_AND_SALES');
+    await select(buyer, 'DIGITAL_MARKETING').selectOption('DIGITAL_MARKETING');
+    await select(buyer, 'MARKETING_AND_SALES').selectOption('IT_AND_SOFTWARE');
+    await select(buyer, 'DATA_AND_AI').selectOption('WEB_APP_DEVELOPMENT');
+    await button(buyer, 'urgency|Critical').click();
+    const edited = await op(buyer, 'UpdateServiceRequest', () => button(buyer, 'Save Changes').click());
+    check(edited.variables.input.reqCategory === 'IT_AND_SOFTWARE', 'edit sent the wrong category');
+
+    step = 'publish the draft, then cancel it';
+    await buyer.goto(url('/service-requests'));
+    await openCard(`Draft ${tag}`);
+    await op(buyer, 'UpdateServiceRequestStatus', () => buyer.getByRole('button', { name: t('Publish Request') }).last().click());
+    await buyer.goto(url('/service-requests'));
+    await openCard(`Draft ${tag}`);
+    await op(buyer, 'UpdateServiceRequestStatus', () => buyer.getByRole('button', { name: t('Cancel request') }).last().click());
+
+    step = 'provider browses with filters';
+    await provider.goto(url('/provider/jobs'));
+    await provider.getByText(title).first().waitFor();
+    await op(provider, 'GetServiceRequests', () => select(provider, 'IT_AND_SOFTWARE').selectOption('IT_AND_SOFTWARE'));
+    await select(provider, 'WEB_APP_DEVELOPMENT').selectOption('WEB_APP_DEVELOPMENT');
+    for (const value of ['budget', 'urgent', 'newest']) await select(provider, 'urgent').selectOption(value), await provider.waitForTimeout(400);
+
+    step = 'send and edit a quote';
+    await byPlaceholder(provider, 'Search by title or description...').fill(title);
+    await button(provider, 'Propose').click();
+    await provider.getByPlaceholder('7500').fill('1800');
+    const until = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 16);
+    await provider.locator('input[type="datetime-local"]').fill(until);
+    await byPlaceholder(provider, 'Describe your approach, timeline, and scope...').fill('Two weeks, with weekly updates for you.');
+    await op(provider, 'CreateQuote', () => button(provider, 'Submit').click());
+    await provider.goto(url('/provider/jobs'));
+    await byPlaceholder(provider, 'Search by title or description...').fill(title);
+    await button(provider, 'View').click();
+    await button(provider, 'Edit Quote').click();
+    await provider.getByPlaceholder('7500').fill('1700');
+    await op(provider, 'UpdateQuote', () => button(provider, 'Update').click());
+
+    step = 'buyer accepts the quote';
+    await buyer.goto(url('/service-requests'));
+    await byPlaceholder(buyer, 'Search requests...').fill(title);
+    await buyer.waitForTimeout(1200);
+    await button(buyer, 'View Quotes').click();
+    await op(buyer, 'AcceptQuote', () => button(buyer, 'Accept').click());
+
+    step = 'chat';
+    await buyer.goto(url('/orders'));
+    await buyer.locator('main button', { hasText: t('Message') }).first().click();
+    await byPlaceholder(buyer, 'Type a message...').fill('Hello, when can you start?');
+    await op(buyer, 'SendChatMessage', () => button(buyer, 'Send').click());
+
+    step = 'order: start, deliver, complete';
+    await provider.goto(url('/orders'));
+    await op(provider, 'StartOrder', () => button(provider, 'Start work').click());
+    await op(provider, 'DeliverOrder', () => provider.getByRole('button', { name: t('Mark as delivered') }).last().click()); // the filter pill has the same Korean word
+    await buyer.goto(url('/orders'));
+    await op(buyer, 'CompleteOrder', () => button(buyer, 'Confirm completed').click());
+    await buyer.goto(url('/orders')); // closes the rating window
+    const pills = buyer.locator('main button.rounded-full.text-xs'); // New, In progress, ... All
+    check((await pills.count()) >= 6, 'order filters not found');
+    for (let i = (await pills.count()) - 1; i >= 0; i--) await pills.nth(i).click(), await buyer.waitForTimeout(400);
+
+    step = 'notifications';
+    await op(provider, 'GetMyNotifications', () => provider.goto(url('/notifications')));
+    for (const tab of ['Unread', 'Archived', 'All']) await provider.locator('button', { hasText: t(tab) }).first().click(), await provider.waitForTimeout(500);
+    await provider.waitForTimeout(1000);
+    if (await button(provider, 'Mark all as read').isVisible()) await op(provider, 'MarkAllNotificationsAsRead', () => button(provider, 'Mark all as read').click());
+
+    step = 'marketplace filters';
+    for (const query of ['', '&sort=Cheapest', '&sort=Highest%20Rated', '&subcategory=web-app-development', '&location=South%20Korea&budget=100&search=Studio']) {
+      await op(buyer, 'GetProvidersSorted', () => buyer.goto(url(`/marketplace?category=it-software${query}`)));
+    }
+
+    step = 'support message';
+    await buyer.goto(url('/customer-support'));
+    await buyer.locator('form input').filter({ hasNot: buyer.locator('[type="search"]') }).nth(1).waitFor();
+    const form = buyer.locator('form').last();
+    await form.locator('input').nth(0).fill('E2E Buyer');
+    await form.locator('input[type="email"]').fill(`b${tag}@e2e.test`);
+    await form.locator('select').selectOption({ index: 1 });
+    await form.locator('textarea').fill('This is a test message, please ignore it.');
+    await op(buyer, 'CreateSupportRequest', () => form.locator('button[type="submit"]').click());
+
+    step = 'admin filters';
+    const admin = await signup('buyer', `a${tag}`);
+    mongo(`db.users.updateOne({ userEmail: 'a${tag}@e2e.test' }, { $set: { userRole: 'SUPER_ADMIN' } })`);
+    await admin.evaluate(() => localStorage.clear());
+    await admin.goto(url('/admin/login'));
+    await admin.locator('input[type="email"]').fill(`a${tag}@e2e.test`);
+    await admin.locator('input[type="password"]').fill(PASSWORD);
+    await op(admin, 'AdminLogin', () => admin.locator('form button[type="submit"]').click());
+    await admin.waitForURL((u) => !u.pathname.endsWith('/login'));
+    for (const [path, name] of [['users', 'GetAllUsers'], ['organizations', 'GetAllOrganizations'], ['orders', 'GetAllOrders'], ['quotes', 'GetAllQuotes'], ['service-requests', 'GetAllServiceRequests'], ['articles', 'GetAllArticles']]) {
+      step = `admin ${path} filters`;
+      await op(admin, name, () => admin.goto(url(`/admin/${path}`)));
+      const selects = admin.locator('main select');
+      for (let i = 0; i < (await selects.count()); i++) {
+        const values = await selects.nth(i).locator('option').evaluateAll((o) => o.map((x) => x.value));
+        for (const value of values) await selects.nth(i).selectOption(value), await admin.waitForTimeout(250);
+        await selects.nth(i).selectOption(values[0]);
+      }
+    }
+
+    step = 'demo company: an edit keeps the stored English';
+    // The demo buttons appear once a shared "showcase" record exists (the seed script makes them on real servers).
+    mongo(`db.users.updateOne({ userNick: 'showcase-e2e' }, { $set: { isDemo: true, demoSandboxId: null, userEmail: 'showcase@e2e.test', userRole: 'BUYER', userStatus: 'ACTIVE' } }, { upsert: true })`);
+    const demo = await actor();
+    await demo.goto(url('/login'));
+    await op(demo, 'DemoLogin', () => demo.locator('button', { hasText: t('Try as buyer') }).first().click());
+    await demo.waitForURL((u) => u.pathname.endsWith('/dashboard'));
+    await demo.goto(url('/service-requests'));
+    await select(demo, 'cancelled').selectOption('open');
+    await demo.waitForTimeout(1200);
+    await button(demo, 'View Details').click();
+    // the demo tip lies over the buttons until it is closed
+    const tip = demo.locator('div.pointer-events-none.fixed button[aria-label]').first();
+    if (await tip.isVisible()) await tip.click();
+    await demo.getByRole('button', { name: t('Edit') }).last().click();
+    const saved = await op(demo, 'UpdateServiceRequest', () => button(demo, 'Save Changes').click());
+    check(!HANGUL.test(JSON.stringify(saved.variables)), 'demo edit sent Korean');
+  } catch (error) {
+    const pages = browser.contexts().flatMap((c) => c.pages());
+    for (const [i, page] of pages.entries()) await page.screenshot({ path: `e2e/failure-${locale}-${i}.png` }).catch(() => {});
+    failures.push(`${where()} ${error.message.split('\n').slice(0, 4).join(' | ')}`);
+  } finally {
+    await new Promise((r) => setTimeout(r, 1000));
+    await browser.close();
+  }
+}
+
+for (const locale of LOCALES) {
+  const before = failures.length;
+  sent = 0;
+  await run(locale);
+  console.log(`${locale}: ${sent} requests, ${failures.length - before} failures`);
+}
+if (failures.length) console.log([...new Set(failures)].join('\n'));
+process.exit(failures.length ? 1 : 0);

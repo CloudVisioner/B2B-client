@@ -1,3 +1,5 @@
+import { oneOf } from '../../libs/graphql/oneOf';
+import { ArticleStatus } from '../../libs/graphql/schema.generated';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
@@ -18,7 +20,7 @@ export default function AdminArticlesPage() {
   const currentUser = useReactiveVar(userVar);
   const [mounted, setMounted] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | ArticleStatus>('all');
   const [isCreating, setIsCreating] = useState(false);
   const [editingArticle, setEditingArticle] = useState<any>(null);
   const [articleContent, setArticleContent] = useState<string>('');
@@ -168,7 +170,7 @@ export default function AdminArticlesPage() {
         thumbnail: editingArticle ? articleThumbnail : articleThumbnail || undefined,
         articleCoverImage: editingArticle ? articleCoverImage : articleCoverImage || undefined,
         tags: tagsList,
-        status: isDraft ? 'DRAFT' : 'PUBLISHED',
+        status: isDraft ? ArticleStatus.DRAFT : ArticleStatus.PUBLISHED,
         ...(isDraft ? {} : { publishedAt: isoDate }),
       };
 
@@ -293,7 +295,7 @@ export default function AdminArticlesPage() {
                 </div>
                 <select
                   value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
+                  onChange={(e) => setStatusFilter(oneOf(ArticleStatus, e.target.value, 'all' as const))}
                   className="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
                 >
                   <option value="all">{tr('All Status')}</option>

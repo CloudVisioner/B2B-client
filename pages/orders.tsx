@@ -1,3 +1,5 @@
+import { oneOf } from '../libs/graphql/oneOf';
+import { OrderStatus as ApiOrderStatus } from '../libs/graphql/schema.generated';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
@@ -127,7 +129,7 @@ export default function OrdersPage() {
     skip: !mounted || !isLoggedIn(),
     fetchPolicy: 'network-only',
     errorPolicy: 'all',
-    variables: { input: { page, limit: PAGE_SIZE, ...(filter !== 'ALL' ? { status: filter } : {}) } },
+    variables: { input: { page, limit: PAGE_SIZE, status: oneOf(ApiOrderStatus, filter, undefined) } },
     context: { headers: isLoggedIn() ? getHeaders() : {} },
   });
 

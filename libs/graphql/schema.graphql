@@ -1,0 +1,1262 @@
+"""
+Indicates exactly one field must be supplied and this field must not be `null`.
+"""
+directive @oneOf on INPUT_OBJECT
+
+type TotalCounter {
+  total: Int
+}
+
+type MeLiked {
+  userId: String
+  likeRefId: String
+  myFavorite: Boolean
+}
+
+type OrgService {
+  name: String!
+  price: Float
+  unit: String
+}
+
+type OrgPortfolioItem {
+  title: String!
+  image: String!
+}
+
+type OrgReview {
+  rating: Int!
+  comment: String!
+  authorName: String
+  projectTitle: String
+  createdAt: DateTime!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Organization {
+  _id: String!
+  organizationType: OrganizationType
+  organizationStatus: OrganizationStatus
+  organizationCountry: String
+  orgCountry: String
+  orgCity: String
+  organizationWebsiteUrl: String
+  orgTotalProjects: Int!
+  orgResponseTimeAvg: Float!
+  isDemo: Boolean
+  orgSkills: [String!]!
+  orgOwnerUserId: String!
+  organizationName: String!
+  organizationDescription: String
+  organizationIndustry: String
+  orgAverageRating: Float
+  totalRatingValue: Int
+  orgTotalLikes: Int
+  orgTotalViews: Int
+  organizationImage: String
+  orgTaxId: String
+  categoryId: [Category!]
+  subCategory: [SubCategory!]
+  serviceTitle: String
+  organizationHourlyRate: Float
+  establishmentYear: Int
+  organizationTeamSize: Int
+  organizationSpecialties: [String!]
+  industries: [String!]
+  minProjectSize: Float
+  budgetRange: String
+  orgServices: [OrgService!]
+  orgPortfolio: [OrgPortfolioItem!]
+  orgReviews: [OrgReview!]
+  bio: String
+  avatar: String
+  badges: [String!]
+  color: String
+  organizationLocation: String
+  flag: String
+  reviewsCount: Int
+  organizationEmail: String
+  organizationContactEmail: String
+  organizationPhoneNumber: String
+  linkedIn: String
+  twitter: String
+  github: String
+  deletedAt: DateTime
+  isFlagged: Boolean
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  orgOwnerData: User
+  meLiked: [MeLiked!]
+  myRating: Int
+  myComment: String
+  canRate: Boolean
+}
+
+enum OrganizationType {
+  SERVICE_PROVIDER
+  BUYER
+  PLATFORM_ADMIN
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  INACTIVE
+  PENDING
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  SUSPENDED
+  BLOCKED
+  DELETED
+}
+
+"""Main service categories"""
+enum Category {
+  IT_AND_SOFTWARE
+  BUSINESS_SERVICES
+  MARKETING_AND_SALES
+  DESIGN_AND_CREATIVE
+}
+
+"""Service subcategories"""
+enum SubCategory {
+  WEB_APP_DEVELOPMENT
+  DATA_AND_AI
+  SOFTWARE_TESTING_AND_QA
+  INFRASTRUCTURE_AND_CLOUD
+  ADMIN_AND_VIRTUAL_SUPPORT
+  FINANCIAL_AND_LEGAL
+  STRATEGY_AND_CONSULTING
+  HR_AND_OPERATIONS
+  DIGITAL_MARKETING
+  SOCIAL_MEDIA_MANAGEMENT
+  CONTENT_AND_COPYWRITING
+  SALES_AND_LEAD_GEN
+  VISUAL_IDENTITY_AND_BRANDING
+  UI_UX_AND_WEB_DESIGN
+  MOTION_AND_VIDEO
+  ILLUSTRATION_AND_PRINT
+}
+
+type Organizations {
+  list: [Organization!]!
+  metaCounter: [TotalCounter!]
+}
+
+type User {
+  _id: String!
+  userRole: UserRole!
+  userStatus: UserStatus!
+  userAuthType: UserAuthType!
+  userEmail: String
+  userPhone: String
+  userNick: String!
+  userImage: String
+  userOrganizationId: String
+  userOrganization: Organization
+  userDescription: String
+  userLanguages: [String!]
+  userTotalServiceRequests: Int!
+  userTotalQuotes: Int!
+  userOrgCount: Int!
+  deletedAt: DateTime
+  createdAt: DateTime
+  updatedAt: DateTime
+  accessToken: String
+  isDemo: Boolean
+  organizationName: String
+}
+
+enum UserRole {
+  BUYER
+  PROVIDER
+  ADMIN
+  SUPER_ADMIN
+  CONTENT_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+  BLOCK
+  DELETE
+}
+
+enum UserAuthType {
+  EMAIL
+  PHONE
+  GOOGLE
+  LINKEDIN
+}
+
+type SignupResponse {
+  accessToken: String!
+  user: User!
+}
+
+type MeFollowed {
+  followedOrgId: String!
+  followerUserId: String!
+  myFollowing: Boolean!
+}
+
+type Follower {
+  _id: String!
+  followedOrgId: String!
+  followerUserId: String!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  meLiked: [MeLiked!]
+  meFollowed: [MeFollowed!]
+  followerData: User
+}
+
+type Following {
+  _id: String!
+  followedOrgId: String!
+  followerUserId: String!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  meLiked: [MeLiked!]
+  meFollowed: [MeFollowed!]
+  followedOrgData: Organization
+}
+
+type ServiceRequest {
+  _id: String!
+  reqTitle: String
+  reqDescription: String
+  reqBuyerOrgId: String
+  reqStatus: ServiceRequestStatus
+  reqCategory: String
+  reqSubCategory: String
+  reqBudgetRange: String
+  reqDeadline: DateTime
+  reqUrgency: Urgency
+  reqSkillsNeeded: [String!]
+  reqAttachments: [String!]
+  reqTotalLikes: Int
+  reqTotalViews: Int
+  reqTotalQuotes: Int
+  reqNewQuotesCount: Int
+  reqCreatedByUserId: String
+  isHidden: Boolean
+  isDemo: Boolean
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  reqBuyerOrgData: Organization
+  reqCreatedByUserData: User
+  quotes: [Quote!]
+}
+
+enum ServiceRequestStatus {
+  DRAFT
+  OPEN
+  ACTIVE
+  COMPLETED
+  CLOSED
+  CANCELLED
+}
+
+enum Urgency {
+  NORMAL
+  URGENT
+  CRITICAL
+}
+
+type ServiceRequestMeta {
+  total: Int!
+  open: Int!
+  inProgress: Int!
+  closed: Int!
+  draft: Int!
+  completed: Int!
+  cancelled: Int!
+}
+
+type ServiceRequests {
+  list: [ServiceRequest!]!
+  metaCounter: [TotalCounter!]
+}
+
+type BuyerServiceRequests {
+  list: [ServiceRequest!]!
+  metaCounter: ServiceRequestMeta!
+}
+
+type BuyerDashboardStats {
+  activeRequests: Int!
+  totalQuotes: Int!
+  newQuotes: Int!
+  activeOrders: Int!
+  unreadNotifications: Int!
+}
+
+type Quote {
+  _id: String!
+  quoteProviderOrgId: String!
+  quoteServiceReqId: String!
+  quoteCreatedByUserId: String!
+  quoteMessage: String!
+  quoteStatus: QuoteStatus!
+  quoteTotalLikes: Int!
+  quoteAmount: Float!
+  quoteValidUntil: DateTime!
+  isHidden: Boolean
+  isDemo: Boolean
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  quoteProviderOrgData: Organization
+  quoteServiceReqData: ServiceRequest
+  quoteCreatedByUserData: User
+}
+
+enum QuoteStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  CANCELLED
+  DELETED
+}
+
+type Order {
+  _id: String!
+  orderBuyerOrgId: String!
+  orderProviderOrgId: String!
+  orderServiceReqId: String!
+  orderQuoteId: String!
+  orderCreatedByUserId: String!
+  orderStatus: OrderStatus!
+  orderAmount: Float!
+  adminNotes: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  orderBuyerOrgData: Organization
+  orderProviderOrgData: Organization
+  orderServiceReqData: ServiceRequest
+  orderQuoteData: Quote
+  orderCreatedByUserData: User
+  isDemo: Boolean
+  canRate: Boolean
+}
+
+enum OrderStatus {
+  NEW
+  PENDING_PAYMENT
+  PAID
+  IN_PROGRESS
+  DELIVERED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+  DISPUTE
+}
+
+type OrdersTotal {
+  total: Int
+}
+
+type Orders {
+  list: [Order!]!
+  metaCounter: [OrdersTotal!]
+}
+
+type AcceptQuoteResponse {
+  quote: Quote!
+  serviceRequest: ServiceRequest!
+  order: Order!
+}
+
+type Notification {
+  _id: String!
+  type: NotificationType!
+  message: String!
+  messageKey: String
+  messageArg: String
+  read: Boolean!
+  relatedQuoteId: String
+  senderUserId: String!
+  receiverUserId: String!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  senderUserData: User
+  receiverUserData: User
+}
+
+enum NotificationType {
+  QUOTE_SENT
+  QUOTE_ACCEPTED
+  QUOTE_REJECTED
+  QUOTE_EXPIRED
+  QUOTE_WITHDRAWN
+  ORDER_STARTED
+  ORDER_DELIVERED
+  ORDER_COMPLETED
+  ORDER_CANCELLED
+}
+
+type Notifications {
+  list: [Notification!]!
+  metaCounter: [TotalCounter!]
+}
+
+type GetAllUsersResponse {
+  list: [User!]!
+  metaCounter: [TotalCounter!]
+}
+
+type AdminOrganization {
+  _id: String!
+  organizationName: String!
+  organizationType: String
+  organizationStatus: OrganizationStatus
+  organizationCountry: String
+  organizationIndustry: String
+  organizationDescription: String
+  organizationImage: String
+  organizationWebsite: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  memberCount: Int
+  requestCount: Int
+  quoteCount: Int
+  orderCount: Int
+  isDemo: Boolean
+}
+
+type GetAllOrganizationsResponse {
+  list: [AdminOrganization!]!
+  metaCounter: [TotalCounter!]
+}
+
+type GetAllServiceRequestsResponse {
+  list: [ServiceRequest!]!
+  metaCounter: [TotalCounter!]
+}
+
+type GetAllQuotesResponse {
+  list: [Quote!]!
+  metaCounter: [TotalCounter!]
+}
+
+type GetAllOrdersResponse {
+  list: [Order!]!
+  metaCounter: [TotalCounter!]
+}
+
+type Article {
+  _id: String!
+  title: String!
+  slug: String!
+  shortDescription: String
+  body: String!
+  thumbnail: String
+  articleCoverImage: String
+  tags: [String!]!
+  status: ArticleStatus!
+  publishedAt: DateTime
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  createdBy: String!
+  updatedBy: String
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+type GetAllArticlesResponse {
+  list: [Article!]!
+  metaCounter: [TotalCounter!]
+}
+
+type AuditLog {
+  _id: String!
+  timestamp: DateTime!
+  adminUserId: String!
+  adminUser: User
+  action: AuditAction!
+  targetType: AuditTargetType!
+  targetId: String!
+  targetName: String!
+  details: String!
+  metadata: String
+}
+
+enum AuditAction {
+  USER_SUSPENDED
+  USER_ACTIVATED
+  ORG_APPROVED
+  ORG_REJECTED
+  ORG_SUSPENDED
+  ORDER_STATUS_CHANGED
+  ORDER_NOTES_ADDED
+  ARTICLE_PUBLISHED
+  ARTICLE_DELETED
+  ARTICLE_UPDATED
+  DISPUTE_STATUS_CHANGED
+  DISPUTE_RESOLVED
+  QUOTE_FLAGGED
+  REQUEST_FLAGGED
+  REQUEST_CLOSED
+  USER_MADE_ADMIN
+  USER_ADMIN_REMOVED
+  ORG_ACTIVATED
+  CONTENT_HIDDEN
+  CONTENT_UNHIDDEN
+  ARTICLE_CREATED
+  ARTICLE_UNPUBLISHED
+  FAQ_CREATED
+  FAQ_UPDATED
+  FAQ_DELETED
+  SUPPORT_DONE
+  SUPPORT_REOPENED
+}
+
+enum AuditTargetType {
+  USER
+  ORGANIZATION
+  ORDER
+  ARTICLE
+  DISPUTE
+  QUOTE
+  SERVICE_REQUEST
+  REVIEW
+  SUPPORT
+  FAQ
+}
+
+type GetAuditLogsResponse {
+  list: [AuditLog!]!
+  metaCounter: [TotalCounter!]
+}
+
+type AdminUser {
+  _id: String!
+  userNick: String!
+  userEmail: String!
+  role: String!
+  status: String!
+  createdAt: DateTime!
+}
+
+type AdminLoginResponse {
+  token: String!
+  user: AdminUser!
+}
+
+type CSQuickAccessCard {
+  title: String!
+  description: String!
+  icon: String!
+  link: String!
+  color: String!
+}
+
+type CSContactMethod {
+  type: String!
+  label: String!
+  value: String!
+  availability: String!
+  icon: String!
+}
+
+type CSFAQ {
+  _id: String!
+  question: String!
+  answer: String!
+  category: String!
+  order: Int!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type CSCenterContent {
+  _id: String!
+  heroTitle: String
+  heroDescription: String
+  heroImage: String
+  quickAccessCards: [CSQuickAccessCard!]
+  contactMethods: [CSContactMethod!]
+  faqs: [CSFAQ!]
+  updatedAt: DateTime
+  updatedBy: String
+}
+
+type DashboardStatistics {
+  buyers: Int!
+  providers: Int!
+  newUsersWeek: Int!
+  requestsTotal: Int!
+  requestsWeek: Int!
+  ordersTotal: Int!
+  ordersWeek: Int!
+  openMessages: Int!
+  activeDemos: Int!
+  recentServiceRequests: [ServiceRequest!]
+  recentOrders: [Order!]
+}
+
+type AdminReview {
+  _id: String!
+  rating: Int!
+  comment: String
+  organizationName: String
+  authorNick: String
+  isHidden: Boolean
+  isDemo: Boolean
+  createdAt: DateTime!
+}
+
+type GetAllReviewsResponse {
+  list: [AdminReview!]!
+  metaCounter: [TotalCounter!]
+}
+
+type SuccessResponse {
+  success: Boolean!
+}
+
+type SupportRequest {
+  _id: String!
+  name: String!
+  email: String!
+  topic: String!
+  message: String!
+  status: String!
+  createdAt: DateTime!
+}
+
+type GetSupportRequestsResponse {
+  list: [SupportRequest!]!
+  metaCounter: [TotalCounter!]
+}
+
+type ChatMessage {
+  role: String
+  content: String
+}
+
+type ChatResponse {
+  text: String
+  messageId: String
+  sessionId: String
+  messages: [ChatMessage!]
+  error: String
+}
+
+type ChatIdentityTokenResponse {
+  token: String!
+  expiresIn: String
+}
+
+type ChatLine {
+  _id: String!
+  text: String!
+  mine: Boolean!
+  createdAt: DateTime!
+}
+
+type ChatConversation {
+  quoteId: String!
+  title: String!
+  otherName: String!
+  canSend: Boolean!
+  messages: [ChatLine!]!
+}
+
+type ChatThread {
+  quoteId: String!
+  title: String!
+  otherName: String!
+  lastText: String!
+  lastAt: DateTime!
+  unread: Int!
+}
+
+type AiJobFields {
+  title: String
+  description: String
+  category: String
+  subCategory: String
+  budgetUsd: Int
+  deadline: String
+  urgency: String
+  skills: [String!]
+}
+
+type AiProviderMatch {
+  orgId: String!
+  name: String!
+  avatar: String
+  serviceTitle: String
+  city: String
+  country: String
+  rating: Float
+  reason: String
+}
+
+type AiFillJobFormResult {
+  fields: AiJobFields!
+  questions: [String!]!
+  providers: [AiProviderMatch!]!
+  providersMessage: String
+  providersExplainedByAi: Boolean!
+  location: String
+}
+
+type Query {
+  sayHello: String!
+  demoLoginAvailable: Boolean!
+  checkAuth: String!
+  checkAuthRoles: String!
+  getUser(userId: String): User!
+  getMyProfile: User!
+  getOrganization(orgId: String!): Organization!
+  getOrganizations(input: OrganizationInquiry!): Organizations!
+  getMyOrganizations: [Organization!]!
+  getProvidersByCategory(input: ProviderCategoryInput!): Organizations!
+  getProviderDetail(orgId: String!): Organization!
+  getProvidersSorted(input: ProviderSortInput!): Organizations!
+  getBuyerOrganization: Organization
+  getProviderOrganization: Organization
+  getQuotesByRequest(requestId: String!): [Quote!]!
+  getQuotesByOrganization(orgId: String!): [Quote!]!
+  getProvidersQuote(requestId: String!): [Quote!]!
+  getMyNotifications(input: NotificationInquiry!): Notifications!
+  getUnreadNotificationCount(input: NotificationInquiry): Float!
+  getMyServiceRequests(input: ServiceRequestInquiry!): ServiceRequests!
+  getServiceRequest(requestId: String!): ServiceRequest!
+  getServiceRequests(input: ServiceRequestInquiry!): ServiceRequests!
+  getBuyerServiceRequests(input: BuyerServiceRequestFilterInput): BuyerServiceRequests!
+  getBuyerDashboardStats: BuyerDashboardStats!
+  getMyOrders(input: OrderInquiry!): Orders!
+  getOrder(orderId: String!): Order!
+  getAllUsers(input: GetAllUsersInput!): GetAllUsersResponse!
+  getUserById(userId: String!): User!
+  getAllOrganizations(input: GetAllOrganizationsInput!): GetAllOrganizationsResponse!
+  getAllReviews(input: GetAllReviewsInput!): GetAllReviewsResponse!
+  getAllServiceRequests(input: GetAllServiceRequestsInput!): GetAllServiceRequestsResponse!
+  getAllQuotes(input: GetAllQuotesInput!): GetAllQuotesResponse!
+  getQuoteById(quoteId: String!): Quote!
+  getAllOrders(input: GetAllOrdersInput!): GetAllOrdersResponse!
+  getPublishedArticles(input: GetAllArticlesInput!): GetAllArticlesResponse!
+  getArticleBySlug(slug: String!): Article!
+  getAllArticles(input: GetAllArticlesInput!): GetAllArticlesResponse!
+  getAuditLogs(input: GetAuditLogsInput!): GetAuditLogsResponse!
+  getDashboardStatistics: DashboardStatistics!
+  getCSCenterContent: CSCenterContent!
+  getSupportRequests(page: Int! = 1, limit: Int! = 50): GetSupportRequestsResponse!
+  getChatIdentityToken: ChatIdentityTokenResponse!
+  getChatThreads: [ChatThread!]!
+  getChatConversation(quoteId: String!): ChatConversation!
+  getUnreadChatCount: Int!
+}
+
+input OrganizationInquiry {
+  page: Int!
+  limit: Int!
+  sort: String
+  text: String
+}
+
+input ProviderCategoryInput {
+  categoryId: Category!
+  page: Int
+  limit: Int
+  subCategory: SubCategory
+  location: String
+  minBudget: Float
+  maxBudget: Float
+}
+
+input ProviderSortInput {
+  sortBy: String!
+  categoryId: Category
+  subCategory: SubCategory
+  location: String
+  page: Int
+  limit: Int
+  searchQuery: String
+  minBudget: Float
+  maxBudget: Float
+  subCategories: [SubCategory!]
+}
+
+input NotificationInquiry {
+  page: Int!
+  limit: Int!
+  search: NotificationSearch!
+}
+
+input NotificationSearch {
+  read: Boolean
+  type: NotificationType
+}
+
+input ServiceRequestInquiry {
+  page: Int!
+  limit: Int!
+  sort: String
+  sortOrder: String
+  search: ServiceRequestSearch!
+}
+
+input ServiceRequestSearch {
+  reqBuyerOrgId: String
+  reqStatus: ServiceRequestStatus
+  reqCategory: String
+  reqSubCategory: String
+  text: String
+}
+
+input BuyerServiceRequestFilterInput {
+  status: ServiceRequestStatus
+  category: String
+  page: Int = 1
+  limit: Int = 10
+  sortBy: String
+  sortOrder: String
+  search: String
+}
+
+input OrderInquiry {
+  page: Int!
+  limit: Int!
+  status: OrderStatus
+}
+
+input GetAllUsersInput {
+  page: Int!
+  limit: Int!
+  search: GetAllUsersSearch
+}
+
+input GetAllUsersSearch {
+  userRole: UserRole
+  userStatus: UserStatus
+  createdAtFrom: DateTime
+  createdAtTo: DateTime
+  text: String
+}
+
+input GetAllOrganizationsInput {
+  page: Int!
+  limit: Int!
+  search: GetAllOrganizationsSearch
+}
+
+input GetAllOrganizationsSearch {
+  organizationName: String
+  organizationType: String
+  organizationStatus: OrganizationStatus
+  organizationCountry: String
+  createdAtFrom: DateTime
+  createdAtTo: DateTime
+}
+
+input GetAllReviewsInput {
+  page: Int!
+  limit: Int!
+  text: String
+}
+
+input GetAllServiceRequestsInput {
+  page: Int!
+  limit: Int!
+  search: GetAllServiceRequestsSearch
+}
+
+input GetAllServiceRequestsSearch {
+  reqTitle: String
+  reqStatus: ServiceRequestStatus
+  buyerOrgId: String
+  createdAtFrom: DateTime
+  createdAtTo: DateTime
+}
+
+input GetAllQuotesInput {
+  page: Int!
+  limit: Int!
+  search: GetAllQuotesSearch
+}
+
+input GetAllQuotesSearch {
+  quoteStatus: QuoteStatus
+  amountMin: Int
+  amountMax: Int
+  createdAtFrom: DateTime
+  createdAtTo: DateTime
+  text: String
+}
+
+input GetAllOrdersInput {
+  page: Int!
+  limit: Int!
+  search: GetAllOrdersSearch
+}
+
+input GetAllOrdersSearch {
+  orderStatus: OrderStatus
+  amountMin: Int
+  amountMax: Int
+  createdAtFrom: DateTime
+  createdAtTo: DateTime
+  text: String
+}
+
+input GetAllArticlesInput {
+  page: Int!
+  limit: Int!
+  search: GetAllArticlesSearch
+}
+
+input GetAllArticlesSearch {
+  title: String
+  slug: String
+  status: ArticleStatus
+  tags: [String!]
+  createdAtFrom: DateTime
+  createdAtTo: DateTime
+}
+
+input GetAuditLogsInput {
+  page: Int!
+  limit: Int!
+  search: GetAuditLogsSearch
+}
+
+input GetAuditLogsSearch {
+  action: String
+  adminUserId: String
+  targetType: String
+  targetId: String
+  timestampFrom: DateTime
+  timestampTo: DateTime
+}
+
+type Mutation {
+  signup(input: SignupInput!): SignupResponse!
+  login(input: LoginInput!): User!
+  demoLogin(role: String!): User!
+  demoSwitchRole: User!
+  endDemoSandbox: Boolean!
+  updateUser(input: UserUpdate!): User!
+  imageUploader(file: Upload!, target: String!): String!
+  imagesUploader(files: [Upload!]!, target: String!): [String!]!
+  changeMyPassword(input: ChangePasswordInput!): Boolean!
+  updateProviderProfile(input: UpdateProviderProfileInput!): User!
+  subscribe(input: String!): Follower!
+  unsubscribe(input: String!): Follower!
+  createOrganization(input: OrganizationInput!): Organization!
+  updateOrganization(input: OrganizationUpdate!): Organization!
+  likeTargetOrganization(orgId: String!): Organization!
+  createOrUpdateBuyerOrganization(input: BuyerOrganizationInput!): Organization!
+  createProviderOrgProf(input: ProviderOrganizationInput!): Organization!
+  updateProviderOrgProf(input: UpdateProviderOrganizationInput!): Organization!
+  rateOrganization(input: RateOrganizationInput!): Organization!
+  createQuote(orgId: String!, input: QuoteInput!): Quote!
+  acceptQuote(quoteId: String!): AcceptQuoteResponse!
+  rejectQuote(quoteId: String!): Quote!
+  updateQuote(input: QuoteUpdate!): Quote!
+  deleteQuote(quoteId: String!): Quote!
+  markNotificationAsRead(notificationId: String!): Notification!
+  markAllNotificationsAsRead: Float!
+  deleteNotification(notificationId: String!): Notification!
+  deleteAllNotifications: Float!
+  createServiceRequest(input: ServiceRequestInput!): ServiceRequest!
+  updateServiceRequest(input: ServiceRequestUpdate!): ServiceRequest!
+  updateServiceRequestStatus(requestId: String!, status: ServiceRequestStatus!): ServiceRequest!
+  startOrder(orderId: String!): Order!
+  deliverOrder(orderId: String!): Order!
+  completeOrder(orderId: String!): Order!
+  cancelOrder(orderId: String!): Order!
+  adminLogin(input: AdminLoginInput!): AdminLoginResponse!
+  adminSignup(input: AdminSignupInput!): AdminLoginResponse!
+  suspendUser(userId: String!): User!
+  activateUser(userId: String!): User!
+  setUserAdmin(userId: String!, makeAdmin: Boolean!): User!
+  suspendOrganization(organizationId: String!): AdminOrganization!
+  activateOrganization(organizationId: String!): AdminOrganization!
+  setContentHidden(type: HideableContent!, id: String!, hidden: Boolean!): SuccessResponse!
+  closeServiceRequest(requestId: String!): ServiceRequest!
+  changeOrderStatus(input: ChangeOrderStatusInput!): Order!
+  addOrderAdminNotes(input: AddOrderAdminNotesInput!): Order!
+  createArticle(input: CreateArticleInput!): Article!
+  updateArticle(input: UpdateArticleInput!): Article!
+  deleteArticle(articleId: String!): SuccessResponse!
+  publishArticle(articleId: String!): Article!
+  unpublishArticle(articleId: String!): Article!
+  createCSFAQ(input: CreateCSFAQInput!): CSFAQ!
+  updateCSFAQ(input: UpdateCSFAQInput!): CSFAQ!
+  deleteCSFAQ(faqId: String!): CSFAQ!
+  createSupportRequest(input: CreateSupportRequestInput!): SupportRequest!
+  setSupportRequestDone(requestId: String!, done: Boolean!): SupportRequest!
+  sendChatMessage(input: ChatSendInput!): ChatLine!
+  markChatRead(quoteId: String!): Int!
+  aiFillJobForm(input: AiFillJobFormInput!): AiFillJobFormResult!
+}
+
+input SignupInput {
+  userEmail: String!
+  userNick: String!
+  userPassword: String!
+  userRole: UserRole
+}
+
+input LoginInput {
+  userNick: String!
+  userPassword: String!
+}
+
+input UserUpdate {
+  _id: String!
+  userRole: UserRole
+  userStatus: UserStatus
+  userAuthType: UserAuthType
+  userEmail: String
+  userPhone: String
+  userNick: String
+  userPassword: String
+  userImage: String
+  userDescription: String
+  userOrganizationId: String
+  userLanguages: [String!]
+}
+
+"""The `Upload` scalar type represents a file upload."""
+scalar Upload
+
+input ChangePasswordInput {
+  currentPassword: String!
+  newPassword: String!
+  securityCode: String
+}
+
+input UpdateProviderProfileInput {
+  providerFullName: String
+  providerDisplayName: String
+  providerEmail: String
+  providerPhone: String
+}
+
+input OrganizationInput {
+  orgType: OrganizationType!
+  orgStatus: OrganizationStatus!
+  organizationName: String!
+  orgCountry: String
+  orgCity: String
+  organizationWebsiteUrl: String
+  organizationDescription: String
+  organizationIndustry: String
+  orgSkills: [String!]
+  orgTaxId: String
+  organizationImage: String
+  organizationTeamSize: Int
+  organizationSpecialties: [String!]
+  organizationHourlyRate: Float
+  organizationLocation: String
+  organizationContactEmail: String
+  organizationPhoneNumber: String
+  budgetRange: String
+}
+
+input OrganizationUpdate {
+  orgId: String!
+  organizationName: String
+  organizationIndustry: String
+  organizationLocation: String
+  organizationDescription: String
+  organizationSpecialties: [String!]
+  organizationHourlyRate: Float
+  organizationTeamSize: Int
+  organizationWebsiteUrl: String
+  organizationContactEmail: String
+  organizationPhoneNumber: String
+  organizationImage: String
+  categoryId: [String!]
+  subCategory: [String!]
+  minProjectSize: Float
+  orgCountry: String
+  orgCity: String
+  orgSkills: [String!]
+  orgTaxId: String
+  budgetRange: String
+}
+
+input BuyerOrganizationInput {
+  organizationName: String!
+  organizationIndustry: String!
+  organizationLocation: String
+  organizationCountry: String
+  organizationDescription: String!
+  budgetRange: String
+  deletedAt: DateTime
+  updatedAt: DateTime
+  orgOwnerUserId: String
+  createdAt: DateTime
+  organizationImage: String
+}
+
+input ProviderOrganizationInput {
+  organizationName: String!
+  organizationDescription: String
+  organizationContactEmail: String
+  organizationCountry: String
+  organizationCategories: [Category!]
+  organizationSubCategories: [SubCategory!]
+  organizationImage: String
+  budgetRange: String
+}
+
+input UpdateProviderOrganizationInput {
+  organizationId: String!
+  organizationName: String
+  organizationDescription: String
+  organizationContactEmail: String
+  organizationCountry: String
+  organizationCategories: [Category!]
+  organizationSubCategories: [SubCategory!]
+  organizationImage: String
+  budgetRange: String
+}
+
+input RateOrganizationInput {
+  orgId: String!
+  rating: Int!
+  comment: String
+}
+
+input QuoteInput {
+  quoteServiceReqId: String!
+  quoteMessage: String!
+  quoteAmount: Float!
+  quoteValidUntil: DateTime!
+}
+
+input QuoteUpdate {
+  quoteId: String!
+  quoteMessage: String
+  quoteAmount: Float
+  quoteValidUntil: DateTime
+}
+
+input ServiceRequestInput {
+  reqTitle: String!
+  reqDescription: String!
+  reqBuyerOrgId: String!
+  reqCategory: String!
+  reqSubCategory: String
+  reqBudgetRange: String!
+  reqDeadline: DateTime!
+  reqUrgency: Urgency = NORMAL
+  reqSkillsNeeded: [String!]
+  reqAttachments: [String!]
+  reqStatus: ServiceRequestStatus = DRAFT
+}
+
+input ServiceRequestUpdate {
+  _id: String!
+  reqTitle: String
+  reqDescription: String
+  reqCategory: String
+  reqSubCategory: String
+  reqBudgetRange: String
+  reqDeadline: DateTime
+  reqUrgency: Urgency
+  reqSkillsNeeded: [String!]
+  reqAttachments: [String!]
+}
+
+input AdminLoginInput {
+  userEmail: String!
+  password: String!
+}
+
+input AdminSignupInput {
+  userNick: String!
+  userEmail: String!
+  password: String!
+}
+
+enum HideableContent {
+  REQUEST
+  QUOTE
+  REVIEW
+}
+
+input ChangeOrderStatusInput {
+  orderId: String!
+  orderStatus: OrderStatus!
+  adminNotes: String
+}
+
+input AddOrderAdminNotesInput {
+  orderId: String!
+  adminNotes: String!
+}
+
+input CreateArticleInput {
+  title: String!
+  slug: String!
+  shortDescription: String
+  body: String!
+  thumbnail: String
+  articleCoverImage: String
+  tags: [String!]
+  status: ArticleStatus!
+  publishedAt: DateTime
+}
+
+input UpdateArticleInput {
+  articleId: String!
+  title: String
+  slug: String
+  shortDescription: String
+  body: String
+  thumbnail: String
+  articleCoverImage: String
+  tags: [String!]
+  status: ArticleStatus
+  publishedAt: DateTime
+}
+
+input CreateCSFAQInput {
+  question: String!
+  answer: String!
+  category: String!
+  order: Int!
+}
+
+input UpdateCSFAQInput {
+  faqId: String!
+  question: String
+  answer: String
+  category: String
+  order: Int
+}
+
+input CreateSupportRequestInput {
+  name: String!
+  email: String!
+  topic: String!
+  message: String!
+}
+
+input ChatSendInput {
+  quoteId: String!
+  text: String!
+}
+
+input AiFillJobFormInput {
+  text: String!
+}
+

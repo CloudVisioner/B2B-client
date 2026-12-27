@@ -1,3 +1,5 @@
+import { oneOf } from '../../libs/graphql/oneOf';
+import { Category, ServiceRequestStatus, SortOrder } from '../../libs/graphql/schema.generated';
 import React, { useState, useEffect } from 'react';
 import { showToast, toastError } from '../../libs/utils/toast';
 import { useRouter } from 'next/router';
@@ -115,10 +117,10 @@ export default function ProviderJobsPage() {
         page: 1,
         limit: 50,
         sort: getSortField(),
-        sortOrder: sortBy === 'budget' ? 'desc' : 'desc',
+        sortOrder: SortOrder.desc,
         search: {
-          reqStatus: 'OPEN', // Only fetch OPEN requests - DRAFT, ACTIVE, COMPLETED, CLOSED are hidden
-          reqCategory: selectedCategory !== 'all' ? selectedCategory : undefined,
+          reqStatus: ServiceRequestStatus.OPEN, // Only fetch OPEN requests - DRAFT, ACTIVE, COMPLETED, CLOSED are hidden
+          reqCategory: oneOf(Category, selectedCategory, undefined),
           // Note: reqSubCategory is not supported by backend ServiceRequestSearch type
           // Filtering by subcategory will be done client-side instead
         },

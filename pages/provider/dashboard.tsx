@@ -1,3 +1,5 @@
+import { oneOf } from '../../libs/graphql/oneOf';
+import { Category, ServiceRequestStatus, SortOrder } from '../../libs/graphql/schema.generated';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -94,7 +96,7 @@ export default function ProviderDashboardPage() {
               query: GET_SERVICE_REQUESTS,
               fetchPolicy: 'network-only',
               context: ctx,
-              variables: { input: { page: 1, limit: 20, sort: 'createdAt', sortOrder: 'desc', search: { reqStatus: 'OPEN', reqCategory: c } } },
+              variables: { input: { page: 1, limit: 20, sort: 'createdAt', sortOrder: SortOrder.desc, search: { reqStatus: ServiceRequestStatus.OPEN, reqCategory: oneOf(Category, c, undefined) } } },
             })
             .then((r) => r.data?.getServiceRequests?.list || [])
             .catch(() => []),

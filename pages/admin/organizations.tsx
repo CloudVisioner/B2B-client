@@ -1,3 +1,5 @@
+import { oneOf } from '../../libs/graphql/oneOf';
+import { OrganizationType, OrganizationStatus } from '../../libs/graphql/schema.generated';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
@@ -45,8 +47,8 @@ export default function AdminOrganizationsPage() {
   const currentUser = useReactiveVar(userVar);
   const [mounted, setMounted] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [typeFilter, setTypeFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | OrganizationType>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | OrganizationStatus>('all');
   const [selectedOrg, setSelectedOrg] = useState<any>(null);
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
@@ -171,7 +173,7 @@ export default function AdminOrganizationsPage() {
                   <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Type')}</label>
                   <select
                     value={typeFilter}
-                    onChange={(e) => setTypeFilter(e.target.value)}
+                    onChange={(e) => setTypeFilter(oneOf(OrganizationType, e.target.value, 'all' as const))}
                     className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                   >
                     <option value="all">{tr('All Types')}</option>
@@ -183,7 +185,7 @@ export default function AdminOrganizationsPage() {
                   <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Status')}</label>
                   <select
                     value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
+                    onChange={(e) => setStatusFilter(oneOf(OrganizationStatus, e.target.value, 'all' as const))}
                     className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                   >
                     <option value="all">{tr('All Status')}</option>

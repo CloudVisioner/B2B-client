@@ -158,3 +158,28 @@ export function localizeDemoData(data: unknown, withShort = true, key = ''): any
   }
   return data;
 }
+
+let english: Map<string, string> | null = null;
+
+/**
+ * The reverse, for mutations: an edit form filled with the Korean demo text must save the stored English,
+ * not the translation. Exact matches only, so text a person typed stays as written.
+ */
+export function restoreDemoData(data: unknown): any {
+  if (!english) {
+    english = new Map([...Object.entries(TEXT), ...Object.entries(SHORT), ...Object.entries(UNITS)].map(([en, ko]) => [ko, en]));
+  }
+  if (typeof data === 'string') {
+    const tail = '. 가격이 분명하고 일정이 현실적인, 믿을 만한 파트너를 찾고 있어요.';
+    if (data.endsWith(tail)) {
+      const title = english.get(data.slice(0, -tail.length));
+      if (title) return title + DESCRIPTION_TAIL;
+    }
+    return english.get(data) ?? data;
+  }
+  if (Array.isArray(data)) return data.map(restoreDemoData);
+  if (data && Object.getPrototypeOf(data) === Object.prototype) {
+    return Object.fromEntries(Object.entries(data).map(([k, v]) => [k, restoreDemoData(v)]));
+  }
+  return data; // files and other objects stay as they are
+}

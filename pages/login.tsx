@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { CheckCircle } from 'lucide-react';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../apollo/store';
-import { logInWithEmail, googleLogIn, normalizeRole, isValidRole } from '../libs/auth';
+import { logInWithEmail, normalizeRole, isValidRole } from '../libs/auth';
 import { tr } from '../libs/i18n';
 import LanguageSwitch from '../libs/components/common/LanguageSwitch';
 import { AI_PATH } from '../libs/components/common/AiLink';

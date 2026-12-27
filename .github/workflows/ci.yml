@@ -28,6 +28,89 @@ jobs:
       - run: npm ci
       - name: Type check
         run: npx tsc --noEmit
-      # This project has no frontend tests yet.
+      - name: Queries fit the API schema, texts are translated
+        run: npm run gql:check && npm run i18n:check && npm run test:dates
       - name: Build
         run: npm run build
+
+  # Clicks through the main flows in English and Korean against the real API and a throwaway database.
+  flows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_API_GRAPHQL_URL: http://localhost:4301/graphql
+      NEXT_PUBLIC_API_WS: ws://localhost:4301
+      NEXT_PUBLIC_PUBLIC_CHAT_WS_URL: ws://localhost:4301
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 25.4.0
+          cache: npm
+
+      - run: npm ci
+      - name: Build the web app
+        run: npm run build
+
+      # After the web build, so its type check never sees the API's files.
+      - uses: actions/checkout@v4
+        with:
+          repository: CloudVisioner/Service-Marketplace
+          path: _api
+
+      - name: Start MongoDB 8.0 replica set
+        run: |
+          docker run -d --name mongo -p 27017:27017 mongo:8.0 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 30); do
+            docker exec mongo mongosh --quiet --eval 'db.runCommand({ping:1}).ok' && break
+            sleep 2
+          done
+          docker exec mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
+          for i in $(seq 1 30); do
+            docker exec mongo mongosh --quiet --eval 'db.hello().isWritablePrimary' | grep -q true && break
+            sleep 2
+          done
+
+      - name: Start the API
+        working-directory: _api
+        env:
+          # Fake values only. Real secrets are never stored in this repo.
+          NODE_ENV: test
+          PORT_API: "4301"
+          MONGO_DEV: mongodb://localhost:27017/ServiceMarketplace_e2e_test?directConnection=true
+          FRONTEND_URL: http://localhost:3201
+          SECRET_TOKEN: ci-fake-secret
+          DEMO_MODE: "true"
+          CLOUDINARY_CLOUD_NAME: fake
+          CLOUDINARY_API_KEY: fake
+          CLOUDINARY_API_SECRET: fake
+          CHATBASE_IDENTITY_SECRET: fake
+        run: |
+          npm ci
+          npm run build
+          nohup node dist/apps/nestar-api/main > api.log 2>&1 &
+
+      - name: Run the flows (en, ko)
+        env:
+          MONGO_CONTAINER: mongo
+        run: |
+          nohup npx next start -p 3201 > web.log 2>&1 &
+          for url in http://localhost:3201 http://localhost:4301/graphql; do
+            for i in $(seq 1 30); do curl -s -o /dev/null "$url" && break; sleep 2; done
+          done
+          npm run test:e2e
+
+      - name: The saved API schema is current
+        run: |
+          SCHEMA_URL=http://localhost:4301/graphql node scripts/gql-types.mjs --fetch
+          git diff --exit-code libs/graphql
+
+      - if: failure()
+        run: tail -100 _api/api.log web.log || true
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flow-screenshots
+          path: e2e/*.png

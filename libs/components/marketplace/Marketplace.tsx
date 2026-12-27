@@ -1,3 +1,4 @@
+import { Category, SubCategory, ProviderSortInput } from '../../graphql/schema.generated';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { friendlyError } from '../../utils/friendlyError';
@@ -10,7 +11,7 @@ import {
   SlidersHorizontal, X, Sparkles
 } from 'lucide-react';
 import { CategoryId, ServiceCategory, Provider } from '../../types/index';
-import { GET_PROVIDERS_BY_CATEGORY, GET_PROVIDERS_SORTED } from '../../../apollo/user/query';
+import { GET_PROVIDERS_SORTED } from '../../../apollo/user/query';
 import { mapBackendProviderToList, mapSortOption, mapCategoryToBackend, mapSubCategoryToBackend, mapSubCategoryFromBackend } from '../../utils/providerMapper';
 import { GRAPHQL_URL } from '@/config/urls';
 import ProviderCard from './ProviderCard';
@@ -167,12 +168,12 @@ const Marketplace: React.FC<MarketplaceProps> = ({
   
   const queryVariables = useMemo(() => {
     // Validate categoryId - must be a valid backend category
-    if (!backendCategoryId || !['IT_AND_SOFTWARE', 'BUSINESS_SERVICES', 'MARKETING_AND_SALES', 'DESIGN_AND_CREATIVE'].includes(backendCategoryId)) {
+    if (!backendCategoryId) {
       console.warn('Invalid categoryId:', backendCategoryId);
       return null;
     }
 
-    const input: any = {
+    const input: ProviderSortInput = {
       categoryId: backendCategoryId,
       // The backend filters and paginates, so count and pages are always correct
       page: currentPage,
@@ -183,7 +184,7 @@ const Marketplace: React.FC<MarketplaceProps> = ({
     };
 
     if (activeSubCats.length > 0) {
-      input.subCategories = activeSubCats.map((id) => mapSubCategoryToBackend(id));
+      input.subCategories = activeSubCats.map(mapSubCategoryToBackend).filter((code): code is SubCategory => !!code);
     }
     if (selectedLocation && selectedLocation !== 'All Countries') {
       input.location = selectedLocation;
@@ -199,15 +200,14 @@ const Marketplace: React.FC<MarketplaceProps> = ({
   }, [backendCategoryId, selectedLocation, backendSortBy, currentPage, itemsPerPage, activeSubCats, maxBudget, searchQuery]);
   
   // ========== APOLLO REQUESTS ==========
-  const useSortedQuery = true;
-  const shouldSkip = !backendCategoryId || !queryVariables || !['IT_AND_SOFTWARE', 'BUSINESS_SERVICES', 'MARKETING_AND_SALES', 'DESIGN_AND_CREATIVE'].includes(backendCategoryId);
+  const shouldSkip = !backendCategoryId || !queryVariables;
   
   const { data: freshData, previousData, loading, error, refetch } = useQuery(
-    useSortedQuery ? GET_PROVIDERS_SORTED : GET_PROVIDERS_BY_CATEGORY,
+    GET_PROVIDERS_SORTED,
     {
       variables: queryVariables || { 
         input: { 
-          categoryId: 'IT_AND_SOFTWARE', 
+          categoryId: Category.IT_AND_SOFTWARE, 
           page: 1, 
           limit: 100, // Fetch more for client-side filtering
           sortBy: 'createdAt'

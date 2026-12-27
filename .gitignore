@@ -36,3 +36,6 @@ dist-ssr
 
 !README.md
 !public/demo/CREDITS.md
+
+# screenshots of a failed flow test
+e2e/*.png

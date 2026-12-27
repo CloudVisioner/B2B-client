@@ -1,10 +1,11 @@
+import type { Doc } from '../../libs/graphql/schema.generated';
 import { gql } from '@apollo/client';
 
 // ============================================
 // AUTHENTICATION (unauthenticated entry points — Nestar AdminLoginInput / AdminSignupInput)
 // ============================================
 
-export const ADMIN_LOGIN = gql`
+export const ADMIN_LOGIN: Doc<'ADMIN_LOGIN'> = gql`
   mutation AdminLogin($input: AdminLoginInput!) {
     adminLogin(input: $input) {
       token
@@ -20,7 +21,7 @@ export const ADMIN_LOGIN = gql`
   }
 `;
 
-export const ADMIN_SIGNUP = gql`
+export const ADMIN_SIGNUP: Doc<'ADMIN_SIGNUP'> = gql`
   mutation AdminSignup($input: AdminSignupInput!) {
     adminSignup(input: $input) {
       token
@@ -40,7 +41,7 @@ export const ADMIN_SIGNUP = gql`
 // USER MANAGEMENT
 // ============================================
 
-export const GET_ALL_USERS = gql`
+export const GET_ALL_USERS: Doc<'GET_ALL_USERS'> = gql`
   query GetAllUsers($input: GetAllUsersInput!) {
     getAllUsers(input: $input) {
       list {
@@ -68,7 +69,7 @@ export const GET_ALL_USERS = gql`
 // ORGANIZATION MANAGEMENT
 // ============================================
 
-export const GET_ALL_ORGANIZATIONS = gql`
+export const GET_ALL_ORGANIZATIONS: Doc<'GET_ALL_ORGANIZATIONS'> = gql`
   query GetAllOrganizations($input: GetAllOrganizationsInput!) {
     getAllOrganizations(input: $input) {
       list {
@@ -100,7 +101,7 @@ export const GET_ALL_ORGANIZATIONS = gql`
 // SERVICE REQUEST MANAGEMENT
 // ============================================
 
-export const GET_ALL_SERVICE_REQUESTS = gql`
+export const GET_ALL_SERVICE_REQUESTS: Doc<'GET_ALL_SERVICE_REQUESTS'> = gql`
   query GetAllServiceRequests($input: GetAllServiceRequestsInput!) {
     getAllServiceRequests(input: $input) {
       list {
@@ -133,7 +134,7 @@ export const GET_ALL_SERVICE_REQUESTS = gql`
 // QUOTE MANAGEMENT
 // ============================================
 
-export const GET_ALL_QUOTES = gql`
+export const GET_ALL_QUOTES: Doc<'GET_ALL_QUOTES'> = gql`
   query GetAllQuotes($input: GetAllQuotesInput!) {
     getAllQuotes(input: $input) {
       list {
@@ -164,7 +165,7 @@ export const GET_ALL_QUOTES = gql`
 // ORDER MANAGEMENT
 // ============================================
 
-export const GET_ALL_ORDERS = gql`
+export const GET_ALL_ORDERS: Doc<'GET_ALL_ORDERS'> = gql`
   query GetAllOrders($input: GetAllOrdersInput!) {
     getAllOrders(input: $input) {
       list {
@@ -198,7 +199,7 @@ export const GET_ALL_ORDERS = gql`
 // CUSTOMER SUPPORT CENTER MANAGEMENT
 // ============================================
 
-export const GET_CS_CENTER_CONTENT = gql`
+export const GET_CS_CENTER_CONTENT: Doc<'GET_CS_CENTER_CONTENT'> = gql`
   query GetCSCenterContent {
     getCSCenterContent {
       _id
@@ -238,7 +239,7 @@ export const GET_CS_CENTER_CONTENT = gql`
 // ARTICLE MANAGEMENT
 // ============================================
 
-export const GET_ALL_ARTICLES = gql`
+export const GET_ALL_ARTICLES: Doc<'GET_ALL_ARTICLES'> = gql`
   query GetAllArticles($input: GetAllArticlesInput!) {
     getAllArticles(input: $input) {
       list {
@@ -264,7 +265,7 @@ export const GET_ALL_ARTICLES = gql`
   }
 `;
 
-export const GET_PUBLISHED_ARTICLES = gql`
+export const GET_PUBLISHED_ARTICLES: Doc<'GET_PUBLISHED_ARTICLES'> = gql`
   query GetPublishedArticles($input: GetAllArticlesInput!) {
     getPublishedArticles(input: $input) {
       list {
@@ -288,7 +289,7 @@ export const GET_PUBLISHED_ARTICLES = gql`
   }
 `;
 
-export const GET_ARTICLE_BY_SLUG = gql`
+export const GET_ARTICLE_BY_SLUG: Doc<'GET_ARTICLE_BY_SLUG'> = gql`
   query GetArticleBySlug($slug: String!) {
     getArticleBySlug(slug: $slug) {
       _id
@@ -311,7 +312,7 @@ export const GET_ARTICLE_BY_SLUG = gql`
 // AUDIT LOGS
 // ============================================
 
-export const GET_AUDIT_LOGS = gql`
+export const GET_AUDIT_LOGS: Doc<'GET_AUDIT_LOGS'> = gql`
   query GetAuditLogs($input: GetAuditLogsInput!) {
     getAuditLogs(input: $input) {
       list {
@@ -340,7 +341,7 @@ export const GET_AUDIT_LOGS = gql`
 // DASHBOARD STATISTICS
 // ============================================
 
-export const GET_DASHBOARD_STATISTICS = gql`
+export const GET_DASHBOARD_STATISTICS: Doc<'GET_DASHBOARD_STATISTICS'> = gql`
   query GetDashboardStatistics {
     getDashboardStatistics {
       buyers
@@ -378,7 +379,7 @@ export const GET_DASHBOARD_STATISTICS = gql`
 `;
 
 /** Admin: messages sent from the public contact form */
-export const GET_SUPPORT_REQUESTS = gql`
+export const GET_SUPPORT_REQUESTS: Doc<'GET_SUPPORT_REQUESTS'> = gql`
   query GetSupportRequests($page: Int, $limit: Int) {
     getSupportRequests(page: $page, limit: $limit) {
       list {
@@ -397,7 +398,7 @@ export const GET_SUPPORT_REQUESTS = gql`
   }
 `;
 
-export const GET_ALL_REVIEWS = gql`
+export const GET_ALL_REVIEWS: Doc<'GET_ALL_REVIEWS'> = gql`
   query GetAllReviews($input: GetAllReviewsInput!) {
     getAllReviews(input: $input) {
       list {

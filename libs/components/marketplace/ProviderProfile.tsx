@@ -233,7 +233,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
     const before = myRating;
     setMyRating(rating);
     try {
-      await rateOrganization({ variables: { input: { orgId: providerId, rating } } });
+      await rateOrganization({ variables: { input: { orgId: providerId ?? '', rating } } });
       const key = ratingKey(providerId || '');
       if (key) localStorage.setItem(key, String(rating));
     } catch (err) {
@@ -244,7 +244,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
 
   const saveReview = async () => {
     try {
-      await rateOrganization({ variables: { input: { orgId: providerId, rating: myRating, comment: reviewText.trim() } } });
+      await rateOrganization({ variables: { input: { orgId: providerId ?? '', rating: myRating, comment: reviewText.trim() } } });
       showToast(tr('Your review is saved.'), 'success');
     } catch (err) {
       toastError(err as Error, tr('Could not save your review.'));

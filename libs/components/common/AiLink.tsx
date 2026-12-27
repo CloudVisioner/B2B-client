@@ -1,3 +1,4 @@
+import { UserRole } from '../../graphql/schema.generated';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery } from '@apollo/client';
@@ -29,7 +30,7 @@ export function AiForBuyersModal({ onClose }: { onClose: () => void }) {
     setError('');
     try {
       await logOut();
-      const res = await demoLogin({ variables: { role: 'BUYER' } });
+      const res = await demoLogin({ variables: { role: UserRole.BUYER } });
       logIn(res.data.demoLogin.accessToken);
       // A full page load, so nothing of the earlier account stays in the cache.
       window.location.assign(localePath(AI_PATH));

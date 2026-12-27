@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { deadlineBounds, deadlineError } from '../libs/utils/deadline';
-import { categoryCode, categoryLabel, subCategoryCode, subCategoryLabel } from '../libs/categories';
+import { CATEGORIES, categoryLabel, subCategoryLabel, subOptions } from '../libs/categories';
+import { Category, SubCategory, ServiceRequestStatus, SortOrder, Urgency, ServiceRequestUpdate, BuyerServiceRequestFilterInput } from '../libs/graphql/schema.generated';
+import { oneOf } from '../libs/graphql/oneOf';
 import { showToast, toastError } from '../libs/utils/toast';
 import { friendlyError } from '../libs/utils/friendlyError';
 import { useRouter } from 'next/router';
@@ -122,46 +124,13 @@ function firstAmount(budget?: string): string {
   return (budget?.match(/\d[\d,]*/)?.[0] ?? '').replace(/,/g, '');
 }
 
-/* ─── Map urgency to backend ─── */
-function mapUrgencyToBackend(urgency: string): string {
-  switch (urgency.toLowerCase()) {
-    case 'urgent': return 'URGENT';
-    case 'critical': return 'CRITICAL';
-    default: return 'NORMAL';
-  }
-}
-
-/* ─── Map urgency from backend ─── */
-function mapUrgencyFromBackend(urgency?: string): 'normal' | 'urgent' | 'critical' {
-  if (!urgency) return 'normal';
-  switch (urgency.toUpperCase()) {
-    case 'URGENT': return 'urgent';
-    case 'CRITICAL': return 'critical';
-    default: return 'normal';
-  }
-}
-
-/* ─── Category data for edit form ─── */
-const CATEGORY_MAP: Record<string, { subcategories: string[]; skills: string[] }> = {
-  'IT & Software': {
-    subcategories: [msg('Web & App Development'), msg('Data & AI'), msg('Software Testing & QA'), msg('Infrastructure & Cloud')],
-    skills: ['React', 'Python', 'Node.js', 'AWS', 'TypeScript', 'Docker', 'SQL', 'REST API'],
-  },
-  'Business Services': {
-    subcategories: [msg('Admin & Virtual Support'), msg('Financial & Legal'), msg('Strategy & Consulting'), 'HR & Operations'],
-    skills: [msg('Business Analysis'), msg('Financial Modeling'), msg('Strategic Planning'), msg('Budgeting'), msg('Compliance'), msg('Project Management'), msg('Market Research'), msg('Contract Drafting')],
-  },
-  'Marketing & Sales': {
-    subcategories: [msg('Digital Marketing'), msg('Social Media Management'), msg('Content & Copywriting'), msg('Sales & Lead Generation')],
-    skills: ['SEO', 'Google Ads', msg('Content Strategy'), msg('Copywriting'), msg('Social Media'), msg('Email Marketing'), 'Google Analytics', msg('Lead Generation')],
-  },
-  'Design & Creative': {
-    subcategories: [msg('Visual Identity & Branding'), 'UI/UX & Web Design', msg('Motion & Video'), msg('Illustration & Print')],
-    skills: ['Figma', 'Photoshop', 'Illustrator', 'UI/UX Design', msg('Prototyping'), msg('Logo Design'), 'After Effects', msg('Brand Guidelines')],
-  },
+/* ─── Suggested skills in the edit form ─── */
+const CATEGORY_SKILLS: Record<Category, string[]> = {
+  [Category.IT_AND_SOFTWARE]: ['React', 'Python', 'Node.js', 'AWS', 'TypeScript', 'Docker', 'SQL', 'REST API'],
+  [Category.BUSINESS_SERVICES]: [msg('Business Analysis'), msg('Financial Modeling'), msg('Strategic Planning'), msg('Budgeting'), msg('Compliance'), msg('Project Management'), msg('Market Research'), msg('Contract Drafting')],
+  [Category.MARKETING_AND_SALES]: ['SEO', 'Google Ads', msg('Content Strategy'), msg('Copywriting'), msg('Social Media'), msg('Email Marketing'), 'Google Analytics', msg('Lead Generation')],
+  [Category.DESIGN_AND_CREATIVE]: ['Figma', 'Photoshop', 'Illustrator', 'UI/UX Design', msg('Prototyping'), msg('Logo Design'), 'After Effects', msg('Brand Guidelines')],
 };
-
-const CATEGORY_NAMES = Object.keys(CATEGORY_MAP);
 
 /* ═══════════════════════════════════════════════════════════
    Page
@@ -212,10 +181,10 @@ export default function ServiceRequestsPage() {
     },
     variables: {
       input: {
-        status: statusFilter !== 'all' ? statusFilter.toUpperCase() : undefined,
+        status: oneOf(ServiceRequestStatus, statusFilter.toUpperCase(), undefined),
         search: debouncedSearch || undefined,
         sortBy: sortBy === 'newest' ? 'createdAt' : sortBy === 'deadline' ? 'reqDeadline' : 'reqBudgetRange',
-        sortOrder: 'desc',
+        sortOrder: SortOrder.desc,
         page: 1,
         limit: 50,
       },
@@ -334,10 +303,10 @@ export default function ServiceRequestsPage() {
           query: GET_BUYER_SERVICE_REQUESTS,
           variables: {
             input: {
-              status: statusFilter !== 'all' ? statusFilter.toUpperCase() : undefined,
+              status: oneOf(ServiceRequestStatus, statusFilter.toUpperCase(), undefined),
               search: debouncedSearch || undefined,
               sortBy: sortBy === 'newest' ? 'createdAt' : sortBy === 'deadline' ? 'reqDeadline' : 'reqBudgetRange',
-              sortOrder: 'desc',
+              sortOrder: SortOrder.desc,
               page: 1,
               limit: 50,
             },
@@ -369,10 +338,10 @@ export default function ServiceRequestsPage() {
           query: GET_BUYER_SERVICE_REQUESTS,
           variables: {
             input: {
-              status: statusFilter !== 'all' ? statusFilter.toUpperCase() : undefined,
+              status: oneOf(ServiceRequestStatus, statusFilter.toUpperCase(), undefined),
               search: debouncedSearch || undefined,
               sortBy: sortBy === 'newest' ? 'createdAt' : sortBy === 'deadline' ? 'reqDeadline' : 'reqBudgetRange',
-              sortOrder: 'desc',
+              sortOrder: SortOrder.desc,
               page: 1,
               limit: 50,
             },
@@ -416,10 +385,10 @@ export default function ServiceRequestsPage() {
         query: GET_BUYER_SERVICE_REQUESTS,
         variables: {
           input: {
-            status: statusFilter !== 'all' ? statusFilter.toUpperCase() : undefined,
+            status: oneOf(ServiceRequestStatus, statusFilter.toUpperCase(), undefined),
             search: debouncedSearch || undefined,
             sortBy: sortBy === 'newest' ? 'createdAt' : sortBy === 'deadline' ? 'reqDeadline' : 'reqBudgetRange',
-            sortOrder: 'desc',
+            sortOrder: SortOrder.desc,
             page: 1,
             limit: 50,
           },
@@ -446,10 +415,10 @@ export default function ServiceRequestsPage() {
         query: GET_BUYER_SERVICE_REQUESTS,
         variables: {
           input: {
-            status: statusFilter !== 'all' ? statusFilter.toUpperCase() : undefined,
+            status: oneOf(ServiceRequestStatus, statusFilter.toUpperCase(), undefined),
             search: debouncedSearch || undefined,
             sortBy: sortBy === 'newest' ? 'createdAt' : sortBy === 'deadline' ? 'reqDeadline' : 'reqBudgetRange',
-            sortOrder: 'desc',
+            sortOrder: SortOrder.desc,
             page: 1,
             limit: 50,
           },
@@ -485,7 +454,7 @@ export default function ServiceRequestsPage() {
   const handleCancelRequest = async (req: ServiceRequest) => {
     if (!window.confirm(tr('Cancel this request? Providers can no longer quote on it, and waiting quotes are rejected.'))) return;
     try {
-      await updateServiceRequestStatus({ variables: { requestId: req._id, status: 'CANCELLED' } });
+      await updateServiceRequestStatus({ variables: { requestId: req._id, status: ServiceRequestStatus.CANCELLED } });
       setIsModalOpen(false);
     } catch (error: any) {
       toastError(error, tr('We could not cancel this request. Please try again.'));
@@ -511,7 +480,7 @@ export default function ServiceRequestsPage() {
         const result = await updateServiceRequestStatus({
           variables: {
             requestId: req._id,
-            status: 'OPEN',
+            status: ServiceRequestStatus.OPEN,
           },
         });
         // Success - the refetchQueries will update the list automatically
@@ -737,7 +706,7 @@ export default function ServiceRequestsPage() {
                               {req.reqTotalQuotes != null && req.reqTotalQuotes > 0 && (
                                 <p className="text-sm font-bold text-slate-700">{tr('{reqTotalQuotes} Quotes Received', { reqTotalQuotes: req.reqTotalQuotes })}</p>
                               )}
-                              {req.reqNewQuotesCount && req.reqNewQuotesCount > 0 && (
+                              {(req.reqNewQuotesCount ?? 0) > 0 && (
                                 <span className="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">{tr('+{reqNewQuotesCount} New', { reqNewQuotesCount: req.reqNewQuotesCount })}</span>
                               )}
                             </div>
@@ -1223,7 +1192,7 @@ export default function ServiceRequestsPage() {
                         </p>
                         )}
                       </div>
-                      {selectedRequest.reqNewQuotesCount && selectedRequest.reqNewQuotesCount > 0 && (
+                      {(selectedRequest.reqNewQuotesCount ?? 0) > 0 && (
                         <div className="flex items-center gap-2">
                           <span className="bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-full">{tr('+{reqNewQuotesCount} New', { reqNewQuotesCount: selectedRequest.reqNewQuotesCount })}</span>
                         </div>
@@ -1309,7 +1278,7 @@ export default function ServiceRequestsPage() {
           }}
           onSave={async (formData) => {
             try {
-              const input: any = {
+              const input: ServiceRequestUpdate = {
                 _id: editingRequest._id,
               };
 
@@ -1329,10 +1298,10 @@ export default function ServiceRequestsPage() {
                 input.reqDeadline = new Date(formData.deadline).toISOString();
               }
               if (formData.category) {
-                input.reqCategory = categoryCode(formData.category);
-                input.reqSubCategory = subCategoryCode(formData.subcategory) ?? null;
+                input.reqCategory = formData.category;
+                input.reqSubCategory = formData.subcategory || null;
               }
-              if (formData.urgency) input.reqUrgency = mapUrgencyToBackend(formData.urgency);
+              input.reqUrgency = formData.urgency;
               input.reqSkillsNeeded = formData.skills;
               // Note: reqStatus is not updated here - only editable when DRAFT or OPEN
               // Status changes should use UPDATE_SERVICE_REQUEST_STATUS mutation
@@ -1577,13 +1546,13 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
    ═══════════════════════════════════════════════════════════ */
 interface EditFormData {
   title: string;
-  category: string;
-  subcategory: string;
+  category: Category | '';
+  subcategory: SubCategory | '';
   budgetRange: string;
   deadline: string;
   description: string;
   skills: string[];
-  urgency: 'normal' | 'urgent' | 'critical';
+  urgency: Urgency;
 }
 
 interface EditServiceRequestModalProps {
@@ -1597,13 +1566,13 @@ interface EditServiceRequestModalProps {
 function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }: EditServiceRequestModalProps) {
   const [formData, setFormData] = useState<EditFormData>({
     title: request.reqTitle || '',
-    category: request.reqCategory ? mapCategory(request.reqCategory) : '',
-    subcategory: subCategoryLabel(request.reqSubCategory),
+    category: oneOf(Category, request.reqCategory, '' as const),
+    subcategory: oneOf(SubCategory, request.reqSubCategory, '' as const),
     budgetRange: firstAmount(request.reqBudgetRange),
     deadline: request.reqDeadline ? new Date(request.reqDeadline).toISOString().split('T')[0] : '',
     description: request.reqDescription || '',
     skills: request.reqSkillsNeeded || [],
-    urgency: mapUrgencyFromBackend(request.reqUrgency),
+    urgency: oneOf(Urgency, request.reqUrgency, Urgency.NORMAL),
   });
 
   const [skillInput, setSkillInput] = useState('');
@@ -1612,13 +1581,13 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
     if (isOpen) {
       setFormData({
         title: request.reqTitle || '',
-        category: request.reqCategory ? mapCategory(request.reqCategory) : '',
-        subcategory: subCategoryLabel(request.reqSubCategory),
+        category: oneOf(Category, request.reqCategory, '' as const),
+        subcategory: oneOf(SubCategory, request.reqSubCategory, '' as const),
         budgetRange: firstAmount(request.reqBudgetRange),
         deadline: request.reqDeadline ? new Date(request.reqDeadline).toISOString().split('T')[0] : '',
         description: request.reqDescription || '',
         skills: request.reqSkillsNeeded || [],
-        urgency: mapUrgencyFromBackend(request.reqUrgency),
+        urgency: oneOf(Urgency, request.reqUrgency, Urgency.NORMAL),
       });
       setSkillInput('');
     }
@@ -1722,7 +1691,7 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
                 <select
                   value={formData.category}
                   onChange={(e) => {
-                    update('category', e.target.value);
+                    update('category', oneOf(Category, e.target.value, '' as const));
                     update('subcategory', '');
                     update('skills', []);
                   }}
@@ -1731,9 +1700,9 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
                   disabled={isSaving}
                 >
                   <option value="">{tr('Select Category')}</option>
-                  {CATEGORY_NAMES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {tr(cat)}
+                  {CATEGORIES.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {tr(label)}
                     </option>
                   ))}
                 </select>
@@ -1744,14 +1713,14 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
                 </label>
                 <select
                   value={formData.subcategory}
-                  onChange={(e) => update('subcategory', e.target.value)}
+                  onChange={(e) => update('subcategory', oneOf(SubCategory, e.target.value, '' as const))}
                   className="w-full border border-slate-200 rounded-lg px-4 py-3.5 text-sm font-medium text-slate-900 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-slate-50/50"
                   disabled={!formData.category || isSaving}
                 >
                   <option value="">{tr('Select Subcategory')}</option>
-                  {formData.category && CATEGORY_MAP[formData.category]?.subcategories.map((sub) => (
-                    <option key={sub} value={sub}>
-                      {tr(sub)}
+                  {subOptions(formData.category).map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {tr(label)}
                     </option>
                   ))}
                 </select>
@@ -1801,7 +1770,7 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
                 {tr('Urgency')}
               </label>
               <div className="flex gap-2">
-                {(['normal', 'urgent', 'critical'] as const).map((u) => (
+                {Object.values(Urgency).map((u) => (
                   <button
                     key={u}
                     type="button"
@@ -1809,15 +1778,15 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
                     disabled={isSaving}
                     className={`flex-1 py-3 rounded-lg text-sm font-bold capitalize transition-all border ${
                       formData.urgency === u
-                        ? u === 'critical'
+                        ? u === Urgency.CRITICAL
                           ? 'bg-red-50 text-red-700 border-red-200 shadow-sm'
-                          : u === 'urgent'
+                          : u === Urgency.URGENT
                             ? 'bg-amber-50 text-amber-700 border-amber-200 shadow-sm'
                             : 'bg-emerald-50 text-emerald-700 border-emerald-200 shadow-sm'
                         : 'bg-white text-slate-400 border-slate-200 hover:border-slate-300'
                     } disabled:opacity-50 disabled:cursor-not-allowed`}
                   >
-                    {u}
+                    {codeLabel('urgency', u)}
                   </button>
                 ))}
               </div>
@@ -1878,9 +1847,9 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
                   disabled={isSaving}
                 />
               </div>
-              {formData.category && CATEGORY_MAP[formData.category] && (
+              {formData.category && (
                 <div className="flex flex-wrap gap-2">
-                  {CATEGORY_MAP[formData.category].skills
+                  {(CATEGORY_SKILLS[formData.category] ?? [])
                     .filter((s) => !formData.skills.includes(s))
                     .map((s) => (
                       <button

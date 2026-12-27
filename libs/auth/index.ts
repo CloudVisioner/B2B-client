@@ -2,7 +2,8 @@ import decode from 'jwt-decode';
 import { userVar } from '../../apollo/store';
 import { User } from '../../apollo/store';
 import { initializeApollo } from '../../apollo/client';
-import { LOGIN, GOOGLE_LOGIN, SIGNUP } from '../../apollo/user/mutation';
+import { UserRole } from '../graphql/schema.generated';
+import { LOGIN, SIGNUP } from '../../apollo/user/mutation';
 import { ADMIN_LOGIN, ADMIN_SIGNUP } from '../../apollo/admin/query';
 import { tr } from '../i18n';
 import { clearDemoEnded } from '../utils/demoEnded';
@@ -201,31 +202,6 @@ export async function logInWithEmail(
   }
 }
 
-export async function googleLogIn(token: string): Promise<void> {
-  try {
-    const apolloClient = await initializeApollo();
-    const result = await apolloClient.mutate({
-      mutation: GOOGLE_LOGIN,
-      variables: { token },
-      fetchPolicy: 'network-only',
-    });
-
-    const { accessToken } = result?.data?.googleLogIn;
-    if (accessToken) {
-      updateStorage({ jwtToken: accessToken });
-      updateUserInfo(accessToken);
-    } else {
-      throw new Error(tr('No access token received'));
-    }
-  } catch (err: any) {
-    const errorMessage =
-      err?.graphQLErrors?.[0]?.message ||
-      err?.message ||
-      tr('Google login failed');
-    throw new Error(errorMessage);
-  }
-}
-
 export async function signUpNew(input: {
   userNick?: string;
   fullName?: string;
@@ -248,7 +224,7 @@ export async function signUpNew(input: {
       userEmail: userEmail.trim().toLowerCase(),
       userPassword: input.password,
       userNick: userNick.trim(),
-      userRole: input.memberType.toUpperCase() as 'BUYER' | 'PROVIDER',
+      userRole: input.memberType === 'buyer' ? UserRole.BUYER : UserRole.PROVIDER,
     };
 
     console.log(tr('Sending signup request:'), {

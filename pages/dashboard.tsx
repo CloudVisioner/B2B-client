@@ -1,3 +1,4 @@
+import { SortOrder } from '../libs/graphql/schema.generated';
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -63,7 +64,7 @@ export default function DashboardPage() {
     errorPolicy: 'all',
     pollInterval: 30000,
     context: ctx,
-    variables: { input: { limit: 100, sortBy: 'createdAt', sortOrder: 'desc' } },
+    variables: { input: { limit: 100, sortBy: 'createdAt', sortOrder: SortOrder.desc } },
   });
   const { data: ordData, loading: ordLoading } = useQuery(GET_MY_ORDERS, {
     skip: !isLoggedIn(),

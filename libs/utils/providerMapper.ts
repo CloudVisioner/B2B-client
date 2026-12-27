@@ -1,3 +1,5 @@
+import { Category, SubCategory } from '../graphql/schema.generated';
+import { oneOf } from '../graphql/oneOf';
 import { BackendProviderListItem, BackendProviderDetail, Provider } from '../types';
 
 function normalizeToStringArray(value: any): string[] {
@@ -120,15 +122,15 @@ export function mapSortOption(uiSort: string): string {
   return sortMap[uiSort] || 'createdAt';
 }
 
-export function mapCategoryToBackend(uiCategory: string): string {
-  const categoryMap: Record<string, string> = {
-    'it-software': 'IT_AND_SOFTWARE',
-    'business': 'BUSINESS_SERVICES',
-    'marketing-sales': 'MARKETING_AND_SALES',
-    'design-creative': 'DESIGN_AND_CREATIVE',
+export function mapCategoryToBackend(uiCategory: string): Category | undefined {
+  const categoryMap: Record<string, Category> = {
+    'it-software': Category.IT_AND_SOFTWARE,
+    'business': Category.BUSINESS_SERVICES,
+    'marketing-sales': Category.MARKETING_AND_SALES,
+    'design-creative': Category.DESIGN_AND_CREATIVE,
   };
   
-  return categoryMap[uiCategory] || uiCategory;
+  return categoryMap[uiCategory] ?? oneOf(Category, uiCategory, undefined);
 }
 
 export function mapCategoryFromBackend(backendCategory: string): string {
@@ -142,34 +144,28 @@ export function mapCategoryFromBackend(backendCategory: string): string {
   return categoryMap[backendCategory] || backendCategory;
 }
 
-export function mapSubCategoryToBackend(uiSubCategory: string | string[]): string | string[] {
-  if (Array.isArray(uiSubCategory)) {
-    return uiSubCategory.map(mapSingleSubCategoryToBackend);
-  }
-  return mapSingleSubCategoryToBackend(uiSubCategory);
-}
-
-function mapSingleSubCategoryToBackend(uiSubCategory: string): string {
-  const subCategoryMap: Record<string, string> = {
-    'web-app-development': 'WEB_APP_DEVELOPMENT',
-    'data-ai': 'DATA_AND_AI',
-    'software-testing-qa': 'SOFTWARE_TESTING_AND_QA',
-    'infrastructure-cloud': 'INFRASTRUCTURE_AND_CLOUD',
-    'admin-virtual-support': 'ADMIN_AND_VIRTUAL_SUPPORT',
-    'financial-legal': 'FINANCIAL_AND_LEGAL',
-    'strategy-consulting': 'STRATEGY_AND_CONSULTING',
-    'hr-operations': 'HR_AND_OPERATIONS',
-    'digital-marketing': 'DIGITAL_MARKETING',
-    'social-media-management': 'SOCIAL_MEDIA_MANAGEMENT',
-    'content-copywriting': 'CONTENT_AND_COPYWRITING',
-    'sales-lead-gen': 'SALES_AND_LEAD_GEN',
-    'visual-identity-branding': 'VISUAL_IDENTITY_AND_BRANDING',
-    'uiux-web-design': 'UI_UX_AND_WEB_DESIGN',
-    'motion-video': 'MOTION_AND_VIDEO',
-    'illustrative-print': 'ILLUSTRATION_AND_PRINT',
+/** Marketplace filter id -> API code. */
+export function mapSubCategoryToBackend(uiSubCategory: string): SubCategory | undefined {
+  const subCategoryMap: Record<string, SubCategory> = {
+    'web-app-development': SubCategory.WEB_APP_DEVELOPMENT,
+    'data-ai': SubCategory.DATA_AND_AI,
+    'software-testing-qa': SubCategory.SOFTWARE_TESTING_AND_QA,
+    'infrastructure-cloud': SubCategory.INFRASTRUCTURE_AND_CLOUD,
+    'admin-virtual-support': SubCategory.ADMIN_AND_VIRTUAL_SUPPORT,
+    'financial-legal': SubCategory.FINANCIAL_AND_LEGAL,
+    'strategy-consulting': SubCategory.STRATEGY_AND_CONSULTING,
+    'hr-operations': SubCategory.HR_AND_OPERATIONS,
+    'digital-marketing': SubCategory.DIGITAL_MARKETING,
+    'social-media-management': SubCategory.SOCIAL_MEDIA_MANAGEMENT,
+    'content-copywriting': SubCategory.CONTENT_AND_COPYWRITING,
+    'sales-lead-gen': SubCategory.SALES_AND_LEAD_GEN,
+    'visual-identity-branding': SubCategory.VISUAL_IDENTITY_AND_BRANDING,
+    'uiux-web-design': SubCategory.UI_UX_AND_WEB_DESIGN,
+    'motion-video': SubCategory.MOTION_AND_VIDEO,
+    'illustrative-print': SubCategory.ILLUSTRATION_AND_PRINT,
   };
-  
-  return subCategoryMap[uiSubCategory] || uiSubCategory;
+
+  return subCategoryMap[uiSubCategory] ?? oneOf(SubCategory, uiSubCategory, undefined);
 }
 
 export function mapSubCategoryFromBackend(backendSubCategory: string | string[]): string | string[] {

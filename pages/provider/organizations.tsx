@@ -1,3 +1,6 @@
+import { oneOf } from '../../libs/graphql/oneOf';
+import { Category, SubCategory, ProviderOrganizationInput, UpdateProviderOrganizationInput } from '../../libs/graphql/schema.generated';
+import { CATEGORIES } from '../../libs/categories';
 import React, { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useMutation, useQuery } from '@apollo/client';
@@ -17,39 +20,7 @@ import { demoCover } from '../../libs/components/marketplace/providerDisplay';
 /* ═══════════════════════════════════════════════════════════
    Category and SubCategory Options
    ═══════════════════════════════════════════════════════════ */
-const CATEGORIES = [
-  { value: 'IT_AND_SOFTWARE', label: msg('IT & Software') },
-  { value: 'BUSINESS_SERVICES', label: msg('Business Services') },
-  { value: 'MARKETING_AND_SALES', label: msg('Marketing & Sales') },
-  { value: 'DESIGN_AND_CREATIVE', label: msg('Design & Creative') },
-];
-
-const SUBCATEGORIES: Record<string, { value: string; label: string }[]> = {
-  IT_AND_SOFTWARE: [
-    { value: 'WEB_APP_DEVELOPMENT', label: msg('Web & App Development') },
-    { value: 'DATA_AND_AI', label: msg('Data & AI') },
-    { value: 'SOFTWARE_TESTING_AND_QA', label: msg('Software Testing & QA') },
-    { value: 'INFRASTRUCTURE_AND_CLOUD', label: msg('Infrastructure & Cloud') },
-  ],
-  BUSINESS_SERVICES: [
-    { value: 'ADMIN_AND_VIRTUAL_SUPPORT', label: msg('Admin & Virtual Support') },
-    { value: 'FINANCIAL_AND_LEGAL', label: msg('Financial & Legal') },
-    { value: 'STRATEGY_AND_CONSULTING', label: msg('Strategy & Consulting') },
-    { value: 'HR_AND_OPERATIONS', label: msg('HR & Operations') },
-  ],
-  MARKETING_AND_SALES: [
-    { value: 'DIGITAL_MARKETING', label: msg('Digital Marketing') },
-    { value: 'SOCIAL_MEDIA_MANAGEMENT', label: msg('Social Media Management') },
-    { value: 'CONTENT_AND_COPYWRITING', label: msg('Content & Copywriting') },
-    { value: 'SALES_AND_LEAD_GEN', label: msg('Sales & Lead Gen') },
-  ],
-  DESIGN_AND_CREATIVE: [
-    { value: 'VISUAL_IDENTITY_AND_BRANDING', label: msg('Visual Identity & Branding') },
-    { value: 'UI_UX_AND_WEB_DESIGN', label: msg('UI/UX & Web Design') },
-    { value: 'MOTION_AND_VIDEO', label: msg('Motion & Video') },
-    { value: 'ILLUSTRATION_AND_PRINT', label: msg('Illustration & Print') },
-  ],
-};
+const SUBCATEGORIES: Record<string, { value: SubCategory; label: string }[]> = Object.fromEntries(CATEGORIES.map((c) => [c.value, c.subs]));
 
 export default function ProviderOrganizationsPage() {
   const router = useRouter();
@@ -67,8 +38,8 @@ export default function ProviderOrganizationsPage() {
     organizationDescription: '',
     organizationContactEmail: '',
     organizationCountry: '',
-    organizationCategories: [] as string[],
-    organizationSubCategories: [] as string[],
+    organizationCategories: [] as Category[],
+    organizationSubCategories: [] as SubCategory[],
     organizationImage: '',
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -154,8 +125,8 @@ export default function ProviderOrganizationsPage() {
           organizationDescription: org.organizationDescription || '',
           organizationContactEmail: org.organizationContactEmail || '',
           organizationCountry: org.organizationCountry || '',
-          organizationCategories: categories,
-          organizationSubCategories: subCategories,
+          organizationCategories: (categories as string[]).flatMap((c) => oneOf(Category, c, [])),
+          organizationSubCategories: (subCategories as string[]).flatMap((c) => oneOf(SubCategory, c, [])),
           organizationImage: org.organizationImage || '',
         }));
         // Clear imageFile when exiting edit mode
@@ -250,7 +221,7 @@ export default function ProviderOrganizationsPage() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const handleCategoryToggle = (category: string) => {
+  const handleCategoryToggle = (category: Category) => {
     if (!isEditMode) return;
     const currentCategories = formData.organizationCategories;
     if (currentCategories.includes(category)) {
@@ -271,7 +242,7 @@ export default function ProviderOrganizationsPage() {
     }
   };
 
-  const handleSubCategoryToggle = (subCategory: string) => {
+  const handleSubCategoryToggle = (subCategory: SubCategory) => {
     if (!isEditMode) return;
     const currentSubCategories = formData.organizationSubCategories;
     if (currentSubCategories.includes(subCategory)) {
@@ -389,7 +360,7 @@ export default function ProviderOrganizationsPage() {
       }
 
       if (organizationExists) {
-        const updateInput: any = {
+        const updateInput: UpdateProviderOrganizationInput = {
           organizationId: orgData.getProviderOrganization._id,
           organizationName: formData.organizationName.trim(),
         };
@@ -417,7 +388,7 @@ export default function ProviderOrganizationsPage() {
           variables: { input: updateInput },
         });
       } else {
-        const createInput: any = {
+        const createInput: ProviderOrganizationInput = {
           organizationName: formData.organizationName.trim(),
         };
 
