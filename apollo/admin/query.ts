@@ -52,27 +52,14 @@ export const GET_ALL_USERS = gql`
         userRole
         userStatus
         userImage
+        organizationName
+        isDemo
         createdAt
         updatedAt
       }
       metaCounter {
         total
       }
-    }
-  }
-`;
-
-export const GET_USER_BY_ID = gql`
-  query GetUserById($userId: String!) {
-    getUserById(userId: $userId) {
-      _id
-      userNick
-      userEmail
-      userPhone
-      userRole
-      userStatus
-      createdAt
-      updatedAt
     }
   }
 `;
@@ -94,7 +81,7 @@ export const GET_ALL_ORGANIZATIONS = gql`
         organizationDescription
         organizationImage
         organizationWebsite
-        isFlagged
+        isDemo
         createdAt
         updatedAt
         memberCount
@@ -105,28 +92,6 @@ export const GET_ALL_ORGANIZATIONS = gql`
       metaCounter {
         total
       }
-    }
-  }
-`;
-
-export const GET_ORGANIZATION_BY_ID = gql`
-  query GetOrganizationById($organizationId: String!) {
-    getOrganizationById(organizationId: $organizationId) {
-      _id
-      organizationName
-      organizationType
-      organizationStatus
-      organizationCountry
-      organizationIndustry
-      organizationDescription
-      organizationImage
-      organizationWebsite
-      createdAt
-      updatedAt
-      memberCount
-      requestCount
-      quoteCount
-      orderCount
     }
   }
 `;
@@ -147,7 +112,8 @@ export const GET_ALL_SERVICE_REQUESTS = gql`
         reqTotalQuotes
         reqNewQuotesCount
         reqDeadline
-        isFlagged
+        isHidden
+        isDemo
         createdAt
         updatedAt
         reqBuyerOrgData {
@@ -158,28 +124,6 @@ export const GET_ALL_SERVICE_REQUESTS = gql`
       }
       metaCounter {
         total
-      }
-    }
-  }
-`;
-
-export const GET_SERVICE_REQUEST_BY_ID = gql`
-  query GetServiceRequestById($requestId: String!) {
-    getServiceRequestById(requestId: $requestId) {
-      _id
-      reqTitle
-      reqDescription
-      reqStatus
-      reqBuyerOrgId
-      reqTotalQuotes
-      reqNewQuotesCount
-      reqDeadline
-      createdAt
-      updatedAt
-      reqBuyerOrgData {
-        _id
-        organizationName
-        organizationImage
       }
     }
   }
@@ -204,33 +148,14 @@ export const GET_ALL_QUOTES = gql`
         quoteAmount
         quoteMessage
         quoteStatus
-        isFlagged
+        isHidden
+        isDemo
         createdAt
         updatedAt
       }
       metaCounter {
         total
       }
-    }
-  }
-`;
-
-export const GET_QUOTE_BY_ID = gql`
-  query GetQuoteById($quoteId: String!) {
-    getQuoteById(quoteId: $quoteId) {
-      _id
-      quoteServiceReqId
-      quoteProviderOrgId
-      quoteProviderOrgData {
-        _id
-        organizationName
-        organizationImage
-      }
-      quoteAmount
-      quoteMessage
-      quoteStatus
-      createdAt
-      updatedAt
     }
   }
 `;
@@ -258,36 +183,13 @@ export const GET_ALL_ORDERS = gql`
         orderAmount
         orderStatus
         adminNotes
+        isDemo
         createdAt
         updatedAt
       }
       metaCounter {
         total
       }
-    }
-  }
-`;
-
-export const GET_ORDER_BY_ID = gql`
-  query GetOrderById($orderId: String!) {
-    getOrderById(orderId: $orderId) {
-      _id
-      orderQuoteId
-      orderBuyerOrgId
-      orderProviderOrgId
-      orderBuyerOrgData {
-        _id
-        organizationName
-      }
-      orderProviderOrgData {
-        _id
-        organizationName
-      }
-      orderAmount
-      orderStatus
-      adminNotes
-      createdAt
-      updatedAt
     }
   }
 `;
@@ -386,27 +288,6 @@ export const GET_PUBLISHED_ARTICLES = gql`
   }
 `;
 
-export const GET_ARTICLE_BY_ID = gql`
-  query GetArticleById($articleId: String!) {
-    getArticleById(articleId: $articleId) {
-      _id
-      title
-      slug
-      shortDescription
-      body
-      thumbnail
-      articleCoverImage
-      tags
-      status
-      publishedAt
-      createdAt
-      updatedAt
-      createdBy
-      updatedBy
-    }
-  }
-`;
-
 export const GET_ARTICLE_BY_SLUG = gql`
   query GetArticleBySlug($slug: String!) {
     getArticleBySlug(slug: $slug) {
@@ -422,69 +303,6 @@ export const GET_ARTICLE_BY_SLUG = gql`
       publishedAt
       createdAt
       updatedAt
-    }
-  }
-`;
-
-// ============================================
-// DISPUTE MANAGEMENT
-// ============================================
-
-export const GET_ALL_DISPUTES = gql`
-  query GetAllDisputes($input: GetAllDisputesInput!) {
-    getAllDisputes(input: $input) {
-      list {
-        _id
-        disputeType
-        disputeStatus
-        orderId
-        userId
-        requestId
-        quoteId
-        title
-        description
-        reason
-        amount
-        buyerOrg
-        providerOrg
-        userName
-        userEmail
-        adminNotes
-        createdAt
-        updatedAt
-        resolvedAt
-        resolvedBy
-      }
-      metaCounter {
-        total
-      }
-    }
-  }
-`;
-
-export const GET_DISPUTE_BY_ID = gql`
-  query GetDisputeById($disputeId: String!) {
-    getDisputeById(disputeId: $disputeId) {
-      _id
-      disputeType
-      disputeStatus
-      orderId
-      userId
-      requestId
-      quoteId
-      title
-      description
-      reason
-      amount
-      buyerOrg
-      providerOrg
-      userName
-      userEmail
-      adminNotes
-      createdAt
-      updatedAt
-      resolvedAt
-      resolvedBy
     }
   }
 `;
@@ -510,31 +328,6 @@ export const GET_AUDIT_LOGS = gql`
         targetId
         targetName
         details
-        metadata
-        createdAt
-      }
-      metaCounter {
-        total
-      }
-    }
-  }
-`;
-
-// ============================================
-// ADMIN MANAGEMENT
-// ============================================
-
-export const GET_ALL_ADMINS = gql`
-  query GetAllAdmins($input: GetAllAdminsInput) {
-    getAllAdmins(input: $input) {
-      list {
-        _id
-        userNick
-        userEmail
-        role
-        status
-        createdAt
-        lastLogin
       }
       metaCounter {
         total
@@ -550,68 +343,36 @@ export const GET_ALL_ADMINS = gql`
 export const GET_DASHBOARD_STATISTICS = gql`
   query GetDashboardStatistics {
     getDashboardStatistics {
-      totalBuyers {
-        current
-        previous
-        change
-      }
-      totalProviders {
-        current
-        previous
-        change
-      }
-      activeRequests {
-        current
-        previous
-        change
-      }
-      openQuotes {
-        current
-        previous
-        change
-      }
-      activeOrders {
-        current
-        previous
-        change
-      }
+      buyers
+      providers
+      newUsersWeek
+      requestsTotal
+      requestsWeek
+      ordersTotal
+      ordersWeek
+      openMessages
+      activeDemos
       recentServiceRequests {
         _id
         reqTitle
         reqStatus
         createdAt
+        reqBuyerOrgData {
+          organizationName
+        }
       }
       recentOrders {
         _id
         orderAmount
         orderStatus
         createdAt
+        orderBuyerOrgData {
+          organizationName
+        }
+        orderProviderOrgData {
+          organizationName
+        }
       }
-      recentArticles {
-        _id
-        title
-        status
-        createdAt
-      }
-    }
-  }
-`;
-
-// ============================================
-// PLATFORM SETTINGS
-// ============================================
-
-export const GET_PLATFORM_SETTINGS = gql`
-  query GetPlatformSettings {
-    getPlatformSettings {
-      _id
-      siteName
-      supportEmail
-      quoteRulesText
-      termsLink
-      privacyLink
-      updatedAt
-      updatedBy
     }
   }
 `;
@@ -627,6 +388,26 @@ export const GET_SUPPORT_REQUESTS = gql`
         topic
         message
         status
+        createdAt
+      }
+      metaCounter {
+        total
+      }
+    }
+  }
+`;
+
+export const GET_ALL_REVIEWS = gql`
+  query GetAllReviews($input: GetAllReviewsInput!) {
+    getAllReviews(input: $input) {
+      list {
+        _id
+        rating
+        comment
+        organizationName
+        authorNick
+        isHidden
+        isDemo
         createdAt
       }
       metaCounter {

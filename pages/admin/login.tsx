@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import LanguageSwitch from '../../libs/components/common/LanguageSwitch';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
 import { adminLogInWithEmail, isLoggedIn, isAdminPortalRole } from '../../libs/auth';
+import { tr } from '../../libs/i18n';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -24,6 +26,11 @@ export default function AdminLoginPage() {
     }
   }, [currentUser, router]);
 
+  // Sent here because the account was suspended while logged in.
+  useEffect(() => {
+    if (router.query.reason === 'suspended') setError(tr('Your account is suspended. Contact support.'));
+  }, [router.query.reason]);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({
@@ -39,29 +46,16 @@ export default function AdminLoginPage() {
     setLoading(true);
 
     if (!formData.userEmail || !formData.password) {
-      setError('Please fill in all fields');
+      setError(tr('Please fill in all fields'));
       setLoading(false);
       return;
     }
 
     try {
       await adminLogInWithEmail(formData.userEmail, formData.password);
-
-      await new Promise(resolve => setTimeout(resolve, 200));
-
-      const tokenRole = userVar()?.userRole;
-      if (!isAdminPortalRole(tokenRole)) {
-        setError('Access denied. This account is not an administrator.');
-        setLoading(false);
-        return;
-      }
-
-      setLoading(false);
       router.push('/admin');
     } catch (err: any) {
-      const errorMessage = err?.message || 'Login failed. Please check your credentials.';
-      setError(errorMessage);
-      console.error('Admin login error:', err);
+      setError(err?.message || tr('Login failed. Please check your credentials.'));
       setLoading(false);
     }
   };
@@ -71,11 +65,12 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md">
         {/* Logo/Brand */}
         <div className="text-center mb-8">
+          <div className="mb-4"><LanguageSwitch /></div>
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-600 shadow-lg shadow-indigo-500/20 mb-4">
             <span className="material-symbols-outlined text-white text-3xl">admin_panel_settings</span>
           </div>
-          <h1 className="text-3xl font-bold text-slate-900 mb-2">Admin Portal</h1>
-          <p className="text-slate-600">Sign in to access the admin dashboard</p>
+          <h1 className="text-3xl font-bold text-slate-900 mb-2">{tr('Admin Portal')}</h1>
+          <p className="text-slate-600">{tr('Sign in to access the admin dashboard')}</p>
         </div>
 
         {/* Login Card */}
@@ -90,7 +85,7 @@ export default function AdminLoginPage() {
 
             <div>
               <label htmlFor="userEmail" className="block text-sm font-semibold text-slate-700 mb-2">
-                Email
+                {tr('Email')}
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400">
@@ -112,7 +107,7 @@ export default function AdminLoginPage() {
 
             <div>
               <label htmlFor="password" className="block text-sm font-semibold text-slate-700 mb-2">
-                Password
+                {tr('Password')}
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400">
@@ -126,7 +121,7 @@ export default function AdminLoginPage() {
                   value={formData.password}
                   onChange={handleInputChange}
                   className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all font-medium"
-                  placeholder="Enter your password"
+                  placeholder={tr('Enter your password')}
                   required
                 />
               </div>
@@ -140,12 +135,12 @@ export default function AdminLoginPage() {
               {loading ? (
                 <>
                   <span className="material-symbols-outlined animate-spin">sync</span>
-                  <span>Signing in...</span>
+                  <span>{tr('Signing in...')}</span>
                 </>
               ) : (
                 <>
                   <span className="material-symbols-outlined">login</span>
-                  <span>Sign In</span>
+                  <span>{tr('Sign In')}</span>
                 </>
               )}
             </button>
@@ -153,12 +148,12 @@ export default function AdminLoginPage() {
 
           <div className="mt-6 space-y-4 border-t border-slate-200 pt-6">
             <p className="text-center text-xs font-medium text-slate-500">
-              Secure admin access only. Unauthorized access is prohibited.
+              {tr('Secure admin access only. Unauthorized access is prohibited.')}
             </p>
             <p className="text-center text-sm text-slate-600">
-              First-time setup?{' '}
+              {tr('First-time setup?')}{' '}
               <Link href="/admin/signup" className="font-semibold text-indigo-600 hover:text-indigo-700">
-                Create admin account
+                {tr('Create admin account')}
               </Link>
             </p>
           </div>
@@ -170,7 +165,7 @@ export default function AdminLoginPage() {
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
           >
             <span className="material-symbols-outlined text-base">arrow_back</span>
-            Back to Home
+            {tr('Back to Home')}
           </Link>
         </div>
       </div>

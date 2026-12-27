@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import LanguageSwitch from '../../libs/components/common/LanguageSwitch';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
 import { adminSignUp, normalizeRole, isValidRole, isLoggedIn, isAdminPortalRole } from '../../libs/auth';
+import { tr } from '../../libs/i18n';
 
 export default function AdminSignupPage() {
   const router = useRouter();
@@ -44,19 +46,19 @@ export default function AdminSignupPage() {
 
     // Validation
     if (!formData.userNick || !formData.email || !formData.password || !formData.confirmPassword) {
-      setError('Please fill in all fields');
+      setError(tr('Please fill in all fields'));
       setLoading(false);
       return;
     }
 
     if (formData.password.length < 8) {
-      setError('Password must be at least 8 characters');
+      setError(tr('Password must be at least 8 characters'));
       setLoading(false);
       return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
+      setError(tr('Passwords do not match'));
       setLoading(false);
       return;
     }
@@ -74,7 +76,7 @@ export default function AdminSignupPage() {
       const userRole = normalizeRole(actualUser?.userRole);
 
       if (!userRole || !isValidRole(userRole)) {
-        setError('Account created but unable to determine role. Please contact support.');
+        setError(tr('Account created but unable to determine role. Please contact support.'));
         setLoading(false);
         return;
       }
@@ -84,13 +86,13 @@ export default function AdminSignupPage() {
         setLoading(false);
         router.push('/admin');
       } else {
-        setError('Admin account creation requires special permissions. Please contact system administrator.');
+        setError(tr('Admin account creation requires special permissions. Please contact system administrator.'));
         setLoading(false);
       }
     } catch (err: any) {
       const errorMessage = err?.message || 'Signup failed. Please try again.';
       setError(errorMessage);
-      console.error('Admin signup error:', err);
+      console.warn('Admin signup error:', err);
       setLoading(false);
     }
   };
@@ -100,11 +102,12 @@ export default function AdminSignupPage() {
       <div className="w-full max-w-md">
         {/* Logo/Brand */}
         <div className="text-center mb-8">
+          <div className="mb-4"><LanguageSwitch className="!text-slate-300" /></div>
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-600 shadow-lg shadow-indigo-500/50 mb-4">
             <span className="material-symbols-outlined text-white text-3xl">admin_panel_settings</span>
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Create Admin Account</h1>
-          <p className="text-slate-300">Set up the administrator account</p>
+          <h1 className="text-3xl font-bold text-white mb-2">{tr('Create Admin Account')}</h1>
+          <p className="text-slate-300">{tr('Set up the administrator account')}</p>
         </div>
 
         {/* Signup Card */}
@@ -120,13 +123,13 @@ export default function AdminSignupPage() {
             {adminExists && (
               <div className="bg-amber-500/20 border border-amber-500/50 rounded-lg p-4 flex items-center gap-3">
                 <span className="material-symbols-outlined text-amber-400">warning</span>
-                <p className="text-amber-200 text-sm">An admin account already exists. Only one admin is allowed.</p>
+                <p className="text-amber-200 text-sm">{tr('An admin account already exists. Only one admin is allowed.')}</p>
               </div>
             )}
 
             <div>
               <label htmlFor="userNick" className="block text-sm font-semibold text-slate-200 mb-2">
-                Username
+                {tr('Username')}
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400">
@@ -139,7 +142,7 @@ export default function AdminSignupPage() {
                   value={formData.userNick}
                   onChange={handleInputChange}
                   className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-                  placeholder="Choose a username"
+                  placeholder={tr('Choose a username')}
                   required
                 />
               </div>
@@ -147,7 +150,7 @@ export default function AdminSignupPage() {
 
             <div>
               <label htmlFor="email" className="block text-sm font-semibold text-slate-200 mb-2">
-                Email
+                {tr('Email')}
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400">
@@ -160,7 +163,7 @@ export default function AdminSignupPage() {
                   value={formData.email}
                   onChange={handleInputChange}
                   className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-                  placeholder="Enter your email"
+                  placeholder={tr('Enter your email')}
                   required
                 />
               </div>
@@ -168,7 +171,7 @@ export default function AdminSignupPage() {
 
             <div>
               <label htmlFor="password" className="block text-sm font-semibold text-slate-200 mb-2">
-                Password
+                {tr('Password')}
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400">
@@ -181,7 +184,7 @@ export default function AdminSignupPage() {
                   value={formData.password}
                   onChange={handleInputChange}
                   className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-                  placeholder="Create a password (min. 8 characters)"
+                  placeholder={tr('Create a password (min. 8 characters)')}
                   required
                 />
               </div>
@@ -189,7 +192,7 @@ export default function AdminSignupPage() {
 
             <div>
               <label htmlFor="confirmPassword" className="block text-sm font-semibold text-slate-200 mb-2">
-                Confirm Password
+                {tr('Confirm Password')}
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400">
@@ -202,7 +205,7 @@ export default function AdminSignupPage() {
                   value={formData.confirmPassword}
                   onChange={handleInputChange}
                   className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-                  placeholder="Confirm your password"
+                  placeholder={tr('Confirm your password')}
                   required
                 />
               </div>
@@ -216,12 +219,12 @@ export default function AdminSignupPage() {
               {loading ? (
                 <>
                   <span className="material-symbols-outlined animate-spin">sync</span>
-                  <span>Creating account...</span>
+                  <span>{tr('Creating account...')}</span>
                 </>
               ) : (
                 <>
                   <span className="material-symbols-outlined">person_add</span>
-                  <span>Create Admin Account</span>
+                  <span>{tr('Create Admin Account')}</span>
                 </>
               )}
             </button>
@@ -229,13 +232,13 @@ export default function AdminSignupPage() {
 
           <div className="mt-6 pt-6 border-t border-white/10">
             <p className="text-xs text-slate-400 text-center mb-4">
-              Already have an admin account?
+              {tr('Already have an admin account?')}
             </p>
             <Link
               href="/admin/login"
               className="block w-full rounded-lg py-2 text-center text-sm font-semibold text-indigo-300 transition-colors hover:bg-white/5 hover:text-indigo-200"
             >
-              Sign in instead
+              {tr('Sign in instead')}
             </Link>
           </div>
         </div>
@@ -247,7 +250,7 @@ export default function AdminSignupPage() {
             className="inline-flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
           >
             <span className="material-symbols-outlined text-base">arrow_back</span>
-            Back to Home
+            {tr('Back to Home')}
           </Link>
         </div>
       </div>

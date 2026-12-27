@@ -1,17 +1,15 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
 import { userVar } from '../../apollo/store';
-import { isLoggedIn, normalizeRole, isAdminPortalRole } from '../../libs/auth';
+import { isLoggedIn, getTokenRole, isAdminPortalRole } from '../../libs/auth';
 import { AdminSidebar } from '../../libs/components/admin/AdminSidebar';
 import { AdminHeader } from '../../libs/components/admin/AdminHeader';
-import {
-  GET_ALL_ORGANIZATIONS,
-  GET_ALL_SERVICE_REQUESTS,
-  GET_ALL_QUOTES,
-  GET_ALL_ORDERS,
-} from '../../apollo/admin/query';
-import { APPROVE_ORGANIZATION, REJECT_ORGANIZATION, SUSPEND_ORGANIZATION } from '../../apollo/admin/mutation';
+import { GET_ALL_ORGANIZATIONS } from '../../apollo/admin/query';
+import { SUSPEND_ORGANIZATION, ACTIVATE_ORGANIZATION } from '../../apollo/admin/mutation';
+import { DemoBadge } from '../../libs/components/admin/Badges';
+import { tr, dateLocale, msg } from '../../libs/i18n';
+import { codeLabel } from '../../libs/i18n/labels';
 
 function isBuyerOrgType(t: string | undefined) {
   return t === 'BUYER';
@@ -21,37 +19,25 @@ function isProviderOrgType(t: string | undefined) {
   return t === 'SERVICE_PROVIDER' || t === 'PROVIDER';
 }
 
-/** How many rows to pull per domain to aggregate activity (admin list APIs are paginated). */
-const ACTIVITY_AGGREGATION_LIMIT = 3000;
-
 function formatOrgActivity(org: {
   organizationType?: string;
   requestCount?: number | null;
   quoteCount?: number | null;
   orderCount?: number | null;
   memberCount?: number | null;
-  buyerOrderCount?: number | null;
 }) {
   const members = Number(org.memberCount) || 0;
-  const mLabel = members === 1 ? 'member' : 'members';
-  if (isBuyerOrgType(org.organizationType)) {
-    const r = Number(org.requestCount) || 0;
-    const ob = Number(org.buyerOrderCount) || 0;
-    const rLabel = r === 1 ? 'service request' : 'service requests';
-    const oPart =
-      ob > 0 ? ` · ${ob} buyer order${ob === 1 ? '' : 's'}` : '';
-    return `${r} ${rLabel}${oPart} · ${members} ${mLabel}`;
-  }
-  if (isProviderOrgType(org.organizationType)) {
-    const q = Number(org.quoteCount) || 0;
-    const o = Number(org.orderCount) || 0;
-    return `${q} quote${q === 1 ? '' : 's'} · ${o} order${o === 1 ? '' : 's'} · ${members} ${mLabel}`;
-  }
+  const counted = (n: number, one: string, many: string) => tr(n === 1 ? one : many, { n });
+  const membersText = counted(members, msg('{n} member'), msg('{n} members'));
   const r = Number(org.requestCount) || 0;
   const q = Number(org.quoteCount) || 0;
   const o = Number(org.orderCount) || 0;
-  const ob = Number(org.buyerOrderCount) || 0;
-  return `${r} req · ${q} quotes · ${o} orders${ob ? ` · ${ob} buyer orders` : ''} · ${members} ${mLabel}`;
+  const requests = counted(r, msg('{n} service request'), msg('{n} service requests'));
+  const quotes = counted(q, msg('{n} quote'), msg('{n} quotes'));
+  const orders = counted(o, msg('{n} order'), msg('{n} orders'));
+  if (isBuyerOrgType(org.organizationType)) return [requests, orders, membersText].join(' · ');
+  if (isProviderOrgType(org.organizationType)) return [quotes, orders, membersText].join(' · ');
+  return [requests, quotes, orders, membersText].join(' · ');
 }
 
 export default function AdminOrganizationsPage() {
@@ -61,11 +47,9 @@ export default function AdminOrganizationsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [flaggedFilter, setFlaggedFilter] = useState<string>('all');
   const [selectedOrg, setSelectedOrg] = useState<any>(null);
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
-  const [rejectReason, setRejectReason] = useState('');
 
   const { data: orgsData, loading: orgsLoading, error: orgsError, refetch: refetchOrgs } = useQuery(GET_ALL_ORGANIZATIONS, {
     skip: !mounted || !isLoggedIn(),
@@ -76,7 +60,6 @@ export default function AdminOrganizationsPage() {
         search: {
           ...(typeFilter !== 'all' && { organizationType: typeFilter }),
           ...(statusFilter !== 'all' && { organizationStatus: statusFilter }),
-          ...(flaggedFilter === 'flagged' && { isFlagged: true }),
           ...(searchTerm && { organizationName: searchTerm }),
         },
       },
@@ -84,89 +67,9 @@ export default function AdminOrganizationsPage() {
     fetchPolicy: 'network-only',
   });
 
-  const activityInput = useMemo(
-    () => ({ page: 1, limit: ACTIVITY_AGGREGATION_LIMIT, search: {} as Record<string, unknown> }),
-    [],
-  );
-
-  const { data: serviceRequestsAggData, refetch: refetchServiceRequestsAgg } = useQuery(
-    GET_ALL_SERVICE_REQUESTS,
-    {
-      skip: !mounted || !isLoggedIn(),
-      variables: { input: activityInput },
-      fetchPolicy: 'network-only',
-    },
-  );
-
-  const { data: quotesAggData, refetch: refetchQuotesAgg } = useQuery(GET_ALL_QUOTES, {
-    skip: !mounted || !isLoggedIn(),
-    variables: { input: activityInput },
-    fetchPolicy: 'network-only',
-  });
-
-  const { data: ordersAggData, refetch: refetchOrdersAgg } = useQuery(GET_ALL_ORDERS, {
-    skip: !mounted || !isLoggedIn(),
-    variables: { input: activityInput },
-    fetchPolicy: 'network-only',
-  });
-
-  const activityMaps = useMemo(() => {
-    const requestsByBuyer = new Map<string, number>();
-    const quotesByProvider = new Map<string, number>();
-    const ordersByProvider = new Map<string, number>();
-    const ordersByBuyer = new Map<string, number>();
-
-    const reqList = serviceRequestsAggData?.getAllServiceRequests?.list || [];
-    for (const r of reqList) {
-      const id = (r.reqBuyerOrgId || r.reqBuyerOrgData?._id) as string | undefined;
-      if (id) requestsByBuyer.set(id, (requestsByBuyer.get(id) || 0) + 1);
-    }
-
-    const quoteList = quotesAggData?.getAllQuotes?.list || [];
-    for (const q of quoteList) {
-      const id = (q.quoteProviderOrgId || q.quoteProviderOrgData?._id) as string | undefined;
-      if (id) quotesByProvider.set(id, (quotesByProvider.get(id) || 0) + 1);
-    }
-
-    const orderList = ordersAggData?.getAllOrders?.list || [];
-    for (const o of orderList) {
-      const pid = (o.orderProviderOrgId || o.orderProviderOrgData?._id) as string | undefined;
-      const bid = (o.orderBuyerOrgId || o.orderBuyerOrgData?._id) as string | undefined;
-      if (pid) ordersByProvider.set(pid, (ordersByProvider.get(pid) || 0) + 1);
-      if (bid) ordersByBuyer.set(bid, (ordersByBuyer.get(bid) || 0) + 1);
-    }
-
-    return { requestsByBuyer, quotesByProvider, ordersByProvider, ordersByBuyer };
-  }, [serviceRequestsAggData, quotesAggData, ordersAggData]);
-
-  const organizationsEnriched = useMemo(() => {
-    const list = orgsData?.getAllOrganizations?.list || [];
-    return list.map((org: any) => {
-      const oid = org._id as string;
-      const reqN = activityMaps.requestsByBuyer.get(oid);
-      const quoteN = activityMaps.quotesByProvider.get(oid);
-      const ordProvN = activityMaps.ordersByProvider.get(oid);
-      const ordBuyN = activityMaps.ordersByBuyer.get(oid);
-
-      return {
-        ...org,
-        requestCount: reqN ?? org.requestCount ?? 0,
-        quoteCount: quoteN ?? org.quoteCount ?? 0,
-        orderCount: ordProvN ?? org.orderCount ?? 0,
-        buyerOrderCount: ordBuyN ?? 0,
-      };
-    });
-  }, [orgsData, activityMaps]);
-
-  const refetchActivityAggregates = () => {
-    void refetchServiceRequestsAgg();
-    void refetchQuotesAgg();
-    void refetchOrdersAgg();
-  };
-
-  const [approveOrg] = useMutation(APPROVE_ORGANIZATION);
-  const [rejectOrg] = useMutation(REJECT_ORGANIZATION);
   const [suspendOrg] = useMutation(SUSPEND_ORGANIZATION);
+  const [activateOrg] = useMutation(ACTIVATE_ORGANIZATION);
+  const organizations = orgsData?.getAllOrganizations?.list || [];
 
   useEffect(() => {
     setMounted(true);
@@ -174,61 +77,40 @@ export default function AdminOrganizationsPage() {
       router.push('/admin/login');
       return;
     }
-    const role = normalizeRole(currentUser?.userRole);
+    const role = getTokenRole();
     if (role && !isAdminPortalRole(role)) {
-      router.push('/dashboard');
+      router.push(role === 'PROVIDER' ? '/provider/dashboard' : '/dashboard');
       return;
     }
   }, [router, currentUser]);
 
   const totalOrgs = orgsData?.getAllOrganizations?.metaCounter?.[0]?.total || 0;
 
-  const handleApproveOrg = async (orgId: string) => {
-    if (!confirm('Are you sure you want to approve this organization?')) return;
-    try {
-      await approveOrg({ variables: { organizationId: orgId } });
-      await refetchOrgs();
-      refetchActivityAggregates();
-      alert('Organization approved successfully');
-      setSelectedOrg(null);
-    } catch (error: any) {
-      alert(`Error: ${error.message || 'Failed to approve organization'}`);
-    }
-  };
-
-  const handleRejectOrg = async (orgId: string) => {
-    if (!rejectReason.trim()) {
-      alert('Please provide a reason for rejection');
-      return;
-    }
-    if (!confirm('Are you sure you want to reject this organization?')) return;
-    try {
-      await rejectOrg({ variables: { input: { organizationId: orgId, reason: rejectReason } } });
-      await refetchOrgs();
-      refetchActivityAggregates();
-      alert('Organization rejected successfully');
-      setSelectedOrg(null);
-      setRejectReason('');
-    } catch (error: any) {
-      alert(`Error: ${error.message || 'Failed to reject organization'}`);
-    }
-  };
-
   const handleSuspendOrg = async (orgId: string) => {
-    if (!confirm('Are you sure you want to suspend this organization?')) return;
+    if (!confirm(tr('Are you sure you want to suspend this organization?'))) return;
     try {
       await suspendOrg({ variables: { organizationId: orgId } });
       await refetchOrgs();
-      refetchActivityAggregates();
-      alert('Organization suspended successfully');
+      alert(tr('Organization suspended successfully'));
       setSelectedOrg(null);
     } catch (error: any) {
-      alert(`Error: ${error.message || 'Failed to suspend organization'}`);
+      alert(tr('Error: {value}', { value: error.message || tr('Failed to suspend organization') }));
+    }
+  };
+
+  const handleActivateOrg = async (orgId: string) => {
+    if (!confirm(tr('Are you sure you want to activate this organization?'))) return;
+    try {
+      await activateOrg({ variables: { organizationId: orgId } });
+      await refetchOrgs();
+      setSelectedOrg(null);
+    } catch (error: any) {
+      alert(tr('Error: {value}', { value: error.message || tr('Failed to activate organization') }));
     }
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString(dateLocale(), {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -238,7 +120,7 @@ export default function AdminOrganizationsPage() {
   if (!mounted) {
     return (
       <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
-        <div className="w-64 flex-shrink-0 h-full border-r border-slate-200 bg-white"></div>
+        <div className="hidden w-64 flex-shrink-0 h-full border-r border-slate-200 bg-white md:block"></div>
         <div className="flex flex-1 flex-col overflow-hidden">
           <div className="h-16 bg-white border-b"></div>
           <main className="flex-1 overflow-y-auto"></main>
@@ -249,7 +131,7 @@ export default function AdminOrganizationsPage() {
 
   if (!isLoggedIn()) return null;
 
-  const role = normalizeRole(currentUser?.userRole);
+  const role = getTokenRole();
   if (role && !isAdminPortalRole(role)) {
     return null;
   }
@@ -262,16 +144,16 @@ export default function AdminOrganizationsPage() {
       {/* Main Content */}
       <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
         {/* ── Header ── */}
-        <AdminHeader title="Organizations Management" subtitle="Review and manage buyer and provider organizations" />
+        <AdminHeader title={tr('Organizations Management')} subtitle={tr('Review and manage buyer and provider organizations')} />
 
         {/* ── Scrollable Body ── */}
         <main className="flex-1 overflow-y-auto bg-[#F9FAFB]">
-          <div className="max-w-7xl mx-auto px-8 py-10">
+          <div className="max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-10">
             {/* Filters */}
             <div className="bg-white border border-slate-200 rounded-lg p-6 mb-6">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">Search</label>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Search')}</label>
                   <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 text-lg">
                       search
@@ -280,35 +162,33 @@ export default function AdminOrganizationsPage() {
                       type="text"
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      placeholder="Search organizations..."
+                      placeholder={tr('Search organizations...')}
                       className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">Type</label>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Type')}</label>
                   <select
                     value={typeFilter}
                     onChange={(e) => setTypeFilter(e.target.value)}
                     className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                   >
-                    <option value="all">All Types</option>
-                    <option value="BUYER">Buyer</option>
-                    <option value="SERVICE_PROVIDER">SERVICE_PROVIDER</option>
+                    <option value="all">{tr('All Types')}</option>
+                    <option value="BUYER">{tr('role|Buyer')}</option>
+                    <option value="SERVICE_PROVIDER">{tr('role|Provider')}</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">Status</label>
+                  <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Status')}</label>
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
                     className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                   >
-                    <option value="all">All Status</option>
-                    <option value="APPROVED">Approved</option>
-                    <option value="PENDING_REVIEW">Pending Review</option>
-                    <option value="REJECTED">Rejected</option>
-                    <option value="SUSPENDED">Suspended</option>
+                    <option value="all">{tr('All Status')}</option>
+                    <option value="ACTIVE">{tr('Active')}</option>
+                    <option value="SUSPENDED">{tr('Suspended')}</option>
                   </select>
                 </div>
                 <div className="flex items-end">
@@ -317,11 +197,10 @@ export default function AdminOrganizationsPage() {
                       setSearchTerm('');
                       setTypeFilter('all');
                       setStatusFilter('all');
-                      setFlaggedFilter('all');
                     }}
                     className="w-full px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition-colors"
                   >
-                    Reset Filters
+                    {tr('Reset Filters')}
                   </button>
                 </div>
               </div>
@@ -333,41 +212,39 @@ export default function AdminOrganizationsPage() {
                 <table className="w-full">
                   <thead className="bg-slate-50 border-b border-slate-200">
                     <tr>
-                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Organization</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Type</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Country</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Status</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Activity</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Created</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Actions</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">{tr('Organization')}</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">{tr('Type')}</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">{tr('Country')}</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">{tr('Status')}</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">{tr('Activity')}</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">{tr('Created')}</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">{tr('Actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
                     {orgsLoading ? (
                       <tr>
                         <td colSpan={7} className="px-6 py-8 text-center text-slate-500">
-                          Loading organizations...
+                          {tr('Loading organizations...')}
                         </td>
                       </tr>
                     ) : orgsError ? (
                       <tr>
-                        <td colSpan={7} className="px-6 py-8 text-center text-red-500">
-                          Error loading organizations: {orgsError.message}
-                        </td>
+                        <td colSpan={7} className="px-6 py-8 text-center text-red-500">{tr('Error loading organizations: {message}', { message: orgsError.message })}</td>
                       </tr>
-                    ) : organizationsEnriched.length === 0 ? (
+                    ) : organizations.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="px-6 py-8 text-center text-slate-500">
-                          No organizations found
+                          {tr('No organizations found')}
                         </td>
                       </tr>
                     ) : (
-                      organizationsEnriched.map((org: any) => (
+                      organizations.map((org: any) => (
                       <tr key={org._id} className="hover:bg-slate-50 transition-colors">
                         <td className="px-6 py-4">
                           <div>
-                            <p className="text-sm font-semibold text-slate-900">{org.organizationName}</p>
-                            <p className="text-xs text-slate-500">{org.organizationIndustry}</p>
+                            <p className="text-sm font-semibold text-slate-900">{org.organizationName} <DemoBadge show={org.isDemo} /></p>
+                            <p className="text-xs text-slate-500">{org.organizationIndustry && tr(org.organizationIndustry)}</p>
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -376,7 +253,7 @@ export default function AdminOrganizationsPage() {
                             isProviderOrgType(org.organizationType) ? 'bg-emerald-100 text-emerald-700' :
                             'bg-slate-100 text-slate-700'
                           }`}>
-                            {org.organizationType}
+                            {isBuyerOrgType(org.organizationType) ? tr('role|Buyer') : isProviderOrgType(org.organizationType) ? tr('role|Provider') : org.organizationType}
                           </span>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -385,19 +262,10 @@ export default function AdminOrganizationsPage() {
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex items-center gap-2">
                             <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                              org.organizationStatus === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' :
-                              org.organizationStatus === 'PENDING_REVIEW' ? 'bg-amber-100 text-amber-700' :
-                              org.organizationStatus === 'REJECTED' ? 'bg-red-100 text-red-700' :
-                              'bg-slate-100 text-slate-700'
+                              org.organizationStatus === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
                             }`}>
-                              {org.organizationStatus.replace('_', ' ')}
+                              {codeLabel('account', org.organizationStatus)}
                             </span>
-                            {org.isFlagged && (
-                              <span className="px-2 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-300 flex items-center gap-1">
-                                <span className="material-symbols-outlined text-xs">flag</span>
-                                FLAGGED
-                              </span>
-                            )}
                           </div>
                         </td>
                         <td className="px-6 py-4">
@@ -413,35 +281,25 @@ export default function AdminOrganizationsPage() {
                             <button
                               onClick={() => setSelectedOrg(org)}
                               className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                              title="View Details"
+                              title={tr('View Details')}
                             >
                               <span className="material-symbols-outlined text-lg">visibility</span>
                             </button>
-                            {org.organizationStatus === 'PENDING_REVIEW' && (
-                              <>
-                                <button
-                                  onClick={() => handleApproveOrg(org._id)}
-                                  className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
-                                  title="Approve"
-                                >
-                                  <span className="material-symbols-outlined text-lg">check_circle</span>
-                                </button>
-                                <button
-                                  onClick={() => setSelectedOrg(org)}
-                                  className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                  title="Reject"
-                                >
-                                  <span className="material-symbols-outlined text-lg">cancel</span>
-                                </button>
-                              </>
-                            )}
-                            {org.organizationStatus === 'APPROVED' && (
+                            {org.organizationStatus === 'ACTIVE' ? (
                               <button
                                 onClick={() => handleSuspendOrg(org._id)}
                                 className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
-                                title="Suspend"
+                                title={tr('Suspend')}
                               >
                                 <span className="material-symbols-outlined text-lg">block</span>
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => handleActivateOrg(org._id)}
+                                className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                                title={tr('Activate')}
+                              >
+                                <span className="material-symbols-outlined text-lg">check_circle</span>
                               </button>
                             )}
                           </div>
@@ -459,7 +317,7 @@ export default function AdminOrganizationsPage() {
               <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
                 <div className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
                   <div className="p-6 border-b border-slate-200 flex items-center justify-between">
-                    <h3 className="text-xl font-bold text-slate-900">Organization Details</h3>
+                    <h3 className="text-xl font-bold text-slate-900">{tr('Organization Details')}</h3>
                     <button
                       onClick={() => setSelectedOrg(null)}
                       className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
@@ -470,44 +328,42 @@ export default function AdminOrganizationsPage() {
                   <div className="p-6 space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-semibold text-slate-600 mb-1">Organization Name</label>
+                        <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Organization Name')}</label>
                         <p className="text-sm text-slate-900">{selectedOrg.organizationName}</p>
                       </div>
                       <div>
-                        <label className="block text-sm font-semibold text-slate-600 mb-1">Type</label>
+                        <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Type')}</label>
                         <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
                           isBuyerOrgType(selectedOrg.organizationType) ? 'bg-blue-100 text-blue-700' :
                           isProviderOrgType(selectedOrg.organizationType) ? 'bg-emerald-100 text-emerald-700' :
                           'bg-slate-100 text-slate-700'
                         }`}>
-                          {selectedOrg.organizationType}
+                          {isBuyerOrgType(selectedOrg.organizationType) ? tr('role|Buyer') : isProviderOrgType(selectedOrg.organizationType) ? tr('role|Provider') : selectedOrg.organizationType}
                         </span>
                       </div>
                       <div>
-                        <label className="block text-sm font-semibold text-slate-600 mb-1">Country</label>
+                        <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Country')}</label>
                         <p className="text-sm text-slate-900">{selectedOrg.organizationCountry}</p>
                       </div>
                       <div>
-                        <label className="block text-sm font-semibold text-slate-600 mb-1">Status</label>
+                        <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Status')}</label>
                         <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                          selectedOrg.organizationStatus === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' :
-                          selectedOrg.organizationStatus === 'PENDING_REVIEW' ? 'bg-amber-100 text-amber-700' :
-                          'bg-red-100 text-red-700'
+                          selectedOrg.organizationStatus === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
                         }`}>
-                          {selectedOrg.organizationStatus.replace('_', ' ')}
+                          {codeLabel('account', selectedOrg.organizationStatus)}
                         </span>
                       </div>
                       <div>
-                        <label className="block text-sm font-semibold text-slate-600 mb-1">Industry</label>
-                        <p className="text-sm text-slate-900">{selectedOrg.organizationIndustry}</p>
+                        <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Industry')}</label>
+                        <p className="text-sm text-slate-900">{selectedOrg.organizationIndustry && tr(selectedOrg.organizationIndustry)}</p>
                       </div>
                       <div>
-                        <label className="block text-sm font-semibold text-slate-600 mb-1">Members</label>
+                        <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Members')}</label>
                         <p className="text-sm text-slate-900">{selectedOrg.memberCount}</p>
                       </div>
                     </div>
                     <div className="pt-4 border-t border-slate-200">
-                      <h4 className="text-sm font-semibold text-slate-900 mb-2">Activity</h4>
+                      <h4 className="text-sm font-semibold text-slate-900 mb-2">{tr('Activity')}</h4>
                       <p className="text-sm text-slate-700">{formatOrgActivity(selectedOrg)}</p>
                     </div>
                   </div>
@@ -516,34 +372,8 @@ export default function AdminOrganizationsPage() {
                       onClick={() => setSelectedOrg(null)}
                       className="px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-lg font-semibold transition-colors"
                     >
-                      Close
+                      {tr('Close')}
                     </button>
-                    {selectedOrg.organizationStatus === 'PENDING_REVIEW' && (
-                      <>
-                        <div className="w-full mb-4">
-                          <label className="block text-sm font-semibold text-slate-700 mb-2">Rejection Reason (required)</label>
-                          <textarea
-                            value={rejectReason}
-                            onChange={(e) => setRejectReason(e.target.value)}
-                            rows={3}
-                            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500"
-                            placeholder="Enter reason for rejection..."
-                          />
-                        </div>
-                        <button
-                          onClick={() => handleRejectOrg(selectedOrg._id)}
-                          className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition-colors"
-                        >
-                          Reject
-                        </button>
-                        <button
-                          onClick={() => handleApproveOrg(selectedOrg._id)}
-                          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold transition-colors"
-                        >
-                          Approve
-                        </button>
-                      </>
-                    )}
                   </div>
                 </div>
               </div>
@@ -552,23 +382,21 @@ export default function AdminOrganizationsPage() {
             {/* Pagination */}
             {totalOrgs > limit && (
               <div className="mt-6 flex items-center justify-between">
-                <p className="text-sm text-slate-600">
-                  Showing {((page - 1) * limit) + 1} to {Math.min(page * limit, totalOrgs)} of {totalOrgs} organizations
-                </p>
+                <p className="text-sm text-slate-600">{tr('Showing {value} to {Math} of {totalOrgs} organizations', { value: ((page - 1) * limit) + 1, Math: Math.min(page * limit, totalOrgs), totalOrgs: totalOrgs })}</p>
                 <div className="flex gap-2">
                   <button
                     onClick={() => setPage(p => Math.max(1, p - 1))}
                     disabled={page === 1}
                     className="px-4 py-2 border border-slate-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50"
                   >
-                    Previous
+                    {tr('Previous')}
                   </button>
                   <button
                     onClick={() => setPage(p => p + 1)}
                     disabled={page * limit >= totalOrgs}
                     className="px-4 py-2 border border-slate-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50"
                   >
-                    Next
+                    {tr('Next')}
                   </button>
                 </div>
               </div>

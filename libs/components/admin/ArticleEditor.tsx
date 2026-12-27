@@ -5,6 +5,7 @@ import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Link from '@tiptap/extension-link';
+import { tr, currency } from '../../i18n';
 
 interface ArticleEditorProps {
   content: string;
@@ -90,7 +91,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
 
       // Check file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        alert('Image size must be less than 5MB');
+        alert(tr('Image size must be less than 5MB'));
         return;
       }
 
@@ -120,7 +121,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 ? 'bg-indigo-100 text-indigo-700'
                 : 'text-slate-600 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed'
             }`}
-            title="Bold (Ctrl+B)"
+            title={tr('Bold (Ctrl+B)')}
           >
             <span className="material-symbols-outlined text-lg">format_bold</span>
           </button>
@@ -132,7 +133,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 ? 'bg-indigo-100 text-indigo-700'
                 : 'text-slate-600 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed'
             }`}
-            title="Italic (Ctrl+I)"
+            title={tr('Italic (Ctrl+I)')}
           >
             <span className="material-symbols-outlined text-lg">format_italic</span>
           </button>
@@ -144,7 +145,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 ? 'bg-indigo-100 text-indigo-700'
                 : 'text-slate-600 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed'
             }`}
-            title="Strikethrough"
+            title={tr('Strikethrough')}
           >
             <span className="material-symbols-outlined text-lg">strikethrough_s</span>
           </button>
@@ -156,7 +157,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 ? 'bg-indigo-100 text-indigo-700'
                 : 'text-slate-600 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed'
             }`}
-            title="Inline Code"
+            title={tr('Inline Code')}
           >
             <span className="material-symbols-outlined text-lg">code</span>
           </button>
@@ -171,7 +172,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 ? 'bg-indigo-100 text-indigo-700'
                 : 'text-slate-600 hover:bg-slate-200'
             }`}
-            title="Heading 1"
+            title={tr('Heading 1')}
           >
             <span className="material-symbols-outlined text-lg">title</span>
           </button>
@@ -182,7 +183,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 ? 'bg-indigo-100 text-indigo-700'
                 : 'text-slate-600 hover:bg-slate-200'
             }`}
-            title="Heading 2"
+            title={tr('Heading 2')}
           >
             <span className="material-symbols-outlined text-lg">text_fields</span>
           </button>
@@ -193,7 +194,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 ? 'bg-indigo-100 text-indigo-700'
                 : 'text-slate-600 hover:bg-slate-200'
             }`}
-            title="Heading 3"
+            title={tr('Heading 3')}
           >
             <span className="material-symbols-outlined text-lg">text_fields</span>
           </button>
@@ -204,7 +205,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 ? 'bg-indigo-100 text-indigo-700'
                 : 'text-slate-600 hover:bg-slate-200'
             }`}
-            title="Paragraph"
+            title={tr('Paragraph')}
           >
             <span className="material-symbols-outlined text-lg">text_snippet</span>
           </button>
@@ -219,7 +220,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 ? 'bg-indigo-100 text-indigo-700'
                 : 'text-slate-600 hover:bg-slate-200'
             }`}
-            title="Bullet List"
+            title={tr('Bullet List')}
           >
             <span className="material-symbols-outlined text-lg">format_list_bulleted</span>
           </button>
@@ -230,7 +231,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 ? 'bg-indigo-100 text-indigo-700'
                 : 'text-slate-600 hover:bg-slate-200'
             }`}
-            title="Ordered List"
+            title={tr('Ordered List')}
           >
             <span className="material-symbols-outlined text-lg">format_list_numbered</span>
           </button>
@@ -245,7 +246,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 ? 'bg-indigo-100 text-indigo-700'
                 : 'text-slate-600 hover:bg-slate-200'
             }`}
-            title="Blockquote"
+            title={tr('Blockquote')}
           >
             <span className="material-symbols-outlined text-lg">format_quote</span>
           </button>
@@ -256,14 +257,14 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 ? 'bg-indigo-100 text-indigo-700'
                 : 'text-slate-600 hover:bg-slate-200'
             }`}
-            title="Code Block"
+            title={tr('Code Block')}
           >
             <span className="material-symbols-outlined text-lg">code_blocks</span>
           </button>
           <button
             onClick={() => editor.chain().focus().setHorizontalRule().run()}
             className="p-2 rounded-lg transition-colors text-slate-600 hover:bg-slate-200"
-            title="Horizontal Rule"
+            title={tr('Horizontal Rule')}
           >
             <span className="material-symbols-outlined text-lg">remove</span>
           </button>
@@ -286,7 +287,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 ? 'bg-indigo-100 text-indigo-700'
                 : 'text-slate-600 hover:bg-slate-200'
             }`}
-            title="Insert/Edit Link"
+            title={tr('Insert/Edit Link')}
           >
             <span className="material-symbols-outlined text-lg">link</span>
           </button>
@@ -298,14 +299,14 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }}
             disabled={!editor.isActive('link')}
             className="p-2 rounded-lg transition-colors text-slate-600 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Remove Link"
+            title={tr('Remove Link')}
           >
             <span className="material-symbols-outlined text-lg">link_off</span>
           </button>
           <button
             onClick={handleImageUpload}
             className="p-2 rounded-lg transition-colors text-slate-600 hover:bg-slate-200"
-            title="Insert Image"
+            title={tr('Insert Image')}
           >
             <span className="material-symbols-outlined text-lg">image</span>
           </button>
@@ -317,7 +318,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             onClick={() => editor.chain().focus().undo().run()}
             disabled={!editor.can().chain().focus().undo().run()}
             className="p-2 rounded-lg transition-colors text-slate-600 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Undo (Ctrl+Z)"
+            title={tr('Undo (Ctrl+Z)')}
           >
             <span className="material-symbols-outlined text-lg">undo</span>
           </button>
@@ -325,7 +326,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             onClick={() => editor.chain().focus().redo().run()}
             disabled={!editor.can().chain().focus().redo().run()}
             className="p-2 rounded-lg transition-colors text-slate-600 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Redo (Ctrl+Y)"
+            title={tr('Redo (Ctrl+Y)')}
           >
             <span className="material-symbols-outlined text-lg">redo</span>
           </button>
@@ -342,7 +343,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-slate-900">Insert Link</h3>
+              <h3 className="text-lg font-bold text-slate-900">{tr('Insert Link')}</h3>
               <button
                 onClick={() => {
                   setShowLinkModal(false);
@@ -355,7 +356,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             </div>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">URL</label>
+                <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('URL')}</label>
                 <input
                   type="url"
                   value={linkUrl}
@@ -387,7 +388,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                   }}
                   className="px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-lg font-semibold transition-colors"
                 >
-                  Cancel
+                  {tr('Cancel')}
                 </button>
                 <button
                   onClick={() => {
@@ -405,7 +406,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                   disabled={!linkUrl}
                   className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-lg font-semibold transition-colors"
                 >
-                  Insert Link
+                  {tr('Insert Link')}
                 </button>
               </div>
             </div>

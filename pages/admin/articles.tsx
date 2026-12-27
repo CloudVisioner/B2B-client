@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
 import { userVar } from '../../apollo/store';
-import { isLoggedIn, normalizeRole, isAdminPortalRole } from '../../libs/auth';
+import { isLoggedIn, getTokenRole, isAdminPortalRole } from '../../libs/auth';
 import { AdminSidebar } from '../../libs/components/admin/AdminSidebar';
 import { AdminHeader } from '../../libs/components/admin/AdminHeader';
 import { ArticleEditor } from '../../libs/components/admin/ArticleEditor';
@@ -10,6 +10,8 @@ import { GET_ALL_ARTICLES } from '../../apollo/admin/query';
 import { CREATE_ARTICLE, UPDATE_ARTICLE, PUBLISH_ARTICLE, UNPUBLISH_ARTICLE, DELETE_ARTICLE } from '../../apollo/admin/mutation';
 import { UPLOAD_PROFILE_IMAGE } from '../../apollo/user/mutation';
 import { getImageUrl } from '../../libs/utils';
+import { tr, dateLocale } from '../../libs/i18n';
+import { codeLabel } from '../../libs/i18n/labels';
 
 export default function AdminArticlesPage() {
   const router = useRouter();
@@ -62,9 +64,9 @@ export default function AdminArticlesPage() {
       router.push('/admin/login');
       return;
     }
-    const role = normalizeRole(currentUser?.userRole);
+    const role = getTokenRole();
     if (role && !isAdminPortalRole(role)) {
-      router.push('/dashboard');
+      router.push(role === 'PROVIDER' ? '/provider/dashboard' : '/dashboard');
       return;
     }
   }, [router, currentUser]);
@@ -101,10 +103,10 @@ export default function AdminArticlesPage() {
       if (result.data?.imageUploader) {
         setArticleCoverImage(result.data.imageUploader);
         setArticleCoverImageFile(null);
-        alert('Cover image uploaded successfully');
+        alert(tr('Cover image uploaded successfully'));
       }
     } catch (error: any) {
-      alert(`Error uploading image: ${error.message || 'Failed to upload'}`);
+      alert(tr('Error uploading image: {value}', { value: error.message || tr('Failed to upload') }));
     } finally {
       setIsUploadingCoverImage(false);
     }
@@ -146,11 +148,11 @@ export default function AdminArticlesPage() {
 
   const handleSaveArticle = async (isDraft: boolean) => {
     if (!articleTitle.trim()) {
-      alert('Please enter a title');
+      alert(tr('Please enter a title'));
       return;
     }
     if (!articleContent.trim()) {
-      alert('Please enter article content');
+      alert(tr('Please enter article content'));
       return;
     }
 
@@ -163,8 +165,8 @@ export default function AdminArticlesPage() {
         slug: articleSlug || articleTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
         shortDescription: articleDescription,
         body: articleContent,
-        thumbnail: articleThumbnail || undefined,
-        articleCoverImage: articleCoverImage || undefined,
+        thumbnail: editingArticle ? articleThumbnail : articleThumbnail || undefined,
+        articleCoverImage: editingArticle ? articleCoverImage : articleCoverImage || undefined,
         tags: tagsList,
         status: isDraft ? 'DRAFT' : 'PUBLISHED',
         ...(isDraft ? {} : { publishedAt: isoDate }),
@@ -179,14 +181,14 @@ export default function AdminArticlesPage() {
             },
           },
         });
-        alert('Article updated successfully');
+        alert(tr('Article updated successfully'));
       } else {
         await createArticle({
           variables: {
             input: articleData,
           },
         });
-        alert(`Article ${isDraft ? 'saved as draft' : 'published'} successfully`);
+        alert(tr('Article {value} successfully', { value: isDraft ? tr('saved as draft') : tr('published') }));
       }
 
       // Reset form
@@ -205,7 +207,7 @@ export default function AdminArticlesPage() {
       setTagInput('');
       await refetchArticles();
     } catch (error: any) {
-      alert(`Error: ${error.message || 'Failed to save article'}`);
+      alert(tr('Error: {value}', { value: error.message || tr('Failed to save article') }));
     }
   };
 
@@ -213,9 +215,9 @@ export default function AdminArticlesPage() {
     try {
       await publishArticle({ variables: { articleId } });
       await refetchArticles();
-      alert('Article published successfully');
+      alert(tr('Article published successfully'));
     } catch (error: any) {
-      alert(`Error: ${error.message || 'Failed to publish article'}`);
+      alert(tr('Error: {value}', { value: error.message || tr('Failed to publish article') }));
     }
   };
 
@@ -223,25 +225,25 @@ export default function AdminArticlesPage() {
     try {
       await unpublishArticle({ variables: { articleId } });
       await refetchArticles();
-      alert('Article unpublished successfully');
+      alert(tr('Article unpublished successfully'));
     } catch (error: any) {
-      alert(`Error: ${error.message || 'Failed to unpublish article'}`);
+      alert(tr('Error: {value}', { value: error.message || tr('Failed to unpublish article') }));
     }
   };
 
   const handleDeleteArticle = async (articleId: string) => {
-    if (!confirm('Are you sure you want to delete this article? This action cannot be undone.')) return;
+    if (!confirm(tr('Are you sure you want to delete this article? This action cannot be undone.'))) return;
     try {
       await deleteArticle({ variables: { articleId } });
       await refetchArticles();
-      alert('Article deleted successfully');
+      alert(tr('Article deleted successfully'));
     } catch (error: any) {
-      alert(`Error: ${error.message || 'Failed to delete article'}`);
+      alert(tr('Error: {value}', { value: error.message || tr('Failed to delete article') }));
     }
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    return new Date(dateString).toLocaleDateString(dateLocale(), { year: 'numeric', month: 'short', day: 'numeric' });
   };
 
   if (!mounted) {
@@ -258,7 +260,7 @@ export default function AdminArticlesPage() {
 
   if (!isLoggedIn()) return null;
 
-  const role = normalizeRole(currentUser?.userRole);
+  const role = getTokenRole();
   if (role && !isAdminPortalRole(role)) {
     return null;
   }
@@ -271,11 +273,11 @@ export default function AdminArticlesPage() {
       {/* Main Content */}
       <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
         {/* ── Header ── */}
-        <AdminHeader title="Articles Management" subtitle="Create and manage blog articles and resources" />
+        <AdminHeader title={tr('Articles Management')} subtitle={tr('Create and manage blog articles and resources')} />
 
         {/* ── Scrollable Body ── */}
         <main className="flex-1 overflow-y-auto bg-[#F9FAFB]">
-          <div className="max-w-7xl mx-auto px-8 py-10">
+          <div className="max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-10">
             {/* Actions Bar */}
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-4 flex-1">
@@ -285,7 +287,7 @@ export default function AdminArticlesPage() {
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search articles..."
+                    placeholder={tr('Search articles...')}
                     className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
                   />
                 </div>
@@ -294,9 +296,9 @@ export default function AdminArticlesPage() {
                   onChange={(e) => setStatusFilter(e.target.value)}
                   className="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
                 >
-                  <option value="all">All Status</option>
-                  <option value="PUBLISHED">Published</option>
-                  <option value="DRAFT">Draft</option>
+                  <option value="all">{tr('All Status')}</option>
+                  <option value="PUBLISHED">{tr('Published')}</option>
+                  <option value="DRAFT">{tr('Draft')}</option>
                 </select>
               </div>
               <button
@@ -304,7 +306,7 @@ export default function AdminArticlesPage() {
                 className="px-6 py-2 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold rounded-lg shadow-lg shadow-indigo-500/20 flex items-center gap-2"
               >
                 <span className="material-symbols-outlined">add</span>
-                <span>New Article</span>
+                <span>{tr('New Article')}</span>
               </button>
             </div>
 
@@ -314,31 +316,29 @@ export default function AdminArticlesPage() {
                 <table className="w-full">
                   <thead className="bg-slate-50 border-b border-slate-200">
                     <tr>
-                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase">Title</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase">Slug</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase">Status</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase">Created</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase">Updated</th>
-                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase">Actions</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase">{tr('Title')}</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase">{tr('Slug')}</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase">{tr('Status')}</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase">{tr('Created')}</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase">{tr('Updated')}</th>
+                      <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase">{tr('Actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
                     {articlesLoading ? (
                       <tr>
                         <td colSpan={5} className="px-6 py-8 text-center text-slate-500">
-                          Loading articles...
+                          {tr('Loading articles...')}
                         </td>
                       </tr>
                     ) : articlesError ? (
                       <tr>
-                        <td colSpan={5} className="px-6 py-8 text-center text-red-500">
-                          Error loading articles: {articlesError.message}
-                        </td>
+                        <td colSpan={5} className="px-6 py-8 text-center text-red-500">{tr('Error loading articles: {message}', { message: articlesError.message })}</td>
                       </tr>
                     ) : articles.length === 0 ? (
                       <tr>
                         <td colSpan={5} className="px-6 py-8 text-center text-slate-500">
-                          No articles found
+                          {tr('No articles found')}
                         </td>
                       </tr>
                     ) : (
@@ -365,7 +365,7 @@ export default function AdminArticlesPage() {
                           <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
                             article.status === 'PUBLISHED' ? 'bg-emerald-100 text-emerald-700' :
                             'bg-amber-100 text-amber-700'
-                          }`}>{article.status}</span>
+                          }`}>{codeLabel('article', article.status)}</span>
                         </td>
                         <td className="px-6 py-4"><span className="text-sm text-slate-500">{formatDate(article.createdAt)}</span></td>
                         <td className="px-6 py-4"><span className="text-sm text-slate-500">{formatDate(article.updatedAt)}</span></td>
@@ -387,7 +387,7 @@ export default function AdminArticlesPage() {
                                 setIsCreating(true);
                               }}
                               className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg"
-                              title="Edit"
+                              title={tr('Edit')}
                             >
                               <span className="material-symbols-outlined text-lg">edit</span>
                             </button>
@@ -395,7 +395,7 @@ export default function AdminArticlesPage() {
                               <button
                                 onClick={() => handleUnpublishArticle(article._id)}
                                 className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg"
-                                title="Unpublish"
+                                title={tr('Unpublish')}
                               >
                                 <span className="material-symbols-outlined text-lg">visibility_off</span>
                               </button>
@@ -403,7 +403,7 @@ export default function AdminArticlesPage() {
                               <button
                                 onClick={() => handlePublishArticle(article._id)}
                                 className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg"
-                                title="Publish"
+                                title={tr('Publish')}
                               >
                                 <span className="material-symbols-outlined text-lg">publish</span>
                               </button>
@@ -411,7 +411,7 @@ export default function AdminArticlesPage() {
                             <button
                               onClick={() => handleDeleteArticle(article._id)}
                               className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
-                              title="Delete"
+                              title={tr('Delete')}
                             >
                               <span className="material-symbols-outlined text-lg">delete</span>
                             </button>
@@ -431,7 +431,7 @@ export default function AdminArticlesPage() {
                 <div className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
                   <div className="p-6 border-b border-slate-200 flex items-center justify-between">
                     <h3 className="text-xl font-bold text-slate-900">
-                      {editingArticle ? 'Edit Article' : 'Create New Article'}
+                      {editingArticle ? tr('Edit Article') : tr('Create New Article')}
                     </h3>
                     <button
                       onClick={() => {
@@ -456,73 +456,73 @@ export default function AdminArticlesPage() {
                   </div>
                   <div className="p-6 space-y-4">
                     <div>
-                      <label className="block text-sm font-semibold text-slate-700 mb-2">Title *</label>
+                      <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Title *')}</label>
                       <input
                         type="text"
-                        value={articleTitle || editingArticle?.title || ''}
+                        value={articleTitle}
                         onChange={(e) => setArticleTitle(e.target.value)}
                         className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        placeholder="Enter article title"
+                        placeholder={tr('Enter article title')}
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold text-slate-700 mb-2">Slug *</label>
+                      <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Slug *')}</label>
                       <input
                         type="text"
-                        value={articleSlug || editingArticle?.slug || ''}
+                        value={articleSlug}
                         onChange={(e) => setArticleSlug(e.target.value)}
                         className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
-                        placeholder="article-url-slug"
+                        placeholder={tr('article-url-slug')}
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold text-slate-700 mb-2">Short Description</label>
+                      <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Short Description')}</label>
                       <textarea
                         rows={3}
-                        value={articleDescription || editingArticle?.shortDescription || ''}
+                        value={articleDescription}
                         onChange={(e) => setArticleDescription(e.target.value)}
                         className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        placeholder="Brief description of the article"
+                        placeholder={tr('Brief description of the article')}
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold text-slate-700 mb-2">Content *</label>
+                      <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Content *')}</label>
                       <ArticleEditor
-                        content={articleContent || editingArticle?.body || ''}
+                        content={articleContent}
                         onChange={setArticleContent}
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-semibold text-slate-700 mb-2">Thumbnail URL</label>
+                        <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Thumbnail URL')}</label>
                         <input
                           type="url"
-                          value={articleThumbnail || editingArticle?.thumbnail || ''}
+                          value={articleThumbnail}
                           onChange={(e) => setArticleThumbnail(e.target.value)}
                           className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                           placeholder="https://example.com/image.jpg"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-semibold text-slate-700 mb-2">Status</label>
+                        <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Status')}</label>
                         <select
                           value={articleStatus || editingArticle?.status || 'DRAFT'}
                           onChange={(e) => setArticleStatus(e.target.value)}
                           className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         >
-                          <option value="DRAFT">Draft</option>
-                          <option value="PUBLISHED">Published</option>
+                          <option value="DRAFT">{tr('Draft')}</option>
+                          <option value="PUBLISHED">{tr('Published')}</option>
                         </select>
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold text-slate-700 mb-2">Article Cover Image</label>
+                      <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Article Cover Image')}</label>
                       <div className="space-y-3">
                         {articleCoverImage && (
                           <div className="relative mx-auto w-full max-w-3xl overflow-hidden rounded-xl border border-slate-300 bg-slate-100 shadow-sm aspect-[1200/630]">
                             <img
                               src={getImageUrl(articleCoverImage)}
-                              alt="Cover preview"
+                              alt={tr('Cover preview')}
                               className="h-full w-full object-contain object-center"
                               onError={(e) => {
                                 const target = e.target as HTMLImageElement;
@@ -536,7 +536,7 @@ export default function AdminArticlesPage() {
                                 setArticleCoverImageFile(null);
                               }}
                               className="absolute top-2 right-2 p-2 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg"
-                              title="Remove cover image"
+                              title={tr('Remove cover image')}
                             >
                               <span className="material-symbols-outlined text-sm">close</span>
                             </button>
@@ -552,21 +552,21 @@ export default function AdminArticlesPage() {
                           />
                           <div className="px-4 py-2 border-2 border-dashed border-slate-300 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 transition-colors text-center">
                             {isUploadingCoverImage ? (
-                              <span className="text-slate-500">Uploading...</span>
+                              <span className="text-slate-500">{tr('Uploading...')}</span>
                             ) : (
                               <span className="text-slate-700 font-medium">
-                                {articleCoverImage ? 'Change Cover Image' : 'Upload Cover Image'}
+                                {articleCoverImage ? tr('Change Cover Image') : tr('Upload Cover Image')}
                               </span>
                             )}
                           </div>
                         </label>
                         <p className="text-xs text-slate-500">
-                          Upload a cover image that will appear on article cards. Recommended size: 1200x630px
+                          {tr('Upload a cover image that will appear on article cards. Recommended size: 1200x630px')}
                         </p>
                       </div>
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold text-slate-700 mb-2">Tags</label>
+                      <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Tags')}</label>
                       <div className="space-y-3">
                         {/* Tag Input */}
                         <div className="flex gap-2">
@@ -576,14 +576,14 @@ export default function AdminArticlesPage() {
                             onChange={(e) => setTagInput(e.target.value)}
                             onKeyDown={handleTagInputKeyDown}
                             className="flex-1 px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                            placeholder="Enter tag and press Enter"
+                            placeholder={tr('Enter tag and press Enter')}
                           />
                           <button
                             type="button"
                             onClick={handleAddTag}
                             className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition-colors"
                           >
-                            Add
+                            {tr('Add')}
                           </button>
                         </div>
                         
@@ -600,7 +600,7 @@ export default function AdminArticlesPage() {
                                   type="button"
                                   onClick={() => handleRemoveTag(tag)}
                                   className="hover:bg-purple-200 rounded-full p-0.5 transition-colors"
-                                  title="Remove tag"
+                                  title={tr('Remove tag')}
                                 >
                                   <span className="material-symbols-outlined text-sm">close</span>
                                 </button>
@@ -611,7 +611,7 @@ export default function AdminArticlesPage() {
                         
                         {/* Helper Text */}
                         <p className="text-xs text-slate-500">
-                          Add tags to help categorize your article. Press Enter or click Add to add a tag.
+                          {tr('Add tags to help categorize your article. Press Enter or click Add to add a tag.')}
                         </p>
                       </div>
                     </div>
@@ -635,19 +635,19 @@ export default function AdminArticlesPage() {
                       }}
                       className="px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-lg font-semibold"
                     >
-                      Cancel
+                      {tr('Cancel')}
                     </button>
                     <button
                       onClick={() => handleSaveArticle(true)}
                       className="px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg font-semibold"
                     >
-                      Save Draft
+                      {tr('Save Draft')}
                     </button>
                     <button
                       onClick={() => handleSaveArticle(false)}
                       className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold"
                     >
-                      {editingArticle ? 'Update' : 'Publish'}
+                      {editingArticle ? tr('Update') : tr('Publish')}
                     </button>
                   </div>
                 </div>
