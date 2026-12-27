@@ -127,8 +127,8 @@ export const Sidebar: React.FC = () => {
                   : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
               }`}
             >
-              <span
-                className="material-symbols-outlined text-[22px]"
+              <span translate="no"
+                className="notranslate material-symbols-outlined text-[22px]"
                 style={isActive ? { fontVariationSettings: "'FILL' 1", color: 'var(--primary)' } : undefined}
               >
                 {item.icon}
@@ -146,21 +146,21 @@ export const Sidebar: React.FC = () => {
           onClick={() => router.push('/')}
           className="w-full flex items-center gap-3 px-4 py-2.5 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all rounded-lg text-sm font-medium text-left"
         >
-          <span className="material-symbols-outlined text-[22px]">home</span>
+          <span translate="no" className="notranslate material-symbols-outlined text-[22px]">home</span>
           <span>{tr('Go to Home')}</span>
         </button>
         <Link
           href="/help-support"
           className="w-full flex items-center gap-3 px-4 py-2.5 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 transition-all rounded-lg text-sm font-medium"
         >
-          <span className="material-symbols-outlined text-[22px]">help</span>
+          <span translate="no" className="notranslate material-symbols-outlined text-[22px]">help</span>
           <span>{tr('Help & Support')}</span>
         </Link>
         <button
           onClick={handleLogout}
           className="w-full flex items-center gap-3 px-4 py-2.5 text-slate-600 hover:bg-red-50 hover:text-red-600 transition-all rounded-lg text-sm font-medium"
         >
-          <span className="material-symbols-outlined text-[22px]">logout</span>
+          <span translate="no" className="notranslate material-symbols-outlined text-[22px]">logout</span>
           <span>{tr('Logout')}</span>
         </button>
       </div>

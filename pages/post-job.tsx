@@ -143,7 +143,7 @@ function PreviewCard({ form, userOrganization }: { form: FormData; userOrganizat
 
         <div className="grid grid-cols-2 gap-4">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-slate-400 text-lg">payments</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">payments</span>
             <div>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Budget')}</p>
               <p className="text-sm font-bold text-slate-700">
@@ -154,7 +154,7 @@ function PreviewCard({ form, userOrganization }: { form: FormData; userOrganizat
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-slate-400 text-lg">calendar_month</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">calendar_month</span>
             <div>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Deadline')}</p>
               <p className="text-sm font-bold text-slate-700">
@@ -494,7 +494,7 @@ export default function PostJobPage() {
                   onClick={() => router.back()}
                   className="w-10 h-10 rounded-lg border border-slate-200 bg-white flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-colors"
                 >
-                  <span className="material-symbols-outlined">arrow_back</span>
+                  <span translate="no" className="notranslate material-symbols-outlined">arrow_back</span>
                 </button>
                 <div>
                   <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{tr('Post New Service Request')}</h1>
@@ -569,7 +569,7 @@ export default function PostJobPage() {
                     {userOrganization ? (
                       <div className="bg-white border border-slate-200 rounded-xl p-8">
                         <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
-                          <span className="material-symbols-outlined text-[var(--primary)]">business</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-[var(--primary)]">business</span>
                           {tr('Organization')}
                         </h3>
                         <p className="text-sm text-slate-500 mb-6">{tr('Posting as your organization')}</p>
@@ -599,7 +599,7 @@ export default function PostJobPage() {
                           <span className="text-sm font-bold text-slate-900 flex-1">
                             {userOrganization.organizationName || tr('Organization')}
                           </span>
-                          <span className="material-symbols-outlined text-[var(--primary)] text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
+                          <span translate="no" className="notranslate material-symbols-outlined text-[var(--primary)] text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>
                             check_circle
                           </span>
                         </div>
@@ -623,7 +623,7 @@ export default function PostJobPage() {
                     {/* Title & Category */}
                     <div className="bg-white border border-slate-200 rounded-xl p-8">
                       <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
-                        <span className="material-symbols-outlined text-[var(--primary)]">edit_note</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-[var(--primary)]">edit_note</span>
                         {tr('Request Details')}
                       </h3>
                       <p className="text-sm text-slate-500 mb-6">{tr('Describe what you need from service providers')}</p>
@@ -673,7 +673,7 @@ export default function PostJobPage() {
                                   <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${
                                     isSelected ? 'bg-indigo-100' : 'bg-slate-100'
                                   }`}>
-                                    <span className={`material-symbols-outlined text-xl ${
+                                    <span translate="no" className={`notranslate material-symbols-outlined text-xl ${
                                       isSelected ? 'text-indigo-700' : 'text-slate-400'
                                     }`}>{data.icon}</span>
                                   </div>
@@ -681,7 +681,7 @@ export default function PostJobPage() {
                                     {tr(label)}
                                   </span>
                                   {isSelected && (
-                                    <span className="material-symbols-outlined text-base text-indigo-700" style={{ fontVariationSettings: "'FILL' 1" }}>
+                                    <span translate="no" className="notranslate material-symbols-outlined text-base text-indigo-700" style={{ fontVariationSettings: "'FILL' 1" }}>
                                       check_circle
                                     </span>
                                   )}
@@ -761,7 +761,7 @@ export default function PostJobPage() {
                     {/* Budget & Timeline */}
                     <div className="bg-white border border-slate-200 rounded-xl p-8">
                       <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
-                        <span className="material-symbols-outlined text-[var(--primary)]">payments</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-[var(--primary)]">payments</span>
                         {tr('Budget & Timeline')}
                       </h3>
                       <p className="text-sm text-slate-500 mb-6">{tr('Set your expected budget range and project deadline')}</p>
@@ -805,7 +805,7 @@ export default function PostJobPage() {
                     {/* Skills / Tags — dynamic based on category */}
                     <div className={`bg-white border rounded-xl p-8 ${aiFilled.has('skills') ? 'border-slate-200 ai-filled' : 'border-slate-200'}`}>
                       <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
-                        <span className="material-symbols-outlined text-[var(--primary)]">sell</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-[var(--primary)]">sell</span>
                         {tr('Required Skills')}
                       </h3>
                       <p className="text-sm text-slate-500 mb-6">
@@ -821,7 +821,7 @@ export default function PostJobPage() {
                           <span key={s} className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-md border border-indigo-100">
                             {s}
                             <button onClick={() => removeSkill(s)} className="hover:text-red-500 transition-colors">
-                              <span className="material-symbols-outlined text-sm">close</span>
+                              <span translate="no" className="notranslate material-symbols-outlined text-sm">close</span>
                             </button>
                           </span>
                         ))}
@@ -852,7 +852,7 @@ export default function PostJobPage() {
                         </div>
                       ) : (
                         <div className="py-6 text-center">
-                          <span className="material-symbols-outlined text-slate-300 text-3xl mb-2 block">category</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-slate-300 text-3xl mb-2 block">category</span>
                           <p className="text-sm text-slate-400">{tr('Pick a category to see suggested skills')}</p>
                         </div>
                       )}
@@ -875,7 +875,7 @@ export default function PostJobPage() {
                           onClick={() => setStep(1)}
                           className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-600 hover:bg-white transition-colors flex items-center gap-1"
                         >
-                          <span className="material-symbols-outlined text-sm">edit</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-sm">edit</span>
                           {tr('Edit')}
                         </button>
                       </div>
@@ -908,7 +908,7 @@ export default function PostJobPage() {
                         {/* Meta grid */}
                         <div className="grid grid-cols-4 gap-6 p-5 bg-slate-50 rounded-xl">
                           <div className="flex items-center gap-2">
-                            <span className="material-symbols-outlined text-slate-400 text-lg">payments</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">payments</span>
                             <div>
                               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Budget')}</p>
                               <p className="text-sm font-bold text-slate-700">
@@ -917,7 +917,7 @@ export default function PostJobPage() {
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="material-symbols-outlined text-slate-400 text-lg">calendar_month</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">calendar_month</span>
                             <div>
                               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Deadline')}</p>
                               <p className="text-sm font-bold text-slate-700">
@@ -928,7 +928,7 @@ export default function PostJobPage() {
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="material-symbols-outlined text-slate-400 text-lg">sell</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">sell</span>
                             <div>
                               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Category')}</p>
                               <p className="text-sm font-bold text-slate-700">{form.category || '—'}</p>
@@ -938,7 +938,7 @@ export default function PostJobPage() {
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="material-symbols-outlined text-slate-400 text-lg">speed</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">speed</span>
                             <div>
                               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Urgency')}</p>
                               <p className="text-sm font-bold text-slate-700">{codeLabel('urgency', form.urgency)}</p>
@@ -970,7 +970,7 @@ export default function PostJobPage() {
 
                     {/* Terms note */}
                     <div className="flex items-start gap-3 p-5 bg-amber-50 border border-amber-100 rounded-xl">
-                      <span className="material-symbols-outlined text-amber-600 text-xl mt-0.5">info</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-amber-600 text-xl mt-0.5">info</span>
                       <div>
                         <p className="text-sm font-bold text-amber-900">{tr('Before you post')}</p>
                         <p className="text-xs text-amber-700 mt-0.5 leading-relaxed">
@@ -989,7 +989,7 @@ export default function PostJobPage() {
                         onClick={() => setStep(1)}
                         className="px-5 py-2.5 border border-slate-200 rounded-lg text-sm font-bold text-slate-600 hover:bg-white transition-colors flex items-center gap-2"
                       >
-                        <span className="material-symbols-outlined text-lg">arrow_back</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-lg">arrow_back</span>
                         {tr('Back to Edit')}
                       </button>
                       <div className="flex items-center gap-3">
@@ -1005,7 +1005,7 @@ export default function PostJobPage() {
                           disabled={isSubmitting}
                           className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg font-bold text-sm flex items-center gap-2 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          <span className="material-symbols-outlined text-lg">send</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-lg">send</span>
                           {isSubmitting ? tr('Publishing...') : tr('Publish Request')}
                         </button>
                       </div>
@@ -1032,7 +1032,7 @@ export default function PostJobPage() {
                           className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-6 py-2.5 rounded-lg font-bold text-sm flex items-center gap-2 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {tr('Preview')}
-                          <span className="material-symbols-outlined text-lg">arrow_forward</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-lg">arrow_forward</span>
                         </button>
                       </div>
                     </>
@@ -1057,7 +1057,7 @@ export default function PostJobPage() {
                         { icon: 'sell', tip: msg('Add relevant skills and tags') },
                       ].map((t) => (
                         <li key={t.icon} className="flex items-start gap-2.5">
-                          <span className="material-symbols-outlined text-emerald-500 text-lg mt-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-emerald-500 text-lg mt-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
                           <span className="text-sm text-slate-600 font-medium">{tr(t.tip)}</span>
                         </li>
                       ))}
@@ -1074,21 +1074,21 @@ export default function PostJobPage() {
                 onClick={() => router.push('/marketplace')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">groups</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">groups</span>
                 {tr('Browse Talent')}
               </button>
               <button
                 onClick={() => router.push('/organizations')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">settings_suggest</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">settings_suggest</span>
                 {tr('Manage Organizations')}
               </button>
               <button
                 onClick={() => router.push('/help-support')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">help</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">help</span>
                 {tr('Help & Support')}
               </button>
             </div>

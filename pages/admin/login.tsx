@@ -67,7 +67,7 @@ export default function AdminLoginPage() {
         <div className="text-center mb-8">
           <div className="mb-4"><LanguageSwitch /></div>
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-600 shadow-lg shadow-indigo-500/20 mb-4">
-            <span className="material-symbols-outlined text-white text-3xl">admin_panel_settings</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-white text-3xl">admin_panel_settings</span>
           </div>
           <h1 className="text-3xl font-bold text-slate-900 mb-2">{tr('Admin Portal')}</h1>
           <p className="text-slate-600">{tr('Sign in to access the admin dashboard')}</p>
@@ -78,7 +78,7 @@ export default function AdminLoginPage() {
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && (
               <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-center gap-3">
-                <span className="material-symbols-outlined text-red-500">error</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-red-500">error</span>
                 <p className="text-red-700 text-sm font-medium">{error}</p>
               </div>
             )}
@@ -88,7 +88,7 @@ export default function AdminLoginPage() {
                 {tr('Email')}
               </label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400">
+                <span translate="no" className="absolute left-4 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400">
                   mail
                 </span>
                 <input
@@ -110,7 +110,7 @@ export default function AdminLoginPage() {
                 {tr('Password')}
               </label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400">
+                <span translate="no" className="absolute left-4 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400">
                   lock
                 </span>
                 <input
@@ -134,12 +134,12 @@ export default function AdminLoginPage() {
             >
               {loading ? (
                 <>
-                  <span className="material-symbols-outlined animate-spin">sync</span>
+                  <span translate="no" className="notranslate material-symbols-outlined animate-spin">sync</span>
                   <span>{tr('Signing in...')}</span>
                 </>
               ) : (
                 <>
-                  <span className="material-symbols-outlined">login</span>
+                  <span translate="no" className="notranslate material-symbols-outlined">login</span>
                   <span>{tr('Sign In')}</span>
                 </>
               )}
@@ -164,7 +164,7 @@ export default function AdminLoginPage() {
             href="/"
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
           >
-            <span className="material-symbols-outlined text-base">arrow_back</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-base">arrow_back</span>
             {tr('Back to Home')}
           </Link>
         </div>

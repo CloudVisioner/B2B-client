@@ -30,7 +30,7 @@ export default function ProviderHelpSupportPage() {
               <a href="#getting-started" className="p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 hover:shadow-lg transition-all">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-indigo-600 dark:text-indigo-400">rocket_launch</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-indigo-600 dark:text-indigo-400">rocket_launch</span>
                   </div>
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white">{tr('Getting Started')}</h3>
@@ -41,7 +41,7 @@ export default function ProviderHelpSupportPage() {
               <a href="#quotes" className="p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 hover:shadow-lg transition-all">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-emerald-600 dark:text-emerald-400">request_quote</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-emerald-600 dark:text-emerald-400">request_quote</span>
                   </div>
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white">{tr('Quotes & Bidding')}</h3>
@@ -52,7 +52,7 @@ export default function ProviderHelpSupportPage() {
               <a href="#orders" className="p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 hover:shadow-lg transition-all">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-amber-600 dark:text-amber-400">shopping_bag</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-amber-600 dark:text-amber-400">shopping_bag</span>
                   </div>
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white">{tr('Orders & Projects')}</h3>
@@ -67,7 +67,7 @@ export default function ProviderHelpSupportPage() {
               {/* Getting Started */}
               <section id="getting-started" className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-indigo-600 dark:text-indigo-400">rocket_launch</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-indigo-600 dark:text-indigo-400">rocket_launch</span>
                   {tr('Getting Started')}
                 </h2>
                 <div className="space-y-4">
@@ -95,7 +95,7 @@ export default function ProviderHelpSupportPage() {
               {/* Quotes & Bidding */}
               <section id="quotes" className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-emerald-600 dark:text-emerald-400">request_quote</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-emerald-600 dark:text-emerald-400">request_quote</span>
                   {tr('Quotes & Bidding')}
                 </h2>
                 <div className="space-y-4">
@@ -129,7 +129,7 @@ export default function ProviderHelpSupportPage() {
               {/* Orders & Projects */}
               <section id="orders" className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-amber-600 dark:text-amber-400">shopping_bag</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-amber-600 dark:text-amber-400">shopping_bag</span>
                   {tr('Orders & Projects')}
                 </h2>
                 <div className="space-y-4">
@@ -157,7 +157,7 @@ export default function ProviderHelpSupportPage() {
               {/* Account & Settings */}
               <section id="account" className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-slate-600 dark:text-slate-400">settings</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-slate-600 dark:text-slate-400">settings</span>
                   {tr('Account & Settings')}
                 </h2>
                 <div className="space-y-4">
@@ -179,7 +179,7 @@ export default function ProviderHelpSupportPage() {
               {/* Contact Support */}
               <section className="bg-gradient-to-r from-indigo-50 to-indigo-100 dark:from-indigo-900/20 dark:to-indigo-800/20 rounded-xl border border-indigo-200 dark:border-indigo-800 p-6">
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                  <span className="material-symbols-outlined text-indigo-600 dark:text-indigo-400">support_agent</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-indigo-600 dark:text-indigo-400">support_agent</span>
                   {tr('Still Need Help?')}
                 </h2>
                 <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
@@ -190,14 +190,14 @@ export default function ProviderHelpSupportPage() {
                     href="mailto:support@smeconnect.com" 
                     className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2"
                   >
-                    <span className="material-symbols-outlined text-sm">email</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-sm">email</span>
                     {tr('Email Support')}
                   </a>
                   <button 
                     type="button"
                     className="px-4 py-2 bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-default"
                   >
-                    <span className="material-symbols-outlined text-sm">phone</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-sm">phone</span>
                     {tr('Call Support')}
                   </button>
                 </div>

@@ -285,7 +285,7 @@ export function BuyerOrganizationForm() {
       {showSuccessMessage && (
         <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top-5 fade-in duration-300">
           <div className="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]">
-            <span className="material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>
+            <span translate="no" className="notranslate material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>
               check_circle
             </span>
             <div>
@@ -295,7 +295,7 @@ export function BuyerOrganizationForm() {
               </p>
             </div>
             <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
-              <span className="material-symbols-outlined text-lg">close</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
             </button>
           </div>
         </div>
@@ -316,7 +316,7 @@ export function BuyerOrganizationForm() {
                 onClick={handleEditToggle}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 border border-indigo-200 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">edit</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">edit</span>
                 {tr('Edit')}
               </button>
             )}
@@ -325,13 +325,13 @@ export function BuyerOrganizationForm() {
                 onClick={handleEditToggle}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 border border-slate-200 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">close</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
                 {tr('Cancel')}
               </button>
             )}
             {isSaved && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">
-                <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>
+                <span translate="no" className="notranslate material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>
                   check_circle
                 </span>
                 {organizationExists ? tr('Saved') : tr('Created')}
@@ -359,7 +359,7 @@ export function BuyerOrganizationForm() {
                   />
                   {isUploadingLogo && (
                     <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                      <span className="material-symbols-outlined text-white animate-spin">sync</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-white animate-spin">sync</span>
                     </div>
                   )}
                 </div>
@@ -483,12 +483,12 @@ export function BuyerOrganizationForm() {
           >
             {isCreating || isUploadingLogo ? (
               <>
-                <span className="material-symbols-outlined text-lg animate-spin">sync</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
                 {isUploadingLogo ? tr('Uploading Logo...') : organizationExists ? tr('Saving...') : tr('Creating...')}
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-lg">
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">
                   {organizationExists ? 'save' : 'add'}
                 </span>
                 {organizationExists ? tr('Save Changes') : tr('Create Organization')}

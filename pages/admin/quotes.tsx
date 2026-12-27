@@ -123,7 +123,7 @@ export default function AdminQuotesPage() {
                   <div>
                     <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Search')}</label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 text-lg">search</span>
+                      <span translate="no" className="absolute left-3 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400 text-lg">search</span>
                       <input
                         type="text"
                         value={searchTerm}
@@ -257,7 +257,7 @@ export default function AdminQuotesPage() {
                         <td className="px-6 py-4">
                           <div className="flex gap-2">
                             <button onClick={() => handleHide(quote._id, !quote.isHidden)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg" title={quote.isHidden ? tr('Unhide') : tr('Hide')}>
-                              <span className="material-symbols-outlined text-lg">{quote.isHidden ? 'visibility_off' : 'hide_source'}</span>
+                              <span translate="no" className="notranslate material-symbols-outlined text-lg">{quote.isHidden ? 'visibility_off' : 'hide_source'}</span>
                             </button>
                           </div>
                         </td>

@@ -79,7 +79,7 @@ export default function BuyerOrganizationsPage() {
                   onClick={() => router.push('/settings?tab=organization')}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 border border-indigo-200 transition-colors bg-white shadow-sm"
                 >
-                  <span className="material-symbols-outlined text-lg">edit</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-lg">edit</span>
                   {tr('Edit')}
                 </button>
               </div>
@@ -90,7 +90,7 @@ export default function BuyerOrganizationsPage() {
                 {tr('Linked to account')}
               </p>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-slate-50">
-                <span className="material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>
+                <span translate="no" className="notranslate material-symbols-outlined text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>
                   person
                 </span>
                 {userName}
@@ -103,21 +103,21 @@ export default function BuyerOrganizationsPage() {
                 onClick={() => router.push('/marketplace')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">groups</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">groups</span>
                 {tr('Browse Talent')}
               </button>
               <button
                 onClick={() => router.push('/organizations')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">settings_suggest</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">settings_suggest</span>
                 {tr('Manage Organizations')}
               </button>
               <button
                 onClick={() => router.push('/help-support')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">help</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">help</span>
                 {tr('Help & Support')}
               </button>
             </div>

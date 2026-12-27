@@ -400,7 +400,7 @@ export default function ProviderJobsPage() {
                     {tr('Search Jobs')}
                   </label>
                   <div className="relative">
-                    <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg">
+                    <span translate="no" className="notranslate material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg">
                       search
                     </span>
                     <input
@@ -483,14 +483,14 @@ export default function ProviderJobsPage() {
             {loading ? (
               <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-12 text-center">
                 <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-4 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-slate-400 text-3xl animate-spin">sync</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-3xl animate-spin">sync</span>
                 </div>
                 <p className="text-slate-500 dark:text-slate-400 font-medium">{tr('Loading available jobs...')}</p>
               </div>
             ) : error ? (
               <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-12 text-center">
                 <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-4 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-slate-400 text-3xl">work_off</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-3xl">work_off</span>
                 </div>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">{tr('No Jobs Available')}</h3>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mb-1">
@@ -508,7 +508,7 @@ export default function ProviderJobsPage() {
                   }}
                   className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 mx-auto"
                 >
-                  <span className="material-symbols-outlined text-base">refresh</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-base">refresh</span>
                   {tr('Reset Filters')}
                 </button>
               </div>
@@ -517,7 +517,7 @@ export default function ProviderJobsPage() {
                 {filteredJobs.length === 0 ? (
                   <div className="bg-white/70 dark:bg-slate-900/70 backdrop-blur-[40px] rounded-[40px] border border-gradient-to-br from-white/80 to-white/40 dark:from-slate-800/80 dark:to-slate-800/40 p-12 text-center shadow-xl">
                     <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-4 flex items-center justify-center">
-                      <span className="material-symbols-outlined text-slate-400 text-3xl">work_off</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-3xl">work_off</span>
                     </div>
                     <p className="text-slate-500 dark:text-slate-400 font-medium">{tr('No open jobs found')}</p>
                     <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">{tr('Try adjusting your filters or check back later')}</p>
@@ -572,19 +572,19 @@ export default function ProviderJobsPage() {
                             <div className="space-y-2.5 mb-4">
                                 {job.reqBudgetRange && (
                                   <div className="flex items-center gap-2">
-                                  <span className="material-symbols-outlined text-base text-slate-400">payments</span>
+                                  <span translate="no" className="notranslate material-symbols-outlined text-base text-slate-400">payments</span>
                                   <span className="text-sm font-bold text-slate-900">{job.reqBudgetRange}</span>
                                   </div>
                                 )}
                                 {job.reqTotalQuotes !== undefined && job.reqTotalQuotes > 0 && (
                                 <div className="flex items-center gap-2">
-                                  <span className="material-symbols-outlined text-base text-amber-500">people</span>
+                                  <span translate="no" className="notranslate material-symbols-outlined text-base text-amber-500">people</span>
                                   <span className="text-sm font-semibold text-amber-600">{tr('{reqTotalQuotes} quotes', { reqTotalQuotes: job.reqTotalQuotes })}</span>
                                   </div>
                                 )}
                               {job.reqBuyerOrgData?.organizationName && (
                                 <div className="flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-base text-slate-400">business</span>
+                                    <span translate="no" className="notranslate material-symbols-outlined text-base text-slate-400">business</span>
                                   <span className="text-sm font-semibold text-slate-700 truncate">
                                     {job.reqBuyerOrgData.organizationName}
                                     </span>
@@ -592,7 +592,7 @@ export default function ProviderJobsPage() {
                                 )}
                                 {job.reqBuyerOrgData?.organizationCountry && (
                                 <div className="flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-base text-slate-400">location_on</span>
+                                    <span translate="no" className="notranslate material-symbols-outlined text-base text-slate-400">location_on</span>
                                   <span className="text-xs text-slate-500">{tr(job.reqBuyerOrgData.organizationCountry)}</span>
                                   </div>
                                 )}
@@ -642,7 +642,7 @@ export default function ProviderJobsPage() {
                         disabled={currentPage === 1}
                         className="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                       >
-                        <span className="material-symbols-outlined text-base">chevron_left</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-base">chevron_left</span>
                         {tr('Previous')}
                       </button>
                       <div className="flex items-center gap-1">
@@ -666,7 +666,7 @@ export default function ProviderJobsPage() {
                         className="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                       >
                         {tr('Next')}
-                        <span className="material-symbols-outlined text-base">chevron_right</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-base">chevron_right</span>
                       </button>
                     </div>
                   )}
@@ -682,21 +682,21 @@ export default function ProviderJobsPage() {
                 onClick={() => router.push('/provider/jobs')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">work</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">work</span>
                 {tr('Find Jobs')}
               </button>
               <button
                 onClick={() => router.push('/provider/organizations')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">settings_suggest</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">settings_suggest</span>
                 {tr('Manage Organizations')}
               </button>
               <Link
                 href="/provider/help-support"
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">help</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">help</span>
                 {tr('Help & Support')}
               </Link>
             </div>
@@ -941,7 +941,7 @@ function ProposeQuoteModal({
               onClick={onClose} 
               className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-400"
             >
-              <span className="material-symbols-outlined text-xl">close</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-xl">close</span>
             </button>
           </div>
         </div>
@@ -1094,7 +1094,7 @@ function ViewQuotesModal({
               onClick={onClose} 
               className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-400"
             >
-              <span className="material-symbols-outlined text-xl">close</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-xl">close</span>
             </button>
           </div>
         </div>
@@ -1104,7 +1104,7 @@ function ViewQuotesModal({
           {loading ? (
             <div className="text-center py-12">
               <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-3 flex items-center justify-center">
-                <span className="material-symbols-outlined text-slate-400 text-2xl animate-spin">sync</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-2xl animate-spin">sync</span>
               </div>
               <p className="text-sm text-slate-500 dark:text-slate-400">{tr('Loading quotes...')}</p>
             </div>
@@ -1116,7 +1116,7 @@ function ViewQuotesModal({
                 {others.length === 0 ? (
                   <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
                     <div className="w-12 h-12 rounded-full bg-slate-100 mx-auto mb-3 flex items-center justify-center">
-                      <span className="material-symbols-outlined text-slate-400">inbox</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-slate-400">inbox</span>
                     </div>
                     <p className="text-sm font-medium text-slate-600">{tr('No other quotes yet')}</p>
                   </div>
@@ -1162,7 +1162,7 @@ function ViewQuotesModal({
                 {!myQuote ? (
                   <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
                     <div className="w-12 h-12 rounded-full bg-slate-100 mx-auto mb-3 flex items-center justify-center">
-                      <span className="material-symbols-outlined text-slate-400">request_quote</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-slate-400">request_quote</span>
                     </div>
                     <p className="text-sm font-medium text-slate-600">{tr('You have not proposed a quote for this request.')}</p>
                   </div>
@@ -1197,7 +1197,7 @@ function ViewQuotesModal({
                     
                     <div className="mb-3 flex justify-end">
                       <button type="button" onClick={() => openChat(myQuote._id)} className="px-3 py-1.5 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-sm">chat</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-sm">chat</span>
                         {tr('Message buyer')}
                       </button>
                     </div>
@@ -1212,7 +1212,7 @@ function ViewQuotesModal({
                             }}
                             className="flex-1 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-2 shadow-sm"
                           >
-                            <span className="material-symbols-outlined text-base">edit</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-base">edit</span>
                             {tr('Edit Quote')}
                           </button>
                         )}
@@ -1228,12 +1228,12 @@ function ViewQuotesModal({
                           >
                             {deletingQuote ? (
                               <>
-                                <span className="material-symbols-outlined text-base animate-spin">sync</span>
+                                <span translate="no" className="notranslate material-symbols-outlined text-base animate-spin">sync</span>
                                 {tr('Deleting...')}
                               </>
                             ) : (
                               <>
-                                <span className="material-symbols-outlined text-base">delete</span>
+                                <span translate="no" className="notranslate material-symbols-outlined text-base">delete</span>
                                 {tr('Delete')}
                               </>
                             )}
@@ -1251,7 +1251,7 @@ function ViewQuotesModal({
                           }}
                           className="w-full px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-2 shadow-sm"
                         >
-                          <span className="material-symbols-outlined text-base">refresh</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-base">refresh</span>
                           {tr('Resubmit Modified Quote')}
                         </button>
                         <p className="text-xs text-slate-500 mt-2 text-center">

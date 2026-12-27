@@ -142,7 +142,7 @@ export default function AdminUsersPage() {
                   <div>
                     <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Search')}</label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 text-lg">
+                      <span translate="no" className="absolute left-3 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400 text-lg">
                         search
                       </span>
                       <input
@@ -273,7 +273,7 @@ export default function AdminUsersPage() {
                                 className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
                                 title={tr('View Details')}
                               >
-                                <span className="material-symbols-outlined text-lg">visibility</span>
+                                <span translate="no" className="notranslate material-symbols-outlined text-lg">visibility</span>
                               </button>
                               {user._id !== getTokenUserId() && (
                               <button
@@ -281,7 +281,7 @@ export default function AdminUsersPage() {
                                 className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
                                 title={user.userStatus === 'ACTIVE' ? tr('Suspend') : tr('Activate')}
                               >
-                                <span className="material-symbols-outlined text-lg">
+                                <span translate="no" className="notranslate material-symbols-outlined text-lg">
                                   {user.userStatus === 'ACTIVE' ? 'block' : 'check_circle'}
                                 </span>
                               </button>
@@ -316,7 +316,7 @@ export default function AdminUsersPage() {
                       onClick={() => setSelectedUser(null)}
                       className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
                     >
-                      <span className="material-symbols-outlined text-slate-600">close</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-slate-600">close</span>
                     </button>
                   </div>
                   <div className="p-6 space-y-4">

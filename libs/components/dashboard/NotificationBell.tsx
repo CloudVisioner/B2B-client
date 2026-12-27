@@ -239,8 +239,8 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
         }}
         className="relative p-2.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-all duration-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 rounded-xl active:scale-95"
       >
-        <span 
-          className={`material-symbols-outlined text-xl transition-all duration-300 ${
+        <span translate="no" 
+          className={`notranslate material-symbols-outlined text-xl transition-all duration-300 ${
             isOpen ? 'rotate-12 scale-110' : 'hover:scale-110'
           }`}
         >
@@ -280,7 +280,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
           <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800/50 flex items-center justify-between bg-gradient-to-r from-slate-50/50 to-white dark:from-slate-800/50 dark:to-slate-900/50">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center">
-                <span className="material-symbols-outlined text-white text-sm">notifications</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-white text-sm">notifications</span>
               </div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{tr('Notifications')}</h3>
               {unreadCount > 0 && (
@@ -297,7 +297,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
                 }}
                 className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors flex items-center gap-1.5"
               >
-                <span className="material-symbols-outlined text-sm">done_all</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-sm">done_all</span>
                 {tr('Mark all as read')}
               </button>
             )}
@@ -308,14 +308,14 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
             {loading ? (
               <div className="px-5 py-8 text-center">
                 <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-3 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-slate-400 text-lg animate-spin">sync</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg animate-spin">sync</span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">{tr('Loading...')}</p>
               </div>
             ) : error ? (
               <div className="px-5 py-8 text-center">
                 <div className="w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/20 mx-auto mb-3 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-red-500 text-lg">error</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-red-500 text-lg">error</span>
                 </div>
                 <p className="text-xs text-red-500 dark:text-red-400 font-medium">{tr('Failed to load notifications')}</p>
                 <button
@@ -368,7 +368,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
                             ? 'bg-gradient-to-br from-amber-100 to-amber-200 dark:from-amber-900/40 dark:to-amber-800/40'
                             : 'bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-900/40 dark:to-slate-800/40'
                       }`}>
-                        <span className={`material-symbols-outlined text-base ${
+                        <span translate="no" className={`notranslate material-symbols-outlined text-base ${
                           notification.type === 'QUOTE_ACCEPTED'
                             ? 'text-emerald-600 dark:text-emerald-400'
                               : notification.type === 'QUOTE_REJECTED'
@@ -413,7 +413,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
                           className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300"
                           title={tr('Delete notification')}
                         >
-                          <span className="material-symbols-outlined text-base">delete</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-base">delete</span>
                         </button>
 
                       {/* Modern Unread Indicator */}
@@ -439,7 +439,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
                 className="w-full text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-all flex items-center justify-center gap-2 py-2 rounded-lg hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20 group"
               >
                 {tr('View all notifications')}
-                <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-0.5">arrow_forward</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-sm transition-transform group-hover:translate-x-0.5">arrow_forward</span>
               </button>
             </div>
           )}

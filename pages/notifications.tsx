@@ -306,12 +306,12 @@ export default function NotificationsPage() {
                   >
                     {isDeletingAll ? (
                       <>
-                        <span className="material-symbols-outlined text-base animate-spin">sync</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-base animate-spin">sync</span>
                         {tr('Deleting...')}
                       </>
                     ) : (
                       <>
-                        <span className="material-symbols-outlined text-base">delete</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-base">delete</span>
                         {tr('Delete all')}
                       </>
                     )}
@@ -341,7 +341,7 @@ export default function NotificationsPage() {
             {loading ? (
               <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-16 text-center">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-100 to-indigo-200 dark:from-indigo-900/30 dark:to-indigo-800/30 mx-auto mb-4 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-indigo-600 dark:text-indigo-400 text-2xl animate-spin">sync</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-indigo-600 dark:text-indigo-400 text-2xl animate-spin">sync</span>
                 </div>
                 <p className="text-sm font-medium text-slate-600 dark:text-slate-400">{tr('Loading notifications...')}</p>
               </div>
@@ -399,7 +399,7 @@ export default function NotificationsPage() {
                             ? 'bg-gradient-to-br from-amber-100 to-amber-200 dark:from-amber-900/40 dark:to-amber-800/40'
                             : 'bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-900/40 dark:to-slate-800/40'
                       }`}>
-                        <span className={`material-symbols-outlined text-lg ${
+                        <span translate="no" className={`notranslate material-symbols-outlined text-lg ${
                           notification.type === 'QUOTE_ACCEPTED'
                             ? 'text-emerald-600 dark:text-emerald-400'
                               : notification.type === 'QUOTE_REJECTED'
@@ -447,7 +447,7 @@ export default function NotificationsPage() {
                           className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300"
                           title={tr('Delete notification')}
                         >
-                          <span className="material-symbols-outlined text-lg">delete</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-lg">delete</span>
                         </button>
 
                       {/* Modern Indicators */}
@@ -455,7 +455,7 @@ export default function NotificationsPage() {
                         {!notification.read && (
                           <div className="w-2.5 h-2.5 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-full shadow-sm"></div>
                         )}
-                        <span className="material-symbols-outlined text-slate-300 dark:text-slate-600 text-xl opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span translate="no" className="notranslate material-symbols-outlined text-slate-300 dark:text-slate-600 text-xl opacity-0 group-hover:opacity-100 transition-opacity">
                           arrow_forward
                         </span>
                       </div>

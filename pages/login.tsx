@@ -243,7 +243,7 @@ export default function LoginPage() {
             href="/"
             className="text-slate-400 hover:text-slate-600 dark:text-slate-300 dark:hover:text-white text-sm transition-colors inline-flex items-center gap-2"
           >
-            <span className="material-symbols-outlined text-base">arrow_back</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-base">arrow_back</span>
             <span>{tr('Back to Home')}</span>
           </Link>
         </div>

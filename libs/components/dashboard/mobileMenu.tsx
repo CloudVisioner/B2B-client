@@ -13,7 +13,7 @@ export function MenuButton() {
       onClick={() => window.dispatchEvent(new Event(TOGGLE_MENU_EVENT))}
       className="lg:hidden -ml-2 mr-2 h-10 w-10 shrink-0 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100"
     >
-      <span className="material-symbols-outlined">menu</span>
+      <span translate="no" className="notranslate material-symbols-outlined">menu</span>
     </button>
   );
 }

@@ -165,7 +165,7 @@ export const UnifiedChatWidget: React.FC = () => {
         <div className="flex min-w-0 items-center gap-2">
           {quoteId && (
             <button onClick={() => setQuoteId(null)} aria-label={tr('All conversations')} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-              <span className="material-symbols-outlined text-xl">arrow_back</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-xl">arrow_back</span>
             </button>
           )}
           <div className="min-w-0">
@@ -180,7 +180,7 @@ export const UnifiedChatWidget: React.FC = () => {
           className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
           aria-label={tr('Close chat')}
         >
-          <span className="material-symbols-outlined text-xl">close</span>
+          <span translate="no" className="notranslate material-symbols-outlined text-xl">close</span>
         </button>
       </div>
 
@@ -243,7 +243,7 @@ export const UnifiedChatWidget: React.FC = () => {
               className="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white text-sm"
             />
             <button onClick={submit} disabled={!text.trim() || sending} aria-label={tr('Send')} className="rounded-xl bg-indigo-600 p-2.5 text-white disabled:opacity-50">
-              <span className="material-symbols-outlined text-lg">send</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">send</span>
             </button>
           </div>
         ) : (

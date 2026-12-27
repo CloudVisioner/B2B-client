@@ -284,7 +284,7 @@ export default function AdminArticlesPage() {
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-4 flex-1">
                 <div className="relative flex-1 max-w-md">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 text-lg">search</span>
+                  <span translate="no" className="absolute left-3 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400 text-lg">search</span>
                   <input
                     type="text"
                     value={searchTerm}
@@ -307,7 +307,7 @@ export default function AdminArticlesPage() {
                 onClick={() => setIsCreating(true)}
                 className="px-6 py-2 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold rounded-lg shadow-lg shadow-indigo-500/20 flex items-center gap-2"
               >
-                <span className="material-symbols-outlined">add</span>
+                <span translate="no" className="notranslate material-symbols-outlined">add</span>
                 <span>{tr('New Article')}</span>
               </button>
             </div>
@@ -391,7 +391,7 @@ export default function AdminArticlesPage() {
                               className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg"
                               title={tr('Edit')}
                             >
-                              <span className="material-symbols-outlined text-lg">edit</span>
+                              <span translate="no" className="notranslate material-symbols-outlined text-lg">edit</span>
                             </button>
                             {article.status === 'PUBLISHED' ? (
                               <button
@@ -399,7 +399,7 @@ export default function AdminArticlesPage() {
                                 className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg"
                                 title={tr('Unpublish')}
                               >
-                                <span className="material-symbols-outlined text-lg">visibility_off</span>
+                                <span translate="no" className="notranslate material-symbols-outlined text-lg">visibility_off</span>
                               </button>
                             ) : (
                               <button
@@ -407,7 +407,7 @@ export default function AdminArticlesPage() {
                                 className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg"
                                 title={tr('Publish')}
                               >
-                                <span className="material-symbols-outlined text-lg">publish</span>
+                                <span translate="no" className="notranslate material-symbols-outlined text-lg">publish</span>
                               </button>
                             )}
                             <button
@@ -415,7 +415,7 @@ export default function AdminArticlesPage() {
                               className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
                               title={tr('Delete')}
                             >
-                              <span className="material-symbols-outlined text-lg">delete</span>
+                              <span translate="no" className="notranslate material-symbols-outlined text-lg">delete</span>
                             </button>
                           </div>
                         </td>
@@ -453,7 +453,7 @@ export default function AdminArticlesPage() {
                       }}
                       className="p-2 hover:bg-slate-100 rounded-lg"
                     >
-                      <span className="material-symbols-outlined text-slate-600">close</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-slate-600">close</span>
                     </button>
                   </div>
                   <div className="p-6 space-y-4">
@@ -540,7 +540,7 @@ export default function AdminArticlesPage() {
                               className="absolute top-2 right-2 p-2 bg-red-500 hover:bg-red-600 text-white rounded-full shadow-lg"
                               title={tr('Remove cover image')}
                             >
-                              <span className="material-symbols-outlined text-sm">close</span>
+                              <span translate="no" className="notranslate material-symbols-outlined text-sm">close</span>
                             </button>
                           </div>
                         )}
@@ -604,7 +604,7 @@ export default function AdminArticlesPage() {
                                   className="hover:bg-purple-200 rounded-full p-0.5 transition-colors"
                                   title={tr('Remove tag')}
                                 >
-                                  <span className="material-symbols-outlined text-sm">close</span>
+                                  <span translate="no" className="notranslate material-symbols-outlined text-sm">close</span>
                                 </button>
                               </span>
                             ))}

@@ -145,7 +145,7 @@ export const Header: React.FC<HeaderProps> = ({ title, subtitle }) => {
           onClick={() => router.push('/post-job')}
           className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-2 sm:px-5 py-2 sm:py-2.5 rounded-lg font-bold text-sm flex items-center gap-2 shadow-sm transition-all"
         >
-          <span className="material-symbols-outlined text-[20px]">add</span>
+          <span translate="no" className="notranslate material-symbols-outlined text-[20px]">add</span>
           <span className="hidden sm:inline">{tr('Post a request')}</span>
         </button>
 

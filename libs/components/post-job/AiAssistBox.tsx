@@ -68,7 +68,7 @@ export function AiAssistBox({ text, onTextChange, onSubmit, onClear, onUndo, loa
   return (
     <div className="bg-gradient-to-br from-violet-50 to-indigo-50 border border-violet-200 rounded-xl p-5 sm:p-8">
       <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
-        <span className="material-symbols-outlined text-violet-600">auto_awesome</span>
+        <span translate="no" className="notranslate material-symbols-outlined text-violet-600">auto_awesome</span>
         {tr('Describe what you need')}
       </h3>
       <p className="text-sm text-slate-600 mb-4">
@@ -136,12 +136,12 @@ export function AiAssistBox({ text, onTextChange, onSubmit, onClear, onUndo, loa
           >
             {loading ? (
               <>
-                <span className="material-symbols-outlined text-lg animate-spin">progress_activity</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">progress_activity</span>
                 {tr('Reading your request…')}
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-lg">auto_awesome</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">auto_awesome</span>
                 {result ? tr('Fill again') : tr('Fill with AI')}
               </>
             )}
@@ -151,7 +151,7 @@ export function AiAssistBox({ text, onTextChange, onSubmit, onClear, onUndo, loa
 
       {error && (
         <div role="alert" className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          <span className="material-symbols-outlined text-lg">info</span>
+          <span translate="no" className="notranslate material-symbols-outlined text-lg">info</span>
           <span>{error}</span>
         </div>
       )}
@@ -159,7 +159,7 @@ export function AiAssistBox({ text, onTextChange, onSubmit, onClear, onUndo, loa
       {result && !error && (
         <div className="mt-4 space-y-3" aria-live="polite">
           <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            <span className="material-symbols-outlined text-lg">check_circle</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">check_circle</span>
             <span>
               {filledCount > 0
                 ? tr('AI filled {filledCount} field{s} (outlined below). Please check them and edit anything you like.', { filledCount: filledCount, s: filledCount === 1 ? '' : 's' })
@@ -178,7 +178,7 @@ export function AiAssistBox({ text, onTextChange, onSubmit, onClear, onUndo, loa
               <ul className="space-y-1.5">
                 {result.questions.map((q) => (
                   <li key={q} className="flex items-start gap-2 text-sm text-slate-700">
-                    <span className="material-symbols-outlined text-base text-violet-500">help</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-base text-violet-500">help</span>
                     {q}
                   </li>
                 ))}
@@ -201,7 +201,7 @@ export function AiProviders({ result, loading }: { result: AiResult | null; load
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-8">
       <h3 className="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
-        <span className="material-symbols-outlined text-violet-600">groups</span>
+        <span translate="no" className="notranslate material-symbols-outlined text-violet-600">groups</span>
         {tr('Suggested providers')}
       </h3>
       <p className="text-sm text-slate-500 mb-5">
@@ -218,7 +218,7 @@ export function AiProviders({ result, loading }: { result: AiResult | null; load
 
       {!loading && result && result.providers.length === 0 && (
         <div className="py-6 text-center">
-          <span className="material-symbols-outlined text-slate-300 text-3xl mb-2 block">search_off</span>
+          <span translate="no" className="notranslate material-symbols-outlined text-slate-300 text-3xl mb-2 block">search_off</span>
           <p className="text-sm text-slate-500">{result.providersMessage || tr('No provider matches this request yet.')}</p>
         </div>
       )}
@@ -253,7 +253,7 @@ export function AiProviders({ result, loading }: { result: AiResult | null; load
                   {p.reason || tr('Matches your category and budget.')}
                 </p>
                 <span className="mt-3 text-xs font-bold text-violet-600 flex items-center gap-1">
-                  {tr('View profile')}{' '}<span className="material-symbols-outlined text-sm">arrow_forward</span>
+                  {tr('View profile')}{' '}<span translate="no" className="notranslate material-symbols-outlined text-sm">arrow_forward</span>
                 </span>
               </Link>
             );

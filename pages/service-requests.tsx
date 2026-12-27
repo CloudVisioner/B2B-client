@@ -558,7 +558,7 @@ export default function ServiceRequestsPage() {
           {/* Search & filters */}
           <div className="px-8 py-3 bg-white border-t border-slate-100 flex items-center gap-4">
             <div className="relative flex-1">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+              <span translate="no" className="notranslate material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
               <input
                 className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-2.5 text-sm focus:ring-[var(--primary)] focus:border-[var(--primary)] placeholder:text-slate-400"
                 placeholder={tr('Search requests...')}
@@ -637,14 +637,14 @@ export default function ServiceRequestsPage() {
               </div>
             ) : serviceRequests.length === 0 ? (
               <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
-                <span className="material-symbols-outlined text-6xl text-slate-300 mb-4">description</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-6xl text-slate-300 mb-4">description</span>
                 <h3 className="text-lg font-bold text-slate-900 mb-2">{tr('No Service Requests Yet')}</h3>
                 <p className="text-sm text-slate-500 mb-6">{tr('Create your first service request to get started')}</p>
                 <button
                   onClick={() => router.push('/post-job')}
                   className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2 mx-auto"
                 >
-                  <span className="material-symbols-outlined text-lg">add</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-lg">add</span>
                   {tr('Post New Service Request')}
                 </button>
               </div>
@@ -677,21 +677,21 @@ export default function ServiceRequestsPage() {
                         {/* Meta grid */}
                         <div className="grid grid-cols-3 gap-6 mb-6">
                           <div className="flex items-center gap-2">
-                            <span className="material-symbols-outlined text-slate-400">payments</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-slate-400">payments</span>
                             <div>
                               <p className="text-slate-400 text-[11px] font-bold uppercase tracking-wide">{tr('Budget')}</p>
                               <p className="font-bold text-slate-700 text-sm">{req.reqBudgetRange || tr('Not set')}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="material-symbols-outlined text-slate-400">calendar_month</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-slate-400">calendar_month</span>
                             <div>
                               <p className="text-slate-400 text-[11px] font-bold uppercase tracking-wide">{tr('Deadline')}</p>
                               <p className="font-bold text-slate-700 text-sm">{req.reqDeadline ? formatDate(req.reqDeadline) : tr('Not set')}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="material-symbols-outlined text-slate-400">sell</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-slate-400">sell</span>
                             <div>
                               <p className="text-slate-400 text-[11px] font-bold uppercase tracking-wide">{tr('Category')}</p>
                               <p className="font-bold text-slate-700 text-sm">{req.reqCategory ? mapCategory(req.reqCategory) : tr('Uncategorized')}</p>
@@ -745,7 +745,7 @@ export default function ServiceRequestsPage() {
                         </button>
                         {(req.reqStatus === 'ACTIVE' || req.reqStatus === 'COMPLETED') && (
                           <button type="button" onClick={() => messageProvider(req._id)} className="ml-auto mr-2 px-4 py-2 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
-                            <span className="material-symbols-outlined text-sm">chat</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-sm">chat</span>
                             {tr('Message')}
                           </button>
                         )}
@@ -755,7 +755,7 @@ export default function ServiceRequestsPage() {
                           className="bg-[var(--primary)] hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-5 py-2 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2"
                         >
                           {actionIcon(req.reqStatus) && (
-                            <span className="material-symbols-outlined text-sm">{actionIcon(req.reqStatus)}</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-sm">{actionIcon(req.reqStatus)}</span>
                           )}
                           {actionLabel(req.reqStatus)}
                         </button>
@@ -780,21 +780,21 @@ export default function ServiceRequestsPage() {
                 onClick={() => router.push('/marketplace')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">groups</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">groups</span>
                 {tr('Browse Talent')}
               </button>
               <button
                 onClick={() => router.push('/organizations')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">settings_suggest</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">settings_suggest</span>
                 {tr('Manage Organizations')}
               </button>
               <button
                 onClick={() => router.push('/help-support')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">help</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">help</span>
                 {tr('Help & Support')}
               </button>
             </div>
@@ -885,7 +885,7 @@ export default function ServiceRequestsPage() {
                   <div className="flex-1 animate-slide-left">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                        <span className="material-symbols-outlined text-white text-2xl">trending_up</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-white text-2xl">trending_up</span>
                       </div>
                       <StatusBadge status={progressRequest.reqStatus} />
                     </div>
@@ -896,7 +896,7 @@ export default function ServiceRequestsPage() {
                     onClick={() => setIsProgressModalOpen(false)}
                     className="p-2 hover:bg-white/20 rounded-xl transition-colors backdrop-blur-sm"
                   >
-                    <span className="material-symbols-outlined text-white text-2xl">close</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-white text-2xl">close</span>
                   </button>
                 </div>
               </div>
@@ -913,7 +913,7 @@ export default function ServiceRequestsPage() {
                     <div className="bg-gradient-to-br from-slate-50 to-white rounded-2xl border-2 border-slate-200 p-6 shadow-lg animate-slide-left" style={{ animationDelay: '0.1s' }}>
                       <div className="flex items-center gap-3 mb-4">
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center shadow-lg">
-                          <span className="material-symbols-outlined text-white">business</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-white">business</span>
                         </div>
                         <h3 className="text-lg font-black text-slate-900">{tr('Company Request Information')}</h3>
                       </div>
@@ -952,7 +952,7 @@ export default function ServiceRequestsPage() {
                       <div className="bg-gradient-to-br from-emerald-50 to-white rounded-2xl border-2 border-emerald-200 p-6 shadow-lg animate-slide-right" style={{ animationDelay: '0.2s' }}>
                         <div className="flex items-center gap-3 mb-4">
                           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-lg">
-                            <span className="material-symbols-outlined text-white">storefront</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-white">storefront</span>
                           </div>
                           <h3 className="text-lg font-black text-slate-900">{tr('Accepted Quote Provider')}</h3>
                         </div>
@@ -971,7 +971,7 @@ export default function ServiceRequestsPage() {
                             <div>
                               <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Status')}</p>
                               <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
-                                <span className="material-symbols-outlined text-sm mr-1">check_circle</span>
+                                <span translate="no" className="notranslate material-symbols-outlined text-sm mr-1">check_circle</span>
                                 {tr('ACCEPTED')}
                               </span>
                             </div>
@@ -996,14 +996,14 @@ export default function ServiceRequestsPage() {
                     <div className="bg-white rounded-2xl border-2 border-slate-200 p-6 shadow-lg animate-slide-up" style={{ animationDelay: '0.3s' }}>
                       <div className="flex items-center gap-3 mb-4">
                         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center shadow-lg">
-                          <span className="material-symbols-outlined text-white">schedule</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-white">schedule</span>
                         </div>
                         <h3 className="text-lg font-black text-slate-900">{tr('Project Timeline')}</h3>
                       </div>
                       <div className="space-y-4">
                         <div className="flex items-center gap-4">
                           <div className="flex-shrink-0 w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center">
-                            <span className="material-symbols-outlined text-indigo-600">event</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-indigo-600">event</span>
                           </div>
                           <div>
                             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{tr('Deadline')}</p>
@@ -1012,7 +1012,7 @@ export default function ServiceRequestsPage() {
                         </div>
                         <div className="flex items-center gap-4">
                           <div className="flex-shrink-0 w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center">
-                            <span className="material-symbols-outlined text-amber-600">priority_high</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-amber-600">priority_high</span>
                           </div>
                           <div>
                             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{tr('Urgency')}</p>
@@ -1041,7 +1041,7 @@ export default function ServiceRequestsPage() {
                   }}
                   className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-all shadow-lg flex items-center gap-2"
                 >
-                  <span className="material-symbols-outlined text-lg">visibility</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-lg">visibility</span>
                   {tr('View Full Details')}
                 </button>
               </div>
@@ -1076,7 +1076,7 @@ export default function ServiceRequestsPage() {
                   onClick={() => setIsModalOpen(false)}
                   className="ml-4 p-2 hover:bg-slate-100 rounded-lg transition-colors text-slate-400 hover:text-slate-600"
                 >
-                  <span className="material-symbols-outlined text-2xl">close</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-2xl">close</span>
                 </button>
               </div>
             </div>
@@ -1087,7 +1087,7 @@ export default function ServiceRequestsPage() {
                 {/* Description */}
                 <div>
                   <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                    <span className="material-symbols-outlined text-base">description</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-base">description</span>
                     {tr('Description')}
                   </h3>
                   <div className="bg-slate-50 rounded-xl p-5 border border-slate-200">
@@ -1102,7 +1102,7 @@ export default function ServiceRequestsPage() {
                   <div className="bg-gradient-to-br from-indigo-50 to-indigo-100/50 rounded-xl p-5 border border-indigo-200">
                     <div className="flex items-center gap-3 mb-2">
                       <div className="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center">
-                        <span className="material-symbols-outlined text-white text-xl">payments</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-white text-xl">payments</span>
                       </div>
                       <div>
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{tr('Budget Range')}</p>
@@ -1114,7 +1114,7 @@ export default function ServiceRequestsPage() {
                   <div className="bg-gradient-to-br from-emerald-50 to-emerald-100/50 rounded-xl p-5 border border-emerald-200">
                     <div className="flex items-center gap-3 mb-2">
                       <div className="w-10 h-10 rounded-lg bg-emerald-600 flex items-center justify-center">
-                        <span className="material-symbols-outlined text-white text-xl">calendar_month</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-white text-xl">calendar_month</span>
                       </div>
                       <div>
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{tr('Deadline')}</p>
@@ -1128,7 +1128,7 @@ export default function ServiceRequestsPage() {
                   <div className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-xl p-5 border border-amber-200">
                     <div className="flex items-center gap-3 mb-2">
                       <div className="w-10 h-10 rounded-lg bg-amber-600 flex items-center justify-center">
-                        <span className="material-symbols-outlined text-white text-xl">sell</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-white text-xl">sell</span>
                       </div>
                       <div>
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{tr('Category')}</p>
@@ -1145,7 +1145,7 @@ export default function ServiceRequestsPage() {
                   <div className="bg-gradient-to-br from-purple-50 to-purple-100/50 rounded-xl p-5 border border-purple-200">
                     <div className="flex items-center gap-3 mb-2">
                       <div className="w-10 h-10 rounded-lg bg-purple-600 flex items-center justify-center">
-                        <span className="material-symbols-outlined text-white text-xl">speed</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-white text-xl">speed</span>
                       </div>
                       <div>
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{tr('Urgency')}</p>
@@ -1161,7 +1161,7 @@ export default function ServiceRequestsPage() {
                 {selectedRequest.reqSkillsNeeded && selectedRequest.reqSkillsNeeded.length > 0 && (
                   <div>
                     <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                      <span className="material-symbols-outlined text-base">psychology</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-base">psychology</span>
                       {tr('Required Skills')}
                     </h3>
                     <div className="flex flex-wrap gap-2">
@@ -1170,7 +1170,7 @@ export default function ServiceRequestsPage() {
                           key={index}
                           className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-50 text-indigo-700 text-sm font-bold rounded-lg border border-indigo-200"
                         >
-                          <span className="material-symbols-outlined text-base" style={{ fontVariationSettings: "'FILL' 1" }}>
+                          <span translate="no" className="notranslate material-symbols-outlined text-base" style={{ fontVariationSettings: "'FILL' 1" }}>
                             check_circle
                           </span>
                           {skill}
@@ -1237,7 +1237,7 @@ export default function ServiceRequestsPage() {
                     }}
                     className="px-5 py-2.5 text-sm font-bold text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors border border-indigo-200 flex items-center gap-2"
                   >
-                    <span className="material-symbols-outlined text-base">edit</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-base">edit</span>
                     {tr('Edit')}
                   </button>
                 )}
@@ -1247,7 +1247,7 @@ export default function ServiceRequestsPage() {
                     disabled={isUpdatingStatus}
                     className="px-5 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-red-200 flex items-center gap-2 disabled:opacity-50"
                   >
-                    <span className="material-symbols-outlined text-base">block</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-base">block</span>
                     {tr('Cancel request')}
                   </button>
                 )}
@@ -1257,7 +1257,7 @@ export default function ServiceRequestsPage() {
                   className="bg-[var(--primary)] hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2"
                 >
                   {actionIcon(selectedRequest.reqStatus) && (
-                    <span className="material-symbols-outlined text-sm">{actionIcon(selectedRequest.reqStatus)}</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-sm">{actionIcon(selectedRequest.reqStatus)}</span>
                   )}
                   {actionLabel(selectedRequest.reqStatus)}
                 </button>
@@ -1410,7 +1410,7 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
               onClick={onClose} 
               className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-400"
             >
-              <span className="material-symbols-outlined text-xl">close</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-xl">close</span>
             </button>
           </div>
         </div>
@@ -1420,7 +1420,7 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
           {loading ? (
             <div className="text-center py-12">
               <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-3 flex items-center justify-center">
-                <span className="material-symbols-outlined text-slate-400 text-2xl animate-spin">sync</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-2xl animate-spin">sync</span>
               </div>
               <p className="text-sm text-slate-500 dark:text-slate-400">{tr('Loading quotes...')}</p>
             </div>
@@ -1488,7 +1488,7 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
                         {codeLabel('quote', quote.quoteStatus)}
                       </span>
                       <button type="button" onClick={() => openChat(quote._id)} className="px-3 py-1.5 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-sm">chat</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-sm">chat</span>
                         {tr('Message')}
                       </button>
                       {quote.quoteStatus === 'PENDING' && (
@@ -1500,12 +1500,12 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
                           >
                             {(rejectingQuote === quote._id || isRejecting) ? (
                               <>
-                                <span className="material-symbols-outlined text-sm animate-spin">sync</span>
+                                <span translate="no" className="notranslate material-symbols-outlined text-sm animate-spin">sync</span>
                                 {tr('Rejecting...')}
                               </>
                             ) : (
                               <>
-                                <span className="material-symbols-outlined text-sm">close</span>
+                                <span translate="no" className="notranslate material-symbols-outlined text-sm">close</span>
                                 {tr('Reject')}
                               </>
                             )}
@@ -1517,12 +1517,12 @@ function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuo
                           >
                             {(acceptingQuote === quote._id || isAccepting) ? (
                               <>
-                                <span className="material-symbols-outlined text-sm animate-spin">sync</span>
+                                <span translate="no" className="notranslate material-symbols-outlined text-sm animate-spin">sync</span>
                                 {tr('Accepting...')}
                               </>
                             ) : (
                               <>
-                                <span className="material-symbols-outlined text-sm">check_circle</span>
+                                <span translate="no" className="notranslate material-symbols-outlined text-sm">check_circle</span>
                                 {tr('Accept')}
                               </>
                             )}
@@ -1645,7 +1645,7 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center shadow-lg">
-                  <span className="material-symbols-outlined text-white text-xl">edit</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-white text-xl">edit</span>
                 </div>
                 <div>
                   <h2 className="text-2xl font-bold text-slate-900">{tr('Edit Service Request')}</h2>
@@ -1658,7 +1658,7 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
               disabled={isSaving}
               className="ml-4 p-2 hover:bg-slate-100 rounded-lg transition-colors text-slate-400 hover:text-slate-600 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <span className="material-symbols-outlined text-2xl">close</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-2xl">close</span>
             </button>
           </div>
         </div>
@@ -1827,7 +1827,7 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
                         onClick={() => removeSkill(s)}
                         className="hover:text-red-500 transition-colors"
                       >
-                        <span className="material-symbols-outlined text-sm">close</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-sm">close</span>
                       </button>
                     )}
                   </span>
@@ -1886,12 +1886,12 @@ function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }:
           >
             {isSaving ? (
               <>
-                <span className="material-symbols-outlined text-lg animate-spin">sync</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
                 {tr('Saving...')}
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-lg">save</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">save</span>
                 {tr('Save Changes')}
               </>
             )}

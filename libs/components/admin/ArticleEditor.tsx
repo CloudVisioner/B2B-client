@@ -123,7 +123,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }`}
             title={tr('Bold (Ctrl+B)')}
           >
-            <span className="material-symbols-outlined text-lg">format_bold</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">format_bold</span>
           </button>
           <button
             onClick={() => editor.chain().focus().toggleItalic().run()}
@@ -135,7 +135,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }`}
             title={tr('Italic (Ctrl+I)')}
           >
-            <span className="material-symbols-outlined text-lg">format_italic</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">format_italic</span>
           </button>
           <button
             onClick={() => editor.chain().focus().toggleStrike().run()}
@@ -147,7 +147,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }`}
             title={tr('Strikethrough')}
           >
-            <span className="material-symbols-outlined text-lg">strikethrough_s</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">strikethrough_s</span>
           </button>
           <button
             onClick={() => editor.chain().focus().toggleCode().run()}
@@ -159,7 +159,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }`}
             title={tr('Inline Code')}
           >
-            <span className="material-symbols-outlined text-lg">code</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">code</span>
           </button>
         </div>
 
@@ -174,7 +174,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }`}
             title={tr('Heading 1')}
           >
-            <span className="material-symbols-outlined text-lg">title</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">title</span>
           </button>
           <button
             onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
@@ -185,7 +185,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }`}
             title={tr('Heading 2')}
           >
-            <span className="material-symbols-outlined text-lg">text_fields</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">text_fields</span>
           </button>
           <button
             onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
@@ -196,7 +196,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }`}
             title={tr('Heading 3')}
           >
-            <span className="material-symbols-outlined text-lg">text_fields</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">text_fields</span>
           </button>
           <button
             onClick={() => editor.chain().focus().setParagraph().run()}
@@ -207,7 +207,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }`}
             title={tr('Paragraph')}
           >
-            <span className="material-symbols-outlined text-lg">text_snippet</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">text_snippet</span>
           </button>
         </div>
 
@@ -222,7 +222,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }`}
             title={tr('Bullet List')}
           >
-            <span className="material-symbols-outlined text-lg">format_list_bulleted</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">format_list_bulleted</span>
           </button>
           <button
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
@@ -233,7 +233,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }`}
             title={tr('Ordered List')}
           >
-            <span className="material-symbols-outlined text-lg">format_list_numbered</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">format_list_numbered</span>
           </button>
         </div>
 
@@ -248,7 +248,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }`}
             title={tr('Blockquote')}
           >
-            <span className="material-symbols-outlined text-lg">format_quote</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">format_quote</span>
           </button>
           <button
             onClick={() => editor.chain().focus().toggleCodeBlock().run()}
@@ -259,14 +259,14 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }`}
             title={tr('Code Block')}
           >
-            <span className="material-symbols-outlined text-lg">code_blocks</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">code_blocks</span>
           </button>
           <button
             onClick={() => editor.chain().focus().setHorizontalRule().run()}
             className="p-2 rounded-lg transition-colors text-slate-600 hover:bg-slate-200"
             title={tr('Horizontal Rule')}
           >
-            <span className="material-symbols-outlined text-lg">remove</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">remove</span>
           </button>
         </div>
 
@@ -289,7 +289,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             }`}
             title={tr('Insert/Edit Link')}
           >
-            <span className="material-symbols-outlined text-lg">link</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">link</span>
           </button>
           <button
             onClick={() => {
@@ -301,14 +301,14 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             className="p-2 rounded-lg transition-colors text-slate-600 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
             title={tr('Remove Link')}
           >
-            <span className="material-symbols-outlined text-lg">link_off</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">link_off</span>
           </button>
           <button
             onClick={handleImageUpload}
             className="p-2 rounded-lg transition-colors text-slate-600 hover:bg-slate-200"
             title={tr('Insert Image')}
           >
-            <span className="material-symbols-outlined text-lg">image</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">image</span>
           </button>
         </div>
 
@@ -320,7 +320,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             className="p-2 rounded-lg transition-colors text-slate-600 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
             title={tr('Undo (Ctrl+Z)')}
           >
-            <span className="material-symbols-outlined text-lg">undo</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">undo</span>
           </button>
           <button
             onClick={() => editor.chain().focus().redo().run()}
@@ -328,7 +328,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
             className="p-2 rounded-lg transition-colors text-slate-600 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
             title={tr('Redo (Ctrl+Y)')}
           >
-            <span className="material-symbols-outlined text-lg">redo</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">redo</span>
           </button>
         </div>
       </div>
@@ -351,7 +351,7 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
                 }}
                 className="p-1 hover:bg-slate-100 rounded-lg transition-colors"
               >
-                <span className="material-symbols-outlined text-slate-600">close</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-slate-600">close</span>
               </button>
             </div>
             <div className="space-y-4">

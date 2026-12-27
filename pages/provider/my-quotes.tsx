@@ -130,14 +130,14 @@ export default function ProviderMyQuotesPage() {
             {loading ? (
               <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-12 text-center">
                 <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-4 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-slate-400 text-3xl animate-spin">sync</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-3xl animate-spin">sync</span>
                 </div>
                 <p className="text-slate-500 dark:text-slate-400 font-medium">{tr('Loading your quotes...')}</p>
               </div>
             ) : error ? (
               <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-12 text-center">
                 <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/20 mx-auto mb-4 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-red-400 text-3xl">error</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-red-400 text-3xl">error</span>
                 </div>
                 <p className="text-slate-500 dark:text-slate-400 font-medium">{tr('Error loading quotes')}</p>
                 <p className="text-sm text-slate-400 dark:text-slate-500 mt-1">{error.message || tr('Please try again later')}</p>
@@ -145,7 +145,7 @@ export default function ProviderMyQuotesPage() {
             ) : filteredQuotes.length === 0 ? (
               <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-12 text-center">
                 <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 mx-auto mb-4 flex items-center justify-center">
-                  <span className="material-symbols-outlined text-slate-400 text-3xl">request_quote</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-3xl">request_quote</span>
                 </div>
                 <p className="text-slate-500 dark:text-slate-400 font-medium">
                   {statusFilter === 'all' ? tr('No quotes yet') : tr('No {statusFilter} quotes', { statusFilter: statusFilter.toLowerCase() })}
@@ -219,14 +219,14 @@ export default function ProviderMyQuotesPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <button type="button" onClick={() => openChat(quote._id)} className="px-3 py-1.5 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
-                            <span className="material-symbols-outlined text-sm">chat</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-sm">chat</span>
                             {tr('Message buyer')}
                           </button>
                         <button
                           onClick={() => router.push(`/provider/jobs?requestId=${quote.quoteServiceReqData?._id}`)}
                           className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition-colors flex items-center gap-2"
                         >
-                          <span className="material-symbols-outlined text-sm">visibility</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-sm">visibility</span>
                           {tr('View Request')}
                         </button>
                         </div>

@@ -457,7 +457,7 @@ export default function ProviderOrganizationsPage() {
             {showSuccessMessage && (
               <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top-5 fade-in duration-300">
                 <div className="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]">
-                  <span className="material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
                   <div>
                     <p className="font-bold text-sm">{tr('Success!')}</p>
                     <p className="text-xs text-emerald-50">
@@ -465,7 +465,7 @@ export default function ProviderOrganizationsPage() {
                     </p>
                   </div>
                   <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
-                    <span className="material-symbols-outlined text-lg">close</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
                   </button>
                 </div>
               </div>
@@ -488,7 +488,7 @@ export default function ProviderOrganizationsPage() {
                       onClick={() => router.push('/provider/settings')}
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 dark:hover:bg-slate-800 border border-indigo-200 dark:border-slate-700 transition-colors"
                     >
-                      <span className="material-symbols-outlined text-lg">edit</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-lg">edit</span>
                       {tr('Edit')}
                     </button>
                   ) : !orgLoading && !organizationExists ? (
@@ -497,7 +497,7 @@ export default function ProviderOrganizationsPage() {
                         onClick={() => setIsEditMode(true)}
                         className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 dark:hover:bg-slate-800 border border-indigo-200 dark:border-slate-700 transition-colors"
                       >
-                        <span className="material-symbols-outlined text-lg">add</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-lg">add</span>
                         {tr('Create Organization')}
                       </button>
                     ) : null
@@ -510,7 +510,7 @@ export default function ProviderOrganizationsPage() {
                       }}
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors"
                     >
-                      <span className="material-symbols-outlined text-lg">close</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
                       {tr('Cancel')}
                     </button>
                   )}
@@ -536,7 +536,7 @@ export default function ProviderOrganizationsPage() {
                       />
                       {isUploadingImage && (
                         <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                          <span className="material-symbols-outlined text-white animate-spin">sync</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-white animate-spin">sync</span>
                         </div>
                       )}
                     </div>
@@ -721,12 +721,12 @@ export default function ProviderOrganizationsPage() {
                 >
                   {isSaving || isUploadingImage ? (
                     <>
-                      <span className="material-symbols-outlined text-lg animate-spin">sync</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
                       {isUploadingImage ? tr('Uploading Image...') : tr('Saving...')}
                     </>
                   ) : (
                     <>
-                      <span className="material-symbols-outlined text-lg">save</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-lg">save</span>
                       {organizationExists ? tr('Save Changes') : tr('Create Organization')}
                     </>
                   )}
@@ -741,21 +741,21 @@ export default function ProviderOrganizationsPage() {
               onClick={() => router.push('/provider/jobs')}
               className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
             >
-              <span className="material-symbols-outlined text-lg">work</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">work</span>
               {tr('Find Jobs')}
             </button>
             <button
               onClick={() => router.push('/provider/organizations')}
               className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
             >
-              <span className="material-symbols-outlined text-lg">settings_suggest</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">settings_suggest</span>
               {tr('Manage Organizations')}
             </button>
             <button 
               onClick={() => router.push('/provider/help-support')}
               className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
             >
-              <span className="material-symbols-outlined text-lg">help</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">help</span>
               {tr('Help & Support')}
             </button>
           </div>

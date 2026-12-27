@@ -76,7 +76,7 @@ export const NotificationToast: React.FC<NotificationToastProps> = ({
         <div className="flex items-start gap-4">
           {/* Premium Icon */}
           <div className={`${config.iconBg} w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm`}>
-            <span className={`material-symbols-outlined text-2xl ${config.iconColor}`} style={{ fontVariationSettings: "'FILL' 1" }}>
+            <span translate="no" className={`notranslate material-symbols-outlined text-2xl ${config.iconColor}`} style={{ fontVariationSettings: "'FILL' 1" }}>
               {config.icon}
             </span>
           </div>
@@ -92,7 +92,7 @@ export const NotificationToast: React.FC<NotificationToastProps> = ({
             onClick={onClose}
             className="flex-shrink-0 w-8 h-8 rounded-lg hover:bg-white/50 flex items-center justify-center transition-colors"
           >
-            <span className="material-symbols-outlined text-slate-400 text-lg">close</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">close</span>
           </button>
         </div>
       </div>

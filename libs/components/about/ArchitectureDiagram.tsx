@@ -121,7 +121,7 @@ function Logos({ n }: { n: NodeDef }) {
   if (!n.logos.length) {
     return (
       <span className="flex h-[2.6cqw] min-h-[22px] w-[2.6cqw] min-w-[22px] shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200">
-        <span className="material-symbols-outlined" style={{ fontSize: 'inherit' }}>{n.icon}</span>
+        <span translate="no" className="notranslate material-symbols-outlined" style={{ fontSize: 'inherit' }}>{n.icon}</span>
       </span>
     );
   }

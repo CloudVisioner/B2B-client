@@ -248,11 +248,11 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
                       className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-1 group"
                     >
                       {tr('Browse Jobs')}
-                      <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
                     </button>
                   </div>
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-100 to-indigo-200 dark:from-indigo-900/30 dark:to-indigo-800/30 flex items-center justify-center flex-shrink-0">
-                    <span className="material-symbols-outlined text-indigo-600 dark:text-indigo-400 text-xl">description</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-indigo-600 dark:text-indigo-400 text-xl">description</span>
                   </div>
                 </div>
               </div>
@@ -269,7 +269,7 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
                     </div>
                   </div>
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-200 dark:from-emerald-900/30 dark:to-emerald-800/30 flex items-center justify-center flex-shrink-0">
-                    <span className="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-xl">request_quote</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-xl">request_quote</span>
                   </div>
                 </div>
               </div>
@@ -285,11 +285,11 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
                       className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center gap-1 group"
                     >
                       {tr('View Orders')}
-                      <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
                     </button>
                   </div>
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900/30 dark:to-blue-800/30 flex items-center justify-center flex-shrink-0">
-                    <span className="material-symbols-outlined text-blue-600 dark:text-blue-400 text-xl">work</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-blue-600 dark:text-blue-400 text-xl">work</span>
                   </div>
                 </div>
               </div>

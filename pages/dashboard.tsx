@@ -201,7 +201,7 @@ export default function DashboardPage() {
                   {actionItems.slice(0, 4).map((it) => (
                     <li key={it.id} className={`py-2.5 ${freshQuote.has(it.id) ? 'dk-slide-in' : ''}`}>
                       <Link href={it.href} className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1 group">
-                        <span className="material-symbols-outlined text-amber-600 dark:text-amber-300">{it.icon}</span>
+                        <span translate="no" className="notranslate material-symbols-outlined text-amber-600 dark:text-amber-300">{it.icon}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-sm font-bold text-slate-900 truncate">{it.text}</span>
                           {it.sub ? <span className="block text-xs text-slate-500 truncate">{it.sub}</span> : null}
@@ -316,14 +316,14 @@ export default function DashboardPage() {
                 <div className="flex flex-col gap-3">
                   {requests.length > 0 && (
                     <Link href="/post-job" className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-5 py-3 rounded-lg font-bold text-sm shadow-sm flex items-center gap-2 transition-colors">
-                    <span className="material-symbols-outlined text-lg">add</span>{tr('Post New Request')}
+                    <span translate="no" className="notranslate material-symbols-outlined text-lg">add</span>{tr('Post New Request')}
                   </Link>
                   )}
                   <Link href="/service-requests" className="px-5 py-3 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 rounded-lg text-sm font-bold text-slate-700 flex items-center gap-2 transition-colors">
-                    <span className="material-symbols-outlined text-lg">visibility</span>{tr('Manage Requests')}
+                    <span translate="no" className="notranslate material-symbols-outlined text-lg">visibility</span>{tr('Manage Requests')}
                   </Link>
                   <Link href="/marketplace" className="px-5 py-3 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 rounded-lg text-sm font-bold text-slate-700 flex items-center gap-2 transition-colors">
-                    <span className="material-symbols-outlined text-lg">groups</span>{tr('Browse Providers')}
+                    <span translate="no" className="notranslate material-symbols-outlined text-lg">groups</span>{tr('Browse Providers')}
                   </Link>
                 </div>
               </Panel>

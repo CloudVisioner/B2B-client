@@ -330,6 +330,10 @@ if (mode === 'wrap') {
     const code = readFileSync(join(ROOT, path), 'utf8');
     for (const e of edits) problems.push(`${path}:${code.slice(0, e.start).split('\n').length} not translated: ${code.slice(e.start, e.end).trim().slice(0, 80)}`);
     problems.push(...manual);
+    // An icon is its name as text: a browser translator would translate it and show words instead of the icon.
+    for (const [tag] of code.matchAll(/<\w+[^<]*?material-symbols-outlined[^>]*>/g)) {
+      if (!(tag.includes('notranslate') && tag.includes('translate="no"'))) problems.push(`${path}: icon without notranslate / translate="no": ${tag.slice(0, 80)}`);
+    }
   }
   const keys = [...collectKeys().keys()].sort();
   const en = readJson('libs/i18n/en.json');

@@ -268,7 +268,7 @@ function OrganizationTab() {
       {showSuccessMessage && (
         <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top-5 fade-in duration-300">
           <div className="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]">
-            <span className="material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
             <div>
               <p className="font-bold text-sm">{tr('Success!')}</p>
               <p className="text-xs text-emerald-50">
@@ -276,7 +276,7 @@ function OrganizationTab() {
               </p>
             </div>
             <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
-              <span className="material-symbols-outlined text-lg">close</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
             </button>
           </div>
         </div>
@@ -293,7 +293,7 @@ function OrganizationTab() {
               onClick={() => setIsEditMode(true)}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 border border-indigo-200 transition-colors"
             >
-              <span className="material-symbols-outlined text-lg">edit</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">edit</span>
               {tr('Edit')}
             </button>
           )}
@@ -305,7 +305,7 @@ function OrganizationTab() {
               }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 border border-slate-200 transition-colors"
             >
-              <span className="material-symbols-outlined text-lg">close</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
               {tr('Cancel')}
             </button>
           )}
@@ -326,7 +326,7 @@ function OrganizationTab() {
                   />
                   {isUploadingLogo && (
                     <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                      <span className="material-symbols-outlined text-white animate-spin">sync</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-white animate-spin">sync</span>
                     </div>
                   )}
                 </div>
@@ -431,12 +431,12 @@ function OrganizationTab() {
           >
             {isCreating || isUploadingLogo ? (
               <>
-                <span className="material-symbols-outlined text-lg animate-spin">sync</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
                 {isUploadingLogo ? tr('Uploading Logo...') : tr('Saving...')}
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-lg">save</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">save</span>
                 {tr('Save Changes')}
               </>
             )}
@@ -847,7 +847,7 @@ function ProfileTab() {
     return (
       <div className="space-y-8">
         <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
-          <span className="material-symbols-outlined text-slate-400 animate-spin text-4xl">sync</span>
+          <span translate="no" className="notranslate material-symbols-outlined text-slate-400 animate-spin text-4xl">sync</span>
           <p className="text-sm text-slate-500 mt-4">{tr('Loading profile...')}</p>
         </div>
       </div>
@@ -859,13 +859,13 @@ function ProfileTab() {
       {showSuccessMessage && (
         <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top-5 fade-in duration-300">
           <div className="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]">
-            <span className="material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
             <div>
               <p className="font-bold text-sm">{tr('Success!')}</p>
               <p className="text-xs text-emerald-50">{tr('Profile updated successfully')}</p>
             </div>
             <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
-              <span className="material-symbols-outlined text-lg">close</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
             </button>
           </div>
         </div>
@@ -883,7 +883,7 @@ function ProfileTab() {
               onClick={() => setIsEditMode(true)}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-[var(--primary)] hover:bg-indigo-50 border border-indigo-200 transition-colors"
             >
-              <span className="material-symbols-outlined text-lg">edit</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">edit</span>
               {tr('Edit')}
             </button>
           )}
@@ -895,7 +895,7 @@ function ProfileTab() {
               }}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 border border-slate-200 transition-colors"
             >
-              <span className="material-symbols-outlined text-lg">close</span>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
               {tr('Cancel')}
             </button>
           )}
@@ -914,7 +914,7 @@ function ProfileTab() {
                   />
                   {isUploadingImage && (
                     <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                      <span className="material-symbols-outlined text-white animate-spin">sync</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-white animate-spin">sync</span>
                     </div>
                   )}
                 </div>
@@ -928,7 +928,7 @@ function ProfileTab() {
                   onClick={() => fileInputRef.current?.click()}
                   className="absolute -bottom-1 -right-1 w-8 h-8 bg-white border border-slate-200 rounded-full flex items-center justify-center shadow-sm hover:bg-slate-50 transition-colors"
                 >
-                  <span className="material-symbols-outlined text-slate-500 text-sm">photo_camera</span>
+                  <span translate="no" className="notranslate material-symbols-outlined text-slate-500 text-sm">photo_camera</span>
                 </button>
               )}
             </div>
@@ -1016,7 +1016,7 @@ function ProfileTab() {
             onClick={() => setShowPasswordSection(!showPasswordSection)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 border border-slate-200 transition-colors"
           >
-            <span className="material-symbols-outlined text-lg">{showPasswordSection ? 'expand_less' : 'expand_more'}</span>
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">{showPasswordSection ? 'expand_less' : 'expand_more'}</span>
             {showPasswordSection ? tr('Hide') : tr('Change Password')}
           </button>
         </div>
@@ -1029,7 +1029,7 @@ function ProfileTab() {
                 onClick={() => setShowPasswords(!showPasswords)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-sm">
+                <span translate="no" className="notranslate material-symbols-outlined text-sm">
                   {showPasswords ? 'visibility_off' : 'visibility'}
                 </span>
                 {showPasswords ? tr('Hide passwords') : tr('Show passwords')}
@@ -1076,12 +1076,12 @@ function ProfileTab() {
               >
                 {isChangingPassword ? (
                   <>
-                    <span className="material-symbols-outlined text-lg animate-spin">sync</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
                     {tr('Changing...')}
                   </>
                 ) : (
                   <>
-                    <span className="material-symbols-outlined text-lg">lock</span>
+                    <span translate="no" className="notranslate material-symbols-outlined text-lg">lock</span>
                     {tr('Update Password')}
                   </>
                 )}
@@ -1100,12 +1100,12 @@ function ProfileTab() {
           >
             {isUpdatingProfile || isUploadingImage ? (
               <>
-                <span className="material-symbols-outlined text-lg animate-spin">sync</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
                 {isUploadingImage ? tr('Uploading Image...') : tr('Saving...')}
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-lg">save</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">save</span>
                 {tr('Save Changes')}
               </>
             )}
@@ -1179,8 +1179,8 @@ export default function SettingsPage() {
                       : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
-                  <span
-                    className="material-symbols-outlined text-lg"
+                  <span translate="no"
+                    className="notranslate material-symbols-outlined text-lg"
                     style={activeTab === tab.id ? { fontVariationSettings: "'FILL' 1" } : undefined}
                   >
                     {tab.icon}
@@ -1200,21 +1200,21 @@ export default function SettingsPage() {
                 onClick={() => router.push('/marketplace')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">groups</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">groups</span>
                 {tr('Browse Talent')}
               </button>
               <button
                 onClick={() => router.push('/organizations')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">settings_suggest</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">settings_suggest</span>
                 {tr('Manage Organizations')}
               </button>
               <button
                 onClick={() => router.push('/help-support')}
                 className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
               >
-                <span className="material-symbols-outlined text-lg">help</span>
+                <span translate="no" className="notranslate material-symbols-outlined text-lg">help</span>
                 {tr('Help & Support')}
               </button>
             </div>

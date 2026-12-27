@@ -82,7 +82,7 @@ export function StatCard(props: {
       className="block bg-white border border-slate-200 rounded-xl p-5 hover:border-indigo-300 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors"
     >
       <span className={`w-10 h-10 rounded-lg flex items-center justify-center mb-4 ${TONES[props.tone]}`}>
-        <span className="material-symbols-outlined text-[22px]">{props.icon}</span>
+        <span translate="no" className="notranslate material-symbols-outlined text-[22px]">{props.icon}</span>
       </span>
       <p className="text-2xl sm:text-3xl font-bold text-slate-900 leading-none tabular-nums">
         <CountUp value={props.value} format={props.format} />
@@ -151,7 +151,7 @@ export function EmptyState(props: { icon: string; text: string; href: string; ac
   return (
     <div className="flex flex-col items-center text-center py-6">
       <span className="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center mb-3">
-        <span className="material-symbols-outlined text-slate-500">{props.icon}</span>
+        <span translate="no" className="notranslate material-symbols-outlined text-slate-500">{props.icon}</span>
       </span>
       <p className="text-sm text-slate-500 mb-4 max-w-xs">{props.text}</p>
       <Link href={props.href} className={props.link ? 'text-sm font-bold text-[var(--primary)] hover:underline' : 'bg-[var(--primary)] hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-bold text-sm shadow-sm transition-colors'}>

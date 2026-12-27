@@ -128,8 +128,8 @@ export const ProviderSidebar: React.FC = () => {
                   : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white font-medium'
               }`}
             >
-              <span
-                className="material-symbols-outlined text-[22px]"
+              <span translate="no"
+                className="notranslate material-symbols-outlined text-[22px]"
                 style={isActive ? { fontVariationSettings: "'FILL' 1", color: 'var(--primary)' } : undefined}
               >
                 {item.icon}
@@ -147,21 +147,21 @@ export const ProviderSidebar: React.FC = () => {
           onClick={() => router.push('/')}
           className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors text-left"
         >
-          <span className="material-symbols-outlined text-[22px]">home</span>
+          <span translate="no" className="notranslate material-symbols-outlined text-[22px]">home</span>
           <span className="text-sm font-medium">{tr('Go to Home')}</span>
         </button>
         <Link
           href="/provider/help-support"
           className="w-full flex items-center gap-3 px-3 py-2 text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
         >
-          <span className="material-symbols-outlined text-[22px]">help</span>
+          <span translate="no" className="notranslate material-symbols-outlined text-[22px]">help</span>
           <span className="text-sm font-medium">{tr('Help & Support')}</span>
         </Link>
         <button
           onClick={handleLogout}
           className="w-full flex items-center gap-3 px-3 py-2 text-slate-500 dark:text-slate-400 hover:text-red-500 dark:hover:text-red-400 transition-colors"
         >
-          <span className="material-symbols-outlined text-[22px]">logout</span>
+          <span translate="no" className="notranslate material-symbols-outlined text-[22px]">logout</span>
           <span className="text-sm font-medium">{tr('Logout')}</span>
         </button>
       </div>

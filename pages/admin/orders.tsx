@@ -154,7 +154,7 @@ export default function AdminOrdersPage() {
                   <div>
                     <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Search')}</label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 text-lg">search</span>
+                      <span translate="no" className="absolute left-3 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400 text-lg">search</span>
                       <input
                         type="text"
                         value={searchTerm}
@@ -319,7 +319,7 @@ export default function AdminOrdersPage() {
                         <td className="px-6 py-4"><span className="text-sm text-slate-500">{formatDate(order.createdAt)}</span></td>
                         <td className="px-6 py-4">
                           <button onClick={() => { setSelectedOrder(order); setNewStatus(order.orderStatus); setAdminNotes(order.adminNotes || ''); }} className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg" title={tr('Edit Order')}>
-                            <span className="material-symbols-outlined text-lg">edit</span>
+                            <span translate="no" className="notranslate material-symbols-outlined text-lg">edit</span>
                           </button>
                         </td>
                       </tr>
@@ -337,7 +337,7 @@ export default function AdminOrdersPage() {
                   <div className="p-6 border-b border-slate-200 flex items-center justify-between">
                     <h3 className="text-xl font-bold text-slate-900">{tr('Order Details')}</h3>
                     <button onClick={() => { setSelectedOrder(null); setNewStatus(''); setAdminNotes(''); }} className="p-2 hover:bg-slate-100 rounded-lg">
-                      <span className="material-symbols-outlined text-slate-600">close</span>
+                      <span translate="no" className="notranslate material-symbols-outlined text-slate-600">close</span>
                     </button>
                   </div>
                   <div className="p-6 space-y-4">

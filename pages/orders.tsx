@@ -250,13 +250,13 @@ export default function OrdersPage() {
                       )}
                       {o.canRate && (
                         <button type="button" onClick={() => setRating(rateTarget(o))} className="px-4 py-2 rounded-lg bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600 flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-sm">star</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-sm">star</span>
                           {tr('Rate this provider')}
                         </button>
                       )}
                       {o.orderQuoteData?._id && (
                         <button type="button" onClick={() => openChat(o.orderQuoteData!._id)} className="px-3 py-1.5 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-sm">chat</span>
+                          <span translate="no" className="notranslate material-symbols-outlined text-sm">chat</span>
                           {tr('Message')}
                         </button>
                       )}
