@@ -19,7 +19,7 @@ const LogoSet = ({ copy }: { copy?: boolean }) => (
 );
 
 const PoweredBy: React.FC = () => (
-  <section className="relative px-4 pb-20 pt-4">
+  <section className="relative px-4 py-12">
     <p className="mb-8 text-center text-sm font-semibold uppercase tracking-widest text-slate-600 dark:text-slate-300">
       {tr('Powered by')}
     </p>

@@ -61,7 +61,7 @@ function HowItWorksSteps() {
 
 const HowItWorks: React.FC = () => {
   return (
-    <section id="how-it-works" className="bg-white py-24 transition-colors dark:bg-slate-950">
+    <section id="how-it-works" className="bg-white pb-24 transition-colors dark:bg-slate-950">
       <div className="mx-auto max-w-7xl px-4">
         <div className="mb-16 text-center">
           <h2 className="mb-4 text-4xl font-bold text-slate-900 dark:text-white">{tr('How it Works')}</h2>

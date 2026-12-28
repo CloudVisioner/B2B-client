@@ -249,6 +249,7 @@ html.dark {
 }
 
 .logo-marquee-container {
+  padding-bottom: 0; /* every div gets a little by default; it would unbalance the strip */
   overflow: hidden;
   user-select: none;
   width: 100%;
@@ -273,6 +274,7 @@ html.dark {
 }
 
 .logo-marquee-track {
+  padding-bottom: 0; /* every div gets a little by default; it would unbalance the strip */
   display: flex;
   width: max-content;
   will-change: transform;
