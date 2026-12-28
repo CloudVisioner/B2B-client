@@ -27,49 +27,49 @@ function signupProblem(formData: any): string {
 /** Submit handler of the sign-up form: check, create the account, open the right page. */
 function adminSignupSubmit({ formData, router, setError, setLoading }: Record<'formData' | 'router' | 'setError' | 'setLoading', any>) {
   return async (e: React.FormEvent) => {
-      e.preventDefault();
-      setError('');
-      setLoading(true);
+    e.preventDefault();
+    setError('');
+    setLoading(true);
 
-      const problem = signupProblem(formData);
-      if (problem) {
-        setError(problem);
+    const problem = signupProblem(formData);
+    if (problem) {
+      setError(problem);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      await adminSignUp({
+        userNick: formData.userNick?.trim() || '',
+        email: formData.email?.trim().toLowerCase() || '',
+        password: formData.password,
+      });
+
+      await new Promise(resolve => setTimeout(resolve, 200));
+
+      const actualUser = userVar();
+      const userRole = normalizeRole(actualUser?.userRole);
+
+      if (!userRole || !isValidRole(userRole)) {
+        setError(tr('Account created but unable to determine role. Please contact support.'));
         setLoading(false);
         return;
       }
 
-      try {
-        await adminSignUp({
-          userNick: formData.userNick?.trim() || '',
-          email: formData.email?.trim().toLowerCase() || '',
-          password: formData.password,
-        });
-
-        await new Promise(resolve => setTimeout(resolve, 200));
-
-        const actualUser = userVar();
-        const userRole = normalizeRole(actualUser?.userRole);
-
-        if (!userRole || !isValidRole(userRole)) {
-          setError(tr('Account created but unable to determine role. Please contact support.'));
-          setLoading(false);
-          return;
-        }
-
-        // If admin role is set, redirect to admin dashboard
-        if (isAdminPortalRole(userRole)) {
-          setLoading(false);
-          router.push('/admin');
-        } else {
-          setError(tr('Admin account creation requires special permissions. Please contact system administrator.'));
-          setLoading(false);
-        }
-      } catch (err: any) {
-        const errorMessage = err?.message || 'Signup failed. Please try again.';
-        setError(errorMessage);
-        console.warn('Admin signup error:', err);
+      // If admin role is set, redirect to admin dashboard
+      if (isAdminPortalRole(userRole)) {
+        setLoading(false);
+        router.push('/admin');
+      } else {
+        setError(tr('Admin account creation requires special permissions. Please contact system administrator.'));
         setLoading(false);
       }
+    } catch (err: any) {
+      const errorMessage = err?.message || 'Signup failed. Please try again.';
+      setError(errorMessage);
+      console.warn('Admin signup error:', err);
+      setLoading(false);
+    }
   };
 }
 

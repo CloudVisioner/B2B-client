@@ -24,52 +24,52 @@ function signupProblem(formData: any): string {
 /** Submit handler of the sign-up form: check, create the account, open the right page. */
 function signupSubmit({ formData, selectedRole, router, setError, setLoading }: Record<'formData' | 'selectedRole' | 'router' | 'setError' | 'setLoading', any>) {
   return async (e: React.FormEvent) => {
-      e.preventDefault();
-      setError('');
-      setLoading(true);
+    e.preventDefault();
+    setError('');
+    setLoading(true);
 
-      const problem = signupProblem(formData);
-      if (problem) {
-        setError(problem);
+    const problem = signupProblem(formData);
+    if (problem) {
+      setError(problem);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      await signUpNew({
+        userNick: formData.userNick?.trim() || '',
+        email: formData.email?.trim().toLowerCase() || '',
+        password: formData.password,
+        memberType: selectedRole,
+      });
+
+      await new Promise(resolve => setTimeout(resolve, 200));
+
+      const actualUser = userVar();
+      const userRole = normalizeRole(actualUser?.userRole);
+
+      if (!userRole || !isValidRole(userRole)) {
+        setError(tr('Account created but unable to determine role. Please try logging in.'));
         setLoading(false);
         return;
       }
 
-      try {
-        await signUpNew({
-          userNick: formData.userNick?.trim() || '',
-          email: formData.email?.trim().toLowerCase() || '',
-          password: formData.password,
-          memberType: selectedRole,
-        });
-
-        await new Promise(resolve => setTimeout(resolve, 200));
-
-        const actualUser = userVar();
-        const userRole = normalizeRole(actualUser?.userRole);
-
-        if (!userRole || !isValidRole(userRole)) {
-          setError(tr('Account created but unable to determine role. Please try logging in.'));
-          setLoading(false);
-          return;
-        }
-
-        if (userRole === 'PROVIDER') {
-          router.push('/provider/dashboard');
-        } else {
-          router.push('/dashboard');
-        }
-      } catch (err: any) {
-        const errorMessage = err?.message || 'Signup failed. Please try again.';
-        setError(errorMessage);
-        console.warn('Signup error:', {
-          message: err?.message,
-          graphQLErrors: err?.graphQLErrors,
-          networkError: err?.networkError,
-          fullError: err,
-        });
-        setLoading(false);
+      if (userRole === 'PROVIDER') {
+        router.push('/provider/dashboard');
+      } else {
+        router.push('/dashboard');
       }
+    } catch (err: any) {
+      const errorMessage = err?.message || 'Signup failed. Please try again.';
+      setError(errorMessage);
+      console.warn('Signup error:', {
+        message: err?.message,
+        graphQLErrors: err?.graphQLErrors,
+        networkError: err?.networkError,
+        fullError: err,
+      });
+      setLoading(false);
+    }
   };
 }
 
