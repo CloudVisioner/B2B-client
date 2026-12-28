@@ -1,6 +1,7 @@
 import React from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
+import HeroBackdrop from '../libs/components/home/HeroBackdrop';
 import HowItWorks from '../libs/components/home/HowItWorks';
 import TopCategories from '../libs/components/home/TopCategories';
 import HomePremiumInteractive from '../libs/components/home/HomePremiumInteractive';
@@ -32,11 +33,13 @@ export default function Home() {
     <div className="home-page app-container relative min-h-screen">
       <AnimatedBackground />
       <main className="main-content relative z-10">
-        <Hero 
-          onGetStarted={handleGetStarted} 
-          onWantToHire={() => router.push('/signup?role=buyer')}
-          onWantToWork={() => router.push('/signup?role=provider')}
-        />
+        <HeroBackdrop>
+          <Hero 
+            onGetStarted={handleGetStarted} 
+            onWantToHire={() => router.push('/signup?role=buyer')}
+            onWantToWork={() => router.push('/signup?role=provider')}
+          />
+        </HeroBackdrop>
         <PoweredBy />
         <HowItWorks />
         <TopCategories onBrowse={handleBrowseCategory} />

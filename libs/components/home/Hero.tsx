@@ -11,19 +11,19 @@ const Hero: React.FC<HeroProps> = ({ onGetStarted, onWantToHire, onWantToWork })
   <section className="relative overflow-hidden bg-transparent px-4 pb-16 pt-32 sm:px-6 lg:px-8 lg:pb-24">
     <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
       <div className="min-w-0 text-left">
-        <div className="hero-enter mb-6 inline-flex items-center rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 dark:border-indigo-800 dark:bg-indigo-900/20">
+        <div className="hero-enter mb-6 inline-flex items-center rounded-full bg-[#ffffff]/90 px-3 py-1">
           <span className="mr-2 h-2 w-2 animate-pulse rounded-full bg-indigo-500"></span>
-          <span className="text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">{tr('The Marketplace for Growth')}</span>
+          <span className="text-xs font-bold uppercase tracking-widest text-indigo-700">{tr('The Marketplace for Growth')}</span>
         </div>
 
-        <h1 className="hero-enter mb-6 text-5xl font-extrabold leading-[1.1] text-slate-900 [animation-delay:100ms] dark:text-white xl:text-6xl">
+        <h1 className="hero-enter mb-6 text-5xl font-extrabold leading-[1.1] text-[#ffffff] drop-shadow [animation-delay:100ms] xl:text-6xl">
           {tr('The B2B Gateway for')}{' '}<br />
-          <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-indigo-300 via-purple-300 to-pink-300 bg-clip-text text-transparent">
             {tr('SME Services')}
           </span>
         </h1>
 
-        <p className="hero-enter mb-10 max-w-xl text-lg font-medium leading-relaxed text-slate-700 [animation-delay:200ms] dark:text-slate-200 md:text-xl">
+        <p className="hero-enter mb-10 max-w-xl text-lg font-medium leading-relaxed text-[#ffffff] drop-shadow [animation-delay:200ms] md:text-xl">
           {tr('Find a service provider for your business, or find your next project.')}
         </p>
 
@@ -40,7 +40,7 @@ const Hero: React.FC<HeroProps> = ({ onGetStarted, onWantToHire, onWantToWork })
           <button
             type="button"
             onClick={onWantToWork || onGetStarted}
-            className={`w-full rounded-full border-2 border-indigo-200 px-8 py-4 text-base font-bold text-indigo-600 hover:bg-indigo-50 hover:shadow-lg dark:border-indigo-800 dark:text-indigo-400 dark:hover:bg-indigo-900/20 sm:w-auto ${lift}`}
+            className={`w-full rounded-full border-2 border-[#ffffff] bg-[#ffffff]/95 px-8 py-4 text-base font-bold text-indigo-700 hover:bg-[#ffffff] hover:shadow-lg sm:w-auto ${lift}`}
           >
             {tr('I want to Work')}
           </button>
