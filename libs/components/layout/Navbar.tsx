@@ -101,13 +101,13 @@ const Navbar: React.FC = () => {
         }`}
         aria-label={tr('Main')}
       >
-        <div className="mx-auto flex h-full max-w-[min(1400px,calc(100%-2rem))] items-center justify-between gap-3 px-6 lg:px-12 min-[1200px]:max-xl:px-6">
+        <div className="mx-auto flex h-full max-w-[min(1400px,calc(100%-2rem))] items-center justify-between gap-3 px-6 max-sm:gap-1.5 max-sm:px-2 lg:px-12 min-[1200px]:max-xl:px-6">
           <motion.div
             className="flex-shrink-0"
             whileHover={{ scale: 1.02 }}
             transition={{ type: 'spring', stiffness: 400, damping: 22 }}
           >
-            <Link href="/" translate="no" className="notranslate text-2xl font-extrabold tracking-tight lg:text-[1.75rem]">
+            <Link href="/" translate="no" className="notranslate text-2xl font-extrabold tracking-tight max-sm:text-xl lg:text-[1.75rem]">
               <span className="text-indigo-600 dark:text-indigo-400">SME</span>
               <span className="text-slate-900 dark:text-white">Connect</span>
             </Link>

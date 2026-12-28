@@ -40,7 +40,7 @@ function NavbarAdmin({ mounted, loggedIn, getDashboardPath, currentUser }: { mou
       <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
         <Link
           href={getDashboardPath()}
-          className="relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-4 sm:px-6 py-3 text-base font-semibold text-white shadow-lg shadow-indigo-500/25 ring-1 ring-inset ring-white/25 transition hover:from-indigo-500 hover:via-purple-500 hover:to-pink-500 hover:shadow-indigo-500/35"
+          className="relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-4 sm:px-6 py-3 text-base font-semibold text-white max-sm:px-3 max-sm:text-sm shadow-lg shadow-indigo-500/25 ring-1 ring-inset ring-white/25 transition hover:from-indigo-500 hover:via-purple-500 hover:to-pink-500 hover:shadow-indigo-500/35"
         >
           {isAdminPortalRole(currentUser?.userRole) ? tr('Admin') : tr('Dashboard')}
         </Link>
@@ -56,7 +56,7 @@ function NavbarAdmin({ mounted, loggedIn, getDashboardPath, currentUser }: { mou
         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
           <Link
             href="/login"
-            className="relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 whitespace-nowrap px-4 sm:px-6 py-3 text-base font-semibold text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15)] ring-1 ring-inset ring-white/20 transition hover:from-indigo-500 hover:via-indigo-500 hover:to-violet-500"
+            className="relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 whitespace-nowrap px-4 sm:px-6 py-3 text-base font-semibold text-white max-sm:px-3 max-sm:text-sm shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15)] ring-1 ring-inset ring-white/20 transition hover:from-indigo-500 hover:via-indigo-500 hover:to-violet-500"
           >
             {tr('Login')}
           </Link>
@@ -200,7 +200,7 @@ type NavbarUserActionsProps = Pick<ReturnType<typeof useTheme>, 'toggleTheme' | 
 
 export function NavbarUserActions({ toggleTheme, theme, mounted, loggedIn, getDashboardPath, currentUser, setMobileMenuOpen, mobileMenuOpen }: NavbarUserActionsProps) {
   return (
-    <div className="flex flex-shrink-0 items-center gap-2 sm:gap-4 lg:gap-5">
+    <div className="flex flex-shrink-0 items-center gap-1 sm:gap-4 lg:gap-5">
       <LanguageSwitch className="!hidden min-[1200px]:!inline-flex" />
       <motion.button
         type="button"
@@ -220,7 +220,7 @@ export function NavbarUserActions({ toggleTheme, theme, mounted, loggedIn, getDa
       <motion.button
         type="button"
         onClick={toggleTheme}
-        className="relative flex items-center justify-center overflow-hidden rounded-xl p-3 transition-colors hover:bg-slate-100/80 dark:hover:bg-slate-800/80"
+        className="relative flex items-center justify-center overflow-hidden rounded-xl p-3 max-sm:p-2 transition-colors hover:bg-slate-100/80 dark:hover:bg-slate-800/80"
         aria-label={tr('Toggle dark mode')}
         suppressHydrationWarning
         whileHover={{ scale: 1.06 }}
@@ -238,7 +238,7 @@ export function NavbarUserActions({ toggleTheme, theme, mounted, loggedIn, getDa
       <motion.button
         type="button"
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        className="rounded-xl p-2.5 transition-colors hover:bg-slate-100/80 dark:hover:bg-slate-800/80 min-[1200px]:hidden"
+        className="rounded-xl p-2.5 max-sm:p-2 transition-colors hover:bg-slate-100/80 dark:hover:bg-slate-800/80 min-[1200px]:hidden"
         aria-label={tr('Toggle menu')}
         aria-expanded={mobileMenuOpen}
         whileTap={{ scale: 0.96 }}
