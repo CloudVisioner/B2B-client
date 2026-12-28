@@ -17,10 +17,10 @@ export const MARKET_ALTS: Record<string, string[]> = {
 };
 
 export const ARTICLE_ALTS: Record<string, string> = {
-  request: msg('A person writing notes in a notebook next to a coffee cup'),
-  quotes: msg('A calculator and a pen on paper'),
-  website: msg('A laptop with an open notebook and a pen on a desk'),
-  questions: msg('People at a table taking notes over coffee'),
-  assistant: msg('A small toy robot held in a hand'),
-  remote: msg('A woman on a video call with a colleague'),
+  request: msg('Two monitors on a dark desk lit by a blue glow'),
+  quotes: msg('A city business district with lit towers at dusk'),
+  website: msg('A person working on a laptop in a dim room'),
+  questions: msg('Lit office windows of a glass building at night'),
+  assistant: msg('Close view of a computer chip on a circuit board'),
+  remote: msg('Glowing blue and purple optical fibres'),
 };

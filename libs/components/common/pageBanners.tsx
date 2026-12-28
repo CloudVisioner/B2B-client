@@ -38,8 +38,8 @@ export const SupportBanner = ({ container }: { container: string }) => (
     mobileImage={faqMobile}
     title={msg('How can we help?')}
     subtitle={msg('Find answers, or send us a message.')}
-    alt={msg('Glass office buildings around a garden square')}
-    focus="50% 42%"
+    alt={msg('A city skyline with glowing streets at dusk')}
+    focus="50% 62%"
     container={container}
   />
 );

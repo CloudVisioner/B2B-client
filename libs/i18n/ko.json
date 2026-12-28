@@ -1355,7 +1355,6 @@
  "Find answers, or send us a message.": "답을 찾아보거나 메시지를 보내 주세요.",
  "A bright open office with rows of desks and glass meeting rooms": "책상이 줄지어 있고 유리 회의실이 있는 밝은 사무실",
  "A coworking space with long desks, plants and a lounge corner": "긴 책상과 화분, 휴게 공간이 있는 공유 오피스",
- "Glass office buildings around a garden square": "정원 광장을 둘러싼 유리 사무용 건물",
  "Find a service provider for your business, or find your next project.": "회사에 필요한 파트너를 찾거나, 다음 프로젝트를 찾아보세요.",
  "Compare the price and message of each quote before you choose.": "견적마다 금액과 메시지를 비교한 뒤 선택하세요.",
  "Accept a Quote": "견적 수락",
@@ -1463,11 +1462,12 @@
  "Open tins of printing ink": "뚜껑을 연 인쇄 잉크 통",
  "A fan of colour sample cards": "부채꼴로 펼친 색상 샘플",
  "An old letterpress machine in a workshop": "작업장의 오래된 활판 인쇄기",
- "A person writing notes in a notebook next to a coffee cup": "커피잔 옆 노트에 메모하는 사람",
- "A calculator and a pen on paper": "종이 위의 계산기와 펜",
- "A laptop with an open notebook and a pen on a desk": "책상 위의 노트북과 펼친 노트, 펜",
- "People at a table taking notes over coffee": "커피를 두고 메모하며 이야기하는 사람들",
- "A small toy robot held in a hand": "손에 든 작은 장난감 로봇",
- "A woman on a video call with a colleague": "동료와 화상 통화하는 여성",
- "Something went wrong": "문제가 생겼어요"
+ "Something went wrong": "문제가 생겼어요",
+ "Two monitors on a dark desk lit by a blue glow": "푸른 빛이 감도는 어두운 책상 위의 모니터 두 대",
+ "A city business district with lit towers at dusk": "해 질 무렵 불 켜진 빌딩이 가득한 도심 업무지구",
+ "A person working on a laptop in a dim room": "어두운 방에서 노트북으로 작업하는 사람",
+ "Lit office windows of a glass building at night": "밤에 불 켜진 유리 건물의 사무실 창문",
+ "Close view of a computer chip on a circuit board": "회로 기판 위 컴퓨터 칩의 근접 모습",
+ "Glowing blue and purple optical fibres": "파란색과 보라색으로 빛나는 광섬유",
+ "A city skyline with glowing streets at dusk": "해 질 무렵 거리가 빛나는 도시의 스카이라인"
 }
