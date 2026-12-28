@@ -1,34 +1,23 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Head from 'next/head';
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation } from '@apollo/client';
 import { CheckCircle, ChevronDown, HelpCircle, Mail, MessageCircle, Search, Send, Sparkles } from 'lucide-react';
 import Footer from '../libs/components/layout/Footer';
 import { SupportBanner } from '../libs/components/common/pageBanners';
-import { GET_CS_CENTER_CONTENT } from '../apollo/admin/query';
 import { CREATE_SUPPORT_REQUEST } from '../apollo/user/mutation';
 import { PAGE_CONTAINER } from '../libs/components/articles/articleDisplay';
 import { tr, msg } from '../libs/i18n';
-import { localFaq } from '../libs/components/articles/articleDisplay';
+import { FAQ } from '../libs/content/faq';
 
 const SUPPORT_EMAIL = 'support@smeconnect.pro';
 const TOPICS = [msg('Buying'), msg('Providing'), msg('Account'), msg('Something is broken'), msg('Other')];
-const CATEGORY_ORDER = [msg('Buyers'), msg('Providers'), msg('Account & safety')];
-
-interface Faq {
-  _id: string;
-  question: string;
-  answer: string;
-  category: string;
-  order: number;
-}
-
 const fieldCls =
   'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white';
 
 export default function CustomerSupportPage() {
   const faqRef = useRef<HTMLElement>(null);
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState(msg('All'));
+  const [category, setCategory] = useState('all');
   const [open, setOpen] = useState<string | null>(null);
 
   // Contact form
@@ -37,27 +26,14 @@ export default function CustomerSupportPage() {
   const [sent, setSent] = useState(false);
   const [sendRequest, { loading: sending }] = useMutation(CREATE_SUPPORT_REQUEST);
 
-  const { data, loading: faqLoading, error: faqError } = useQuery(GET_CS_CENTER_CONTENT, {
-    fetchPolicy: 'cache-and-network',
-    errorPolicy: 'all',
-  });
-  const faqs: Faq[] = useMemo(
-    () => (data?.getCSCenterContent?.faqs || []).map((f: Faq) => localFaq(f)).sort((a: Faq, b: Faq) => (a.order || 0) - (b.order || 0)),
-    [data],
-  );
-
-  const categories = useMemo(() => {
-    const found = Array.from(new Set(faqs.map((f) => f.category).filter(Boolean)));
-    const known = CATEGORY_ORDER.filter((c) => found.includes(c));
-    return [msg('All'), ...known, ...found.filter((c) => !CATEGORY_ORDER.includes(c))];
-  }, [faqs]);
-
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const shown = faqs.filter(
-    (f) =>
-      (category === 'All' || f.category === category) &&
-      words.every((w) => `${f.question} ${f.answer}`.toLowerCase().includes(w)),
-  );
+  const groups = FAQ.filter((g) => category === 'all' || g.id === category)
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((f) => words.every((w) => `${tr(f.q)} ${tr(f.a)}`.toLowerCase().includes(w))),
+    }))
+    .filter((g) => g.items.length > 0);
+  const count = groups.reduce((n, g) => n + g.items.length, 0);
 
   const openAssistant = () => (window as any).chatbase?.('open');
 
@@ -123,7 +99,7 @@ export default function CustomerSupportPage() {
                 />
               </form>
               {query.trim() && (
-                <p className="mt-3 text-base text-slate-500 dark:text-slate-400" aria-live="polite">{tr('{count} {value} found below', { count: shown.length, value: shown.length === 1 ? tr('answer') : tr('answers') })}</p>
+                <p className="mt-3 text-base text-slate-500 dark:text-slate-400" aria-live="polite">{tr('{count} {value} found below', { count, value: count === 1 ? tr('answer') : tr('answers') })}</p>
               )}
           </section>
 
@@ -166,67 +142,64 @@ export default function CustomerSupportPage() {
               {tr('Frequently asked questions')}
             </h2>
             <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label={tr('Filter by category')}>
-              {categories.map((c) => (
-                <button key={c} type="button" aria-pressed={category === c} onClick={() => { setCategory(c); setOpen(null); }} className={chip(category === c)}>
-                  {tr(c)}
+              {[{ id: 'all', title: msg('All') }, ...FAQ].map((c) => (
+                <button key={c.id} type="button" aria-pressed={category === c.id} onClick={() => { setCategory(c.id); setOpen(null); }} className={chip(category === c.id)}>
+                  {tr(c.title)}
                 </button>
               ))}
             </div>
 
-            {faqLoading && faqs.length === 0 ? (
-              <p className="py-12 text-center text-lg text-slate-500 dark:text-slate-400">{tr('Loading answers...')}</p>
-            ) : faqError && faqs.length === 0 ? (
-              <p className="py-12 text-center text-lg text-slate-600 dark:text-slate-300">
-                {tr('We could not load the answers. Please try again, or write to us below.')}
-              </p>
-            ) : shown.length === 0 ? (
+            {count === 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-800">
                 <p className="mb-2 text-xl font-bold text-slate-900 dark:text-white">{tr('No answers match')}</p>
                 <p className="mb-5 text-base text-slate-600 dark:text-slate-300">{tr('Try different words, or send us your question.')}</p>
                 <button
                   type="button"
-                  onClick={() => { setQuery(''); setCategory(msg('All')); }}
+                  onClick={() => { setQuery(''); setCategory('all'); }}
                   className="rounded-xl bg-indigo-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-indigo-700"
                 >
                   {tr('Clear search')}
                 </button>
               </div>
             ) : (
-              <div className="max-w-4xl space-y-3">
-                {shown.map((f) => {
-                  const isOpen = open === f._id || (words.length > 0 && shown.length === 1);
-                  return (
-                    <div
-                      key={f._id}
-                      className={`rounded-2xl border bg-white transition-colors dark:bg-slate-800 ${
-                        isOpen ? 'border-indigo-400' : 'border-slate-200 dark:border-slate-700'
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        aria-controls={`faq-${f._id}`}
-                        onClick={() => setOpen(isOpen ? null : f._id)}
-                        className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
-                      >
-                        <span>
-                          <span className="mb-1 block text-sm font-semibold text-indigo-600 dark:text-indigo-300">{f.category}</span>
-                          <span className="block text-lg font-bold text-slate-900 dark:text-white">{f.question}</span>
-                        </span>
-                        <ChevronDown className={`h-6 w-6 shrink-0 text-slate-400 transition-transform duration-300 motion-reduce:transition-none ${isOpen ? 'rotate-180 text-indigo-600' : ''}`} />
-                      </button>
-                      <div
-                        id={`faq-${f._id}`}
-                        role="region"
-                        className={`grid transition-all duration-300 motion-reduce:transition-none ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
-                      >
-                        <div className="overflow-hidden">
-                          <p className="px-6 pb-6 text-lg leading-relaxed text-slate-600 dark:text-slate-300">{f.answer}</p>
+              <div className="max-w-4xl space-y-10">
+                {groups.map((group) => (
+                  <div key={group.id} className="space-y-3">
+                    <h3 className="text-xl font-bold text-slate-900 dark:text-white">{tr(group.title)}</h3>
+                    {group.items.map((f) => {
+                      const isOpen = open === f.id || (words.length > 0 && count === 1);
+                      return (
+                        <div
+                          key={f.id}
+                          data-testid="faq-item"
+                          className={`rounded-2xl border bg-white transition-colors dark:bg-slate-800 ${
+                            isOpen ? 'border-indigo-400' : 'border-slate-200 dark:border-slate-700'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            aria-expanded={isOpen}
+                            aria-controls={`faq-${f.id}`}
+                            onClick={() => setOpen(isOpen ? null : f.id)}
+                            className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+                          >
+                            <span className="text-lg font-bold text-slate-900 dark:text-white">{tr(f.q)}</span>
+                            <ChevronDown className={`h-6 w-6 shrink-0 text-slate-400 transition-transform duration-300 motion-reduce:transition-none ${isOpen ? 'rotate-180 text-indigo-600' : ''}`} />
+                          </button>
+                          <div
+                            id={`faq-${f.id}`}
+                            role="region"
+                            className={`grid transition-all duration-300 motion-reduce:transition-none ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                          >
+                            <div className={`overflow-hidden ${isOpen ? '' : 'invisible'}`}>
+                              <p className="px-6 pb-6 text-lg leading-relaxed text-slate-600 dark:text-slate-300">{tr(f.a)}</p>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
-                  );
-                })}
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
             )}
           </section>

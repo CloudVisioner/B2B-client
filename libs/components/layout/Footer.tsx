@@ -57,10 +57,10 @@ const Footer: React.FC = () => {
             <ul className="space-y-3.5">
               <li>
                 <Link
-                  href="/results"
+                  href="/about"
                   className="text-base font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
                 >
-                  {tr('About us')}
+                  {tr('About Us')}
                 </Link>
               </li>
               <li>

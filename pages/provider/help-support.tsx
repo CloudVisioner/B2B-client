@@ -74,13 +74,13 @@ export default function ProviderHelpSupportPage() {
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I create my provider profile?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      {tr('Go to Settings → Organization and fill in your organization details, including name, description, category, and services. This helps buyers find you when searching for providers.')}
+                      {tr('Go to Settings → Organization and fill in your company name, description, country, starting budget, category and subcategory. This helps buyers find you when searching for providers.')}
                     </p>
                   </div>
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('What information should I include in my profile?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      {tr('Include a clear description of your services, your expertise areas, portfolio examples, and any certifications. The more detailed your profile, the more likely buyers will choose you.')}
+                      {tr('Describe your services and experience clearly, and set a starting budget. A complete profile helps buyers decide.')}
                     </p>
                   </div>
                   <div>
@@ -108,7 +108,7 @@ export default function ProviderHelpSupportPage() {
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('Can I edit or delete my quote?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      {tr('Yes! For PENDING quotes, you can edit or delete them. Go to "View Quotes" on the job, then use the "Edit Quote" or "Delete Quote" buttons. Once a quote is accepted or rejected, you cannot modify it.')}
+                      {tr('Yes, while a quote is pending. Click "View" on the job, then "Edit Quote" or "Delete". Once a quote is accepted or rejected, you cannot change it.')}
                     </p>
                   </div>
                   <div>
@@ -136,13 +136,13 @@ export default function ProviderHelpSupportPage() {
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('What happens when my quote is accepted?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      {tr('An order is automatically created. You\'ll see it in Dashboard → Active Orders. You can communicate with the buyer and start working on the project deliverables.')}
+                      {tr('An order is created. You will find it under "Orders" in the sidebar, where you can message the buyer and start the work.')}
                     </p>
                   </div>
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I track my active projects?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      {tr('Go to Dashboard → Active Orders to see all your active projects, their status, deadlines, and communicate with buyers.')}
+                      {tr('Open "Orders" in the sidebar to see your orders and their status, and to message the buyer.')}
                     </p>
                   </div>
                   <div>
@@ -170,7 +170,7 @@ export default function ProviderHelpSupportPage() {
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I change my password?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      {tr('Navigate to Settings → Security to change your password. Make sure to use a strong, unique password.')}
+                      {tr('Go to Settings → Profile and use "Change Password". Choose a password you do not use anywhere else.')}
                     </p>
                   </div>
                 </div>
@@ -187,19 +187,12 @@ export default function ProviderHelpSupportPage() {
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <a 
-                    href="mailto:support@smeconnect.com" 
+                    href="mailto:support@smeconnect.pro" 
                     className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2"
                   >
                     <span translate="no" className="notranslate material-symbols-outlined text-sm">email</span>
                     {tr('Email Support')}
                   </a>
-                  <button 
-                    type="button"
-                    className="px-4 py-2 bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-default"
-                  >
-                    <span translate="no" className="notranslate material-symbols-outlined text-sm">phone</span>
-                    {tr('Call Support')}
-                  </button>
                 </div>
               </section>
             </div>

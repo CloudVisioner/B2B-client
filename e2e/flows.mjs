@@ -352,12 +352,27 @@ async function run(locale) {
     await select(demo, 'cancelled').selectOption('open');
     await demo.waitForTimeout(1200);
     await button(demo, 'View Details').click();
-    // the demo tip lies over the buttons until it is closed
-    const tip = demo.locator('div.pointer-events-none.fixed button[aria-label]').first();
-    if (await tip.isVisible()) await tip.click();
     await demo.getByRole('button', { name: t('Edit') }).last().click();
     const saved = await op(demo, 'UpdateServiceRequest', () => button(demo, 'Save Changes').click());
     check(!HANGUL.test(JSON.stringify(saved.variables)), 'demo edit sent Korean');
+
+    step = 'demo bar: never over the page, the hint stays closed';
+    const bar = demo.getByTestId('demo-bar');
+    const clear = async (when) => {
+      const [top, pageBottom] = await demo.evaluate(() => [document.querySelector('[data-testid="demo-bar"]').getBoundingClientRect().top, document.querySelector('.h-screen')?.getBoundingClientRect().bottom ?? 0]);
+      check(pageBottom > 0 && pageBottom <= top + 1, `${when}: the page reaches ${pageBottom}, the bar starts at ${top}`);
+    };
+    await bar.waitFor();
+    for (const width of [390, 1440]) {
+      await demo.setViewportSize({ width, height: 800 });
+      await demo.waitForTimeout(300);
+      await clear(`at ${width}px`);
+    }
+    await demo.setViewportSize({ width: 1440, height: 1000 });
+    if (await demo.getByTestId('demo-hint-close').count()) await demo.getByTestId('demo-hint-close').click();
+    await demo.reload({ waitUntil: 'networkidle' });
+    await bar.waitFor();
+    check((await demo.getByTestId('demo-hint-close').count()) === 0, 'the closed hint came back');
 
     step = 'demo company: the code after the name is never shown';
     const CODE = /· [0-9a-f]{6}(?![0-9a-z])/;
@@ -380,6 +395,37 @@ async function run(locale) {
     const resaved = await op(demo, 'CreateOrUpdateBuyerOrganization', () => button(demo, 'Save Changes').click());
     check(resaved.variables.input.organizationName === 'Maru Coffee Roasters', `demo form sends "${resaved.variables.input.organizationName}"`);
     check(stored() === before, `saving changed the stored name to ${stored()}`);
+    await demo.goto(url('/settings'));
+    await demo.waitForLoadState('networkidle');
+    const fields = await demo.locator('input').evaluateAll((all) => all.map((i) => i.value));
+    check(!fields.some((v) => /demo-(buyer|provider)-[0-9a-f]/.test(v)), `settings shows the demo code: ${fields.join(', ')}`);
+
+    step = 'public pages';
+    const guest = await actor();
+    await guest.goto(url('/customer-support'));
+    await guest.getByTestId('faq-item').first().waitFor();
+    const questions = await guest.getByTestId('faq-item').count();
+    check(questions >= 12 && questions <= 15, `${questions} FAQ questions`);
+    await guest.getByTestId('faq-item').first().locator('button').click();
+    check((await guest.getByTestId('faq-item').first().locator('p').isVisible()), 'the FAQ answer does not open');
+    await guest.goto(url('/results'));
+    check(new URL(guest.url()).pathname.endsWith('/about'), `/results goes to ${guest.url()}`);
+    for (const path of ['/', '/marketplace', '/about', '/customer-support', '/articles', '/login', '/signup']) {
+      await guest.goto(url(path));
+      await guest.waitForLoadState('networkidle');
+      // scroll through, so lazy pictures load
+      for (let y = 0; y < 12000; y += 700) await guest.mouse.wheel(0, 700), await guest.waitForTimeout(60);
+      await guest.waitForTimeout(500);
+      const found = await guest.evaluate(() => ({
+        broken: [...document.images].filter((i) => i.complete && i.naturalWidth === 0 && i.getAttribute('src')).map((i) => i.getAttribute('src')),
+        text: document.body.innerText,
+        dead: [...document.querySelectorAll('a[href="#"]')].length,
+      }));
+      check(found.broken.length === 0, `${path}: broken pictures ${found.broken.join(' ')}`);
+      const bad = found.text.match(/coming soon|lorem ipsum|TODO|Planned|준비 중|\*\*[^*\n]+\*\*|^#{1,4} |\{[a-zA-Z]+\}/m);
+      check(!bad, `${path}: placeholder text "${bad?.[0]}"`);
+      check(found.dead === 0, `${path}: ${found.dead} links that go nowhere`);
+    }
   } catch (error) {
     const pages = browser.contexts().flatMap((c) => c.pages());
     for (const [i, page] of pages.entries()) await page.screenshot({ path: `e2e/failure-${locale}-${i}.png` }).catch(() => {});

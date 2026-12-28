@@ -13,7 +13,6 @@ const categories: {
   icon: any, 
   name: string, 
   description: string, 
-  count: string, 
   gradient: string,
   iconBg: string,
   image: string
@@ -22,8 +21,7 @@ const categories: {
     id: 'it-software',
     icon: Code, 
     name: "IT & Software", 
-    description: msg('Cybersecurity, cloud infrastructure, network architecture, and managed help desk.'),
-    count: "1,200+",
+    description: msg('Web and app development, data and AI, software testing, and cloud infrastructure.'),
     gradient: "from-indigo-500/20 via-indigo-400/10 to-transparent",
     iconBg: "bg-indigo-500/20 backdrop-blur-sm",
     image: "/images/tech.webp"
@@ -32,8 +30,7 @@ const categories: {
     id: 'business',
     icon: Briefcase, 
     name: msg('Business Services'), 
-    description: msg('Finance, accounting, legal compliance, and corporate strategy advisory.'),
-    count: "950+",
+    description: msg('Virtual support, finance and legal, consulting, and HR and operations.'),
     gradient: "from-emerald-500/20 via-emerald-400/10 to-transparent",
     iconBg: "bg-emerald-500/20 backdrop-blur-sm",
     image: "/images/business.webp"
@@ -42,8 +39,7 @@ const categories: {
     id: 'marketing-sales',
     icon: Megaphone, 
     name: msg('Marketing & Sales'), 
-    description: msg('SEO, Social Media Management, Copywriting, and Lead Generation experts.'),
-    count: "870+",
+    description: msg('Digital marketing, social media, copywriting, and sales and lead generation.'),
     gradient: "from-orange-500/20 via-orange-400/10 to-transparent",
     iconBg: "bg-orange-500/20 backdrop-blur-sm",
     image: "/images/markeingg.webp"
@@ -52,8 +48,7 @@ const categories: {
     id: 'design-creative',
     icon: Palette, 
     name: msg('Design & Creative'), 
-    description: msg('Branding, Logo Design, Video Editing, and premium UI/UX Design services.'),
-    count: "1,500+",
+    description: msg('Branding, UI/UX and web design, motion and video, illustration and print.'),
     gradient: "from-pink-500/20 via-pink-400/10 to-transparent",
     iconBg: "bg-pink-500/20 backdrop-blur-sm",
     image: "/images/design.webp"
@@ -132,8 +127,7 @@ const TopCategories: React.FC<TopCategoriesProps> = ({ onBrowse }) => {
                   </p>
                   
                   {/* Footer */}
-                  <div className="flex items-center justify-between pt-4 border-t border-slate-300/60 dark:border-white/30">
-                    <span className="text-base md:text-lg font-semibold text-slate-800 dark:text-white" style={{ fontFamily: 'Inter, sans-serif', textShadow: '0 1px 2px rgba(255, 255, 255, 0.5)' }}>{tr('{count} providers', { count: cat.count })}</span>
+                  <div className="flex items-center justify-end pt-4 border-t border-slate-300/60 dark:border-white/30">
                     <div className={`w-11 h-11 rounded-full bg-slate-900/20 dark:bg-white/30 backdrop-blur-sm group-hover:bg-slate-900/30 dark:group-hover:bg-white/40 flex items-center justify-center transition-all duration-300 group-hover:translate-x-1 border border-slate-400/40 dark:border-white/40 ${
                       cat.id === 'it-software' ? 'group-hover:shadow-indigo-500/50' :
                       cat.id === 'business' ? 'group-hover:shadow-emerald-500/50' :

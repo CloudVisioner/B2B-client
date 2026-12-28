@@ -248,7 +248,7 @@ export default function SignupPage() {
                   type="password"
                   disabled={loading}
                 />
-                <p className="signup-form-hint">{tr('Must be at least 8 characters with one number.')}</p>
+                <p className="signup-form-hint">{tr('Must be at least 6 characters.')}</p>
               </div>
 
               <div className="signup-form-submit">
@@ -261,18 +261,6 @@ export default function SignupPage() {
                   {loading ? tr('Creating Account...') : tr('Create Account')}
                 </button>
               </div>
-
-              <p className="signup-form-footer">
-                {tr('By signing up, you agree to our')}{' '}
-                <a className="signup-form-link" href="#">
-                  {tr('Terms of Service')}
-                </a>{' '}
-                {tr('and')}{' '}
-                <a className="signup-form-link" href="#">
-                  {tr('Privacy Policy')}
-                </a>
-                .
-              </p>
             </form>
           </div>
 
@@ -288,7 +276,7 @@ export default function SignupPage() {
       </main>
 
       <footer className="signup-page-footer">
-        <p className="signup-page-footer-text">{tr('© 2024 SME Connect Inc. All rights reserved.')}</p>
+        <p className="signup-page-footer-text">{tr('© {value} SME Connect. All rights reserved.', { value: new Date().getFullYear() })}</p>
       </footer>
     </div>
   );

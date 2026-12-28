@@ -52,7 +52,7 @@ export const CATEGORIES: ServiceCategory[] = [
   {
     id: 'it-software',
     name: 'IT & Software',
-    description: msg('Access high-end technical expertise for your business infrastructure.'),
+    description: msg('Web, data, testing and cloud services for your business.'),
     icon: Code,
     color: 'bg-indigo-50 text-indigo-600',
     count: '1,200+',
@@ -66,7 +66,7 @@ export const CATEGORIES: ServiceCategory[] = [
   {
     id: 'business',
     name: msg('Business Services'),
-    description: msg('Premium operational and strategic support for growing enterprises.'),
+    description: msg('Support, finance, legal, consulting and HR services.'),
     icon: Briefcase,
     color: 'bg-emerald-50 text-emerald-600',
     count: '950+',

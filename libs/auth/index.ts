@@ -10,7 +10,12 @@ import { clearDemoEnded } from '../utils/demoEnded';
 
 export function decodeJWT<T = any>(token: string): T | null {
   try {
-    return decode(token) as T;
+    const claims = decode(token) as any;
+    // A demo account's name and email end with its sandbox code: not for the visitor to see.
+    for (const key of ['userNick', 'userEmail']) {
+      if (typeof claims?.[key] === 'string') claims[key] = claims[key].replace(/^(demo-(?:buyer|provider))-[0-9a-f]{24}/, '$1');
+    }
+    return claims as T;
   } catch (error) {
     console.error(tr('Error decoding JWT:'), error);
     return null;

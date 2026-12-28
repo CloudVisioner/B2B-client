@@ -85,7 +85,7 @@ export default function BuyerHelpSupportPage() {
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I find providers?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      {tr('When you post a service request, qualified providers will find it and submit quotes. You can also browse the marketplace to discover providers and their portfolios.')}
+                      {tr('When you post a service request, providers can find it and send quotes. You can also browse the marketplace to see providers, their services and prices.')}
                     </p>
                   </div>
                 </div>
@@ -101,7 +101,7 @@ export default function BuyerHelpSupportPage() {
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I edit or delete my service request?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      {tr('Go to "My Service Requests" and click "View Details" on any request. For DRAFT or OPEN requests, you can edit them. Once a request has accepted quotes or orders, editing may be limited.')}
+                      {tr('Go to "My Service Requests" and click "View Details" on any request. Draft and open requests can be edited or cancelled.')}
                     </p>
                   </div>
                   <div>
@@ -135,7 +135,7 @@ export default function BuyerHelpSupportPage() {
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('What happens after I accept a quote?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      {tr('An order is created and the provider is notified. You can then communicate with the provider, track project progress, and manage deliverables through the order dashboard.')}
+                      {tr('An order is created and the provider is notified. You can then message the provider and follow the order status.')}
                     </p>
                   </div>
                   <div>
@@ -147,7 +147,7 @@ export default function BuyerHelpSupportPage() {
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I track my orders?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      {tr('Go to Dashboard → Active Orders to see all your active projects, their status, deadlines, and communicate with providers.')}
+                      {tr('Open "Orders" in the sidebar to see your orders and their status, and to message the provider.')}
                     </p>
                   </div>
                 </div>
@@ -169,7 +169,7 @@ export default function BuyerHelpSupportPage() {
                   <div>
                     <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I change my password?')}</h3>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      {tr('Navigate to Settings → Security to change your password. Make sure to use a strong, unique password.')}
+                      {tr('Go to Settings → Profile and use "Change Password". Choose a password you do not use anywhere else.')}
                     </p>
                   </div>
                 </div>
@@ -186,19 +186,12 @@ export default function BuyerHelpSupportPage() {
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <a 
-                    href="mailto:support@smeconnect.com" 
+                    href="mailto:support@smeconnect.pro" 
                     className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition-colors flex items-center gap-2"
                   >
                     <span translate="no" className="notranslate material-symbols-outlined text-sm">email</span>
                     {tr('Email Support')}
                   </a>
-                  <button 
-                    type="button"
-                    className="px-4 py-2 bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 cursor-default"
-                  >
-                    <span translate="no" className="notranslate material-symbols-outlined text-sm">phone</span>
-                    {tr('Call Support')}
-                  </button>
                 </div>
               </section>
             </div>

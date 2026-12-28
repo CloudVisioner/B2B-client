@@ -13,7 +13,7 @@ import LanguageSwitch from '../common/LanguageSwitch';
 const NAV_LINKS = [
   { href: '/', label: msg('Home') },
   { href: '/marketplace', label: msg('Marketplace') },
-  { href: '/results', label: msg('About Us') },
+  { href: '/about', label: msg('About Us') },
   { href: '/articles', label: msg('Articles') },
   { href: '/customer-support', label: msg('Support') },
 ] as const;
@@ -21,8 +21,8 @@ const NAV_LINKS = [
 /** Single active nav item from current pathname (Pages Router). */
 export function isNavLinkActive(href: string, pathname: string): boolean {
   if (href === '/') return pathname === '/';
-  if (href === '/results') {
-    return pathname === '/results' || pathname.startsWith('/results/');
+  if (href === '/about') {
+    return pathname === '/about' || pathname.startsWith('/about/');
   }
   if (href === '/articles') {
     return pathname === '/articles' || pathname.startsWith('/articles/');

@@ -18,7 +18,7 @@ export function shouldShowMarketingNavbar(pathname: string): boolean {
   if (pathname === '/') return true;
   if (pathname === '/marketplace' || pathname.startsWith('/marketplace/')) return true;
   if (pathname === '/customer-support') return true;
-  if (pathname === '/results' || pathname.startsWith('/results/')) return true;
+  if (pathname === '/about' || pathname.startsWith('/about/')) return true;
   if (pathname === '/articles' || pathname.startsWith('/articles/')) return true;
 
   const m = pathname.match(/^\/provider\/([^/]+)\/?$/);

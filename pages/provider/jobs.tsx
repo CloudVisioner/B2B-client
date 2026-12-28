@@ -389,7 +389,7 @@ export default function ProviderJobsPage() {
               <div>
                 <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{tr('Find Jobs')}</h1>
                 <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                  {tr('Discover premium opportunities from businesses looking for your expertise')}
+                  {tr('Open requests from businesses that need your skills')}
                 </p>
               </div>
             </div>
@@ -702,7 +702,7 @@ export default function ProviderJobsPage() {
               </Link>
             </div>
             <div className="pb-8">
-              <p className="text-xs text-slate-400 font-medium">{tr('© 2026 SME Marketplace Provider v2.1')}</p>
+              <p className="text-xs text-slate-400 font-medium">{tr('© {value} SME Connect. All rights reserved.', { value: new Date().getFullYear() })}</p>
             </div>
           </div>
         </main>

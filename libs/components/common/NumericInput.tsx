@@ -19,12 +19,14 @@ export default function NumericInput({ value, onValueChange, phone, ...rest }: P
     if (next !== input.value) input.value = next;
     onValueChange(next);
   };
+  // A stored amount with cents is shown rounded: dropping the dot on the first edit would make 1800.50 into 180050.
+  const shown = !phone && /^\d+\.\d+$/.test(String(value)) ? String(Math.round(Number(value))) : value;
   return (
     <input
       {...rest}
       type={phone ? 'tel' : 'text'}
       inputMode={phone ? 'tel' : 'numeric'}
-      value={value}
+      value={shown}
       onChange={(e) => clean(e.currentTarget)}
       onCompositionStart={(e) => {
         beforeComposing.current = e.currentTarget.value;

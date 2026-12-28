@@ -44,7 +44,7 @@ export default function DemoButtons({ heading, disabled }: { heading?: string; d
           {tr('Try as provider')}
         </button>
       </div>
-      <p className="mt-2 text-center text-xs text-slate-500">{tr('No sign-up. Your own private demo, deleted after 1 hour of inactivity.')}</p>
+      <p className="mt-2 text-center text-xs text-slate-500">{tr('No sign-up. Your own private demo. It lasts 1 to 3 hours, then it is deleted.')}</p>
       {error && <p role="alert" className="mt-2 text-center text-sm font-medium text-red-600">{error}</p>}
     </div>
   );

@@ -37,3 +37,10 @@ html.dark body,
 }
 
 @import './pc/main';
+
+/* The demo bar at the bottom (DemoBanner.tsx) has its own space: full-height pages and windows end above it. */
+html.demo-bar {
+  body { padding-bottom: var(--demo-bar); }
+  .h-screen { height: calc(100vh - var(--demo-bar)) !important; }
+  .fixed.inset-0 { bottom: var(--demo-bar) !important; }
+}

@@ -26,6 +26,21 @@ export default function DemoBanner() {
     setHint(current === 'BUYER' && !localStorage.getItem(HINT_SEEN));
   }, [asPath, user]);
 
+  // The bar gets its own strip at the bottom: the page is made that much shorter (app.scss, html.demo-bar),
+  // so it never lies over a button. Its height changes with the screen width and the hint.
+  const [bar, setBar] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!bar) return;
+    const root = document.documentElement;
+    const watch = new ResizeObserver(() => root.style.setProperty('--demo-bar', `${bar.offsetHeight}px`));
+    watch.observe(bar);
+    root.classList.add('demo-bar');
+    return () => {
+      watch.disconnect();
+      root.classList.remove('demo-bar');
+    };
+  }, [bar]);
+
   if (role !== 'BUYER' && role !== 'PROVIDER') return null;
 
   const closeHint = () => {
@@ -49,20 +64,21 @@ export default function DemoBanner() {
   };
 
   return (
-    <div className="pointer-events-none fixed bottom-4 left-1/2 z-[90] flex w-max max-w-[calc(100vw-7rem)] -translate-x-1/2 flex-col items-center gap-2">
+    <div
+      ref={setBar}
+      data-testid="demo-bar"
+      className="fixed inset-x-0 bottom-0 z-[90] flex flex-col items-center gap-1 border-t border-amber-300 bg-amber-50 py-2 pl-4 pr-20 text-center text-xs font-semibold text-amber-900 dark:border-amber-500/40 dark:bg-slate-900 dark:text-amber-200 sm:text-sm"
+    >
       {hint && (
-        <div className="pointer-events-auto flex max-w-sm items-start gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-xl">
+        <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300">
           <span>{tr('Post a request, then switch to provider to send a quote.')}</span>
-          <button type="button" onClick={closeHint} aria-label={tr('Close')} className="shrink-0 rounded px-1 text-lg leading-none text-indigo-100 hover:text-white">
+          <button type="button" data-testid="demo-hint-close" onClick={closeHint} aria-label={tr('Close')} className="shrink-0 rounded px-2 text-lg leading-none hover:text-indigo-900 dark:hover:text-white">
             ×
           </button>
         </div>
       )}
-      <div
-        role="status"
-        className="pointer-events-auto flex flex-col items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2 text-center text-xs font-semibold text-amber-900 shadow-lg dark:border-amber-500/40 dark:bg-slate-900 dark:text-amber-200 sm:flex-row sm:gap-3 sm:rounded-full sm:text-sm"
-      >
-        <span>{tr('Demo account: private, deleted after 1 hour of inactivity.')}</span>
+      <div role="status" className="flex flex-col items-center gap-1 sm:flex-row sm:gap-3">
+        <span>{tr('Demo account: private, lasts 1 to 3 hours, then it is deleted.')}</span>
         <button type="button" onClick={change} disabled={busy} className="whitespace-nowrap rounded-full bg-indigo-600 px-3 py-1.5 font-bold text-white hover:bg-indigo-700 disabled:opacity-60">
           {role === 'BUYER' ? tr('Switch to provider view') : tr('Switch to buyer view')}
         </button>

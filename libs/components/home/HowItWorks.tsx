@@ -62,15 +62,15 @@ const HowItWorks: React.FC = () => {
             <StepCard 
                 icon={MessageSquare} 
                 title={tr('Compare Quotes')} 
-                description={tr('Receive competitive bids from providers and review their portfolios.')}
+                description={tr('Compare the price and message of each quote before you choose.')}
                 color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
               />
             </Reveal>
             <Reveal delay={240}>
             <StepCard 
                 icon={ShieldCheck} 
-                title={tr('Secure Hire')} 
-                description={tr('Finalize contracts through our secure platform with milestone protection.')}
+                title={tr('Accept a Quote')} 
+                description={tr('Accepting one quote creates an order. Payment is arranged outside the app.')}
                 color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
               />
             </Reveal>
@@ -89,7 +89,7 @@ const HowItWorks: React.FC = () => {
             <StepCard 
                 icon={Search} 
                 title={tr('Search Projects')} 
-                description={tr('Filter through high-quality leads that match your team\'s expertise.')}
+                description={tr('Filter open requests by category, budget and urgency.')}
                 color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
               />
             </Reveal>
@@ -97,7 +97,7 @@ const HowItWorks: React.FC = () => {
             <StepCard 
                 icon={Send} 
                 title={tr('Submit Quote')} 
-                description={tr('Present your value proposition and win projects with tailored proposals.')}
+                description={tr('Send your price, a message and how long the offer is valid.')}
                 color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
               />
             </Reveal>
