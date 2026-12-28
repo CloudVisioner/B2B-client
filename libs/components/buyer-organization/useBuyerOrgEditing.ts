@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { useMutation } from '@apollo/client';
-import { CREATE_ORGANIZATION } from '../../../../apollo/user/mutation';
-import { isLoggedIn } from '../../../auth';
-import { getHeaders } from '../../../../apollo/utils';
-import { GET_BUYER_ORGANIZATION } from '../../../../apollo/user/query';
+import { CREATE_ORGANIZATION } from '../../../apollo/user/mutation';
+import { isLoggedIn } from '../../auth';
+import { getHeaders } from '../../../apollo/utils';
+import { GET_BUYER_ORGANIZATION } from '../../../apollo/user/query';
 
 export function useBuyerOrgEditing({ hasInitializedEditModeRef, organizationExists, setIsEditMode, orgData, setIsSaved, setShowSuccessMessage, setLogoFile, refetch, successTimeoutRef }: {
   hasInitializedEditModeRef: any;

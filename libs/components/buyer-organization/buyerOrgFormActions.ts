@@ -1,5 +1,5 @@
-import { nameProblem } from '../../../utils/name';
-import { uploadOrganizationImage } from '../../../utils/uploadOrganizationImage';
+import { nameProblem } from '../../utils/name';
+import { uploadOrganizationImage } from '../../utils/uploadOrganizationImage';
 import React from 'react';
 
 export function buyerOrgFormActions({ isEditMode, setFormData, setIsSaved, orgData, logoPreview, getImageUrl, setLogoPreview, setLogoFile, setIsEditMode, isCreating, formData, logoFile, setIsUploadingLogo, createOrg, fileInputRef }: {

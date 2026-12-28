@@ -1,7 +1,7 @@
 import { tr, dateLocale } from '../../i18n';
 import { Urgency } from '../../graphql/schema.generated';
 import { codeLabel } from '../../i18n/labels';
-import { subCategoryLabel } from '../../categories';
+import { subCategoryLabel } from '../../utils/categories';
 import { useJobFormState } from './useJobFormState';
 import { useBuyerOrganizationLookup } from './useBuyerOrganizationLookup';
 

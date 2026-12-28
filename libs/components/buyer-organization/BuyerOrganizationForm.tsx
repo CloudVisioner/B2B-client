@@ -1,9 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { tr } from '../../i18n';
-import { OrganizationFormCard } from './buyer-organization/OrganizationFormCard';
-import { buyerOrgFormActions } from './buyer-organization/buyerOrgFormActions';
-import { useBuyerOrgEditing } from './buyer-organization/useBuyerOrgEditing';
-import { useBuyerOrgLoad } from './buyer-organization/useBuyerOrgLoad';
+import { OrganizationFormCard } from './OrganizationFormCard';
+import { buyerOrgFormActions } from './buyerOrgFormActions';
+import { useBuyerOrgEditing } from './useBuyerOrgEditing';
+import { useBuyerOrgLoad } from './useBuyerOrgLoad';
 
 export function BuyerOrganizationForm() {
   const fileInputRef = useRef<HTMLInputElement>(null);

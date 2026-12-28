@@ -1,7 +1,7 @@
 import { FormData } from './jobFormModel';
 import { oneOf } from '../../graphql/oneOf';
 import { Category, Urgency } from '../../graphql/schema.generated';
-import { subOptions } from '../../categories';
+import { subOptions } from '../../utils/categories';
 import { aiErrorText } from './aiText';
 
 export function aiAssistantActions({ aiText, aiLoading, setAiError, aiFillForm, stopFilling, formRef, aiFilled, beforeAi, setAiFilled, fillTimers, setForm, setAiResult, setAiText }: {

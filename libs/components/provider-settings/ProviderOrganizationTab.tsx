@@ -15,7 +15,7 @@ import { nameProblem } from '../../utils/name';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 import NameInput from '../common/NameInput';
 import NumericInput from '../common/NumericInput';
-import { CATEGORIES } from '../../categories';
+import { CATEGORIES } from '../../utils/categories';
 import { organizationSave } from './organizationSave';
 import { organizationInputHandlers } from './organizationInputHandlers';
 import { useOrganizationSync } from './useOrganizationSync';

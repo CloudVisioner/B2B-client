@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import { oneOf } from '../../graphql/oneOf';
 import { firstAmount } from './requestDisplay';
 import { showToast } from '../../utils/toast';
-import { CATEGORIES, subOptions } from '../../categories';
+import { CATEGORIES, subOptions } from '../../utils/categories';
 import NumericInput from '../common/NumericInput';
 import { deadlineBounds } from '../../utils/deadline';
 import { codeLabel } from '../../i18n/labels';

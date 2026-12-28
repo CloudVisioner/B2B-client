@@ -1,7 +1,7 @@
 import { Category, SubCategory, Urgency } from '../../graphql/schema.generated';
 import { msg } from '../../i18n';
 
-/** Icon and suggested skills of each category (names and codes: libs/categories). */
+/** Icon and suggested skills of each category (names and codes: libs/utils/categories). */
 export const CATEGORY_EXTRAS: Record<Category, { icon: string; skills: string[] }> = {
   [Category.IT_AND_SOFTWARE]: { icon: 'code', skills: ['React', 'Python', 'Node.js', 'AWS', 'TypeScript', 'Docker', 'SQL', 'REST API'] },
   [Category.BUSINESS_SERVICES]: { icon: 'business_center', skills: [msg('Business Analysis'), msg('Financial Modeling'), msg('Strategic Planning'), msg('Budgeting'), msg('Compliance'), msg('Project Management'), msg('Market Research'), msg('Contract Drafting')] },

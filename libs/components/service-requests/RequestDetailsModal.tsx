@@ -1,7 +1,7 @@
 import React from 'react';
 import { StatusBadge, actionLabel, actionIcon, formatDate, mapCategory } from './requestDisplay';
 import { tr } from '../../i18n';
-import { subCategoryLabel } from '../../categories';
+import { subCategoryLabel } from '../../utils/categories';
 import { codeLabel } from '../../i18n/labels';
 
 interface RequestDetailsModalProps {

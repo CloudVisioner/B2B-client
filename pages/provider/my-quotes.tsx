@@ -11,7 +11,7 @@ import { openChat } from '../../libs/utils/openChat';
 import { HiddenBadge } from '../../libs/components/admin/Badges';
 import { tr, dateLocale, currency } from '../../libs/i18n';
 import { codeLabel } from '../../libs/i18n/labels';
-import { categoryLabel, subCategoryLabel } from '../../libs/categories';
+import { categoryLabel, subCategoryLabel } from '../../libs/utils/categories';
 
 export default function ProviderMyQuotesPage() {
   const router = useRouter();

@@ -1,5 +1,5 @@
 import { tr } from '../../../i18n';
-import { ArticleEditor } from '../ArticleEditor';
+import { ArticleEditor } from './ArticleEditor';
 import { ArticleCoverField } from './ArticleCoverField';
 import { ArticleStatusAndTags } from './ArticleStatusAndTags';
 import { useArticleFormState } from './useArticleFormState';

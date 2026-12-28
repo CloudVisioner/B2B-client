@@ -1,5 +1,5 @@
-import { tr } from '../../../i18n';
-import { demoCover } from '../../marketplace/providerDisplay';
+import { tr } from '../../i18n';
+import { demoCover } from '../marketplace/providerDisplay';
 import { OrganizationLogoUpload } from './OrganizationLogoUpload';
 import { OrganizationFormFields } from './OrganizationFormFields';
 

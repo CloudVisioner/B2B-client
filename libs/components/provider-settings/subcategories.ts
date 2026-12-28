@@ -1,5 +1,5 @@
 import { SubCategory } from '../../graphql/schema.generated';
-import { CATEGORIES } from '../../categories';
+import { CATEGORIES } from '../../utils/categories';
 
 /* ═══════════════════════════════════════════════════════════
    Category and SubCategory Options

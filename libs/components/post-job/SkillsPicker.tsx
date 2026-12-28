@@ -1,5 +1,5 @@
 import { tr } from '../../i18n';
-import { categoryLabel } from '../../categories';
+import { categoryLabel } from '../../utils/categories';
 import { CATEGORY_EXTRAS } from './jobFormModel';
 import { useAiAssistantState } from './useAiAssistantState';
 import { useJobFormState } from './useJobFormState';

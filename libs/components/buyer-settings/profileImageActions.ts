@@ -1,4 +1,4 @@
-import { PROFILE_USER_DESCRIPTION_MAX, PROFILE_USER_NICK_MAX } from '../../profileLimits';
+import { PROFILE_USER_DESCRIPTION_MAX, PROFILE_USER_NICK_MAX } from '../../utils/profileLimits';
 import React from 'react';
 import { tr, msg } from '../../i18n';
 import { getJwtToken } from '../../auth';

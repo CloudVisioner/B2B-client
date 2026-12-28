@@ -1,5 +1,5 @@
 import { tr, dateLocale } from '../../i18n';
-import { categoryLabel } from '../../categories';
+import { categoryLabel } from '../../utils/categories';
 
 /* ─── Status badge helper ─── */
 export function StatusBadge({ status }: { status: string }) {
@@ -54,7 +54,7 @@ export function formatDate(dateString: string): string {
   return date.toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-/* ─── Category label (codes and labels live in libs/categories.ts) ─── */
+/* ─── Category label (codes and labels live in libs/utils/categories.ts) ─── */
 export function mapCategory(category?: string): string {
   return category ? tr(categoryLabel(category)) : tr('Uncategorized');
 }

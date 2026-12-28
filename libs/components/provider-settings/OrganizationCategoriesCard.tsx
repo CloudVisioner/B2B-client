@@ -1,5 +1,5 @@
 import { tr } from '../../i18n';
-import { CATEGORIES } from '../../categories';
+import { CATEGORIES } from '../../utils/categories';
 import { SUBCATEGORIES } from './subcategories';
 import { organizationInputHandlers } from './organizationInputHandlers';
 import { useOrganizationForm } from './useOrganizationForm';

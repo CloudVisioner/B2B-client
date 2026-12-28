@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { useQuery } from '@apollo/client';
-import { GET_BUYER_ORGANIZATION } from '../../../../apollo/user/query';
-import { isLoggedIn } from '../../../auth';
-import { getHeaders } from '../../../../apollo/utils';
+import { GET_BUYER_ORGANIZATION } from '../../../apollo/user/query';
+import { isLoggedIn } from '../../auth';
+import { getHeaders } from '../../../apollo/utils';
 import { GRAPHQL_URL } from '@/config/urls';
 
 export function useBuyerOrgLoad({ successTimeoutRef, isEditMode, setFormData, logoFile, setLogoPreview }: {

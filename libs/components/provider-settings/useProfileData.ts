@@ -2,7 +2,7 @@ import { useMutation, useQuery } from '@apollo/client';
 import { GET_MY_PROFILE_SELF } from '../../../apollo/user/query';
 import { isLoggedIn } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
-import { clampUserDescription, clampUserNick } from '../../profileLimits';
+import { clampUserDescription, clampUserNick } from '../../utils/profileLimits';
 import { UPDATE_PROVIDER_PROFILE, UPDATE_MY_PROFILE } from '../../../apollo/user/mutation';
 import { tr } from '../../i18n';
 import { useEffect } from 'react';

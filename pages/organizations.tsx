@@ -6,7 +6,7 @@ import { isLoggedIn } from '../libs/auth';
 import { getHeaders } from '../apollo/utils';
 import { Sidebar } from '../libs/components/dashboard/Sidebar';
 import { Header } from '../libs/components/dashboard/Header';
-import { BuyerOrganizationForm } from '../libs/components/dashboard/BuyerOrganizationForm';
+import { BuyerOrganizationForm } from '../libs/components/buyer-organization/BuyerOrganizationForm';
 import { GET_BUYER_ORGANIZATION } from '../apollo/user/query';
 import { tr } from '../libs/i18n';
 

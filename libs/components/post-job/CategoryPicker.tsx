@@ -1,5 +1,5 @@
 import { tr } from '../../i18n';
-import { CATEGORIES } from '../../categories';
+import { CATEGORIES } from '../../utils/categories';
 import { CATEGORY_EXTRAS } from './jobFormModel';
 import { useJobFormState } from './useJobFormState';
 

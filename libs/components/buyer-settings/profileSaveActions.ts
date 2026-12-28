@@ -1,5 +1,5 @@
 import { tr } from '../../i18n';
-import { clampUserDescription, clampUserNick, getUserNickValidationError } from '../../profileLimits';
+import { clampUserDescription, clampUserNick, getUserNickValidationError } from '../../utils/profileLimits';
 import { getJwtToken, decodeJWT } from '../../auth';
 
 export function profileSaveActions({ formData, profileData, currentUser, imageFile, setIsUploadingImage, uploadImageToBackend, updateProfile, isEditMode, imageBlobUrlRef, setImageFile, setImagePreview, setFormData }: {

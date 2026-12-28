@@ -1,5 +1,5 @@
-import { tr, msg } from '../../../i18n';
-import NameInput from '../../common/NameInput';
+import { tr, msg } from '../../i18n';
+import NameInput from '../common/NameInput';
 
 interface OrganizationFormFieldsProps {
   formData: { orgName: string; industry: string; location: string; description: string; logoUrl: string; };

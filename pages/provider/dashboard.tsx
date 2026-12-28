@@ -30,7 +30,7 @@ import { tr, dateLocale, currency } from '../../libs/i18n';
    Earnings = sum of orderAmount of COMPLETED orders. Payments happen outside the app.
    ═══════════════════════════════════════════════════════════ */
 import { codeLabel } from '../../libs/i18n/labels';
-import { categoryLabel } from '../../libs/categories';
+import { categoryLabel } from '../../libs/utils/categories';
 
 const WEEK = 7 * 24 * 3600 * 1000;
 const money = (n: number) => currency() + Number(n || 0).toLocaleString();

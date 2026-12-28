@@ -1,4 +1,4 @@
-import { tr, msg } from '../../../i18n';
+import { tr, msg } from '../../i18n';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 
 interface OrganizationLogoUploadProps {

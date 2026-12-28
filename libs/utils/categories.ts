@@ -1,5 +1,5 @@
-import { msg } from './i18n';
-import { Category, SubCategory } from './graphql/schema.generated';
+import { msg } from '../i18n';
+import { Category, SubCategory } from '../graphql/schema.generated';
 
 /**
  * Categories as options: `value` is the API code, `label` is the English text for tr().

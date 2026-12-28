@@ -1,5 +1,5 @@
-import { tr } from './i18n';
-import { nameProblem } from './utils/name';
+import { tr } from '../i18n';
+import { nameProblem } from './name';
 /**
  * Backend DTO limits (UpdateUser / UpdateAdminProfile): enforce on the client so saves don’t loop on validation errors.
  */

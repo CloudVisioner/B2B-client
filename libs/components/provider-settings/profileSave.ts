@@ -2,7 +2,7 @@ import { getJwtToken, updateUserInfo } from '../../auth';
 import { GRAPHQL_URL } from '@/config/urls';
 import { getUploadErrorMessage } from '@/libs/utils/uploadError';
 import { tr } from '../../i18n';
-import { clampUserDescription, clampUserNick, getUserNickValidationError } from '../../profileLimits';
+import { clampUserDescription, clampUserNick, getUserNickValidationError } from '../../utils/profileLimits';
 import { userVar } from '../../../apollo/store';
 
 export function profileSave({ formData, imageFile, setIsUploadingImage, profileData, currentUser, validUserId, getUserIdFromToken, updateProviderProfileMutation, updateUserMutation, setFormData, setShowSuccessMessage, setIsEditMode, setImageFile, refetchProfile, passwordTimeoutRef }: {

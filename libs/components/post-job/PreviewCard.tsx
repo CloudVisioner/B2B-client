@@ -1,7 +1,7 @@
 import { FormData } from './jobFormModel';
 import { GRAPHQL_URL } from '@/config/urls';
 import { tr, dateLocale, currency, msg } from '../../i18n';
-import { categoryLabel, subCategoryLabel } from '../../categories';
+import { categoryLabel, subCategoryLabel } from '../../utils/categories';
 import { Urgency } from '../../graphql/schema.generated';
 import { codeLabel } from '../../i18n/labels';
 

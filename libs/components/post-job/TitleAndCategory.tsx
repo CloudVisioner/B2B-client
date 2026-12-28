@@ -1,6 +1,6 @@
 import { tr } from '../../i18n';
 import { CategoryPicker } from './CategoryPicker';
-import { subOptions } from '../../categories';
+import { subOptions } from '../../utils/categories';
 import { Urgency } from '../../graphql/schema.generated';
 import { codeLabel } from '../../i18n/labels';
 import { useJobFormState } from './useJobFormState';

@@ -1,5 +1,5 @@
 import { tr } from '../../i18n';
-import { PROFILE_USER_DESCRIPTION_MAX, PROFILE_USER_NICK_MAX } from '../../profileLimits';
+import { PROFILE_USER_DESCRIPTION_MAX, PROFILE_USER_NICK_MAX } from '../../utils/profileLimits';
 import NameInput from '../common/NameInput';
 import NumericInput from '../common/NumericInput';
 import { useProfileForm } from './useProfileForm';

@@ -5,7 +5,7 @@ import { GRAPHQL_URL } from '@/config/urls';
 import { isLoggedIn, getJwtToken, updateUserInfo, decodeJWT } from '../../auth';
 import { GET_MY_PROFILE } from '../../../apollo/user/query';
 import { getHeaders } from '../../../apollo/utils';
-import { clampUserDescription, clampUserNick, getUserNickValidationError, PROFILE_USER_DESCRIPTION_MAX, PROFILE_USER_NICK_MAX } from '../../profileLimits';
+import { clampUserDescription, clampUserNick, getUserNickValidationError, PROFILE_USER_DESCRIPTION_MAX, PROFILE_USER_NICK_MAX } from '../../utils/profileLimits';
 import { UPDATE_MY_PROFILE } from '../../../apollo/user/mutation';
 import { tr, msg } from '../../i18n';
 import { getUploadErrorMessage } from '@/libs/utils/uploadError';
