@@ -15,6 +15,8 @@ import { GRAPHQL_URL } from '@/config/urls';
 import { getUploadErrorMessage } from '@/libs/utils/uploadError';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 import { tr, msg } from '../../libs/i18n';
+import { nameProblem } from '../../libs/utils/name';
+import NameInput from '../../libs/components/common/NameInput';
 import { demoCover } from '../../libs/components/marketplace/providerDisplay';
 
 /* ═══════════════════════════════════════════════════════════
@@ -331,6 +333,11 @@ export default function ProviderOrganizationsPage() {
       alert(tr('Please fill in the organization name (required).'));
       return;
     }
+    const nameErr = nameProblem(formData.organizationName);
+    if (nameErr) {
+      alert(nameErr);
+      return;
+    }
 
     try {
       // Upload image first if a new image was selected
@@ -585,7 +592,7 @@ export default function ProviderOrganizationsPage() {
                   <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                     {tr('Organization Name')}{' '}<span className="text-red-400">*</span>
                   </label>
-                  <input
+                  <NameInput
                     type="text"
                     value={formData.organizationName}
                     onChange={(e) => handleInputChange('organizationName', e.target.value)}

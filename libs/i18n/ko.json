@@ -1396,5 +1396,7 @@
  "Not now": "나중에",
  "Rate your providers": "파트너 평가하기",
  "You can rate after a completed order with this company.": "이 회사와 거래를 완료하면 평가할 수 있어요.",
- "invalid value in \"{field}\"": "\"{field}\" 값이 올바르지 않아요"
+ "invalid value in \"{field}\"": "\"{field}\" 값이 올바르지 않아요",
+ "The name has unfinished Korean letters (such as ㄱ or ㅏ). Please type full syllables.": "이름에 완성되지 않은 글자(ㄱ, ㅏ 등)가 있어요. 완성된 글자로 입력해 주세요.",
+ "The name must have at least 2 letters or numbers.": "이름은 글자나 숫자를 2자 이상 입력해 주세요."
 }

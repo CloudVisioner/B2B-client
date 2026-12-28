@@ -1,5 +1,6 @@
 
 
+import NumericInput from '../libs/components/common/NumericInput';
 import { deadlineBounds, deadlineError } from '../libs/utils/deadline';
 import { CATEGORIES, categoryLabel, subCategoryLabel, subOptions } from '../libs/categories';
 import { Category, SubCategory, ServiceRequestStatus, Urgency, ServiceRequestInput } from '../libs/graphql/schema.generated';
@@ -775,13 +776,11 @@ export default function PostJobPage() {
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">
                               {currency()}
                             </span>
-                            <input
-                              type="number"
-                              min={0}
+                            <NumericInput
                               value={form.budgetRange}
-                              onChange={(e) => update('budgetRange', e.target.value.replace(/[^\d]/g, ''))}
+                              onValueChange={(v) => update('budgetRange', v)}
                               placeholder="3500"
-                              className="w-full border border-slate-200 rounded-lg pl-8 pr-4 py-3.5 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 placeholder:text-slate-300"
+                              className="w-full border border-slate-200 rounded-lg pl-14 pr-4 py-3.5 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 placeholder:text-slate-300"
                             />
                           </div>
                           <p className="text-xs text-slate-400 mt-1.5">{tr('Enter numeric budget amount (e.g., 3500). $ will be added automatically.')}</p>

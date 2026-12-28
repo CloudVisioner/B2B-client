@@ -68,14 +68,69 @@ async function run(locale) {
   const byPlaceholder = (page, key) => page.getByPlaceholder(t(key)).first();
   const select = (page, value) => page.locator(`select:has(option[value="${value}"])`).first();
   const check = (ok, what) => { if (!ok) failures.push(`${where()} ${what}`); };
+  /** Types like a Korean keyboard (real composition events) into a budget field that must keep digits only. */
+  const koreanTyping = async (page) => {
+    const field = page.getByPlaceholder('3500');
+    const ime = await page.context().newCDPSession(page);
+    const compose = async (half, full) => {
+      await ime.send('Input.imeSetComposition', { text: half, selectionStart: 1, selectionEnd: 1 });
+      if (full) await ime.send('Input.insertText', { text: full });
+    };
+    const expect = async (digits, when) => check((await field.inputValue()) === digits, `budget ${when}: "${await field.inputValue()}" instead of "${digits}"`);
+    await field.fill('');
+    await field.pressSequentially('12');
+    await compose('ㅎ'); // half a letter, still being built
+    await expect('12', 'while composing');
+    await compose('하', '한');
+    await field.pressSequentially('3원');
+    await expect('123', 'after Korean letters');
+    await field.fill('1,000,000원');
+    await expect('1000000', 'after pasting 1,000,000원');
+    // the currency sign must end before the text starts
+    const [textStart, prefixEnd] = await field.evaluate((el) => [el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft), el.previousElementSibling.getBoundingClientRect().right]);
+    check(textStart >= prefixEnd + 4, `budget text starts at ${textStart}, the currency sign ends at ${prefixEnd}`);
+  };
+
+  /** A company or profile name: a lone Korean letter is refused with a message, a half-typed syllable is not judged. */
+  const badNames = async (page, field) => {
+    const ime = await page.context().newCDPSession(page);
+    const error = page.getByTestId('name-error');
+    const message = async (key, when) => {
+      const text = (await error.count()) ? await error.innerText() : '';
+      check(text === (key ? t(key) : ''), `name ${when}: message "${text}"`);
+    };
+    const lone = 'The name has unfinished Korean letters (such as ㄱ or ㅏ). Please type full syllables.';
+    await field.fill('');
+    await ime.send('Input.imeSetComposition', { text: 'ㅎ', selectionStart: 1, selectionEnd: 1 });
+    await message(null, 'while composing');
+    await ime.send('Input.insertText', { text: '한빛' });
+    await message(null, 'after a full word');
+    await field.fill('ㄹㄴㅇㄹㄴㅇ');
+    await message(lone, 'with lone letters');
+    await field.fill('  a  ');
+    await message('The name must have at least 2 letters or numbers.', 'with one letter');
+    await field.fill('ㄹㄴㅇㄹㄴㅇ');
+  };
+  /** Presses the button of a form with a bad name: the named request must not leave the browser. */
+  const notSent = async (page, name, action) => {
+    let went = false;
+    const seen = (r) => (went ||= (r.postData() || '').includes(`"operationName":"${name}"`));
+    page.on('request', seen);
+    await action();
+    await page.waitForTimeout(800);
+    page.off('request', seen);
+    check(!went, `${name} was sent with a bad name`);
+  };
 
   const signup = async (role, nick) => {
     const page = await actor();
     await page.goto(url('/signup'));
     await page.locator(`label:has(input[name="role"][value="${role}"])`).click();
-    await page.fill('#userNick', nick);
     await page.fill('#email', `${nick}@e2e.test`);
     await page.fill('#password', PASSWORD);
+    await badNames(page, page.locator('#userNick'));
+    await notSent(page, 'Signup', () => page.locator('form button[type="submit"]').click());
+    await page.fill('#userNick', nick);
     await op(page, 'Signup', () => page.locator('form button[type="submit"]').click());
     await page.waitForURL((u) => !u.pathname.endsWith('/signup'));
     return page;
@@ -88,11 +143,13 @@ async function run(locale) {
 
     step = 'buyer company profile';
     await buyer.goto(url('/organizations'));
-    await byPlaceholder(buyer, 'Enter your organization name').fill(`Buyer Co ${tag}`);
     const industry = buyer.locator('select').filter({ has: buyer.locator('option[value=""]') }).first();
     await industry.selectOption({ index: 1 });
     await byPlaceholder(buyer, 'e.g., San Francisco, CA, USA').fill('Seoul, South Korea');
     await buyer.locator('textarea').first().fill('We buy services for our small shop.');
+    await badNames(buyer, byPlaceholder(buyer, 'Enter your organization name'));
+    await notSent(buyer, 'CreateOrUpdateBuyerOrganization', () => button(buyer, 'Create Organization').click());
+    await byPlaceholder(buyer, 'Enter your organization name').fill(`Buyer Co ${tag}`);
     await op(buyer, 'CreateOrUpdateBuyerOrganization', () => button(buyer, 'Create Organization').click());
 
     step = 'provider company profile';
@@ -127,6 +184,8 @@ async function run(locale) {
     await buyer.goto(url('/post-job'));
     await buyer.getByText(`Buyer Co ${tag}`).first().waitFor();
     await fillRequest(title);
+    await koreanTyping(buyer);
+    await buyer.getByPlaceholder('3500').fill('2000');
     const posted = await post('Publish Request');
     check(posted.variables.input.reqStatus === 'OPEN', 'published request is not OPEN');
 
@@ -182,6 +241,8 @@ async function run(locale) {
     await select(buyer, 'MARKETING_AND_SALES').selectOption('IT_AND_SOFTWARE');
     await select(buyer, 'DATA_AND_AI').selectOption('WEB_APP_DEVELOPMENT');
     await button(buyer, 'urgency|Critical').click();
+    await koreanTyping(buyer);
+    await buyer.getByPlaceholder('3500').fill('2500');
     const edited = await op(buyer, 'UpdateServiceRequest', () => button(buyer, 'Save Changes').click());
     check(edited.variables.input.reqCategory === 'IT_AND_SOFTWARE', 'edit sent the wrong category');
 
@@ -297,6 +358,28 @@ async function run(locale) {
     await demo.getByRole('button', { name: t('Edit') }).last().click();
     const saved = await op(demo, 'UpdateServiceRequest', () => button(demo, 'Save Changes').click());
     check(!HANGUL.test(JSON.stringify(saved.variables)), 'demo edit sent Korean');
+
+    step = 'demo company: the code after the name is never shown';
+    const CODE = /· [0-9a-f]{6}(?![0-9a-z])/;
+    const stored = () => mongo(`db.organizations.findOne({ organizationName: /^Maru Coffee Roasters · /, demoSandboxId: { $ne: null } }, {}, { sort: { _id: -1 } }).organizationName`);
+    const before = stored();
+    check(CODE.test(before), `the stored name has no code: ${before}`);
+    for (const path of ['/dashboard', '/organizations', '/settings', '/marketplace', '/orders', '/notifications']) {
+      await demo.goto(url(path));
+      await demo.waitForLoadState('networkidle');
+      const shown = await demo.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll('input')].map((i) => i.value)].join('\n'));
+      check(!CODE.test(shown), `${path} shows the code: ${shown.match(CODE)?.[0]}`);
+    }
+    // "Edit" on the company page leads here; this is the edit form a buyer uses
+    await demo.goto(url('/settings?tab=organization'));
+    await demo.waitForLoadState('networkidle');
+    await button(demo, 'Edit').click();
+    await badNames(demo, byPlaceholder(demo, 'ABC Corporation'));
+    await notSent(demo, 'CreateOrUpdateBuyerOrganization', () => button(demo, 'Save Changes').click());
+    await byPlaceholder(demo, 'ABC Corporation').fill('Maru Coffee Roasters');
+    const resaved = await op(demo, 'CreateOrUpdateBuyerOrganization', () => button(demo, 'Save Changes').click());
+    check(resaved.variables.input.organizationName === 'Maru Coffee Roasters', `demo form sends "${resaved.variables.input.organizationName}"`);
+    check(stored() === before, `saving changed the stored name to ${stored()}`);
   } catch (error) {
     const pages = browser.contexts().flatMap((c) => c.pages());
     for (const [i, page] of pages.entries()) await page.screenshot({ path: `e2e/failure-${locale}-${i}.png` }).catch(() => {});

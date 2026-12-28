@@ -5,6 +5,8 @@ import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../apollo/store';
 import { signUpNew, normalizeRole, isValidRole } from '../libs/auth';
 import { tr } from '../libs/i18n';
+import { nameProblem } from '../libs/utils/name';
+import NameInput from '../libs/components/common/NameInput';
 import LanguageSwitch from '../libs/components/common/LanguageSwitch';
 import DemoButtons from '../libs/components/common/DemoButtons';
 
@@ -45,6 +47,13 @@ export default function SignupPage() {
     // Validation
     if (!formData.userNick || !formData.email || !formData.password) {
       setError(tr('Please fill in all fields'));
+      setLoading(false);
+      return;
+    }
+
+    const nameErr = nameProblem(formData.userNick);
+    if (nameErr) {
+      setError(nameErr);
       setLoading(false);
       return;
     }
@@ -194,7 +203,7 @@ export default function SignupPage() {
                 <label className="signup-form-label" htmlFor="userNick">
                   {tr('Username')}
                 </label>
-                <input
+                <NameInput
                   className="signup-form-input"
                   id="userNick"
                   name="userNick"

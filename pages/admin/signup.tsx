@@ -6,6 +6,7 @@ import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
 import { adminSignUp, normalizeRole, isValidRole, isLoggedIn, isAdminPortalRole } from '../../libs/auth';
 import { tr } from '../../libs/i18n';
+import { nameProblem } from '../../libs/utils/name';
 
 export default function AdminSignupPage() {
   const router = useRouter();
@@ -47,6 +48,13 @@ export default function AdminSignupPage() {
     // Validation
     if (!formData.userNick || !formData.email || !formData.password || !formData.confirmPassword) {
       setError(tr('Please fill in all fields'));
+      setLoading(false);
+      return;
+    }
+
+    const nameErr = nameProblem(formData.userNick);
+    if (nameErr) {
+      setError(nameErr);
       setLoading(false);
       return;
     }

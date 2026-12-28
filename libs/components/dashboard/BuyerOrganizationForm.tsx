@@ -8,6 +8,8 @@ import { uploadOrganizationImage } from '../../utils/uploadOrganizationImage';
 import { GRAPHQL_URL } from '@/config/urls';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 import { tr, msg } from '../../i18n';
+import { nameProblem } from '../../utils/name';
+import NameInput from '../../components/common/NameInput';
 import { demoCover } from '../marketplace/providerDisplay';
 
 export function BuyerOrganizationForm() {
@@ -189,6 +191,7 @@ export function BuyerOrganizationForm() {
       console.warn('Buyer org save: missing required fields');
       return;
     }
+    if (nameProblem(formData.orgName)) return; // shown under the field
 
     try {
       /** Same as provider settings: upload returns string path/URL; mutation receives that string only. */
@@ -401,7 +404,7 @@ export function BuyerOrganizationForm() {
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                 {tr('Organization Name')}{' '}<span className="text-red-400">*</span>
               </label>
-              <input
+              <NameInput
                 type="text"
                 value={formData.orgName}
                 onChange={(e) => handleInputChange('orgName', e.target.value)}

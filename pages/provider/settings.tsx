@@ -1,3 +1,4 @@
+import NumericInput from '../../libs/components/common/NumericInput';
 import { oneOf } from '../../libs/graphql/oneOf';
 import { Category, SubCategory, ProviderOrganizationInput, UpdateProviderOrganizationInput } from '../../libs/graphql/schema.generated';
 import { CATEGORIES } from '../../libs/categories';
@@ -23,6 +24,8 @@ import { GRAPHQL_URL } from '@/config/urls';
 import { getUploadErrorMessage } from '@/libs/utils/uploadError';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 import { tr, msg } from '../../libs/i18n';
+import { nameProblem } from '../../libs/utils/name';
+import NameInput from '../../libs/components/common/NameInput';
 
 /* ═══════════════════════════════════════════════════════════
    Tab definitions
@@ -349,6 +352,11 @@ function OrganizationTab() {
       alert(tr('Please fill in the organization name (required).'));
       return;
     }
+    const nameErr = nameProblem(formData.organizationName);
+    if (nameErr) {
+      alert(nameErr);
+      return;
+    }
 
     try {
       // Upload image first if a new image was selected
@@ -577,7 +585,7 @@ function OrganizationTab() {
               <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                 {tr('Organization Name')}{' '}<span className="text-red-400">*</span>
               </label>
-              <input
+              <NameInput
                 type="text"
                 value={formData.organizationName}
                 onChange={(e) => handleInputChange('organizationName', e.target.value)}
@@ -616,10 +624,9 @@ function OrganizationTab() {
               <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                 {tr('Starting Budget')}
               </label>
-              <input
-                type="number"
+              <NumericInput
                 value={formData.startingBudget}
-                onChange={(e) => handleInputChange('startingBudget', e.target.value)}
+                onValueChange={(v) => handleInputChange('startingBudget', v)}
                 placeholder="1000"
                 disabled={!isEditMode}
                 className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-white focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
@@ -1211,7 +1218,7 @@ function ProfileTab() {
                     <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                 {tr('Display Name')}{' '}<span className="text-red-400">*</span>
                     </label>
-                    <input
+                    <NameInput
                       type="text"
                 value={formData.providerDisplayName}
                 onChange={(e) => handleInputChange('providerDisplayName', e.target.value)}
@@ -1238,10 +1245,10 @@ function ProfileTab() {
                     <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                 {tr('Phone')}
                     </label>
-              <input
-                type="tel"
+              <NumericInput
+                phone
                 value={formData.providerPhone}
-                onChange={(e) => handleInputChange('providerPhone', e.target.value)}
+                onValueChange={(v) => handleInputChange('providerPhone', v)}
                 placeholder="+1234567890"
                       disabled={!isEditMode}
                 className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-white focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"

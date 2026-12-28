@@ -1084,6 +1084,8 @@
  "The buyer describes the job in plain words and Gemini suggests the form fields. The buyer checks them first.": "The buyer describes the job in plain words and Gemini suggests the form fields. The buyer checks them first.",
  "The buyer will review your quote along with others. If they accept your quote, you'll receive a notification and an order will be created. You can then start working on the project.": "The buyer will review your quote along with others. If they accept your quote, you'll receive a notification and an order will be created. You can then start working on the project.",
  "The demo is not available right now.": "The demo is not available right now.",
+ "The name has unfinished Korean letters (such as ㄱ or ㅏ). Please type full syllables.": "The name has unfinished Korean letters (such as ㄱ or ㅏ). Please type full syllables.",
+ "The name must have at least 2 letters or numbers.": "The name must have at least 2 letters or numbers.",
  "The page may have moved, or the address is wrong.": "The page may have moved, or the address is wrong.",
  "The provider is working on it.": "The provider is working on it.",
  "The public web address. Not live yet, the app only runs locally today.": "The public web address. Not live yet, the app only runs locally today.",

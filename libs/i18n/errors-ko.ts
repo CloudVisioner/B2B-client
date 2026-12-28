@@ -161,6 +161,8 @@ export const ERRORS_KO: Record<string, string> = {
   DISPLAY_NAME_USED: "이미 있는 표시 이름이에요. 다른 이름을 입력해 주세요.",
   EMAIL_USED_OTHER: "이미 가입된 이메일이에요. 다른 이메일을 입력해 주세요.",
   PHONE_USED: "이미 등록된 전화번호예요. 다른 번호를 입력해 주세요.",
+  NAME_LONE_LETTERS: "이름에 완성되지 않은 글자(ㄱ, ㅏ 등)가 있어요. 완성된 글자로 입력해 주세요.",
+  NAME_TOO_SHORT: "이름은 글자나 숫자를 2자 이상 입력해 주세요.",
   DEMO_BLOCKED: "체험 계정이에요. 로그인 정보 변경과 파일 업로드는 할 수 없어요.",
   DEMO_FULL: "지금은 체험하는 분이 많아요. 잠시 후 다시 시도해 주세요.",
   DEMO_IP_LIMIT: "오늘 체험을 여러 번 열었어요. 내일 다시 시도하거나 무료로 가입해 주세요.",

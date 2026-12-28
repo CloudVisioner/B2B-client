@@ -1,3 +1,4 @@
+import NumericInput from '../libs/components/common/NumericInput';
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useMutation, useQuery } from '@apollo/client';
@@ -20,6 +21,8 @@ import { GRAPHQL_URL } from '@/config/urls';
 import { getUploadErrorMessage } from '@/libs/utils/uploadError';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 import { localePath, tr, msg } from '../libs/i18n';
+import { nameProblem } from '../libs/utils/name';
+import NameInput from '../libs/components/common/NameInput';
 
 /* ═══════════════════════════════════════════════════════════
    Tab definitions
@@ -160,6 +163,7 @@ function OrganizationTab() {
       console.warn('Buyer org save: missing required fields');
       return;
     }
+    if (nameProblem(formData.orgName)) return; // shown under the field
 
     try {
       /** Same as provider settings: multipart upload returns a string path/URL only (never send `File` to the mutation). */
@@ -351,7 +355,7 @@ function OrganizationTab() {
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                 {tr('Company Name')}{' '}<span className="text-red-400">*</span>
               </label>
-              <input
+              <NameInput
                 type="text"
                 value={formData.orgName}
                 onChange={(e) => handleInputChange('orgName', e.target.value)}
@@ -952,7 +956,7 @@ function ProfileTab() {
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                 {tr('Display Name')}{' '}<span className="text-red-400">*</span>
               </label>
-              <input
+              <NameInput
                 type="text"
                 value={formData.userNick}
                 onChange={(e) => handleInputChange('userNick', e.target.value)}
@@ -977,10 +981,10 @@ function ProfileTab() {
             </div>
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{tr('Phone Number')}</label>
-              <input
-                type="tel"
+              <NumericInput
+                phone
                 value={formData.userPhone}
-                onChange={(e) => handleInputChange('userPhone', e.target.value)}
+                onValueChange={(v) => handleInputChange('userPhone', v)}
                 placeholder="+1 (555) 000-0000"
                 disabled={!isEditMode}
                 className="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 disabled:bg-white disabled:cursor-not-allowed"

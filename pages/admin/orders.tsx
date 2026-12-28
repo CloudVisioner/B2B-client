@@ -1,3 +1,4 @@
+import NumericInput from '../../libs/components/common/NumericInput';
 import { oneOf } from '../../libs/graphql/oneOf';
 import { OrderStatus } from '../../libs/graphql/schema.generated';
 import React, { useState, useEffect } from 'react';
@@ -227,25 +228,19 @@ export default function AdminOrdersPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-200">
                   <div>
                     <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Min Amount ($)')}</label>
-                    <input
-                      type="number"
+                    <NumericInput
                       value={amountMin}
-                      onChange={(e) => setAmountMin(e.target.value)}
+                      onValueChange={setAmountMin}
                       placeholder="0"
-                      min="0"
-                      step="0.01"
                       className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Max Amount ($)')}</label>
-                    <input
-                      type="number"
+                    <NumericInput
                       value={amountMax}
-                      onChange={(e) => setAmountMax(e.target.value)}
+                      onValueChange={setAmountMax}
                       placeholder={tr('No limit')}
-                      min="0"
-                      step="0.01"
                       className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>

@@ -1,3 +1,4 @@
+import NumericInput from '../../libs/components/common/NumericInput';
 import { oneOf } from '../../libs/graphql/oneOf';
 import { Category, ServiceRequestStatus, SortOrder } from '../../libs/graphql/schema.generated';
 import React, { useState, useEffect } from 'react';
@@ -970,14 +971,11 @@ function ProposeQuoteModal({
             </label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">{currency()}</span>
-              <input
-                type="number"
-                min={0}
-                step="0.01"
+              <NumericInput
                 value={amount}
-                onChange={(e) => setAmount(e.target.value === '' ? '' : Number(e.target.value))}
+                onValueChange={(v) => setAmount(v === '' ? '' : Number(v))}
                 placeholder="7500"
-                className="w-full pl-7 pr-4 py-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+                className="w-full pl-14 pr-4 py-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
               />
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { dateLocale, tr } from './i18n';
+import { nameProblem } from './utils/name';
 /**
  * Backend DTO limits (UpdateUser / UpdateAdminProfile): enforce on the client so saves don’t loop on validation errors.
  */
@@ -17,6 +18,8 @@ export function clampUserDescription(raw: string): string {
 /** Returns an error message if invalid, otherwise null. */
 export function getUserNickValidationError(raw: string): string | null {
   const n = clampUserNick(raw);
+  const problem = n && nameProblem(n);
+  if (problem) return problem;
   if (n.length < PROFILE_USER_NICK_MIN) {
     return tr('Display name must be {min}–{max} characters (spaces at the ends don’t count).', { min: PROFILE_USER_NICK_MIN, max: PROFILE_USER_NICK_MAX });
   }
