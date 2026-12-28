@@ -2,7 +2,7 @@ import { demoCover } from './providerDisplay';
 import { Picture } from './providerProfileParts';
 import { DemoBadge } from '../admin/Badges';
 import { MapPin, Star } from 'lucide-react';
-import { tr } from '../../i18n';
+import { tr, plural, msg } from '../../i18n';
 
 type ProviderProfileHeaderProps =
   {
@@ -35,7 +35,7 @@ export function ProviderProfileHeader({ photos, org, name, picture, headline, pl
               )}
               <span className="inline-flex items-center gap-1.5">
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
-                {reviews > 0 ? tr('{average} ({reviews} rating{s})', { average: average.toFixed(1), reviews: reviews, s: reviews === 1 ? '' : 's' }) : tr('No reviews yet')}
+                {reviews > 0 ? plural(reviews, msg('{average} ({n} rating)'), msg('{average} ({n} ratings)'), { average: average.toFixed(1) }) : tr('No reviews yet')}
               </span>
             </div>
           </div>

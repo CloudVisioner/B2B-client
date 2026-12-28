@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { getImageUrl } from '@/config/urls';
 import { initialsAvatarUrl, showInitialsOnError } from '@/libs/utils/initialsAvatar';
-import { tr, msg } from '../../i18n';
+import { tr, msg, plural } from '../../i18n';
 
 export const AI_MAX_CHARS = 1000;
 
@@ -75,7 +75,7 @@ type AiAssistInputProps = Pick<BoxProps, 'result' | 'text' | 'loading' | 'onClea
 function AiAssistInput({ left, result, text, loading, onClear, send }: AiAssistInputProps) {
   return (
     <div className="mt-3 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
-      <span className={`text-xs ${left < 100 ? 'text-amber-600' : 'text-slate-400'}`}>{tr('{left} characters left', { left: left })}</span>
+      <span className={`text-xs ${left < 100 ? 'text-amber-600' : 'text-slate-400'}`}>{plural(left, msg('{n} character left'), msg('{n} characters left'))}</span>
       <div className="flex items-center gap-2">
         {(result || text) && !loading && (
           <button
@@ -117,7 +117,7 @@ function AiAssistResult({ result, error, filledCount, onUndo }: Pick<BoxProps, '
           <span translate="no" className="notranslate material-symbols-outlined text-lg">check_circle</span>
           <span>
             {filledCount > 0
-              ? tr('AI filled {filledCount} field{s} (outlined below). Please check them and edit anything you like.', { filledCount: filledCount, s: filledCount === 1 ? '' : 's' })
+              ? plural(filledCount, msg('AI filled {n} field (outlined below). Please check it and edit anything you like.'), msg('AI filled {n} fields (outlined below). Please check them and edit anything you like.'))
               : tr('AI could not find details to fill in yet. Add more detail and try again, or fill the form yourself.')}
           </span>
           {filledCount > 0 && (

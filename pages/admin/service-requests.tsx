@@ -10,7 +10,7 @@ import { AdminHeader } from '../../libs/components/admin/AdminHeader';
 import { GET_ALL_SERVICE_REQUESTS } from '../../apollo/admin/query';
 import { CLOSE_SERVICE_REQUEST, SET_CONTENT_HIDDEN } from '../../apollo/admin/mutation';
 import { filterDateToIso } from '@/libs/utils/filterDate';
-import { tr } from '../../libs/i18n';
+import { tr, plural, msg } from '../../libs/i18n';
 import { codeLabel } from '../../libs/i18n/labels';
 import { RequestsTable } from '../../libs/components/admin/service-requests/RequestsTable';
 import { RequestFilters } from '../../libs/components/admin/service-requests/RequestFilters';
@@ -86,7 +86,7 @@ function AdminRequestsBody({ searchTerm, setSearchTerm, statusFilter, setStatusF
       {/* Pagination */}
       {totalRequests > limit && (
         <div className="mt-6 flex items-center justify-between">
-          <p className="text-sm text-slate-600">{tr('Showing {value} to {Math} of {totalRequests} requests', { value: ((page - 1) * limit) + 1, Math: Math.min(page * limit, totalRequests), totalRequests: totalRequests })}</p>
+          <p className="text-sm text-slate-600">{plural(totalRequests, msg('Showing {value} to {Math} of {n} request'), msg('Showing {value} to {Math} of {n} requests'), { value: ((page - 1) * limit) + 1, Math: Math.min(page * limit, totalRequests) })}</p>
           <div className="flex gap-2">
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}

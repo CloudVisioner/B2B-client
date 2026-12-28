@@ -10,7 +10,7 @@ import { GET_ALL_QUOTES } from '../../apollo/admin/query';
 import { SET_CONTENT_HIDDEN } from '../../apollo/admin/mutation';
 import { DemoBadge, HiddenBadge } from '../../libs/components/admin/Badges';
 import { filterDateToIso } from '@/libs/utils/filterDate';
-import { tr, currency } from '../../libs/i18n';
+import { tr, currency, plural, msg } from '../../libs/i18n';
 import { codeLabel } from '../../libs/i18n/labels';
 import { formatAdminDate as formatDate } from '@/libs/utils/formatAdminDate';
 import { useAdminPageGuard } from '@/libs/components/admin/useAdminPageGuard';
@@ -22,7 +22,7 @@ function AdminQuotesPagination({ totalQuotes, limit, page, setPage }: AdminQuote
   return (
     totalQuotes > limit && (
       <div className="mt-6 flex items-center justify-between">
-        <p className="text-sm text-slate-600">{tr('Showing {value} to {Math} of {totalQuotes} quotes', { value: ((page - 1) * limit) + 1, Math: Math.min(page * limit, totalQuotes), totalQuotes: totalQuotes })}</p>
+        <p className="text-sm text-slate-600">{plural(totalQuotes, msg('Showing {value} to {Math} of {n} quote'), msg('Showing {value} to {Math} of {n} quotes'), { value: ((page - 1) * limit) + 1, Math: Math.min(page * limit, totalQuotes) })}</p>
         <div className="flex gap-2">
           <button
             onClick={() => setPage(p => Math.max(1, p - 1))}

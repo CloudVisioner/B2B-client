@@ -1,5 +1,5 @@
 import { codeLabel } from '../../i18n/labels';
-import { tr } from '../../i18n';
+import { tr, plural, msg } from '../../i18n';
 import { ServiceRequest } from './types';
 import { jobCategoryMaps } from './jobCategoryMaps';
 import { useJobBoardState } from './useJobBoardState';
@@ -47,7 +47,7 @@ function JobCardDetailsSection({ job, CATEGORY_MAP }: Pick<JobCardProps, 'job' |
         {job.reqTotalQuotes !== undefined && job.reqTotalQuotes > 0 && (
         <div className="flex items-center gap-2">
           <span translate="no" className="notranslate material-symbols-outlined text-base text-amber-500">people</span>
-          <span className="text-sm font-semibold text-amber-600">{tr('{reqTotalQuotes} quotes', { reqTotalQuotes: job.reqTotalQuotes })}</span>
+          <span className="text-sm font-semibold text-amber-600">{plural(job.reqTotalQuotes, msg('{n} quote'), msg('{n} quotes'))}</span>
           </div>
         )}
       {job.reqBuyerOrgData?.organizationName && (

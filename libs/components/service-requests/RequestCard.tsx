@@ -1,7 +1,7 @@
 import React from 'react';
 import { StatusBadge, actionLabel, actionIcon, formatDate, mapCategory } from './requestDisplay';
 import { HiddenBadge } from '../admin/Badges';
-import { tr } from '../../i18n';
+import { tr, plural, msg } from '../../i18n';
 
 type RequestCardProps =
   Record<'req' | 'setSelectedRequest' | 'messageProvider' | 'handlePrimaryAction', any>
@@ -16,7 +16,7 @@ function RequestCardStatusNote({ isOpen, req }: Pick<RequestCardProps, 'isOpen' 
       <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
         <div className="flex items-center gap-4">
           {req.reqTotalQuotes != null && req.reqTotalQuotes > 0 && (
-            <p className="text-sm font-bold text-slate-700">{tr('{reqTotalQuotes} Quotes Received', { reqTotalQuotes: req.reqTotalQuotes })}</p>
+            <p className="text-sm font-bold text-slate-700">{plural(req.reqTotalQuotes, msg('{n} Quote Received'), msg('{n} Quotes Received'))}</p>
           )}
           {(req.reqNewQuotesCount ?? 0) > 0 && (
             <span className="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">{tr('+{reqNewQuotesCount} New', { reqNewQuotesCount: req.reqNewQuotesCount })}</span>

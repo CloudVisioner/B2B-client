@@ -11,7 +11,7 @@ import { getHeaders } from '../../../apollo/utils';
 import { isLoggedIn } from '../../auth';
 import { CATEGORIES } from './marketplaceCategories';
 import { mapCategoryFromBackend, mapSubCategoryFromBackend } from '../../utils/providerMapper';
-import { tr, msg, currency } from '../../i18n';
+import { tr, msg, currency, plural } from '../../i18n';
 import { placeName } from './providerDisplay';
 import Flag, { flagCode } from '../common/Flag';
 
@@ -227,8 +227,8 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
 
   const facts = [
     { icon: Briefcase, label: tr('Category'), value: categories.map((c) => tr(c.name)).join(', ') },
-    { icon: Users, label: tr('Team size'), value: org.organizationTeamSize > 0 ? tr('{n} people', { n: org.organizationTeamSize }) : '' },
-    { icon: Clock, label: tr('Response time'), value: org.isDemo && org.orgResponseTimeAvg > 0 ? tr('Within {n} hours', { n: org.orgResponseTimeAvg }) : '' },
+    { icon: Users, label: tr('Team size'), value: org.organizationTeamSize > 0 ? plural(org.organizationTeamSize, msg('{n} person'), msg('{n} people')) : '' },
+    { icon: Clock, label: tr('Response time'), value: org.isDemo && org.orgResponseTimeAvg > 0 ? plural(org.orgResponseTimeAvg, msg('Within {n} hour'), msg('Within {n} hours')) : '' },
     { icon: Calendar, label: tr('Founded'), value: org.establishmentYear ? String(org.establishmentYear) : '' },
     { icon: Building2, label: tr('Projects'), value: org.orgTotalProjects > 0 ? String(org.orgTotalProjects) : '' },
     { icon: Wallet, label: tr('Minimum project'), value: org.minProjectSize > 0 ? `${currency()}${org.minProjectSize.toLocaleString()}` : '' },

@@ -1,5 +1,5 @@
 import { RequestSummaryCards } from './RequestSummaryCards';
-import { tr, msg } from '../../i18n';
+import { tr, msg, plural } from '../../i18n';
 import { friendlyError } from '../../utils/friendlyError';
 import { ServiceRequest } from './types';
 import { RequestCard } from './RequestCard';
@@ -101,7 +101,7 @@ export function RequestList({ metaCounter, loading, error, serviceRequests, rout
         {/* Pagination - Show only if there are requests */}
         {serviceRequests.length > 0 && (
           <div className="flex flex-col items-center gap-3 py-8">
-            <p className="text-sm text-slate-400 font-medium">{tr('Displaying {count} of {total} Service Request{s}', { count: serviceRequests.length, total: metaCounter.total, s: metaCounter.total !== 1 ? 's' : '' })}</p>
+            <p className="text-sm text-slate-400 font-medium">{plural(metaCounter.total, msg('Displaying {count} of {n} Service Request'), msg('Displaying {count} of {n} Service Requests'), { count: serviceRequests.length })}</p>
           </div>
         )}
 

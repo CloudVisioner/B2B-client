@@ -11,7 +11,7 @@ import { AdminHeader } from '../../libs/components/admin/AdminHeader';
 import { GET_ALL_ORDERS } from '../../apollo/admin/query';
 import { CHANGE_ORDER_STATUS, ADD_ORDER_ADMIN_NOTES } from '../../apollo/admin/mutation';
 import { filterDateToIso } from '@/libs/utils/filterDate';
-import { tr } from '../../libs/i18n';
+import { tr, plural, msg } from '../../libs/i18n';
 
 import { OrderDetailModal } from '../../libs/components/admin/orders/OrderDetailModal';
 import { OrdersTable } from '../../libs/components/admin/orders/OrdersTable';
@@ -25,7 +25,7 @@ function AdminOrdersPagination({ totalOrders, limit, page, setPage }: AdminOrder
   return (
     totalOrders > limit && (
       <div className="mt-6 flex items-center justify-between">
-        <p className="text-sm text-slate-600">{tr('Showing {value} to {Math} of {totalOrders} orders', { value: ((page - 1) * limit) + 1, Math: Math.min(page * limit, totalOrders), totalOrders: totalOrders })}</p>
+        <p className="text-sm text-slate-600">{plural(totalOrders, msg('Showing {value} to {Math} of {n} order'), msg('Showing {value} to {Math} of {n} orders'), { value: ((page - 1) * limit) + 1, Math: Math.min(page * limit, totalOrders) })}</p>
         <div className="flex gap-2">
           <button
             onClick={() => setPage(p => Math.max(1, p - 1))}

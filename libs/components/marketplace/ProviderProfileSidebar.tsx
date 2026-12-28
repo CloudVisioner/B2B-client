@@ -1,5 +1,5 @@
 import { card, primaryButton, secondaryButton } from './providerProfileParts';
-import { tr } from '../../i18n';
+import { tr, plural, msg } from '../../i18n';
 import { Globe, Mail, Phone, Star } from 'lucide-react';
 
 type ProviderProfileSidebarProps =
@@ -42,7 +42,7 @@ function ProviderRatingForm({ org, myRating, setHovered, saving, rate, hovered, 
               key={star}
               type="button"
               disabled={saving}
-              aria-label={tr('{star} star{s}', { star: star, s: star === 1 ? '' : 's' })}
+              aria-label={plural(star, msg('{n} star'), msg('{n} stars'))}
               aria-pressed={star === myRating}
               onMouseEnter={() => setHovered(star)}
               onClick={() => rate(star)}

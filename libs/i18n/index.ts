@@ -25,6 +25,9 @@ export function tr(key: string | null | undefined, vars?: Record<string, unknown
 /** Marks a text that is translated later with tr(), for example in a list outside the component. */
 export const msg = (text: string) => text;
 
+/** A count with its noun: plural(n, msg('{n} quote'), msg('{n} quotes')). Korean uses one wording for both. */
+export const plural = (n: number, one: string, other: string, vars?: Record<string, unknown>) => tr(n === 1 ? one : other, { n, ...vars });
+
 /** For toLocaleDateString / toLocaleString. */
 export const dateLocale = () => (current === 'ko' ? 'ko-KR' : 'en-US');
 

@@ -4,7 +4,7 @@ import { useMutation } from '@apollo/client';
 import { GET_NOTIFICATIONS, GET_UNREAD_NOTIFICATION_COUNT, DELETE_ALL_NOTIFICATIONS, DELETE_NOTIFICATION } from '../../../apollo/user/notification';
 import { isLoggedIn } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
-import { tr, dateLocale } from '../../i18n';
+import { tr, dateLocale, plural, msg } from '../../i18n';
 
 type NotificationActionsProps =
   Record<'setIsMarkingAll' | 'markAllAsReadMutation' | 'refetch' | 'markAsRead' | 'router' | 'setIsDeletingAll', any>
@@ -87,7 +87,7 @@ export function notificationActions({ setIsMarkingAll, markAllAsReadMutation, re
   });
 
   const handleDeleteAll = async () => {
-    if (!confirm(tr('Are you sure you want to delete all {count} notification{s}? This action cannot be undone.', { count: filteredNotifications.length, s: filteredNotifications.length !== 1 ? 's' : '' }))) {
+    if (!confirm(plural(filteredNotifications.length, msg('Are you sure you want to delete {n} notification? This action cannot be undone.'), msg('Are you sure you want to delete all {n} notifications? This action cannot be undone.')))) {
       return;
     }
 

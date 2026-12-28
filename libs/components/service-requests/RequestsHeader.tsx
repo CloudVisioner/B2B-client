@@ -1,5 +1,5 @@
 import { Header } from '../dashboard/Header';
-import { tr } from '../../i18n';
+import { tr, plural, msg } from '../../i18n';
 import { useBuyerRequests } from './useBuyerRequests';
 import { useRequestQuotes } from './useRequestQuotes';
 import { useRequestFilters } from './useRequestFilters';
@@ -15,7 +15,7 @@ type RequestsHeaderProps =
 export function RequestsHeader({ loading, metaCounter, searchQuery, setSearchQuery, statusFilter, setStatusFilter, sortBy, setSortBy }: RequestsHeaderProps) {
   return (
     <div className="bg-white border-b border-slate-200 flex-shrink-0">
-      <Header title={tr('My Service Requests')} subtitle={loading ? tr('Loading...') : tr('{total} Total Requests', { total: metaCounter.total })} />
+      <Header title={tr('My Service Requests')} subtitle={loading ? tr('Loading...') : plural(metaCounter.total, msg('{n} Total Request'), msg('{n} Total Requests'))} />
 
       {/* Search & filters */}
       <div className="px-8 py-3 bg-white border-t border-slate-100 flex items-center gap-4">

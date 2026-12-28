@@ -4,7 +4,7 @@ import { Star } from 'lucide-react';
 import { RATE_ORGANIZATION } from '../../../apollo/user/mutation';
 import { getHeaders } from '../../../apollo/utils';
 import { showToast, toastError } from '../../utils/toast';
-import { tr } from '../../i18n';
+import { tr, plural, msg } from '../../i18n';
 
 export type RateTarget = { orgId: string; name: string };
 
@@ -38,7 +38,7 @@ export default function RateProvider({ target, onClose }: { target: RateTarget; 
         <p className="mt-1 truncate text-sm text-slate-500">{target.name}</p>
         <div className="mt-4 flex gap-1" onMouseLeave={() => setHovered(0)}>
           {[1, 2, 3, 4, 5].map((star) => (
-            <button key={star} type="button" autoFocus={star === 1} aria-label={tr('{star} star{s}', { star, s: star === 1 ? '' : 's' })} aria-pressed={star === stars} onMouseEnter={() => setHovered(star)} onClick={() => setStars(star)} className="rounded-lg p-1">
+            <button key={star} type="button" autoFocus={star === 1} aria-label={plural(star, msg('{n} star'), msg('{n} stars'))} aria-pressed={star === stars} onMouseEnter={() => setHovered(star)} onClick={() => setStars(star)} className="rounded-lg p-1">
               <Star className={`h-8 w-8 ${star <= (hovered || stars) ? 'fill-amber-400 text-amber-400' : 'text-slate-300 dark:text-slate-600'}`} />
             </button>
           ))}

@@ -1,7 +1,7 @@
-import { tr, dateLocale } from '../../i18n';
+import { tr, dateLocale, currency } from '../../i18n';
 import { Urgency } from '../../graphql/schema.generated';
 import { codeLabel } from '../../i18n/labels';
-import { subCategoryLabel } from '../../utils/categories';
+import { categoryLabel, subCategoryLabel } from '../../utils/categories';
 import { useJobFormState } from './useJobFormState';
 import { useBuyerOrganizationLookup } from './useBuyerOrganizationLookup';
 
@@ -35,7 +35,9 @@ function JobPreviewDetailsMetaGrid({ form }: Pick<JobPreviewDetailsProps, 'form'
         <div>
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Budget')}</p>
           <p className="text-sm font-bold text-slate-700">
-            {form.budgetRange || <span className="text-slate-300">{tr('Not set')}</span>}
+            {form.budgetRange
+              ? `${currency()}${Number(form.budgetRange).toLocaleString('en-US')}`
+              : <span className="text-slate-300">{tr('Not set')}</span>}
           </p>
         </div>
       </div>
@@ -54,7 +56,7 @@ function JobPreviewDetailsMetaGrid({ form }: Pick<JobPreviewDetailsProps, 'form'
         <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">sell</span>
         <div>
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Category')}</p>
-          <p className="text-sm font-bold text-slate-700">{form.category || '—'}</p>
+          <p className="text-sm font-bold text-slate-700">{form.category ? tr(categoryLabel(form.category)) : '—'}</p>
           {form.subcategory && (
             <p className="text-xs text-slate-500 mt-0.5">{tr(subCategoryLabel(form.subcategory))}</p>
           )}

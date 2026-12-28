@@ -1,7 +1,7 @@
 /** The job list and its filters on the Find Jobs page. */
 import React from 'react';
 import Link from 'next/link';
-import { tr } from '../../i18n';
+import { tr, plural, msg } from '../../i18n';
 import { useOpenRequests } from './useOpenRequests';
 import { useJobBoardState } from './useJobBoardState';
 import { JobsPagination } from './JobsPagination';
@@ -167,7 +167,7 @@ export function FindJobsContent({ searchQuery, setSearchQuery, setCurrentPage, s
 
         <div className="flex items-center justify-between">
           <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">
-            {tr('Found')}{' '}<span className="text-indigo-600 dark:text-indigo-400 font-bold">{filteredJobs.length}</span>{' '}{tr('job{s}', { s: filteredJobs.length !== 1 ? 's' : '' })}</p>
+            {tr('Found')}{' '}<span className="text-indigo-600 dark:text-indigo-400 font-bold">{filteredJobs.length}</span>{' '}{plural(filteredJobs.length, msg('count|job'), msg('count|jobs'))}</p>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{tr('Sort:')}</span>
             <select 

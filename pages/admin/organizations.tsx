@@ -9,7 +9,7 @@ import { AdminSidebar } from '../../libs/components/admin/AdminSidebar';
 import { AdminHeader } from '../../libs/components/admin/AdminHeader';
 import { GET_ALL_ORGANIZATIONS } from '../../apollo/admin/query';
 import { SUSPEND_ORGANIZATION, ACTIVATE_ORGANIZATION } from '../../apollo/admin/mutation';
-import { tr } from '../../libs/i18n';
+import { tr, plural, msg } from '../../libs/i18n';
 
 import { OrganizationDetailModal } from '../../libs/components/admin/organizations/OrganizationDetailModal';
 import { OrganizationsTable } from '../../libs/components/admin/organizations/OrganizationsTable';
@@ -53,7 +53,7 @@ function AdminOrganizationsBody({ searchTerm, setSearchTerm, typeFilter, setType
         {/* Pagination */}
         {totalOrgs > limit && (
           <div className="mt-6 flex items-center justify-between">
-            <p className="text-sm text-slate-600">{tr('Showing {value} to {Math} of {totalOrgs} organizations', { value: ((page - 1) * limit) + 1, Math: Math.min(page * limit, totalOrgs), totalOrgs: totalOrgs })}</p>
+            <p className="text-sm text-slate-600">{plural(totalOrgs, msg('Showing {value} to {Math} of {n} organization'), msg('Showing {value} to {Math} of {n} organizations'), { value: ((page - 1) * limit) + 1, Math: Math.min(page * limit, totalOrgs) })}</p>
             <div className="flex gap-2">
               <button
                 onClick={() => setPage(p => Math.max(1, p - 1))}
