@@ -49,14 +49,14 @@ function NavbarAdmin({ mounted, loggedIn, getDashboardPath, currentUser }: { mou
       <>
         <Link
           href="/signup"
-          className="hidden text-base font-semibold tracking-tight text-slate-700 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white sm:block"
+          className="hidden max-w-[7rem] text-center text-base font-semibold leading-tight tracking-tight text-slate-700 transition-colors hover:text-slate-900 dark:text-slate-300 dark:hover:text-white sm:block"
         >
           {tr('Sign up')}
         </Link>
         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
           <Link
             href="/login"
-            className="relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 px-4 sm:px-6 py-3 text-base font-semibold text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15)] ring-1 ring-inset ring-white/20 transition hover:from-indigo-500 hover:via-indigo-500 hover:to-violet-500"
+            className="relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 whitespace-nowrap px-4 sm:px-6 py-3 text-base font-semibold text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.15)] ring-1 ring-inset ring-white/20 transition hover:from-indigo-500 hover:via-indigo-500 hover:to-violet-500"
           >
             {tr('Login')}
           </Link>
@@ -103,31 +103,35 @@ function NavbarAdminPanel({ mounted, loggedIn, getDashboardPath, setMobileMenuOp
 
 export function NavbarDesktopLinks({ pathname }: { pathname: string }) {
   return (
-    <div className="hidden min-[1100px]:flex">
+    <div className="hidden min-w-0 flex-1 justify-center min-[1200px]:flex">
       <LayoutGroup id="main-nav">
-        <div className="flex items-center gap-5 xl:gap-10">
-          {NAV_LINKS.map((link) => {
+        <div className="flex min-w-0 items-center">
+          {NAV_LINKS.map((link, index) => {
             const isActive = isNavLinkActive(link.href, pathname);
             return (
-              <motion.div key={link.href} whileHover={{ y: -1 }} transition={{ duration: 0.18 }}>
-                <Link
-                  href={link.href}
-                  className={`relative block rounded-xl px-1 py-2.5 text-[15px] font-medium leading-none tracking-tight transition-colors lg:py-3 lg:text-base ${
-                    isActive
-                      ? 'text-slate-900 dark:text-white'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
-                  }`}
-                >
-                  <span className="relative z-10 whitespace-nowrap">{tr(link.label)}</span>
-                  {isActive ? (
-                    <motion.span
-                      layoutId="navbar-active-underline"
-                      className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-slate-900 dark:bg-white lg:bottom-0.5"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    />
-                  ) : null}
-                </Link>
-              </motion.div>
+              <React.Fragment key={link.href}>
+                {/* A gap that gives way first when a translator makes the words longer */}
+                {index > 0 && <span aria-hidden className="w-5 min-w-3 shrink-[1000] xl:w-10" />}
+                <motion.div whileHover={{ y: -1 }} transition={{ duration: 0.18 }}>
+                  <Link
+                    href={link.href}
+                    className={`relative block rounded-xl px-1 py-2.5 text-center text-[15px] font-medium leading-tight tracking-tight transition-colors lg:py-3 lg:text-base ${
+                      isActive
+                        ? 'text-slate-900 dark:text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                    }`}
+                  >
+                    <span className="relative z-10">{tr(link.label)}</span>
+                    {isActive ? (
+                      <motion.span
+                        layoutId="navbar-active-underline"
+                        className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-slate-900 dark:bg-white lg:bottom-0.5"
+                        transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      />
+                    ) : null}
+                  </Link>
+                </motion.div>
+              </React.Fragment>
             );
           })}
         </div>
@@ -145,11 +149,11 @@ export function NavbarMobileMenu({ setMobileMenuOpen, pathname, mounted, loggedI
       animate={{ x: 0 }}
       exit={{ x: '100%' }}
       transition={{ type: 'spring', damping: 32, stiffness: 320 }}
-      className="fixed bottom-0 right-0 top-0 z-[100] w-[min(20rem,100vw)] overflow-y-auto border-l border-black/[0.06] bg-white/95 backdrop-blur-[12px] dark:border-white/[0.06] dark:bg-slate-950/95 min-[1100px]:hidden"
+      className="fixed bottom-0 right-0 top-0 z-[100] w-[min(20rem,100vw)] overflow-y-auto border-l border-black/[0.06] bg-white/95 backdrop-blur-[12px] dark:border-white/[0.06] dark:bg-slate-950/95 min-[1200px]:hidden"
     >
       <div className="p-6">
         <div className="mb-8 flex items-center justify-between">
-          <div className="text-xl font-extrabold tracking-tight">
+          <div translate="no" className="notranslate text-xl font-extrabold tracking-tight">
             <span className="text-indigo-600 dark:text-indigo-400">SME</span>
             <span className="text-slate-900 dark:text-white">Connect</span>
           </div>
@@ -197,7 +201,7 @@ type NavbarUserActionsProps = Pick<ReturnType<typeof useTheme>, 'toggleTheme' | 
 export function NavbarUserActions({ toggleTheme, theme, mounted, loggedIn, getDashboardPath, currentUser, setMobileMenuOpen, mobileMenuOpen }: NavbarUserActionsProps) {
   return (
     <div className="flex flex-shrink-0 items-center gap-2 sm:gap-4 lg:gap-5">
-      <LanguageSwitch className="!hidden min-[1100px]:!inline-flex" />
+      <LanguageSwitch className="!hidden min-[1200px]:!inline-flex" />
       <motion.button
         type="button"
         onClick={() => {
@@ -205,7 +209,7 @@ export function NavbarUserActions({ toggleTheme, theme, mounted, loggedIn, getDa
             window.dispatchEvent(new CustomEvent('smeconnect-open-chat'));
           }
         }}
-        className="hidden items-center justify-center rounded-xl bg-slate-900/90 p-3 text-white shadow-sm ring-1 ring-slate-900/10 transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:ring-white/20 dark:hover:bg-slate-100 min-[1100px]:flex"
+        className="hidden items-center justify-center rounded-xl bg-slate-900/90 p-3 text-white shadow-sm ring-1 ring-slate-900/10 transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:ring-white/20 dark:hover:bg-slate-100 min-[1200px]:flex"
         aria-label={tr('Open messages')}
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.97 }}
@@ -234,7 +238,7 @@ export function NavbarUserActions({ toggleTheme, theme, mounted, loggedIn, getDa
       <motion.button
         type="button"
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        className="rounded-xl p-2.5 transition-colors hover:bg-slate-100/80 dark:hover:bg-slate-800/80 min-[1100px]:hidden"
+        className="rounded-xl p-2.5 transition-colors hover:bg-slate-100/80 dark:hover:bg-slate-800/80 min-[1200px]:hidden"
         aria-label={tr('Toggle menu')}
         aria-expanded={mobileMenuOpen}
         whileTap={{ scale: 0.96 }}

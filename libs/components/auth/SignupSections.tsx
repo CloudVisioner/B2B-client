@@ -11,7 +11,7 @@ export function SignupLoginLink() {
   return (
     <header className="signup-header">
       <div className="signup-header-container">
-        <Link href="/" className="signup-logo">
+        <Link href="/" translate="no" className="notranslate signup-logo">
           SME<span className="signup-logo-text">Connect</span>
         </Link>
         <div className="signup-header-actions">

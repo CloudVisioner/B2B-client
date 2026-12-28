@@ -17,5 +17,5 @@ export function flagCode(value?: string | null): string {
 /** 24x16 flag with a thin border, so white parts show on white. Decorative: the country is written next to it. */
 export default function Flag({ code, className = '' }: { code: string; className?: string }) {
   if (!code) return null;
-  return <img src={`/flags/${code}.svg`} alt="" width={24} height={16} className={`inline-block h-4 w-6 shrink-0 rounded-[2px] ring-1 ring-black/15 dark:ring-white/25 ${className}`} />;
+  return <img translate="no" src={`/flags/${code}.svg`} alt="" width={24} height={16} className={`notranslate inline-block h-4 w-6 shrink-0 rounded-[2px] ring-1 ring-black/15 dark:ring-white/25 ${className}`} />;
 }

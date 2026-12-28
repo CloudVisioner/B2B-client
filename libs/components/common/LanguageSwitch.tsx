@@ -133,7 +133,7 @@ export default function LanguageSwitch({ className = '' }: { className?: string 
   };
 
   return (
-    <div ref={root} onKeyDown={onKeyDown} className={`relative inline-flex ${className}`}>
+    <div ref={root} onKeyDown={onKeyDown} translate="no" className={`notranslate relative inline-flex ${className}`}>
       <LanguageToggleButton button={button} toggle={toggle} open={open} current={current} />
       <LanguageMenu open={open} menu={menu} place={place} current={current} change={change} />
     </div>

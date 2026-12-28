@@ -59,7 +59,7 @@ function NavbarMobileMenuSlot({ mobileMenuOpen, setMobileMenuOpen, pathname, mou
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[99] bg-black/20 backdrop-blur-sm min-[1100px]:hidden"
+          className="fixed inset-0 z-[99] bg-black/20 backdrop-blur-sm min-[1200px]:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
         <NavbarMobileMenu setMobileMenuOpen={setMobileMenuOpen} pathname={pathname} mounted={mounted} loggedIn={loggedIn} getDashboardPath={getDashboardPath} currentUser={currentUser} />
@@ -79,7 +79,7 @@ const Navbar: React.FC = () => {
         aria-label={tr('Main')}
       >
         <div className="mx-auto flex h-full max-w-[min(1400px,calc(100%-2rem))] items-center justify-between px-6 lg:px-12">
-          <Link href="/" className="text-2xl font-extrabold tracking-tight">
+          <Link href="/" translate="no" className="notranslate text-2xl font-extrabold tracking-tight">
             <span className="text-indigo-600 dark:text-indigo-400">SME</span>
             <span className="text-slate-900 dark:text-white">Connect</span>
           </Link>
@@ -101,13 +101,13 @@ const Navbar: React.FC = () => {
         }`}
         aria-label={tr('Main')}
       >
-        <div className="mx-auto flex h-full max-w-[min(1400px,calc(100%-2rem))] items-center justify-between px-6 lg:px-12">
+        <div className="mx-auto flex h-full max-w-[min(1400px,calc(100%-2rem))] items-center justify-between gap-3 px-6 lg:px-12 min-[1200px]:max-xl:px-6">
           <motion.div
             className="flex-shrink-0"
             whileHover={{ scale: 1.02 }}
             transition={{ type: 'spring', stiffness: 400, damping: 22 }}
           >
-            <Link href="/" className="text-2xl font-extrabold tracking-tight lg:text-[1.75rem]">
+            <Link href="/" translate="no" className="notranslate text-2xl font-extrabold tracking-tight lg:text-[1.75rem]">
               <span className="text-indigo-600 dark:text-indigo-400">SME</span>
               <span className="text-slate-900 dark:text-white">Connect</span>
             </Link>

@@ -101,7 +101,8 @@ function ProviderSidebarProfile({ asideClass, router, imageUrl, organizationName
             e.preventDefault();
             router.push('/');
           }}
-          className="text-xl font-bold tracking-tight hover:opacity-80 transition-opacity cursor-pointer"
+          translate="no"
+          className="notranslate text-xl font-bold tracking-tight hover:opacity-80 transition-opacity cursor-pointer"
         >
           <span className="text-[var(--primary)]">SME</span>
           <span className="text-slate-900 dark:text-white">Connect</span>

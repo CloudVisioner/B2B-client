@@ -56,7 +56,7 @@ const Footer: React.FC = () => {
           {/* Brand */}
           <div className="lg:col-span-4">
             <div className="mb-5 flex items-center gap-2">
-              <span className="text-2xl font-black tracking-tight">
+              <span translate="no" className="notranslate text-2xl font-black tracking-tight">
                 <span className="text-indigo-600 dark:text-indigo-400">SME</span>
                 <span className="text-slate-900 dark:text-white">Connect</span>
               </span>
