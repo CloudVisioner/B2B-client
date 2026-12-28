@@ -1,0 +1,68 @@
+import { tr } from '../../i18n';
+import NameInput from '../common/NameInput';
+import { useProviderOrgState } from './useProviderOrgState';
+
+interface ProviderOrgFieldsProps {
+  formData: ReturnType<typeof useProviderOrgState>['formData'];
+  handleInputChange: (field: string, value: string | string[]) => void;
+  isEditMode: ReturnType<typeof useProviderOrgState>['isEditMode'];
+}
+
+export function ProviderOrgFields({ formData, handleInputChange, isEditMode }: ProviderOrgFieldsProps) {
+  return (
+    <div className="flex-1 grid grid-cols-2 gap-6">
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+          {tr('Organization Name')}{' '}<span className="text-red-400">*</span>
+        </label>
+        <NameInput
+          type="text"
+          value={formData.organizationName}
+          onChange={(e) => handleInputChange('organizationName', e.target.value)}
+          placeholder={tr('Tech Solutions Inc')}
+          disabled={!isEditMode}
+          className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
+        />
+      </div>
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+          {tr('Contact Email')}
+        </label>
+        <input
+          type="email"
+          value={formData.organizationContactEmail}
+          onChange={(e) => handleInputChange('organizationContactEmail', e.target.value)}
+          placeholder="contact@example.com"
+          disabled={!isEditMode}
+          className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
+        />
+      </div>
+      <div>
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+          {tr('Country')}
+        </label>
+        <input
+          type="text"
+          value={formData.organizationCountry}
+          onChange={(e) => handleInputChange('organizationCountry', e.target.value)}
+          placeholder={tr('USA')}
+          disabled={!isEditMode}
+          className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
+        />
+      </div>
+      <div className="col-span-2">
+        <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+          {tr('Organization Description')}
+        </label>
+        <textarea
+          rows={6}
+          value={formData.organizationDescription}
+          onChange={(e) => handleInputChange('organizationDescription', e.target.value)}
+          placeholder={tr('Describe your organization, services, and expertise...')}
+          disabled={!isEditMode}
+          className="w-full border border-slate-200 dark:border-slate-700 rounded-lg px-4 py-3.5 text-sm font-medium text-slate-900 dark:text-slate-100 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 dark:bg-slate-900/40 resize-y disabled:bg-white dark:disabled:bg-slate-900 disabled:cursor-not-allowed"
+        />
+      </div>
+    </div>
+  );
+}
