@@ -186,7 +186,7 @@ function SignupForm({ handleSubmit, error, formData, handleInputChange, loading 
   );
 }
 
-export default function SignupPage() {
+function useSignupForm() {
   const router = useRouter();
   const roleParam = router.query.role as string;
   const [selectedRole, setSelectedRole] = useState<'buyer' | 'provider'>('buyer');
@@ -214,6 +214,46 @@ export default function SignupPage() {
     }));
     setError(''); // Clear error on input change
   };
+
+  return { setError, setLoading, formData, selectedRole, router, setSelectedRole, error, handleInputChange, loading };
+}
+
+type SignupIntroProps = Pick<ReturnType<typeof useSignupForm>, 'selectedRole' | 'setSelectedRole' | 'error' | 'formData' | 'handleInputChange' | 'loading'>
+  & { handleSubmit: any };
+
+function SignupIntro({ selectedRole, setSelectedRole, handleSubmit, error, formData, handleInputChange, loading }: SignupIntroProps) {
+  return (
+    <main className="signup-main">
+      <div className="signup-background"></div>
+      <div className="signup-content">
+        <div className="signup-title-section">
+          <h1 className="signup-title">{tr('Join SME Connect')}</h1>
+          <p className="signup-subtitle">{tr('Choose how you want to use the platform')}</p>
+        </div>
+
+        <div className="w-full max-w-xl mx-auto">
+          <DemoButtons heading={tr('Just looking? Try the demo first')} />
+        </div>
+
+        <SignupRoleChoice selectedRole={selectedRole} setSelectedRole={setSelectedRole} />
+
+        <SignupForm handleSubmit={handleSubmit} error={error} formData={formData} handleInputChange={handleInputChange} loading={loading} />
+
+        <div className="signup-back-link">
+          <Link href="/" className="signup-back-link-text">
+            <svg className="signup-back-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            {tr('Back to homepage')}
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export default function SignupPage() {
+  const { setError, setLoading, formData, selectedRole, router, setSelectedRole, error, handleInputChange, loading } = useSignupForm();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -289,32 +329,7 @@ export default function SignupPage() {
     <div className="signup-page">
       <SignupLoginLink />
 
-      <main className="signup-main">
-        <div className="signup-background"></div>
-        <div className="signup-content">
-          <div className="signup-title-section">
-            <h1 className="signup-title">{tr('Join SME Connect')}</h1>
-            <p className="signup-subtitle">{tr('Choose how you want to use the platform')}</p>
-          </div>
-
-          <div className="w-full max-w-xl mx-auto">
-            <DemoButtons heading={tr('Just looking? Try the demo first')} />
-          </div>
-
-          <SignupRoleChoice selectedRole={selectedRole} setSelectedRole={setSelectedRole} />
-
-          <SignupForm handleSubmit={handleSubmit} error={error} formData={formData} handleInputChange={handleInputChange} loading={loading} />
-
-          <div className="signup-back-link">
-            <Link href="/" className="signup-back-link-text">
-              <svg className="signup-back-link-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-              {tr('Back to homepage')}
-            </Link>
-          </div>
-        </div>
-      </main>
+      <SignupIntro selectedRole={selectedRole} setSelectedRole={setSelectedRole} handleSubmit={handleSubmit} error={error} formData={formData} handleInputChange={handleInputChange} loading={loading} />
 
       <footer className="signup-page-footer">
         <p className="signup-page-footer-text">{tr('© {value} SME Connect. All rights reserved.', { value: new Date().getFullYear() })}</p>

@@ -13,6 +13,38 @@ type UseProfileDataProps =
     isEditMode: boolean; imageFile: File | null; getImageUrl: (imagePath: string | null | undefined) => string;
   };
 
+function useProfileUpdateMutation({ passwordTimeoutRef, imageBlobUrlRef }: Pick<UseProfileDataProps, 'passwordTimeoutRef' | 'imageBlobUrlRef'>) {
+  const [updateUserMutation] = useMutation(UPDATE_MY_PROFILE, {
+    context: {
+      headers: isLoggedIn() ? getHeaders() : {},
+    },
+    refetchQueries: [{ query: GET_MY_PROFILE_SELF }],
+    awaitRefetchQueries: true,
+    onError: (error: any) => {
+      console.error('Error updating profile image:', error);
+      const errorMessage =
+        error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to update profile photo.');
+      alert(errorMessage);
+    },
+  });
+
+  // ========== LIFECYCLES ==========
+  useEffect(() => {
+    return () => {
+      if (passwordTimeoutRef.current) {
+        clearTimeout(passwordTimeoutRef.current);
+        passwordTimeoutRef.current = null;
+      }
+      if (imageBlobUrlRef.current) {
+        URL.revokeObjectURL(imageBlobUrlRef.current);
+        imageBlobUrlRef.current = null;
+      }
+    };
+  }, []);
+
+  return { updateUserMutation };
+}
+
 export function useProfileData({ isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, getImageUrl, passwordTimeoutRef }: UseProfileDataProps) {
   // ========== APOLLO REQUESTS ==========
   const { data: profileData, loading: profileLoading, refetch: refetchProfile } = useQuery(GET_MY_PROFILE_SELF, {
@@ -61,33 +93,7 @@ export function useProfileData({ isEditMode, imageFile, setFormData, imageBlobUr
   });
 
   /** Avatar URL only — UpdateProviderProfileInput does not include image in this schema. */
-  const [updateUserMutation] = useMutation(UPDATE_MY_PROFILE, {
-    context: {
-      headers: isLoggedIn() ? getHeaders() : {},
-    },
-    refetchQueries: [{ query: GET_MY_PROFILE_SELF }],
-    awaitRefetchQueries: true,
-    onError: (error: any) => {
-      console.error('Error updating profile image:', error);
-      const errorMessage =
-        error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to update profile photo.');
-      alert(errorMessage);
-    },
-  });
-
-  // ========== LIFECYCLES ==========
-  useEffect(() => {
-    return () => {
-      if (passwordTimeoutRef.current) {
-        clearTimeout(passwordTimeoutRef.current);
-        passwordTimeoutRef.current = null;
-      }
-      if (imageBlobUrlRef.current) {
-        URL.revokeObjectURL(imageBlobUrlRef.current);
-        imageBlobUrlRef.current = null;
-      }
-    };
-  }, []);
+  const { updateUserMutation } = useProfileUpdateMutation({ passwordTimeoutRef, imageBlobUrlRef });
 
   return { profileData, updateProviderProfileMutation, updateUserMutation, refetchProfile, isUpdatingProfile, profileLoading };
 }

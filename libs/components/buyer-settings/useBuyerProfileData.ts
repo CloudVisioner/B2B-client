@@ -17,7 +17,9 @@ type UseBuyerProfileDataProps =
     getImageUrl: (imagePath: string | null | undefined) => string;
   };
 
-export function useBuyerProfileData({ validUserId, isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, getImageUrl, setShowSuccessMessage, setIsEditMode, setImageFile, passwordTimeoutRef }: UseBuyerProfileDataProps) {
+type UseBuyerProfileQueryArgs = Pick<UseBuyerProfileDataProps, 'validUserId' | 'isEditMode' | 'imageFile' | 'setFormData' | 'imageBlobUrlRef' | 'setImagePreview' | 'getImageUrl'>;
+
+function useBuyerProfileQuery({ validUserId, isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, getImageUrl }: UseBuyerProfileQueryArgs) {
   const { data: profileData, loading: profileLoading, refetch: refetchProfile } = useQuery(GET_MY_PROFILE, {
     skip: !isLoggedIn() || !validUserId,
     variables: { userId: validUserId || '' },
@@ -50,6 +52,12 @@ export function useBuyerProfileData({ validUserId, isEditMode, imageFile, setFor
       }
     },
   });
+
+  return { refetchProfile, profileData, profileLoading };
+}
+
+export function useBuyerProfileData({ validUserId, isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, getImageUrl, setShowSuccessMessage, setIsEditMode, setImageFile, passwordTimeoutRef }: UseBuyerProfileDataProps) {
+  const { refetchProfile, profileData, profileLoading } = useBuyerProfileQuery({ validUserId, isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, getImageUrl });
 
   // NOTE: Removed redundant useEffect that duplicated onCompleted logic above.
   // The onCompleted callback already handles populating formData and imagePreview

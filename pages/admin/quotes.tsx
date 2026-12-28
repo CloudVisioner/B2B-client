@@ -222,18 +222,10 @@ function AdminQuotesBody({ searchTerm, setSearchTerm, statusFilter, setStatusFil
   );
 }
 
-export default function AdminQuotesPage() {
-  const router = useRouter();
-  const currentUser = useReactiveVar(userVar);
-  const [mounted, setMounted] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | QuoteStatus>('all');
-  const [dateRangeFilter, setDateRangeFilter] = useState<string>('all');
-  const [startDate, setStartDate] = useState<string>('');
-  const [endDate, setEndDate] = useState<string>('');
-  const [page, setPage] = useState(1);
-  const [limit] = useState(20);
+type UseAdminQuotesArgs = Record<'statusFilter' | 'router' | 'currentUser', any>
+  & { mounted: boolean; page: number; limit: number; searchTerm: string; dateRangeFilter: string; startDate: string; endDate: string; setMounted: React.Dispatch<React.SetStateAction<boolean>> };
 
+function useAdminQuotes({ mounted, page, limit, statusFilter, searchTerm, dateRangeFilter, startDate, endDate, router, currentUser, setMounted }: UseAdminQuotesArgs) {
   const { data: quotesData, loading: quotesLoading, error: quotesError, refetch: refetchQuotes } = useQuery(GET_ALL_QUOTES, {
     skip: !mounted || !isLoggedIn(),
     variables: {
@@ -277,6 +269,23 @@ export default function AdminQuotesPage() {
       alert(tr('Error: {value}', { value: error.message }));
     }
   };
+
+  return { quotesLoading, quotesError, quotes, handleHide, totalQuotes };
+}
+
+export default function AdminQuotesPage() {
+  const router = useRouter();
+  const currentUser = useReactiveVar(userVar);
+  const [mounted, setMounted] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | QuoteStatus>('all');
+  const [dateRangeFilter, setDateRangeFilter] = useState<string>('all');
+  const [startDate, setStartDate] = useState<string>('');
+  const [endDate, setEndDate] = useState<string>('');
+  const [page, setPage] = useState(1);
+  const [limit] = useState(20);
+
+  const { quotesLoading, quotesError, quotes, handleHide, totalQuotes } = useAdminQuotes({ mounted, page, limit, statusFilter, searchTerm, dateRangeFilter, startDate, endDate, router, currentUser, setMounted });
 
   if (!mounted) {
     return (

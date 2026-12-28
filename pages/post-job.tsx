@@ -163,6 +163,35 @@ type PostJobContentProps = Pick<ReturnType<typeof useJobFormState>, 'setStep' | 
   & Record<'router' | 'hl' | 'update' | 'clearHighlight', any>
   & { progressPct: number; removeSkill: (skill: string) => void; addSkill: (skill: string) => void };
 
+function PostJobFooter({ router }: Pick<PostJobContentProps, 'router'>) {
+  return (
+    <div className="flex flex-wrap items-center gap-4 pt-10 mt-10 border-t border-[var(--border)]">
+      <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">{tr('Management')}</p>
+      <button
+        onClick={() => router.push('/marketplace')}
+        className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-lg">groups</span>
+        {tr('Browse Talent')}
+      </button>
+      <button
+        onClick={() => router.push('/organizations')}
+        className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-lg">settings_suggest</span>
+        {tr('Manage Organizations')}
+      </button>
+      <button
+        onClick={() => router.push('/help-support')}
+        className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-lg">help</span>
+        {tr('Help & Support')}
+      </button>
+    </div>
+  );
+}
+
 function PostJobContent({ router, progressPct, setStep, step, aiText, setAiText, handleAiFill, handleAiClear, handleAiUndo, aiLoading, aiError, aiResult, aiFilled, userOrganization, getImageUrl, orgLoading, hl, form, update, clearHighlight, setForm, removeSkill, skillInput, setSkillInput, addSkill, handleSubmit, isSubmitting }: PostJobContentProps) {
   return (
     <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
@@ -203,30 +232,7 @@ function PostJobContent({ router, progressPct, setStep, step, aiText, setAiText,
           <PostJobColumns step={step} router={router} aiText={aiText} setAiText={setAiText} handleAiFill={handleAiFill} handleAiClear={handleAiClear} handleAiUndo={handleAiUndo} aiLoading={aiLoading} aiError={aiError} aiResult={aiResult} aiFilled={aiFilled} userOrganization={userOrganization} getImageUrl={getImageUrl} orgLoading={orgLoading} hl={hl} form={form} update={update} clearHighlight={clearHighlight} setForm={setForm} removeSkill={removeSkill} skillInput={skillInput} setSkillInput={setSkillInput} addSkill={addSkill} setStep={setStep} handleSubmit={handleSubmit} isSubmitting={isSubmitting} />
 
           {/* ── Management Footer ─────────────── */}
-          <div className="flex flex-wrap items-center gap-4 pt-10 mt-10 border-t border-[var(--border)]">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">{tr('Management')}</p>
-            <button
-              onClick={() => router.push('/marketplace')}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
-            >
-              <span translate="no" className="notranslate material-symbols-outlined text-lg">groups</span>
-              {tr('Browse Talent')}
-            </button>
-            <button
-              onClick={() => router.push('/organizations')}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
-            >
-              <span translate="no" className="notranslate material-symbols-outlined text-lg">settings_suggest</span>
-              {tr('Manage Organizations')}
-            </button>
-            <button
-              onClick={() => router.push('/help-support')}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
-            >
-              <span translate="no" className="notranslate material-symbols-outlined text-lg">help</span>
-              {tr('Help & Support')}
-            </button>
-          </div>
+          <PostJobFooter router={router} />
           <div className="pb-8 mt-4">
             <p className="text-xs text-slate-400 font-medium">{tr('© {value} SME Connect. All rights reserved.', { value: new Date().getFullYear() })}</p>
           </div>
@@ -235,6 +241,28 @@ function PostJobContent({ router, progressPct, setStep, step, aiText, setAiText,
       </main>
     </div>
   );
+}
+
+type PostJobActionsArgs = Record<'form' | 'update' | 'organizationId' | 'router' | 'createServiceRequest', any>
+  & { setSkillInput: React.Dispatch<React.SetStateAction<string>>; setIsSubmitting: React.Dispatch<React.SetStateAction<boolean>> };
+
+function postJobActions({ form, update, setSkillInput, organizationId, router, setIsSubmitting, createServiceRequest }: PostJobActionsArgs) {
+  const addSkill = (skill: string) => {
+    const trimmed = skill.trim();
+    if (trimmed && !form.skills.includes(trimmed)) {
+      update('skills', [...form.skills, trimmed]);
+    }
+    setSkillInput('');
+  };
+
+  const removeSkill = (skill: string) => update('skills', form.skills.filter((s) => s !== skill));
+
+  const filledFields = [form.title, form.category, form.budgetRange, form.deadline, form.description].filter(Boolean).length;
+  const progressPct = Math.round((filledFields / 5) * 100);
+
+  const { handleSubmit } = jobSubmitActions({ organizationId, router, form, setIsSubmitting, createServiceRequest });
+
+  return { progressPct, removeSkill, addSkill, handleSubmit };
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -278,20 +306,7 @@ export default function PostJobPage() {
 
   const { handleAiFill, handleAiClear, handleAiUndo } = aiAssistantActions({ aiText, aiLoading, setAiError, aiFillForm, stopFilling, formRef, aiFilled, beforeAi, setAiFilled, fillTimers, setForm, setAiResult, setAiText });
 
-  const addSkill = (skill: string) => {
-    const trimmed = skill.trim();
-    if (trimmed && !form.skills.includes(trimmed)) {
-      update('skills', [...form.skills, trimmed]);
-    }
-    setSkillInput('');
-  };
-
-  const removeSkill = (skill: string) => update('skills', form.skills.filter((s) => s !== skill));
-
-  const filledFields = [form.title, form.category, form.budgetRange, form.deadline, form.description].filter(Boolean).length;
-  const progressPct = Math.round((filledFields / 5) * 100);
-
-  const { handleSubmit } = jobSubmitActions({ organizationId, router, form, setIsSubmitting, createServiceRequest });
+  const { progressPct, removeSkill, addSkill, handleSubmit } = postJobActions({ form, update, setSkillInput, organizationId, router, setIsSubmitting, createServiceRequest });
 
   return (
     <div className="flex h-screen w-full bg-dashboard-canvas overflow-hidden antialiased">

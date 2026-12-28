@@ -139,58 +139,7 @@ function ProviderStatsCards({ availableRequests, router, myQuotes, acceptedQuote
   );
 }
 
-export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
-  const router = useRouter();
-  const currentUser = useReactiveVar(userVar);
-  const userName = currentUser?.userNick || tr('Provider');
-  const greeting = useGreeting();
-
-  // Initialize userVar from JWT token on mount if not already set
-  useEffect(() => {
-    if (!currentUser?._id && isLoggedIn()) {
-      const token = getJwtToken();
-      if (token) {
-        try {
-          const claims = decodeJWT(token);
-          if (claims?._id || claims?.userId) {
-            userVar({
-              _id: claims._id || claims.userId,
-              userNick: claims.userNick || '',
-              userEmail: claims.userEmail || '',
-              userImage: claims.userImage || '',
-              userRole: claims.userRole || '',
-              ...claims,
-            });
-          }
-        } catch (e) {
-          // Ignore
-        }
-      }
-    }
-  }, []);
-
-  // Fetch user profile to get latest image on page load and after updates
-  const { data: profileData } = useQuery(GET_MY_PROFILE_SELF, {
-    skip: !isLoggedIn(),
-    fetchPolicy: 'cache-and-network',
-    errorPolicy: 'all',
-    context: {
-      headers: isLoggedIn() ? getHeaders() : {},
-    },
-  });
-
-  // Keep the global user (navbar avatar) in sync with the latest profile image
-  const latestUserImage = profileData?.getMyProfile?.userImage;
-  useEffect(() => {
-    if (latestUserImage && userVar()?.userImage !== latestUserImage) {
-      userVar({ ...userVar(), userImage: latestUserImage });
-    }
-  }, [latestUserImage]);
-
-  // Note: Profile refetch is handled by refetchQueries in the mutation
-  // This component will automatically update when the cache is invalidated
-
-  // Use profile image if available, otherwise use currentUser image or token claims
+function useProviderHeaderStats({ profileData, currentUser }: Record<'profileData' | 'currentUser', any>) {
   const rawUserImage = profileData?.getMyProfile?.userImage || currentUser?.userImage || (() => {
     const token = getJwtToken();
     if (token) {
@@ -243,6 +192,92 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
     },
   });
 
+  return { orgData, rawUserImage, requestsData, quotesData };
+}
+
+type ProviderTopBarSlotProps = Record<'organization' | 'currentUser' | 'router' | 'availableRequests' | 'myQuotes' | 'acceptedQuotes' | 'pendingQuotes' | 'activeOrders', any>
+  & { displayTitle: string; title: string | undefined; userImage: string | null; displayName: string; getInitials: (name: string) => string; greeting: string; userName: string };
+
+function ProviderTopBarSlot({ displayTitle, organization, title, currentUser, router, userImage, displayName, getInitials, greeting, userName, availableRequests, myQuotes, acceptedQuotes, pendingQuotes, activeOrders }: ProviderTopBarSlotProps) {
+  return (
+    <div className="relative z-10">
+      {/* Top Bar */}
+      <ProviderHeaderTopBar displayTitle={displayTitle} organization={organization} title={title} currentUser={currentUser} router={router} userImage={userImage} displayName={displayName} getInitials={getInitials} />
+
+      {/* Greeting and Stats Section */}
+      {!title && (
+        <div className="px-6 lg:px-8 pb-6 border-t border-slate-200/60 dark:border-slate-800/60">
+          <div className="pt-6 mb-6">
+            <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-2">
+              {greeting}, {userName.split(' ')[0]} 👋
+            </h2>
+            <p className="text-base text-slate-600 dark:text-slate-400 font-medium">
+              {tr('It\'s time to grow your business. Welcome to the B2B Service Marketplace.')}
+            </p>
+          </div>
+
+          {/* Stats Cards */}
+          <ProviderStatsCards availableRequests={availableRequests} router={router} myQuotes={myQuotes} acceptedQuotes={acceptedQuotes} pendingQuotes={pendingQuotes} activeOrders={activeOrders} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
+  const router = useRouter();
+  const currentUser = useReactiveVar(userVar);
+  const userName = currentUser?.userNick || tr('Provider');
+  const greeting = useGreeting();
+
+  // Initialize userVar from JWT token on mount if not already set
+  useEffect(() => {
+    if (!currentUser?._id && isLoggedIn()) {
+      const token = getJwtToken();
+      if (token) {
+        try {
+          const claims = decodeJWT(token);
+          if (claims?._id || claims?.userId) {
+            userVar({
+              _id: claims._id || claims.userId,
+              userNick: claims.userNick || '',
+              userEmail: claims.userEmail || '',
+              userImage: claims.userImage || '',
+              userRole: claims.userRole || '',
+              ...claims,
+            });
+          }
+        } catch (e) {
+          // Ignore
+        }
+      }
+    }
+  }, []);
+
+  // Fetch user profile to get latest image on page load and after updates
+  const { data: profileData } = useQuery(GET_MY_PROFILE_SELF, {
+    skip: !isLoggedIn(),
+    fetchPolicy: 'cache-and-network',
+    errorPolicy: 'all',
+    context: {
+      headers: isLoggedIn() ? getHeaders() : {},
+    },
+  });
+
+  // Keep the global user (navbar avatar) in sync with the latest profile image
+  const latestUserImage = profileData?.getMyProfile?.userImage;
+  useEffect(() => {
+    if (latestUserImage && userVar()?.userImage !== latestUserImage) {
+      userVar({ ...userVar(), userImage: latestUserImage });
+    }
+  }, [latestUserImage]);
+
+  // Note: Profile refetch is handled by refetchQueries in the mutation
+  // This component will automatically update when the cache is invalidated
+
+  // Use profile image if available, otherwise use currentUser image or token claims
+  const { orgData, rawUserImage, requestsData, quotesData } = useProviderHeaderStats({ profileData, currentUser });
+
   const organization = orgData?.getProviderOrganization;
   // Who is logged in, as the sidebar shows it: the company. Own photo first, then the company logo, then initials.
   const displayName: string = organization?.organizationName || userName;
@@ -282,27 +317,7 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
       {/* Gradient Overlay for better text readability */}
       <div className="absolute inset-0 bg-gradient-to-r from-white/80 via-white/60 to-white/80 dark:from-slate-900/80 dark:via-slate-900/60 dark:to-slate-900/80"></div>
       
-      <div className="relative z-10">
-        {/* Top Bar */}
-        <ProviderHeaderTopBar displayTitle={displayTitle} organization={organization} title={title} currentUser={currentUser} router={router} userImage={userImage} displayName={displayName} getInitials={getInitials} />
-
-        {/* Greeting and Stats Section */}
-        {!title && (
-          <div className="px-6 lg:px-8 pb-6 border-t border-slate-200/60 dark:border-slate-800/60">
-            <div className="pt-6 mb-6">
-              <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-2">
-                {greeting}, {userName.split(' ')[0]} 👋
-              </h2>
-              <p className="text-base text-slate-600 dark:text-slate-400 font-medium">
-                {tr('It\'s time to grow your business. Welcome to the B2B Service Marketplace.')}
-              </p>
-            </div>
-
-            {/* Stats Cards */}
-            <ProviderStatsCards availableRequests={availableRequests} router={router} myQuotes={myQuotes} acceptedQuotes={acceptedQuotes} pendingQuotes={pendingQuotes} activeOrders={activeOrders} />
-          </div>
-        )}
-      </div>
+      <ProviderTopBarSlot displayTitle={displayTitle} organization={organization} title={title} currentUser={currentUser} router={router} userImage={userImage} displayName={displayName} getInitials={getInitials} greeting={greeting} userName={userName} availableRequests={availableRequests} myQuotes={myQuotes} acceptedQuotes={acceptedQuotes} pendingQuotes={pendingQuotes} activeOrders={activeOrders} />
     </header>
   );
 };

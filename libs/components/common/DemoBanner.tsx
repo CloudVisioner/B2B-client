@@ -10,16 +10,9 @@ import { localePath, tr } from '../../i18n';
 
 const HINT_SEEN = 'demoHintSeen';
 
-/** Shown on every page while the visitor is in a private demo sandbox, with the switch between its two accounts. */
-export default function DemoBanner() {
-  const { asPath, pathname } = useRouter();
-  const user = useReactiveVar(userVar);
-  const [role, setRole] = useState('');
-  const [hint, setHint] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [switchRole] = useMutation(DEMO_SWITCH_ROLE);
+type UseDemoBarArgs = { setRole: React.Dispatch<React.SetStateAction<string>>; setHint: React.Dispatch<React.SetStateAction<boolean>>; asPath: string; user: any };
 
-  // In an effect, so the server and the first browser render are the same.
+function useDemoBar({ setRole, setHint, asPath, user }: UseDemoBarArgs) {
   useEffect(() => {
     const current = isDemoSandbox() ? getTokenRole() : '';
     setRole(current);
@@ -40,6 +33,21 @@ export default function DemoBanner() {
       root.classList.remove('demo-bar');
     };
   }, [bar]);
+
+  return { setBar };
+}
+
+/** Shown on every page while the visitor is in a private demo sandbox, with the switch between its two accounts. */
+export default function DemoBanner() {
+  const { asPath, pathname } = useRouter();
+  const user = useReactiveVar(userVar);
+  const [role, setRole] = useState('');
+  const [hint, setHint] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [switchRole] = useMutation(DEMO_SWITCH_ROLE);
+
+  // In an effect, so the server and the first browser render are the same.
+  const { setBar } = useDemoBar({ setRole, setHint, asPath, user });
 
   if (role !== 'BUYER' && role !== 'PROVIDER') return null;
 

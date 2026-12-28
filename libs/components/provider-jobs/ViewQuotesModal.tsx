@@ -175,6 +175,33 @@ function MyQuoteColumn({ myQuote, canEditDelete, onEditQuote, onDeleteQuote, del
   );
 }
 
+type MyQuoteDetailsProps = Pick<ViewQuotesModalProps, 'onEditQuote' | 'onDeleteQuote' | 'deletingQuote' | 'onResubmitQuote'>
+  & Record<'others' | 'myQuote' | 'canEditDelete' | 'job', any>;
+
+function MyQuoteDetails({ others, myQuote, canEditDelete, onEditQuote, onDeleteQuote, deletingQuote, onResubmitQuote, job }: MyQuoteDetailsProps) {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Others Left */}
+      <OtherQuotesColumn others={others} />
+
+      {/* Mine Right */}
+      <div>
+        <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">{tr('My Quote')}</h4>
+        {!myQuote ? (
+          <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
+            <div className="w-12 h-12 rounded-full bg-slate-100 mx-auto mb-3 flex items-center justify-center">
+              <span translate="no" className="notranslate material-symbols-outlined text-slate-400">request_quote</span>
+            </div>
+            <p className="text-sm font-medium text-slate-600">{tr('You have not proposed a quote for this request.')}</p>
+          </div>
+        ) : (
+          <MyQuoteColumn myQuote={myQuote} canEditDelete={canEditDelete} onEditQuote={onEditQuote} onDeleteQuote={onDeleteQuote} deletingQuote={deletingQuote} onResubmitQuote={onResubmitQuote} job={job} />
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── View Quotes Modal (split mine vs others)
 export function ViewQuotesModal({
   open, onClose, job, quotes, loading, providerOrgId, currentUserId, onEditQuote, onDeleteQuote, onResubmitQuote,
@@ -227,25 +254,7 @@ export function ViewQuotesModal({
               <p className="text-sm text-slate-500 dark:text-slate-400">{tr('Loading quotes...')}</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Others Left */}
-              <OtherQuotesColumn others={others} />
-
-              {/* Mine Right */}
-              <div>
-                <h4 className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4">{tr('My Quote')}</h4>
-                {!myQuote ? (
-                  <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
-                    <div className="w-12 h-12 rounded-full bg-slate-100 mx-auto mb-3 flex items-center justify-center">
-                      <span translate="no" className="notranslate material-symbols-outlined text-slate-400">request_quote</span>
-                    </div>
-                    <p className="text-sm font-medium text-slate-600">{tr('You have not proposed a quote for this request.')}</p>
-                  </div>
-                ) : (
-                  <MyQuoteColumn myQuote={myQuote} canEditDelete={canEditDelete} onEditQuote={onEditQuote} onDeleteQuote={onDeleteQuote} deletingQuote={deletingQuote} onResubmitQuote={onResubmitQuote} job={job} />
-                )}
-              </div>
-            </div>
+            <MyQuoteDetails others={others} myQuote={myQuote} canEditDelete={canEditDelete} onEditQuote={onEditQuote} onDeleteQuote={onDeleteQuote} deletingQuote={deletingQuote} onResubmitQuote={onResubmitQuote} job={job} />
           )}
         </div>
       </div>

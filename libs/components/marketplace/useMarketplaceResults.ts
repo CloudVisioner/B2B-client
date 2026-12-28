@@ -19,35 +19,9 @@ type UseMarketplaceResultsProps =
     loading: boolean;
   };
 
-export function useMarketplaceResults({ error, queryVariables, setSelectedCatId, initialCategory, isInitialMount, setSortBy, initialFilters, setMaxBudget, setActiveSubCats, setSelectedLocation, setCurrentPage, setSearchQuery, lastFiltersRef, selectedCatId, activeSubCats, selectedLocation, maxBudget, sortBy, currentPage, searchQuery, onFilterChange, data, itemsPerPage, loading }: UseMarketplaceResultsProps) {
-  // ========== LIFECYCLES ==========
-  useEffect(() => {
-    if (error) {
-      console.error('Marketplace query error:', {
-        message: error.message,
-        graphQLErrors: error.graphQLErrors,
-        networkError: error.networkError,
-        variables: queryVariables
-      });
-    }
-  }, [error, queryVariables]);
+type UseFilterChangeNotifierArgs = Pick<UseMarketplaceResultsProps, 'isInitialMount' | 'lastFiltersRef' | 'selectedCatId' | 'activeSubCats' | 'selectedLocation' | 'maxBudget' | 'sortBy' | 'currentPage' | 'searchQuery' | 'onFilterChange'>;
 
-  useEffect(() => {
-    setSelectedCatId(initialCategory);
-  }, [initialCategory]);
-
-  useEffect(() => {
-    if (isInitialMount.current) {
-      setSortBy(initialFilters.sort || msg('Newest'));
-      setMaxBudget(Math.min(initialFilters.budget ?? BUDGET_MAX, BUDGET_MAX));
-      setActiveSubCats(initialFilters.subcategory || []);
-      setSelectedLocation(initialFilters.location || msg('All Countries'));
-      setCurrentPage(initialFilters.page || 1);
-      setSearchQuery(initialFilters.search || '');
-      isInitialMount.current = false;
-    }
-  }, []);
-
+function useFilterChangeNotifier({ isInitialMount, lastFiltersRef, selectedCatId, activeSubCats, selectedLocation, maxBudget, sortBy, currentPage, searchQuery, onFilterChange }: UseFilterChangeNotifierArgs) {
   useEffect(() => {
     if (isInitialMount.current) {
       lastFiltersRef.current = JSON.stringify({
@@ -92,6 +66,38 @@ export function useMarketplaceResults({ error, queryVariables, setSelectedCatId,
       return () => clearTimeout(timeoutId);
     }
   }, [selectedCatId, activeSubCats, selectedLocation, maxBudget, sortBy, currentPage, searchQuery, onFilterChange]);
+}
+
+export function useMarketplaceResults({ error, queryVariables, setSelectedCatId, initialCategory, isInitialMount, setSortBy, initialFilters, setMaxBudget, setActiveSubCats, setSelectedLocation, setCurrentPage, setSearchQuery, lastFiltersRef, selectedCatId, activeSubCats, selectedLocation, maxBudget, sortBy, currentPage, searchQuery, onFilterChange, data, itemsPerPage, loading }: UseMarketplaceResultsProps) {
+  // ========== LIFECYCLES ==========
+  useEffect(() => {
+    if (error) {
+      console.error('Marketplace query error:', {
+        message: error.message,
+        graphQLErrors: error.graphQLErrors,
+        networkError: error.networkError,
+        variables: queryVariables
+      });
+    }
+  }, [error, queryVariables]);
+
+  useEffect(() => {
+    setSelectedCatId(initialCategory);
+  }, [initialCategory]);
+
+  useEffect(() => {
+    if (isInitialMount.current) {
+      setSortBy(initialFilters.sort || msg('Newest'));
+      setMaxBudget(Math.min(initialFilters.budget ?? BUDGET_MAX, BUDGET_MAX));
+      setActiveSubCats(initialFilters.subcategory || []);
+      setSelectedLocation(initialFilters.location || msg('All Countries'));
+      setCurrentPage(initialFilters.page || 1);
+      setSearchQuery(initialFilters.search || '');
+      isInitialMount.current = false;
+    }
+  }, []);
+
+  useFilterChangeNotifier({ isInitialMount, lastFiltersRef, selectedCatId, activeSubCats, selectedLocation, maxBudget, sortBy, currentPage, searchQuery, onFilterChange });
 
   // ========== COMPUTED VALUES ==========
   const providers = useMemo(() => {

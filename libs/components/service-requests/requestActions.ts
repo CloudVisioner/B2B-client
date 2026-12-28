@@ -18,13 +18,7 @@ type RequestActionsProps =
     updateServiceRequestStatus: ReturnType<typeof useRequestUpdates>['updateServiceRequestStatus'];
   };
 
-/**
- * The main button depends on the status: publish a draft, view quotes, view progress or review.
- * Cancelling asks first, because waiting quotes are rejected.
- */
-export function requestActions({ updateServiceRequestStatus, setIsModalOpen, client, setQuotesForRequest, setIsQuotesOpen, setProgressRequest, setIsProgressModalOpen, router, setSelectedRequest }: RequestActionsProps) {
-  /** HANDLERS **/
-
+function requestRowActions({ updateServiceRequestStatus, setIsModalOpen, client }: Pick<RequestActionsProps, 'updateServiceRequestStatus' | 'setIsModalOpen' | 'client'>) {
   const handleCancelRequest = async (req: ServiceRequest) => {
     if (!window.confirm(tr('Cancel this request? Providers can no longer quote on it, and waiting quotes are rejected.'))) return;
     try {
@@ -46,6 +40,18 @@ export function requestActions({ updateServiceRequestStatus, setIsModalOpen, cli
       toastError(error, tr('We could not open the messages.'));
     }
   };
+
+  return { messageProvider, handleCancelRequest };
+}
+
+/**
+ * The main button depends on the status: publish a draft, view quotes, view progress or review.
+ * Cancelling asks first, because waiting quotes are rejected.
+ */
+export function requestActions({ updateServiceRequestStatus, setIsModalOpen, client, setQuotesForRequest, setIsQuotesOpen, setProgressRequest, setIsProgressModalOpen, router, setSelectedRequest }: RequestActionsProps) {
+  /** HANDLERS **/
+
+  const { messageProvider, handleCancelRequest } = requestRowActions({ updateServiceRequestStatus, setIsModalOpen, client });
 
   const handlePrimaryAction = async (req: ServiceRequest) => {
     // DRAFT → publish immediately to OPEN

@@ -16,41 +16,41 @@ type ProfileSaveProps =
     imageFile: File | null; validUserId: string | null; getUserIdFromToken: () => string | null;
   };
 
-export function profileSave({ formData, imageFile, setIsUploadingImage, profileData, currentUser, validUserId, getUserIdFromToken, updateProviderProfileMutation, updateUserMutation, setFormData, setShowSuccessMessage, setIsEditMode, setImageFile, refetchProfile, passwordTimeoutRef }: ProfileSaveProps) {
-  const uploadImageToBackend = async (file: File): Promise<string> => {
-    const formData = new FormData();
-    const token = getJwtToken();
-    const apiUrl = GRAPHQL_URL;
-    formData.append('operations', JSON.stringify({
-      query: `mutation UploadProfileImage($file: Upload!, $target: String!) {
-        imageUploader(file: $file, target: $target)
-      }`,
-      variables: { file: null, target: 'user' }
-    }));
-    formData.append('map', JSON.stringify({ '0': ['variables.file'] }));
-    formData.append('0', file);
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        'apollo-require-preflight': 'true',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: formData,
-    });
-    if (!response.ok) {
-      throw new Error(await getUploadErrorMessage(response));
-    }
-    const result = await response.json();
-    if (result.errors) {
-      throw new Error(result.errors[0]?.message || tr('Upload failed'));
-    }
-    const uploadedUrl = result.data?.imageUploader;
-    if (!uploadedUrl) {
-      throw new Error('No URL returned from upload');
-    }
-    return uploadedUrl;
-  };
+async function uploadImageToBackend(file: File): Promise<string> {
+  const formData = new FormData();
+  const token = getJwtToken();
+  const apiUrl = GRAPHQL_URL;
+  formData.append('operations', JSON.stringify({
+    query: `mutation UploadProfileImage($file: Upload!, $target: String!) {
+      imageUploader(file: $file, target: $target)
+    }`,
+    variables: { file: null, target: 'user' }
+  }));
+  formData.append('map', JSON.stringify({ '0': ['variables.file'] }));
+  formData.append('0', file);
+  const response = await fetch(apiUrl, {
+    method: 'POST',
+    headers: {
+      'apollo-require-preflight': 'true',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: formData,
+  });
+  if (!response.ok) {
+    throw new Error(await getUploadErrorMessage(response));
+  }
+  const result = await response.json();
+  if (result.errors) {
+    throw new Error(result.errors[0]?.message || tr('Upload failed'));
+  }
+  const uploadedUrl = result.data?.imageUploader;
+  if (!uploadedUrl) {
+    throw new Error('No URL returned from upload');
+  }
+  return uploadedUrl;
+}
 
+export function profileSave({ formData, imageFile, setIsUploadingImage, profileData, currentUser, validUserId, getUserIdFromToken, updateProviderProfileMutation, updateUserMutation, setFormData, setShowSuccessMessage, setIsEditMode, setImageFile, refetchProfile, passwordTimeoutRef }: ProfileSaveProps) {
   const getInitials = (name: string) => {
     if (!name) return 'P';
     return name

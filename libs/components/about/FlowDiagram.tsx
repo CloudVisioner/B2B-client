@@ -123,14 +123,7 @@ function FlowDesktopSteps({ reduced, cur, onEnter, onLeave, pick, onTap }: FlowD
   );
 }
 
-// loop resumes this long after the mouse leaves
-
-/**
- * cur = the current step (0..6). -1 is the short "reset" moment where everything is upcoming again.
- * Done steps are light purple, the current step has the gradient, lines fill when we move on.
- */
-const FlowDiagram: React.FC = () => {
-  const reduced = useReducedMotion();
+function useFlowPlayback({ reduced }: { reduced: boolean }) {
   const [cur, setCur] = useState(0);
   const [paused, setPaused] = useState(false);
   const [picked, setPicked] = useState<number | null>(null); // only used with reduced motion (description only)
@@ -176,6 +169,19 @@ const FlowDiagram: React.FC = () => {
     setPaused(true);
     setCur(i);
   };
+
+  return { hovering, pick, setPicked, startResumeTimer, picked, cur };
+}
+
+// loop resumes this long after the mouse leaves
+
+/**
+ * cur = the current step (0..6). -1 is the short "reset" moment where everything is upcoming again.
+ * Done steps are light purple, the current step has the gradient, lines fill when we move on.
+ */
+const FlowDiagram: React.FC = () => {
+  const reduced = useReducedMotion();
+  const { hovering, pick, setPicked, startResumeTimer, picked, cur } = useFlowPlayback({ reduced });
   const onEnter = (i: number) => {
     hovering.current = true;
     pick(i);

@@ -102,6 +102,50 @@ function AdminOrdersBody({ searchTerm, setSearchTerm, statusFilter, setStatusFil
   );
 }
 
+type UseOrderActionsArgs = Record<'router' | 'currentUser' | 'ordersData' | 'selectedOrder' | 'refetchOrders' | 'setSelectedOrder', any>
+  & { setMounted: React.Dispatch<React.SetStateAction<boolean>>; newStatus: string; adminNotes: string; setNewStatus: React.Dispatch<React.SetStateAction<string>>; setAdminNotes: React.Dispatch<React.SetStateAction<string>> };
+
+function useOrderActions({ router, currentUser, setMounted, ordersData, selectedOrder, newStatus, adminNotes, refetchOrders, setSelectedOrder, setNewStatus, setAdminNotes }: UseOrderActionsArgs) {
+  const [changeOrderStatus] = useMutation(CHANGE_ORDER_STATUS);
+  const [addOrderNotes] = useMutation(ADD_ORDER_ADMIN_NOTES);
+
+  useAdminPageGuard(router, currentUser, setMounted);
+
+  const orders = ordersData?.getAllOrders?.list || [];
+  const totalOrders = ordersData?.getAllOrders?.metaCounter?.[0]?.total || 0;
+
+  const handleChangeStatus = async () => {
+    if (!selectedOrder || !newStatus) return;
+    try {
+      await changeOrderStatus({ variables: { input: { orderId: selectedOrder._id, orderStatus: oneOf(OrderStatus, newStatus, selectedOrder.orderStatus), adminNotes: adminNotes || undefined } } });
+      await refetchOrders();
+      alert(tr('Order status updated successfully'));
+      setSelectedOrder(null);
+      setNewStatus('');
+      setAdminNotes('');
+    } catch (error: any) {
+      alert(tr('Error: {value}', { value: error.message || tr('Failed to update order status') }));
+    }
+  };
+
+  const handleAddNotes = async () => {
+    if (!selectedOrder || !adminNotes.trim()) {
+      alert(tr('Please enter admin notes'));
+      return;
+    }
+    try {
+      await addOrderNotes({ variables: { input: { orderId: selectedOrder._id, adminNotes } } });
+      await refetchOrders();
+      alert(tr('Admin notes added successfully'));
+      setAdminNotes('');
+    } catch (error: any) {
+      alert(tr('Error: {value}', { value: error.message || tr('Failed to add admin notes') }));
+    }
+  };
+
+  return { orders, handleAddNotes, handleChangeStatus, totalOrders };
+}
+
 export default function AdminOrdersPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
@@ -148,42 +192,7 @@ export default function AdminOrdersPage() {
     fetchPolicy: 'network-only',
   });
 
-  const [changeOrderStatus] = useMutation(CHANGE_ORDER_STATUS);
-  const [addOrderNotes] = useMutation(ADD_ORDER_ADMIN_NOTES);
-
-  useAdminPageGuard(router, currentUser, setMounted);
-
-  const orders = ordersData?.getAllOrders?.list || [];
-  const totalOrders = ordersData?.getAllOrders?.metaCounter?.[0]?.total || 0;
-
-  const handleChangeStatus = async () => {
-    if (!selectedOrder || !newStatus) return;
-    try {
-      await changeOrderStatus({ variables: { input: { orderId: selectedOrder._id, orderStatus: oneOf(OrderStatus, newStatus, selectedOrder.orderStatus), adminNotes: adminNotes || undefined } } });
-      await refetchOrders();
-      alert(tr('Order status updated successfully'));
-      setSelectedOrder(null);
-      setNewStatus('');
-      setAdminNotes('');
-    } catch (error: any) {
-      alert(tr('Error: {value}', { value: error.message || tr('Failed to update order status') }));
-    }
-  };
-
-  const handleAddNotes = async () => {
-    if (!selectedOrder || !adminNotes.trim()) {
-      alert(tr('Please enter admin notes'));
-      return;
-    }
-    try {
-      await addOrderNotes({ variables: { input: { orderId: selectedOrder._id, adminNotes } } });
-      await refetchOrders();
-      alert(tr('Admin notes added successfully'));
-      setAdminNotes('');
-    } catch (error: any) {
-      alert(tr('Error: {value}', { value: error.message || tr('Failed to add admin notes') }));
-    }
-  };
+  const { orders, handleAddNotes, handleChangeStatus, totalOrders } = useOrderActions({ router, currentUser, setMounted, ordersData, selectedOrder, newStatus, adminNotes, refetchOrders, setSelectedOrder, setNewStatus, setAdminNotes });
 
   if (!mounted) {
     return (

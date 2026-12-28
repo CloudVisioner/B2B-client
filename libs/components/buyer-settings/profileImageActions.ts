@@ -9,6 +9,40 @@ type ProfileImageActionsProps =
   Record<'setFormData' | 'imageBlobUrlRef' | 'setImageFile' | 'setImagePreview' | 'fileInputRef', any>
   & { isEditMode: boolean };
 
+async function uploadImageToBackend(file: File): Promise<string> {
+  const formData = new FormData();
+  const token = getJwtToken();
+  const apiUrl = GRAPHQL_URL;
+  formData.append('operations', JSON.stringify({
+    query: `mutation UploadProfileImage($file: Upload!, $target: String!) {
+      imageUploader(file: $file, target: $target)
+    }`,
+    variables: { file: null, target: 'user' }
+  }));
+  formData.append('map', JSON.stringify({ '0': ['variables.file'] }));
+  formData.append('0', file);
+  const response = await fetch(apiUrl, {
+    method: 'POST',
+    headers: {
+      'apollo-require-preflight': 'true',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: formData,
+  });
+  if (!response.ok) {
+    throw new Error(await getUploadErrorMessage(response));
+  }
+  const result = await response.json();
+  if (result.errors) {
+    throw new Error(result.errors[0]?.message || msg('Upload failed'));
+  }
+  const uploadedUrl = result.data?.imageUploader;
+  if (!uploadedUrl) {
+    throw new Error(msg('No URL returned from upload'));
+  }
+  return uploadedUrl;
+}
+
 export function profileImageActions({ isEditMode, setFormData, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef }: ProfileImageActionsProps) {
   const handleInputChange = (field: string, value: string) => {
     if (!isEditMode) return;
@@ -42,40 +76,6 @@ export function profileImageActions({ isEditMode, setFormData, imageBlobUrlRef, 
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
-  };
-
-  const uploadImageToBackend = async (file: File): Promise<string> => {
-    const formData = new FormData();
-    const token = getJwtToken();
-    const apiUrl = GRAPHQL_URL;
-    formData.append('operations', JSON.stringify({
-      query: `mutation UploadProfileImage($file: Upload!, $target: String!) {
-        imageUploader(file: $file, target: $target)
-      }`,
-      variables: { file: null, target: 'user' }
-    }));
-    formData.append('map', JSON.stringify({ '0': ['variables.file'] }));
-    formData.append('0', file);
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        'apollo-require-preflight': 'true',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      body: formData,
-    });
-    if (!response.ok) {
-      throw new Error(await getUploadErrorMessage(response));
-    }
-    const result = await response.json();
-    if (result.errors) {
-      throw new Error(result.errors[0]?.message || msg('Upload failed'));
-    }
-    const uploadedUrl = result.data?.imageUploader;
-    if (!uploadedUrl) {
-      throw new Error(msg('No URL returned from upload'));
-    }
-    return uploadedUrl;
   };
 
   const getInitials = (name: string) => {

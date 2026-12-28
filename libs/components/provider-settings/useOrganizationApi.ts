@@ -8,19 +8,10 @@ import { tr } from '../../i18n';
 type UseOrganizationApiProps =
   Record<'setShowSuccessMessage' | 'setIsEditMode' | 'setIsCreated' | 'successTimeoutRef', any>;
 
-export function useOrganizationApi({ setShowSuccessMessage, setIsEditMode, setIsCreated, successTimeoutRef }: UseOrganizationApiProps) {
-  // ========== APOLLO REQUESTS ==========
-  const { data: orgData, loading: orgLoading, refetch, error: orgError } = useQuery(GET_PROVIDER_ORGANIZATION, {
-    skip: !isLoggedIn(),
-    fetchPolicy: 'network-only',
-    errorPolicy: 'all',
-    context: {
-      headers: isLoggedIn() ? getHeaders() : {},
-    },
-  });
+type UseCreateOrganizationArgs = Pick<UseOrganizationApiProps, 'setShowSuccessMessage' | 'setIsEditMode' | 'setIsCreated' | 'successTimeoutRef'>
+  & { refetch: any };
 
-  const organizationExists = orgData?.getProviderOrganization?._id;
-
+function useCreateOrganization({ setShowSuccessMessage, setIsEditMode, setIsCreated, refetch, successTimeoutRef }: UseCreateOrganizationArgs) {
   const [createOrg, { loading: isCreating }] = useMutation(CREATE_PROVIDER_ORG_PROF, {
     context: {
       headers: isLoggedIn() ? getHeaders() : {},
@@ -45,6 +36,24 @@ export function useOrganizationApi({ setShowSuccessMessage, setIsEditMode, setIs
       alert(errorMessage);
     },
   });
+
+  return { isCreating, createOrg };
+}
+
+export function useOrganizationApi({ setShowSuccessMessage, setIsEditMode, setIsCreated, successTimeoutRef }: UseOrganizationApiProps) {
+  // ========== APOLLO REQUESTS ==========
+  const { data: orgData, loading: orgLoading, refetch, error: orgError } = useQuery(GET_PROVIDER_ORGANIZATION, {
+    skip: !isLoggedIn(),
+    fetchPolicy: 'network-only',
+    errorPolicy: 'all',
+    context: {
+      headers: isLoggedIn() ? getHeaders() : {},
+    },
+  });
+
+  const organizationExists = orgData?.getProviderOrganization?._id;
+
+  const { isCreating, createOrg } = useCreateOrganization({ setShowSuccessMessage, setIsEditMode, setIsCreated, refetch, successTimeoutRef });
 
   const [updateOrg, { loading: isUpdating }] = useMutation(UPDATE_PROVIDER_ORG_PROF, {
     context: {

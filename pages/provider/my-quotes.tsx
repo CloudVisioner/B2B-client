@@ -105,6 +105,31 @@ function MyQuoteCard({ filteredQuotes, getStatusColor, router }: Record<'filtere
 type MyQuotesContentProps = Record<'allQuotes' | 'error' | 'filteredQuotes' | 'getStatusColor' | 'router', any>
   & { setStatusFilter: React.Dispatch<React.SetStateAction<"all" | "PENDING" | "ACCEPTED" | "REJECTED">>; statusFilter: "all" | "PENDING" | "ACCEPTED" | "REJECTED"; loading: boolean };
 
+function QuoteFilterTabs({ setStatusFilter, statusFilter, allQuotes }: Pick<MyQuotesContentProps, 'setStatusFilter' | 'statusFilter' | 'allQuotes'>) {
+  return (
+    <div className="flex items-center gap-2">
+      {(['all', 'PENDING', 'ACCEPTED', 'REJECTED'] as const).map((status) => (
+        <button
+          key={status}
+          onClick={() => setStatusFilter(status)}
+          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
+            statusFilter === status
+              ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
+              : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
+          }`}
+        >
+          {status === 'all' ? tr('All Quotes') : codeLabel('quote', status)}
+          {status !== 'all' && (
+            <span className="ml-2 px-1.5 py-0.5 bg-white/20 dark:bg-slate-700/50 rounded text-xs">
+              {allQuotes.filter((q: any) => q.quoteStatus === status).length}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function MyQuotesContent({ setStatusFilter, statusFilter, allQuotes, loading, error, filteredQuotes, getStatusColor, router }: MyQuotesContentProps) {
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
@@ -122,26 +147,7 @@ function MyQuotesContent({ setStatusFilter, statusFilter, allQuotes, loading, er
           </div>
 
           {/* Filter Tabs */}
-          <div className="flex items-center gap-2">
-            {(['all', 'PENDING', 'ACCEPTED', 'REJECTED'] as const).map((status) => (
-              <button
-                key={status}
-                onClick={() => setStatusFilter(status)}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
-                  statusFilter === status
-                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
-                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
-                }`}
-              >
-                {status === 'all' ? tr('All Quotes') : codeLabel('quote', status)}
-                {status !== 'all' && (
-                  <span className="ml-2 px-1.5 py-0.5 bg-white/20 dark:bg-slate-700/50 rounded text-xs">
-                    {allQuotes.filter((q: any) => q.quoteStatus === status).length}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
+          <QuoteFilterTabs setStatusFilter={setStatusFilter} statusFilter={statusFilter} allQuotes={allQuotes} />
 
           {/* Quotes List */}
           {loading ? (
@@ -182,6 +188,38 @@ function MyQuotesContent({ setStatusFilter, statusFilter, allQuotes, loading, er
   );
 }
 
+type UseMyQuotesListArgs = Record<'router' | 'data', any>
+  & { setStatusFilter: React.Dispatch<React.SetStateAction<"all" | "PENDING" | "ACCEPTED" | "REJECTED">>; statusFilter: "all" | "PENDING" | "ACCEPTED" | "REJECTED" };
+
+function useMyQuotesList({ router, setStatusFilter, data, statusFilter }: UseMyQuotesListArgs) {
+  useEffect(() => {
+    const st = router.query.status;
+    if (router.isReady && typeof st === 'string' && ['PENDING', 'ACCEPTED', 'REJECTED'].includes(st.toUpperCase())) {
+      setStatusFilter(st.toUpperCase() as 'PENDING' | 'ACCEPTED' | 'REJECTED');
+    }
+  }, [router.isReady, router.query.status]);
+
+  const allQuotes = data?.getQuotesByOrganization || [];
+  const filteredQuotes = statusFilter === 'all' 
+    ? allQuotes 
+    : allQuotes.filter((q: any) => q.quoteStatus === statusFilter);
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'ACCEPTED':
+        return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
+      case 'REJECTED':
+        return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
+      case 'PENDING':
+        return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
+      default:
+        return 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+    }
+  };
+
+  return { allQuotes, filteredQuotes, getStatusColor };
+}
+
 export default function ProviderMyQuotesPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
@@ -217,30 +255,7 @@ export default function ProviderMyQuotesPage() {
   }, [router, currentUser]);
 
   // Dashboard cards link here with ?status=PENDING (or ACCEPTED, REJECTED)
-  useEffect(() => {
-    const st = router.query.status;
-    if (router.isReady && typeof st === 'string' && ['PENDING', 'ACCEPTED', 'REJECTED'].includes(st.toUpperCase())) {
-      setStatusFilter(st.toUpperCase() as 'PENDING' | 'ACCEPTED' | 'REJECTED');
-    }
-  }, [router.isReady, router.query.status]);
-
-  const allQuotes = data?.getQuotesByOrganization || [];
-  const filteredQuotes = statusFilter === 'all' 
-    ? allQuotes 
-    : allQuotes.filter((q: any) => q.quoteStatus === statusFilter);
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'ACCEPTED':
-        return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
-      case 'REJECTED':
-        return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
-      case 'PENDING':
-        return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
-      default:
-        return 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
-    }
-  };
+  const { allQuotes, filteredQuotes, getStatusColor } = useMyQuotesList({ router, setStatusFilter, data, statusFilter });
 
   if (!mounted) {
     return (

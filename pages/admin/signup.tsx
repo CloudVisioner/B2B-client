@@ -157,7 +157,7 @@ function AdminSignupForm({ handleSubmit, error, adminExists, formData, handleInp
   );
 }
 
-export default function AdminSignupPage() {
+function useAdminSignupForm() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
   const [formData, setFormData] = useState({
@@ -188,6 +188,59 @@ export default function AdminSignupPage() {
     }));
     setError('');
   };
+
+  return { setError, setLoading, formData, router, error, adminExists, handleInputChange, loading };
+}
+
+type AdminSignupPanelProps = Pick<ReturnType<typeof useAdminSignupForm>, 'error' | 'adminExists' | 'formData' | 'handleInputChange' | 'loading'>
+  & { handleSubmit: any };
+
+function AdminSignupPanel({ handleSubmit, error, adminExists, formData, handleInputChange, loading }: AdminSignupPanelProps) {
+  return (
+    <div className="w-full max-w-md">
+      {/* Logo/Brand */}
+      <div className="text-center mb-8">
+        <div className="mb-4"><LanguageSwitch className="!text-slate-300" /></div>
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-600 shadow-lg shadow-indigo-500/50 mb-4">
+          <span translate="no" className="notranslate material-symbols-outlined text-white text-3xl">admin_panel_settings</span>
+        </div>
+        <h1 className="text-3xl font-bold text-white mb-2">{tr('Create Admin Account')}</h1>
+        <p className="text-slate-300">{tr('Set up the administrator account')}</p>
+      </div>
+
+      {/* Signup Card */}
+      <div className="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 shadow-2xl p-8">
+        <AdminSignupForm handleSubmit={handleSubmit} error={error} adminExists={adminExists} formData={formData} handleInputChange={handleInputChange} loading={loading} />
+
+        <div className="mt-6 pt-6 border-t border-white/10">
+          <p className="text-xs text-slate-400 text-center mb-4">
+            {tr('Already have an admin account?')}
+          </p>
+          <Link
+            href="/admin/login"
+            className="block w-full rounded-lg py-2 text-center text-sm font-semibold text-indigo-300 transition-colors hover:bg-white/5 hover:text-indigo-200"
+          >
+            {tr('Sign in instead')}
+          </Link>
+        </div>
+      </div>
+
+      {/* Back to Home */}
+      <div className="mt-6 text-center">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
+        >
+          <span translate="no" className="notranslate material-symbols-outlined text-base">arrow_back</span>
+          {tr('Back to Home')}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+export default function AdminSignupPage() {
+  const { setError, setLoading, formData, router, error, adminExists, handleInputChange, loading } = useAdminSignupForm();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -262,45 +315,7 @@ export default function AdminSignupPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Logo/Brand */}
-        <div className="text-center mb-8">
-          <div className="mb-4"><LanguageSwitch className="!text-slate-300" /></div>
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-indigo-600 shadow-lg shadow-indigo-500/50 mb-4">
-            <span translate="no" className="notranslate material-symbols-outlined text-white text-3xl">admin_panel_settings</span>
-          </div>
-          <h1 className="text-3xl font-bold text-white mb-2">{tr('Create Admin Account')}</h1>
-          <p className="text-slate-300">{tr('Set up the administrator account')}</p>
-        </div>
-
-        {/* Signup Card */}
-        <div className="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 shadow-2xl p-8">
-          <AdminSignupForm handleSubmit={handleSubmit} error={error} adminExists={adminExists} formData={formData} handleInputChange={handleInputChange} loading={loading} />
-
-          <div className="mt-6 pt-6 border-t border-white/10">
-            <p className="text-xs text-slate-400 text-center mb-4">
-              {tr('Already have an admin account?')}
-            </p>
-            <Link
-              href="/admin/login"
-              className="block w-full rounded-lg py-2 text-center text-sm font-semibold text-indigo-300 transition-colors hover:bg-white/5 hover:text-indigo-200"
-            >
-              {tr('Sign in instead')}
-            </Link>
-          </div>
-        </div>
-
-        {/* Back to Home */}
-        <div className="mt-6 text-center">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm text-slate-300 transition-colors hover:text-white"
-          >
-            <span translate="no" className="notranslate material-symbols-outlined text-base">arrow_back</span>
-            {tr('Back to Home')}
-          </Link>
-        </div>
-      </div>
+      <AdminSignupPanel handleSubmit={handleSubmit} error={error} adminExists={adminExists} formData={formData} handleInputChange={handleInputChange} loading={loading} />
     </div>
   );
 }

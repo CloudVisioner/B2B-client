@@ -251,8 +251,7 @@ function NavbarUserActions({ toggleTheme, theme, mounted, loggedIn, getDashboard
   );
 }
 
-const Navbar: React.FC = () => {
-  const { theme, toggleTheme } = useTheme();
+function useNavbarState() {
   const router = useRouter();
   const pathname = router.pathname;
   const currentUser = useReactiveVar(userVar);
@@ -286,6 +285,34 @@ const Navbar: React.FC = () => {
 
   const shellClass =
     'fixed top-0 left-0 right-0 z-[100] transition-[height,background-color] duration-300 backdrop-blur-[12px] border-b border-black/[0.05] dark:border-white/[0.06]';
+
+  return { mounted, shellClass, isScrolled, pathname, loggedIn, getDashboardPath, currentUser, setMobileMenuOpen, mobileMenuOpen };
+}
+
+type NavbarMobileMenuSlotProps = Pick<ReturnType<typeof useNavbarState>, 'mobileMenuOpen' | 'setMobileMenuOpen' | 'pathname' | 'loggedIn' | 'getDashboardPath' | 'currentUser'>
+  & { mounted: true };
+
+function NavbarMobileMenuSlot({ mobileMenuOpen, setMobileMenuOpen, pathname, mounted, loggedIn, getDashboardPath, currentUser }: NavbarMobileMenuSlotProps) {
+  return (
+    mobileMenuOpen && (
+      <>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          className="fixed inset-0 z-[99] bg-black/20 backdrop-blur-sm min-[1100px]:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+        <NavbarMobileMenu setMobileMenuOpen={setMobileMenuOpen} pathname={pathname} mounted={mounted} loggedIn={loggedIn} getDashboardPath={getDashboardPath} currentUser={currentUser} />
+      </>
+    )
+  );
+}
+
+const Navbar: React.FC = () => {
+  const { theme, toggleTheme } = useTheme();
+  const { mounted, shellClass, isScrolled, pathname, loggedIn, getDashboardPath, currentUser, setMobileMenuOpen, mobileMenuOpen } = useNavbarState();
 
   if (!mounted) {
     return (
@@ -335,19 +362,7 @@ const Navbar: React.FC = () => {
       </motion.nav>
 
       <AnimatePresence>
-        {mobileMenuOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="fixed inset-0 z-[99] bg-black/20 backdrop-blur-sm min-[1100px]:hidden"
-              onClick={() => setMobileMenuOpen(false)}
-            />
-            <NavbarMobileMenu setMobileMenuOpen={setMobileMenuOpen} pathname={pathname} mounted={mounted} loggedIn={loggedIn} getDashboardPath={getDashboardPath} currentUser={currentUser} />
-          </>
-        )}
+        <NavbarMobileMenuSlot mobileMenuOpen={mobileMenuOpen} setMobileMenuOpen={setMobileMenuOpen} pathname={pathname} mounted={mounted} loggedIn={loggedIn} getDashboardPath={getDashboardPath} currentUser={currentUser} />
       </AnimatePresence>
     </>
   );

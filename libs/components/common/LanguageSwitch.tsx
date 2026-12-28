@@ -61,6 +61,32 @@ function LanguageMenu({ open, menu, place, current, change }: Record<'menu' | 'c
   );
 }
 
+function languageMenuKeys({ open, toggle, close, items }: { open: boolean; toggle: () => void; close: (refocus?: boolean) => void; items: any }) {
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (!open) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        toggle();
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation(); // only the menu closes, not the drawer around it
+      close(true);
+    } else if (e.key === 'Tab') close();
+    else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const all = items();
+      const at = all.indexOf(document.activeElement as HTMLButtonElement);
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : at + (e.key === 'ArrowDown' ? 1 : -1);
+      all[(next + all.length) % all.length]?.focus();
+    }
+  };
+
+  return { onKeyDown };
+}
+
 /** A button with the current flag; its menu lists both languages. The choice is saved in a cookie for the next visit. */
 export default function LanguageSwitch({ className = '' }: { className?: string }) {
   const router = useRouter();
@@ -95,27 +121,7 @@ export default function LanguageSwitch({ className = '' }: { className?: string 
     return () => document.removeEventListener('pointerdown', outside);
   }, [open]);
 
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (!open) {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        toggle();
-      }
-      return;
-    }
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation(); // only the menu closes, not the drawer around it
-      close(true);
-    } else if (e.key === 'Tab') close();
-    else if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
-      e.preventDefault();
-      const all = items();
-      const at = all.indexOf(document.activeElement as HTMLButtonElement);
-      const next = e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : at + (e.key === 'ArrowDown' ? 1 : -1);
-      all[(next + all.length) % all.length]?.focus();
-    }
-  };
+  const { onKeyDown } = languageMenuKeys({ open, toggle, close, items });
 
   // A full page load: lists kept in component state were fetched in the old language (demo content).
   const change = (locale: Locale) => {

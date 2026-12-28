@@ -9,7 +9,7 @@ type UseBuyerOrgLoadProps =
   Record<'successTimeoutRef' | 'setFormData' | 'setLogoPreview', any>
   & { isEditMode: boolean; logoFile: File | null };
 
-export function useBuyerOrgLoad({ successTimeoutRef, isEditMode, setFormData, logoFile, setLogoPreview }: UseBuyerOrgLoadProps) {
+function useBuyerOrganizationQuery({ successTimeoutRef }: Pick<UseBuyerOrgLoadProps, 'successTimeoutRef'>) {
   useEffect(() => {
     return () => {
       if (successTimeoutRef.current) {
@@ -29,6 +29,12 @@ export function useBuyerOrgLoad({ successTimeoutRef, isEditMode, setFormData, lo
       headers: isLoggedIn() ? getHeaders() : {},
     },
   });
+
+  return { orgData, refetch, orgLoading };
+}
+
+export function useBuyerOrgLoad({ successTimeoutRef, isEditMode, setFormData, logoFile, setLogoPreview }: UseBuyerOrgLoadProps) {
+  const { orgData, refetch, orgLoading } = useBuyerOrganizationQuery({ successTimeoutRef });
 
   useEffect(() => {
     if (orgData?.getBuyerOrganization) {

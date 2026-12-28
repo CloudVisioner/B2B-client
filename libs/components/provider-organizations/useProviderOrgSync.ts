@@ -12,6 +12,32 @@ type UseProviderOrgSyncProps =
     orgLoading: boolean;
   };
 
+type UseOrganizationExistsArgs = Pick<UseProviderOrgSyncProps, 'orgError' | 'orgData' | 'orgLoading' | 'isEditMode' | 'setIsEditMode'>;
+
+function useOrganizationExists({ orgError, orgData, orgLoading, isEditMode, setIsEditMode }: UseOrganizationExistsArgs) {
+  useEffect(() => {
+    if (orgError) {
+      console.error('Error loading organization:', orgError);
+    }
+  }, [orgError]);
+
+  // More robust check: organization exists only if we have a valid _id
+  const organizationExists = Boolean(
+    orgData?.getProviderOrganization?._id && 
+    typeof orgData.getProviderOrganization._id === 'string' && 
+    orgData.getProviderOrganization._id.trim().length > 0
+  );
+
+  // Auto-enable edit mode if no organization exists and data has loaded
+  useEffect(() => {
+    if (!orgLoading && orgData !== undefined && !organizationExists && !isEditMode) {
+      setIsEditMode(true);
+    }
+  }, [orgLoading, orgData, organizationExists, isEditMode]);
+
+  return { organizationExists };
+}
+
 export function useProviderOrgSync({ orgData, imageFile, getImageUrl, imageBlobUrlRef, setImagePreview, isEditMode, setFormData, setImageFile, setSelectedCategory, orgError, orgLoading, setIsEditMode }: UseProviderOrgSyncProps) {
   // Update form data when organization data is loaded
   useEffect(() => {
@@ -69,25 +95,7 @@ export function useProviderOrgSync({ orgData, imageFile, getImageUrl, imageBlobU
   }, [orgData, isEditMode, imageFile]);
 
   // Log errors
-  useEffect(() => {
-    if (orgError) {
-      console.error('Error loading organization:', orgError);
-    }
-  }, [orgError]);
-
-  // More robust check: organization exists only if we have a valid _id
-  const organizationExists = Boolean(
-    orgData?.getProviderOrganization?._id && 
-    typeof orgData.getProviderOrganization._id === 'string' && 
-    orgData.getProviderOrganization._id.trim().length > 0
-  );
-
-  // Auto-enable edit mode if no organization exists and data has loaded
-  useEffect(() => {
-    if (!orgLoading && orgData !== undefined && !organizationExists && !isEditMode) {
-      setIsEditMode(true);
-    }
-  }, [orgLoading, orgData, organizationExists, isEditMode]);
+  const { organizationExists } = useOrganizationExists({ orgError, orgData, orgLoading, isEditMode, setIsEditMode });
 
   return {
     organizationExists,

@@ -138,6 +138,90 @@ function MatchingRequestsList({ newMatches, matchReady, loadingQuotes, freshMatc
   );
 }
 
+type UseRequestMatchesArgs = Record<'quotes' | 'client' | 'ctx', any>
+  & { categories: string[]; mounted: boolean; orgId: string | undefined };
+
+function useRequestMatches({ quotes, categories, mounted, orgId, client, ctx }: UseRequestMatchesArgs) {
+  const rejected = quotes.filter((q) => q.quoteStatus === 'REJECTED');
+
+  // Open jobs in our categories that we have not quoted yet
+  const [matching, setMatching] = useState<any[]>([]);
+  const [matchReady, setMatchReady] = useState(false);
+  const quotedIds = new Set(quotes.map((q) => q.quoteServiceReqData?._id));
+  const catKey = categories.join('|');
+  useEffect(() => {
+    if (!mounted || !orgId) return;
+    let cancelled = false;
+    const load = () =>
+      Promise.all(
+        categories.map((c) =>
+          client
+            .query({
+              query: GET_SERVICE_REQUESTS,
+              fetchPolicy: 'network-only',
+              context: ctx,
+              variables: { input: { page: 1, limit: 20, sort: 'createdAt', sortOrder: SortOrder.desc, search: { reqStatus: ServiceRequestStatus.OPEN, reqCategory: oneOf(Category, c, undefined) } } },
+            })
+            .then((r) => r.data?.getServiceRequests?.list || [])
+            .catch(() => []),
+        ),
+      ).then((lists) => {
+        if (cancelled) return;
+        const seen = new Set<string>();
+        const all = lists.flat().filter((r: any) => (seen.has(r._id) ? false : (seen.add(r._id), true)));
+        setMatching(all.sort((a: any, b: any) => +new Date(b.createdAt) - +new Date(a.createdAt)));
+        setMatchReady(true);
+      });
+    if (categories.length === 0) {
+      setMatching([]);
+      setMatchReady(true);
+      return;
+    }
+    load();
+    const t = setInterval(load, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mounted, orgId, catKey]);
+  const newMatches = matching.filter((r) => !quotedIds.has(r._id));
+
+  return { newMatches, matchReady, rejected };
+}
+
+type ProviderDashboardHeaderProps = Pick<ReturnType<typeof useRequestMatches>, 'matchReady' | 'newMatches' | 'rejected'>
+  & Record<'name' | 'activeOrders' | 'pending' | 'earned' | 'freshMatch' | 'freshOrd' | 'nextStep' | 'quotes' | 'accepted', any>
+  & { statusLine: string; loadingTop: boolean; loadingOrders: boolean; loadingQuotes: boolean; busyId: string | null };
+
+function ProviderDashboardHeader({ name, statusLine, loadingTop, loadingOrders, activeOrders, loadingQuotes, pending, matchReady, newMatches, earned, freshMatch, freshOrd, nextStep, busyId, quotes, accepted, rejected }: ProviderDashboardHeaderProps) {
+  return (
+    <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
+      <ProviderHeader title={tr('Dashboard')} />
+      <main className="flex-1 overflow-y-auto">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6">
+          <Greeting name={name} line={statusLine} loading={loadingTop} />
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard loading={loadingOrders} href="/orders" icon="work" tone="sky" label={tr('Active orders')} value={activeOrders.length}
+              sub={weekLine(activeOrders.filter((o) => thisWeek(o.createdAt)).length)} />
+            <StatCard loading={loadingQuotes} href="/provider/my-quotes?status=PENDING" icon="request_quote" tone="amber" label={tr('Quotes pending')} value={pending.length}
+              sub={weekLine(pending.filter((q) => thisWeek(q.createdAt)).length)} />
+            <StatCard loading={!matchReady || loadingQuotes} href="/provider/jobs" icon="description" tone="indigo" label={tr('New matching requests')} value={newMatches.length}
+              sub={weekLine(newMatches.filter((r) => thisWeek(r.createdAt)).length)} />
+            <StatCard loading={loadingOrders} href="/orders?status=COMPLETED" icon="payments" tone="emerald" label={tr('Earnings tracked')} value={earned} format={money}
+              note={tr('Tracked, paid outside the app')} />
+          </div>
+
+          <MatchingRequestsList newMatches={newMatches} matchReady={matchReady} loadingQuotes={loadingQuotes} freshMatch={freshMatch} activeOrders={activeOrders} loadingOrders={loadingOrders} freshOrd={freshOrd} nextStep={nextStep} busyId={busyId} />
+
+          <ProviderDashboardQuotesSent quotes={quotes} loadingQuotes={loadingQuotes} pending={pending} accepted={accepted} rejected={rejected} />
+        </div>
+      </main>
+    </div>
+  );
+}
+
 export default function ProviderDashboardPage() {
   const router = useRouter();
   const client = useApolloClient();
@@ -185,50 +269,7 @@ export default function ProviderDashboardPage() {
   const earned = completed.reduce((sum, o) => sum + Number(o.orderAmount || 0), 0);
   const pending = quotes.filter((q) => q.quoteStatus === 'PENDING');
   const accepted = quotes.filter((q) => q.quoteStatus === 'ACCEPTED');
-  const rejected = quotes.filter((q) => q.quoteStatus === 'REJECTED');
-
-  // Open jobs in our categories that we have not quoted yet
-  const [matching, setMatching] = useState<any[]>([]);
-  const [matchReady, setMatchReady] = useState(false);
-  const quotedIds = new Set(quotes.map((q) => q.quoteServiceReqData?._id));
-  const catKey = categories.join('|');
-  useEffect(() => {
-    if (!mounted || !orgId) return;
-    let cancelled = false;
-    const load = () =>
-      Promise.all(
-        categories.map((c) =>
-          client
-            .query({
-              query: GET_SERVICE_REQUESTS,
-              fetchPolicy: 'network-only',
-              context: ctx,
-              variables: { input: { page: 1, limit: 20, sort: 'createdAt', sortOrder: SortOrder.desc, search: { reqStatus: ServiceRequestStatus.OPEN, reqCategory: oneOf(Category, c, undefined) } } },
-            })
-            .then((r) => r.data?.getServiceRequests?.list || [])
-            .catch(() => []),
-        ),
-      ).then((lists) => {
-        if (cancelled) return;
-        const seen = new Set<string>();
-        const all = lists.flat().filter((r: any) => (seen.has(r._id) ? false : (seen.add(r._id), true)));
-        setMatching(all.sort((a: any, b: any) => +new Date(b.createdAt) - +new Date(a.createdAt)));
-        setMatchReady(true);
-      });
-    if (categories.length === 0) {
-      setMatching([]);
-      setMatchReady(true);
-      return;
-    }
-    load();
-    const t = setInterval(load, 30000);
-    return () => {
-      cancelled = true;
-      clearInterval(t);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, orgId, catKey]);
-  const newMatches = matching.filter((r) => !quotedIds.has(r._id));
+  const { newMatches, matchReady, rejected } = useRequestMatches({ quotes, categories, mounted, orgId, client, ctx });
 
   const loadingQuotes = !quotesData && quotesLoading;
   const loadingOrders = !ordData && ordLoading;
@@ -281,29 +322,7 @@ export default function ProviderDashboardPage() {
   return (
     <div className="flex h-screen w-full bg-[#F9FAFB] overflow-hidden antialiased">
       <ProviderSidebar />
-      <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
-        <ProviderHeader title={tr('Dashboard')} />
-        <main className="flex-1 overflow-y-auto">
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6">
-            <Greeting name={name} line={statusLine} loading={loadingTop} />
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <StatCard loading={loadingOrders} href="/orders" icon="work" tone="sky" label={tr('Active orders')} value={activeOrders.length}
-                sub={weekLine(activeOrders.filter((o) => thisWeek(o.createdAt)).length)} />
-              <StatCard loading={loadingQuotes} href="/provider/my-quotes?status=PENDING" icon="request_quote" tone="amber" label={tr('Quotes pending')} value={pending.length}
-                sub={weekLine(pending.filter((q) => thisWeek(q.createdAt)).length)} />
-              <StatCard loading={!matchReady || loadingQuotes} href="/provider/jobs" icon="description" tone="indigo" label={tr('New matching requests')} value={newMatches.length}
-                sub={weekLine(newMatches.filter((r) => thisWeek(r.createdAt)).length)} />
-              <StatCard loading={loadingOrders} href="/orders?status=COMPLETED" icon="payments" tone="emerald" label={tr('Earnings tracked')} value={earned} format={money}
-                note={tr('Tracked, paid outside the app')} />
-            </div>
-
-            <MatchingRequestsList newMatches={newMatches} matchReady={matchReady} loadingQuotes={loadingQuotes} freshMatch={freshMatch} activeOrders={activeOrders} loadingOrders={loadingOrders} freshOrd={freshOrd} nextStep={nextStep} busyId={busyId} />
-
-            <ProviderDashboardQuotesSent quotes={quotes} loadingQuotes={loadingQuotes} pending={pending} accepted={accepted} rejected={rejected} />
-          </div>
-        </main>
-      </div>
+      <ProviderDashboardHeader name={name} statusLine={statusLine} loadingTop={loadingTop} loadingOrders={loadingOrders} activeOrders={activeOrders} loadingQuotes={loadingQuotes} pending={pending} matchReady={matchReady} newMatches={newMatches} earned={earned} freshMatch={freshMatch} freshOrd={freshOrd} nextStep={nextStep} busyId={busyId} quotes={quotes} accepted={accepted} rejected={rejected} />
     </div>
   );
 }

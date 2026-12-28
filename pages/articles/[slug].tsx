@@ -149,36 +149,7 @@ function ArticleAllArticles({ article, cover, headings, mobileTocRef, tocList, h
   );
 }
 
-export default function ArticlePage() {
-  const router = useRouter();
-  const slug = typeof router.query.slug === 'string' ? router.query.slug : '';
-
-  const { data, loading, error } = useQuery(GET_ARTICLE_BY_SLUG, {
-    skip: !slug,
-    variables: { slug },
-    fetchPolicy: 'cache-and-network',
-    errorPolicy: 'all',
-  });
-  const { data: listData } = useQuery(GET_PUBLISHED_ARTICLES, {
-    variables: { input: { page: 1, limit: 50 } },
-    fetchPolicy: 'cache-and-network',
-    errorPolicy: 'all',
-  });
-
-  const original: ArticleItem | undefined = data?.getArticleBySlug;
-  // memo: the table of contents below watches this object
-  const article = useMemo(() => (original ? localArticle(original) : undefined), [original]);
-  const { html, headings } = useMemo(() => withHeadingIds(article?.body || ''), [article?.body]);
-
-  const related = useMemo(() => {
-    if (!article) return [];
-    const others = sortNewest((listData?.getPublishedArticles?.list || []) as ArticleItem[]).filter((a) => a.slug !== article.slug);
-    const cat = articleCategory(article);
-    // same category first, then the newest of the rest
-    return [...others.filter((a) => articleCategory(a) === cat), ...others.filter((a) => articleCategory(a) !== cat)].slice(0, 3);
-  }, [article, listData]);
-
-  // Table of contents: the active section is the last heading that has passed under the header
+function useTableOfContents({ headings }: { headings: any }) {
   const [activeId, setActiveId] = useState('');
   const tocRef = useRef<HTMLDivElement>(null);
   const mobileTocRef = useRef<HTMLDetailsElement>(null);
@@ -229,6 +200,41 @@ export default function ArticlePage() {
       window.history.replaceState(window.history.state, '', `#${id}`);
     });
   };
+
+  return { goToSection, activeId, mobileTocRef, tocRef };
+}
+
+export default function ArticlePage() {
+  const router = useRouter();
+  const slug = typeof router.query.slug === 'string' ? router.query.slug : '';
+
+  const { data, loading, error } = useQuery(GET_ARTICLE_BY_SLUG, {
+    skip: !slug,
+    variables: { slug },
+    fetchPolicy: 'cache-and-network',
+    errorPolicy: 'all',
+  });
+  const { data: listData } = useQuery(GET_PUBLISHED_ARTICLES, {
+    variables: { input: { page: 1, limit: 50 } },
+    fetchPolicy: 'cache-and-network',
+    errorPolicy: 'all',
+  });
+
+  const original: ArticleItem | undefined = data?.getArticleBySlug;
+  // memo: the table of contents below watches this object
+  const article = useMemo(() => (original ? localArticle(original) : undefined), [original]);
+  const { html, headings } = useMemo(() => withHeadingIds(article?.body || ''), [article?.body]);
+
+  const related = useMemo(() => {
+    if (!article) return [];
+    const others = sortNewest((listData?.getPublishedArticles?.list || []) as ArticleItem[]).filter((a) => a.slug !== article.slug);
+    const cat = articleCategory(article);
+    // same category first, then the newest of the rest
+    return [...others.filter((a) => articleCategory(a) === cat), ...others.filter((a) => articleCategory(a) !== cat)].slice(0, 3);
+  }, [article, listData]);
+
+  // Table of contents: the active section is the last heading that has passed under the header
+  const { goToSection, activeId, mobileTocRef, tocRef } = useTableOfContents({ headings });
 
   const tocList = (
     <ArticleCover headings={headings} goToSection={goToSection} activeId={activeId} />

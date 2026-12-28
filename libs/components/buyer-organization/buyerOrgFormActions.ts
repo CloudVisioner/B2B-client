@@ -14,6 +14,50 @@ type BuyerOrgFormActionsProps =
     logoFile: File | null;
   };
 
+type BuyerOrgLogoHandlersArgs = Pick<BuyerOrgFormActionsProps, 'isEditMode' | 'fileInputRef' | 'logoPreview' | 'setLogoFile' | 'setLogoPreview' | 'setIsSaved'>;
+
+function buyerOrgLogoHandlers({ isEditMode, fileInputRef, logoPreview, setLogoFile, setLogoPreview, setIsSaved }: BuyerOrgLogoHandlersArgs) {
+  const getInitials = (name: string) =>
+    name
+      .split(' ')
+      .map((n) => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2) || 'OR';
+
+  const handleLogoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isEditMode) return;
+    const image = e.target.files?.[0];
+    if (!image) return;
+
+    if (!image.type.match(/^image\/(jpg|jpeg|png|webp)$/i)) {
+      console.warn('Buyer org logo: invalid file type');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+    if (image.size > 5 * 1024 * 1024) {
+      console.warn('Buyer org logo: file too large');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    if (logoPreview && logoPreview.startsWith('blob:')) {
+      URL.revokeObjectURL(logoPreview);
+    }
+
+    setLogoFile(image);
+    const previewUrl = URL.createObjectURL(image);
+    setLogoPreview(previewUrl);
+    setIsSaved(false);
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  return { getInitials, handleLogoSelect };
+}
+
 export function buyerOrgFormActions({ isEditMode, setFormData, setIsSaved, orgData, logoPreview, getImageUrl, setLogoPreview, setLogoFile, setIsEditMode, isCreating, formData, logoFile, setIsUploadingLogo, createOrg, fileInputRef }: BuyerOrgFormActionsProps) {
   const handleInputChange = (field: string, value: string) => {
     if (!isEditMode) return;
@@ -109,43 +153,7 @@ export function buyerOrgFormActions({ isEditMode, setFormData, setIsSaved, orgDa
     }
   };
 
-  const getInitials = (name: string) =>
-    name
-      .split(' ')
-      .map((n) => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2) || 'OR';
-
-  const handleLogoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!isEditMode) return;
-    const image = e.target.files?.[0];
-    if (!image) return;
-
-    if (!image.type.match(/^image\/(jpg|jpeg|png|webp)$/i)) {
-      console.warn('Buyer org logo: invalid file type');
-      if (fileInputRef.current) fileInputRef.current.value = '';
-      return;
-    }
-    if (image.size > 5 * 1024 * 1024) {
-      console.warn('Buyer org logo: file too large');
-      if (fileInputRef.current) fileInputRef.current.value = '';
-      return;
-    }
-
-    if (logoPreview && logoPreview.startsWith('blob:')) {
-      URL.revokeObjectURL(logoPreview);
-    }
-
-    setLogoFile(image);
-    const previewUrl = URL.createObjectURL(image);
-    setLogoPreview(previewUrl);
-    setIsSaved(false);
-
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
+  const { getInitials, handleLogoSelect } = buyerOrgLogoHandlers({ isEditMode, fileInputRef, logoPreview, setLogoFile, setLogoPreview, setIsSaved });
 
   return { handleEditToggle, getInitials, handleLogoSelect, handleInputChange, handleSave };
 }

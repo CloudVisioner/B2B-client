@@ -187,6 +187,28 @@ function CustomerSupportContactForm({ sent, setSent, submit, form, setForm, form
 type CustomerSupportContentProps = Record<'faqRef' | 'cardCls' | 'iconCls' | 'openAssistant' | 'groups' | 'submit' | 'form' | 'setForm', any>
   & { query: string; setQuery: React.Dispatch<React.SetStateAction<string>>; setOpen: React.Dispatch<React.SetStateAction<string | null>>; count: number; category: string; setCategory: React.Dispatch<React.SetStateAction<string>>; chip: (on: boolean) => string; open: string | null; words: string[]; sent: boolean; setSent: React.Dispatch<React.SetStateAction<boolean>>; formError: string; sending: boolean };
 
+type FaqSearchResultsProps = Pick<CustomerSupportContentProps, 'count' | 'setQuery' | 'setCategory' | 'groups' | 'open' | 'words' | 'setOpen'>;
+
+function FaqSearchResults({ count, setQuery, setCategory, groups, open, words, setOpen }: FaqSearchResultsProps) {
+  return (
+    count === 0 ? (
+      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-800">
+        <p className="mb-2 text-xl font-bold text-slate-900 dark:text-white">{tr('No answers match')}</p>
+        <p className="mb-5 text-base text-slate-600 dark:text-slate-300">{tr('Try different words, or send us your question.')}</p>
+        <button
+          type="button"
+          onClick={() => { setQuery(''); setCategory('all'); }}
+          className="rounded-xl bg-indigo-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-indigo-700"
+        >
+          {tr('Clear search')}
+        </button>
+      </div>
+    ) : (
+      <CustomerSupportFaqs groups={groups} open={open} words={words} count={count} setOpen={setOpen} />
+    )
+  );
+}
+
 function CustomerSupportContent({ faqRef, query, setQuery, setOpen, count, cardCls, iconCls, openAssistant, category, setCategory, chip, groups, open, words, sent, setSent, submit, form, setForm, formError, sending }: CustomerSupportContentProps) {
   return (
     <main className="main-content min-h-screen bg-slate-50 dark:bg-slate-900">
@@ -236,21 +258,7 @@ function CustomerSupportContent({ faqRef, query, setQuery, setOpen, count, cardC
             ))}
           </div>
 
-          {count === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-800">
-              <p className="mb-2 text-xl font-bold text-slate-900 dark:text-white">{tr('No answers match')}</p>
-              <p className="mb-5 text-base text-slate-600 dark:text-slate-300">{tr('Try different words, or send us your question.')}</p>
-              <button
-                type="button"
-                onClick={() => { setQuery(''); setCategory('all'); }}
-                className="rounded-xl bg-indigo-600 px-5 py-2.5 text-base font-semibold text-white hover:bg-indigo-700"
-              >
-                {tr('Clear search')}
-              </button>
-            </div>
-          ) : (
-            <CustomerSupportFaqs groups={groups} open={open} words={words} count={count} setOpen={setOpen} />
-          )}
+          <FaqSearchResults count={count} setQuery={setQuery} setCategory={setCategory} groups={groups} open={open} words={words} setOpen={setOpen} />
         </section>
 
         {/* Contact form */}
@@ -258,6 +266,33 @@ function CustomerSupportContent({ faqRef, query, setQuery, setOpen, count, cardC
       </div>
     </main>
   );
+}
+
+type SupportFormSubmitArgs = Record<'form' | 'sendRequest' | 'setForm', any>
+  & { setFormError: React.Dispatch<React.SetStateAction<string>>; setSent: React.Dispatch<React.SetStateAction<boolean>> };
+
+function supportFormSubmit({ setFormError, form, sendRequest, setSent, setForm }: SupportFormSubmitArgs) {
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError('');
+    if (!form.name.trim()) return setFormError(tr('Please enter your name.'));
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setFormError(tr('Please enter a valid email address.'));
+    if (form.message.trim().length < 10) return setFormError(tr('Please write at least a few words (10 characters) in your message.'));
+    try {
+      await sendRequest({ variables: { input: { ...form, name: form.name.trim(), email: form.email.trim(), message: form.message.trim() } } });
+      setSent(true);
+      setForm({ name: '', email: '', topic: TOPICS[0], message: '' });
+    } catch (err: any) {
+      const text = String(err?.message || '');
+      setFormError(
+        /several messages|too many/i.test(text)
+          ? tr('You sent several messages already. Please try again in an hour, or write to us by email.')
+          : tr('We could not send your message. Please try again, or write to {SUPPORT_EMAIL}.', { SUPPORT_EMAIL: SUPPORT_EMAIL }),
+      );
+    }
+  };
+
+  return { submit };
 }
 
 export default function CustomerSupportPage() {
@@ -283,25 +318,7 @@ export default function CustomerSupportPage() {
 
   const openAssistant = () => (window as any).chatbase?.('open');
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormError('');
-    if (!form.name.trim()) return setFormError(tr('Please enter your name.'));
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return setFormError(tr('Please enter a valid email address.'));
-    if (form.message.trim().length < 10) return setFormError(tr('Please write at least a few words (10 characters) in your message.'));
-    try {
-      await sendRequest({ variables: { input: { ...form, name: form.name.trim(), email: form.email.trim(), message: form.message.trim() } } });
-      setSent(true);
-      setForm({ name: '', email: '', topic: TOPICS[0], message: '' });
-    } catch (err: any) {
-      const text = String(err?.message || '');
-      setFormError(
-        /several messages|too many/i.test(text)
-          ? tr('You sent several messages already. Please try again in an hour, or write to us by email.')
-          : tr('We could not send your message. Please try again, or write to {SUPPORT_EMAIL}.', { SUPPORT_EMAIL: SUPPORT_EMAIL }),
-      );
-    }
-  };
+  const { submit } = supportFormSubmit({ setFormError, form, sendRequest, setSent, setForm });
 
   const chip = (on: boolean) =>
     `rounded-full border px-4 py-2 text-base font-semibold transition-all ${

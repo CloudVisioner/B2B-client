@@ -192,6 +192,83 @@ function AdminCustomerSupportFaqForm({ editingFaq, faqForm, setFaqForm, handleSa
   );
 }
 
+type FaqHandlersArgs = Record<'setToast' | 'faqForm' | 'editingFaq' | 'updateFAQ' | 'createFAQ' | 'faqs' | 'setEditingFaq' | 'setFaqForm' | 'refetchCS', any>;
+
+function faqHandlers({ setToast, faqForm, editingFaq, updateFAQ, createFAQ, faqs, setEditingFaq, setFaqForm, refetchCS }: FaqHandlersArgs) {
+  const showToast = (type: 'success' | 'error' | 'warning' | 'info', title: string, message: string) => {
+    setToast({ isOpen: true, type, title, message });
+  };
+
+  const handleSaveFAQ = async () => {
+    if (!faqForm.question.trim() || !faqForm.answer.trim()) {
+      showToast('warning', tr('Validation Error'), tr('Please fill in both question and answer'));
+      return;
+    }
+
+    try {
+      if (editingFaq?._id) {
+        await updateFAQ({
+          variables: {
+            input: {
+              faqId: editingFaq._id,
+              question: faqForm.question,
+              answer: faqForm.answer,
+              category: faqForm.category,
+              order: Math.max(0, editingFaq.order ?? 0),
+            },
+          },
+        });
+        showToast('success', tr('Success'), tr('FAQ updated successfully'));
+      } else {
+        await createFAQ({
+          variables: {
+            input: {
+              question: faqForm.question,
+              answer: faqForm.answer,
+              category: faqForm.category,
+              order: faqs.length,
+            },
+          },
+        });
+        showToast('success', tr('Success'), tr('FAQ created successfully'));
+      }
+      setEditingFaq(null);
+      setFaqForm({ question: '', answer: '', category: 'general' });
+      await refetchCS();
+    } catch (error: any) {
+      showToast('error', tr('Error'), error.message || tr('Failed to save FAQ'));
+    }
+  };
+
+  return { showToast, handleSaveFAQ };
+}
+
+type SupportCenterHeaderProps = Pick<ReturnType<typeof faqHandlers>, 'handleSaveFAQ'>
+  & Record<'supportRequests' | 'handleDone' | 'editingFaq' | 'faqForm' | 'setFaqForm' | 'setEditingFaq' | 'faqs' | 'handleDeleteFAQ', any>
+  & { supportLoading: boolean; creatingFAQ: boolean; updatingFAQ: boolean; csLoading: boolean };
+
+function SupportCenterHeader({ supportLoading, supportRequests, handleDone, editingFaq, faqForm, setFaqForm, handleSaveFAQ, creatingFAQ, updatingFAQ, setEditingFaq, faqs, csLoading, handleDeleteFAQ }: SupportCenterHeaderProps) {
+  return (
+    <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
+      <AdminHeader title={tr('Customer Support Center')} subtitle={tr('Manage FAQs')} />
+      <main className="flex-1 overflow-y-auto bg-[#F9FAFB]">
+        <div className="max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-10">
+          <div className="space-y-6">
+            {/* Messages from the public contact form */}
+            <ContactMessages supportLoading={supportLoading} supportRequests={supportRequests} handleDone={handleDone} />
+
+            {/* FAQ Form */}
+            <AdminCustomerSupportFaqForm editingFaq={editingFaq} faqForm={faqForm} setFaqForm={setFaqForm} handleSaveFAQ={handleSaveFAQ} creatingFAQ={creatingFAQ} updatingFAQ={updatingFAQ} setEditingFaq={setEditingFaq} />
+
+            {/* FAQs List */}
+            <AdminCustomerSupportFaqsList faqs={faqs} csLoading={csLoading} setEditingFaq={setEditingFaq} setFaqForm={setFaqForm} handleDeleteFAQ={handleDeleteFAQ} />
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
 export default function AdminCustomerSupportPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
@@ -251,50 +328,7 @@ export default function AdminCustomerSupportPage() {
     }
   }, [csData]);
 
-  const showToast = (type: 'success' | 'error' | 'warning' | 'info', title: string, message: string) => {
-    setToast({ isOpen: true, type, title, message });
-  };
-
-  const handleSaveFAQ = async () => {
-    if (!faqForm.question.trim() || !faqForm.answer.trim()) {
-      showToast('warning', tr('Validation Error'), tr('Please fill in both question and answer'));
-      return;
-    }
-
-    try {
-      if (editingFaq?._id) {
-        await updateFAQ({
-          variables: {
-            input: {
-              faqId: editingFaq._id,
-              question: faqForm.question,
-              answer: faqForm.answer,
-              category: faqForm.category,
-              order: Math.max(0, editingFaq.order ?? 0),
-            },
-          },
-        });
-        showToast('success', tr('Success'), tr('FAQ updated successfully'));
-      } else {
-        await createFAQ({
-          variables: {
-            input: {
-              question: faqForm.question,
-              answer: faqForm.answer,
-              category: faqForm.category,
-              order: faqs.length,
-            },
-          },
-        });
-        showToast('success', tr('Success'), tr('FAQ created successfully'));
-      }
-      setEditingFaq(null);
-      setFaqForm({ question: '', answer: '', category: 'general' });
-      await refetchCS();
-    } catch (error: any) {
-      showToast('error', tr('Error'), error.message || tr('Failed to save FAQ'));
-    }
-  };
+  const { showToast, handleSaveFAQ } = faqHandlers({ setToast, faqForm, editingFaq, updateFAQ, createFAQ, faqs, setEditingFaq, setFaqForm, refetchCS });
 
   const handleDeleteFAQ = async (faqId: string) => {
     if (!window.confirm(tr('Are you sure you want to delete this FAQ?'))) return;
@@ -330,23 +364,7 @@ export default function AdminCustomerSupportPage() {
   return (
     <div className="flex h-screen w-full bg-[#F9FAFB] overflow-hidden antialiased" style={{ fontFamily: 'Inter, sans-serif' }}>
       <AdminSidebar />
-      <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
-        <AdminHeader title={tr('Customer Support Center')} subtitle={tr('Manage FAQs')} />
-        <main className="flex-1 overflow-y-auto bg-[#F9FAFB]">
-          <div className="max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-10">
-            <div className="space-y-6">
-              {/* Messages from the public contact form */}
-              <ContactMessages supportLoading={supportLoading} supportRequests={supportRequests} handleDone={handleDone} />
-
-              {/* FAQ Form */}
-              <AdminCustomerSupportFaqForm editingFaq={editingFaq} faqForm={faqForm} setFaqForm={setFaqForm} handleSaveFAQ={handleSaveFAQ} creatingFAQ={creatingFAQ} updatingFAQ={updatingFAQ} setEditingFaq={setEditingFaq} />
-
-              {/* FAQs List */}
-              <AdminCustomerSupportFaqsList faqs={faqs} csLoading={csLoading} setEditingFaq={setEditingFaq} setFaqForm={setFaqForm} handleDeleteFAQ={handleDeleteFAQ} />
-            </div>
-          </div>
-        </main>
-      </div>
+      <SupportCenterHeader supportLoading={supportLoading} supportRequests={supportRequests} handleDone={handleDone} editingFaq={editingFaq} faqForm={faqForm} setFaqForm={setFaqForm} handleSaveFAQ={handleSaveFAQ} creatingFAQ={creatingFAQ} updatingFAQ={updatingFAQ} setEditingFaq={setEditingFaq} faqs={faqs} csLoading={csLoading} handleDeleteFAQ={handleDeleteFAQ} />
 
       {/* Toast Notification */}
       <NotificationToast

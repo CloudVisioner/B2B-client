@@ -92,6 +92,58 @@ function BellButton({ bellRef, setIsOpen, isOpen, hasUnread, unreadCount }: Bell
   );
 }
 
+function useBellNotifications({ data }: { data: any }) {
+  const [markAllAsReadMutation] = useMutation(MARK_ALL_NOTIFICATIONS_AS_READ, {
+    context: { headers: isLoggedIn() ? getHeaders() : {} },
+    refetchQueries: [
+      { query: GET_NOTIFICATIONS, variables: { input: { page: 1, limit: 50, search: { read: null, type: null } } } },
+      { query: GET_UNREAD_NOTIFICATION_COUNT, variables: { input: { page: 1, limit: 1, search: { read: false, type: null } } } },
+    ],
+    awaitRefetchQueries: true,
+  });
+
+  const [deleteNotificationMutation] = useMutation(DELETE_NOTIFICATION, {
+    context: { headers: isLoggedIn() ? getHeaders() : {} },
+    refetchQueries: [
+      { query: GET_NOTIFICATIONS, variables: { input: { page: 1, limit: 50, search: { read: null, type: null } } } },
+      { query: GET_UNREAD_NOTIFICATION_COUNT, variables: { input: { page: 1, limit: 1, search: { read: false, type: null } } } },
+    ],
+    awaitRefetchQueries: true,
+  });
+
+  // Extract notifications from response - handle both possible response structures
+  // Also filter out any notifications with null type to prevent GraphQL errors
+  const notifications: Notification[] = useMemo(() => {
+    if (!data) return [];
+    let rawNotifications: any[] = [];
+    
+    // Try getMyNotifications.list first (standard structure)
+    if (data?.getMyNotifications?.list) {
+      rawNotifications = data.getMyNotifications.list;
+    } else if (Array.isArray(data)) {
+      rawNotifications = data;
+    }
+    
+    // Filter and map notifications, handling null types gracefully
+    return rawNotifications
+      .filter((n: any) => n && n._id) // Ensure notification has required fields
+      .map((n: any) => ({
+        ...n,
+        // Ensure type is never null - default to 'QUOTE_SENT' if null
+        type: n.type || 'QUOTE_SENT',
+        // Ensure other required fields have defaults
+        message: notificationText(n),
+        read: n.read ?? false,
+        createdAt: n.createdAt || new Date().toISOString(),
+      }));
+  }, [data]);
+
+  // Use count from query if available, otherwise calculate from notifications list
+  const calculatedUnreadCount = notifications.filter(n => !n.read).length;
+
+  return { calculatedUnreadCount, deleteNotificationMutation, markAllAsReadMutation, notifications };
+}
+
 export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, userRole }) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -172,53 +224,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
     awaitRefetchQueries: true,
   });
 
-  const [markAllAsReadMutation] = useMutation(MARK_ALL_NOTIFICATIONS_AS_READ, {
-    context: { headers: isLoggedIn() ? getHeaders() : {} },
-    refetchQueries: [
-      { query: GET_NOTIFICATIONS, variables: { input: { page: 1, limit: 50, search: { read: null, type: null } } } },
-      { query: GET_UNREAD_NOTIFICATION_COUNT, variables: { input: { page: 1, limit: 1, search: { read: false, type: null } } } },
-    ],
-    awaitRefetchQueries: true,
-  });
-
-  const [deleteNotificationMutation] = useMutation(DELETE_NOTIFICATION, {
-    context: { headers: isLoggedIn() ? getHeaders() : {} },
-    refetchQueries: [
-      { query: GET_NOTIFICATIONS, variables: { input: { page: 1, limit: 50, search: { read: null, type: null } } } },
-      { query: GET_UNREAD_NOTIFICATION_COUNT, variables: { input: { page: 1, limit: 1, search: { read: false, type: null } } } },
-    ],
-    awaitRefetchQueries: true,
-  });
-
-  // Extract notifications from response - handle both possible response structures
-  // Also filter out any notifications with null type to prevent GraphQL errors
-  const notifications: Notification[] = useMemo(() => {
-    if (!data) return [];
-    let rawNotifications: any[] = [];
-    
-    // Try getMyNotifications.list first (standard structure)
-    if (data?.getMyNotifications?.list) {
-      rawNotifications = data.getMyNotifications.list;
-    } else if (Array.isArray(data)) {
-      rawNotifications = data;
-    }
-    
-    // Filter and map notifications, handling null types gracefully
-    return rawNotifications
-      .filter((n: any) => n && n._id) // Ensure notification has required fields
-      .map((n: any) => ({
-        ...n,
-        // Ensure type is never null - default to 'QUOTE_SENT' if null
-        type: n.type || 'QUOTE_SENT',
-        // Ensure other required fields have defaults
-        message: notificationText(n),
-        read: n.read ?? false,
-        createdAt: n.createdAt || new Date().toISOString(),
-      }));
-  }, [data]);
-
-  // Use count from query if available, otherwise calculate from notifications list
-  const calculatedUnreadCount = notifications.filter(n => !n.read).length;
+  const { calculatedUnreadCount, deleteNotificationMutation, markAllAsReadMutation, notifications } = useBellNotifications({ data });
   const unreadCount = countData?.getUnreadNotificationCount ?? calculatedUnreadCount;
 
   // Close dropdown when clicking outside

@@ -102,25 +102,7 @@ function ProviderProfileBreadcrumb({ categories, name, onBrowseServices, photos,
   );
 }
 
-/* This page shows only what the provider (or the platform) really saved. An empty field is left out. */
-
-/** Relative upload paths are served by our API. */
-
-/** Only real web links become clickable (a saved "javascript:" value must never run). */
-
-/**
- * The server does not send `myRating` on this query (it has no login guard), so the browser remembers it,
- * per user and provider. This matters: sending the same number of stars again removes the rating.
- */
-
-/** Profile picture, with initials when there is none or it cannot be loaded. */
-
-/** One large photo and four small ones to choose from. Every box has a fixed ratio, so nothing moves while loading. */
-
-const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseServices }) => {
-  const router = useRouter();
-  const [myRating, setMyRating] = useState(0);
-  const [hovered, setHovered] = useState(0);
+function useProviderProfileData({ providerId, setMyRating }: { providerId: string | null; setMyRating: React.Dispatch<React.SetStateAction<number>> }) {
   const [reviewText, setReviewText] = useState('');
   // The login is stored in the browser, so read it after mounting (the server does not know it).
   // null = not known yet. The query waits, so a logged-in user gets their rating and contact details.
@@ -157,6 +139,30 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
   }, [org?._id, org?.myRating]);
 
   useEffect(() => setReviewText(org?.myComment || ''), [org?._id, org?.myComment]);
+
+  return { org, login, loading, error, refetch, loggedIn, rateOrganization, reviewText, saving, setReviewText };
+}
+
+/* This page shows only what the provider (or the platform) really saved. An empty field is left out. */
+
+/** Relative upload paths are served by our API. */
+
+/** Only real web links become clickable (a saved "javascript:" value must never run). */
+
+/**
+ * The server does not send `myRating` on this query (it has no login guard), so the browser remembers it,
+ * per user and provider. This matters: sending the same number of stars again removes the rating.
+ */
+
+/** Profile picture, with initials when there is none or it cannot be loaded. */
+
+/** One large photo and four small ones to choose from. Every box has a fixed ratio, so nothing moves while loading. */
+
+const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseServices }) => {
+  const router = useRouter();
+  const [myRating, setMyRating] = useState(0);
+  const [hovered, setHovered] = useState(0);
+  const { org, login, loading, error, refetch, loggedIn, rateOrganization, reviewText, saving, setReviewText } = useProviderProfileData({ providerId, setMyRating });
 
   if (!org) {
     if (!providerId || login === null || loading) return <Skeleton />;

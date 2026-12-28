@@ -12,6 +12,36 @@ type AiAssistantActionsProps =
     any>
   & { aiText: string; aiLoading: boolean; stopFilling: () => void };
 
+type AiUndoHandlersArgs = Pick<AiAssistantActionsProps, 'stopFilling' | 'beforeAi' | 'setForm' | 'aiFilled' | 'setAiFilled' | 'setAiResult' | 'setAiText' | 'setAiError'>;
+
+function aiUndoHandlers({ stopFilling, beforeAi, setForm, aiFilled, setAiFilled, setAiResult, setAiText, setAiError }: AiUndoHandlersArgs) {
+  const handleAiUndo = () => {
+    stopFilling();
+    const before = beforeAi.current;
+    if (before) {
+      setForm((current) => {
+        const next: any = { ...current };
+        aiFilled.forEach((key) => {
+          next[key] = before[key];
+        });
+        return next;
+      });
+    }
+    setAiFilled(new Set());
+    setAiResult(null);
+  };
+
+  const handleAiClear = () => {
+    stopFilling();
+    setAiText('');
+    setAiResult(null);
+    setAiError(null);
+    setAiFilled(new Set());
+  };
+
+  return { handleAiClear, handleAiUndo };
+}
+
 /**
  * Fills the form from the AI answer. It never overwrites what the buyer typed, and Undo puts the old values back.
  * The server limits how often it can be used.
@@ -83,29 +113,7 @@ export function aiAssistantActions({ aiText, aiLoading, setAiError, aiFillForm, 
   };
 
   /** Puts back what was there before, for the fields still marked as AI filled (edited fields stay). */
-  const handleAiUndo = () => {
-    stopFilling();
-    const before = beforeAi.current;
-    if (before) {
-      setForm((current) => {
-        const next: any = { ...current };
-        aiFilled.forEach((key) => {
-          next[key] = before[key];
-        });
-        return next;
-      });
-    }
-    setAiFilled(new Set());
-    setAiResult(null);
-  };
-
-  const handleAiClear = () => {
-    stopFilling();
-    setAiText('');
-    setAiResult(null);
-    setAiError(null);
-    setAiFilled(new Set());
-  };
+  const { handleAiClear, handleAiUndo } = aiUndoHandlers({ stopFilling, beforeAi, setForm, aiFilled, setAiFilled, setAiResult, setAiText, setAiError });
 
   return {
     handleAiFill,

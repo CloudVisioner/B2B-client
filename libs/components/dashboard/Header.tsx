@@ -59,12 +59,7 @@ function HeaderActions({ router, currentUser, userImage, displayName }: Record<'
   );
 }
 
-export const Header: React.FC<HeaderProps> = ({ title, subtitle }) => {
-  const router = useRouter();
-  const currentUser = useReactiveVar(userVar);
-  const userName = currentUser?.userNick || tr('User');
-
-  // Initialize userVar from JWT token on mount if not already set
+function useHeaderProfile({ currentUser }: { currentUser: any }) {
   useEffect(() => {
     if (!currentUser?._id && isLoggedIn()) {
       const token = getJwtToken();
@@ -115,6 +110,17 @@ export const Header: React.FC<HeaderProps> = ({ title, subtitle }) => {
       headers: isLoggedIn() ? getHeaders() : {},
     },
   });
+
+  return { profileData };
+}
+
+export const Header: React.FC<HeaderProps> = ({ title, subtitle }) => {
+  const router = useRouter();
+  const currentUser = useReactiveVar(userVar);
+  const userName = currentUser?.userNick || tr('User');
+
+  // Initialize userVar from JWT token on mount if not already set
+  const { profileData } = useHeaderProfile({ currentUser });
 
   // Keep the global user (navbar avatar) in sync with the latest profile image
   const latestUserImage = profileData?.getUser?.userImage;

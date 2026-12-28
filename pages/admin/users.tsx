@@ -74,33 +74,10 @@ function AdminUsersBody({ searchTerm, setSearchTerm, roleFilter, setRoleFilter, 
   );
 }
 
-export default function AdminUsersPage() {
-  const router = useRouter();
-  const currentUser = useReactiveVar(userVar);
-  const [mounted, setMounted] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | UserStatus>('all');
-  const [selectedUser, setSelectedUser] = useState<any>(null);
-  const [page, setPage] = useState(1);
-  const [limit] = useState(20);
+type UseAdminUsersArgs = Record<'router' | 'currentUser' | 'usersData' | 'refetchUsers' | 'setSelectedUser', any>
+  & { setMounted: React.Dispatch<React.SetStateAction<boolean>> };
 
-  const { data: usersData, loading: usersLoading, error: usersError, refetch: refetchUsers } = useQuery(GET_ALL_USERS, {
-    skip: !mounted || !isLoggedIn(),
-    variables: {
-      input: {
-        page,
-        limit,
-        search: {
-          ...(roleFilter !== 'all' && { userRole: roleFilter }),
-          ...(statusFilter !== 'all' && { userStatus: statusFilter }),
-          ...(searchTerm && { text: searchTerm }),
-        },
-      },
-    },
-    fetchPolicy: 'network-only',
-  });
-
+function useAdminUsers({ router, currentUser, setMounted, usersData, refetchUsers, setSelectedUser }: UseAdminUsersArgs) {
   const [suspendUser] = useMutation(SUSPEND_USER);
   const [activateUser] = useMutation(ACTIVATE_USER);
   const [setUserAdmin] = useMutation(SET_USER_ADMIN);
@@ -143,6 +120,38 @@ export default function AdminUsersPage() {
       alert(tr('Error: {value}', { value: error.message || tr('Failed to change the role') }));
     }
   };
+
+  return { users, handleSuspendUser, handleActivateUser, totalUsers, handleSetAdmin };
+}
+
+export default function AdminUsersPage() {
+  const router = useRouter();
+  const currentUser = useReactiveVar(userVar);
+  const [mounted, setMounted] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [roleFilter, setRoleFilter] = useState<'all' | UserRole>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | UserStatus>('all');
+  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [page, setPage] = useState(1);
+  const [limit] = useState(20);
+
+  const { data: usersData, loading: usersLoading, error: usersError, refetch: refetchUsers } = useQuery(GET_ALL_USERS, {
+    skip: !mounted || !isLoggedIn(),
+    variables: {
+      input: {
+        page,
+        limit,
+        search: {
+          ...(roleFilter !== 'all' && { userRole: roleFilter }),
+          ...(statusFilter !== 'all' && { userStatus: statusFilter }),
+          ...(searchTerm && { text: searchTerm }),
+        },
+      },
+    },
+    fetchPolicy: 'network-only',
+  });
+
+  const { users, handleSuspendUser, handleActivateUser, totalUsers, handleSetAdmin } = useAdminUsers({ router, currentUser, setMounted, usersData, refetchUsers, setSelectedUser });
 
   if (!mounted) {
     return (

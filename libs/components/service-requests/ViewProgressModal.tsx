@@ -151,6 +151,64 @@ function ProgressModalBody({ progressQuotesLoading, buyerOrganization, progressR
   );
 }
 
+type ProjectProgressStepsProps = Pick<ViewProgressModalProps, 'progressRequest' | 'setIsProgressModalOpen' | 'progressQuotesLoading' | 'buyerOrganization' | 'acceptedQuote' | 'setSelectedRequest' | 'setIsModalOpen'>;
+
+function ProjectProgressSteps({ progressRequest, setIsProgressModalOpen, progressQuotesLoading, buyerOrganization, acceptedQuote, setSelectedRequest, setIsModalOpen }: ProjectProgressStepsProps) {
+  return (
+    <div className="bg-white rounded-3xl shadow-2xl max-w-5xl w-full my-8 modal-content">
+      {/* Animated Header */}
+      <div className="relative px-8 py-8 border-b border-slate-200 bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 overflow-hidden">
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl animate-pulse" />
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-300 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+        </div>
+          <div className="relative flex items-start justify-between">
+          <div className="flex-1 animate-slide-left">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                <span translate="no" className="notranslate material-symbols-outlined text-white text-2xl">trending_up</span>
+              </div>
+              <StatusBadge status={progressRequest.reqStatus} />
+            </div>
+            <h2 className="text-3xl font-black text-white mb-2">{progressRequest.reqTitle}</h2>
+            <p className="text-indigo-100 font-medium">{tr('Active Project Progress')}</p>
+          </div>
+          <button
+            onClick={() => setIsProgressModalOpen(false)}
+            className="p-2 hover:bg-white/20 rounded-xl transition-colors backdrop-blur-sm"
+          >
+            <span translate="no" className="notranslate material-symbols-outlined text-white text-2xl">close</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Modal Body with Animations */}
+      <ProgressModalBody progressQuotesLoading={progressQuotesLoading} buyerOrganization={buyerOrganization} progressRequest={progressRequest} acceptedQuote={acceptedQuote} />
+
+      {/* Modal Footer */}
+      <div className="px-8 py-6 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-3">
+        <button
+          onClick={() => setIsProgressModalOpen(false)}
+          className="px-6 py-3 border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-white transition-all shadow-sm"
+        >
+          {tr('Close')}
+        </button>
+        <button
+          onClick={() => {
+            setIsProgressModalOpen(false);
+            setSelectedRequest(progressRequest);
+            setIsModalOpen(true);
+          }}
+          className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-all shadow-lg flex items-center gap-2"
+        >
+          <span translate="no" className="notranslate material-symbols-outlined text-lg">visibility</span>
+          {tr('View Full Details')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function ViewProgressModal({ setIsProgressModalOpen, progressRequest, progressQuotesLoading, buyerOrganization, acceptedQuote, setSelectedRequest, setIsModalOpen }: ViewProgressModalProps) {
   return (
     <>
@@ -220,57 +278,7 @@ export function ViewProgressModal({ setIsProgressModalOpen, progressRequest, pro
         onClick={() => setIsProgressModalOpen(false)}
       />
       <div className="fixed inset-0 z-[101] flex items-center justify-center p-4 overflow-y-auto">
-        <div className="bg-white rounded-3xl shadow-2xl max-w-5xl w-full my-8 modal-content">
-          {/* Animated Header */}
-          <div className="relative px-8 py-8 border-b border-slate-200 bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 overflow-hidden">
-            <div className="absolute inset-0 opacity-20">
-              <div className="absolute top-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl animate-pulse" />
-              <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-300 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
-            </div>
-              <div className="relative flex items-start justify-between">
-              <div className="flex-1 animate-slide-left">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                    <span translate="no" className="notranslate material-symbols-outlined text-white text-2xl">trending_up</span>
-                  </div>
-                  <StatusBadge status={progressRequest.reqStatus} />
-                </div>
-                <h2 className="text-3xl font-black text-white mb-2">{progressRequest.reqTitle}</h2>
-                <p className="text-indigo-100 font-medium">{tr('Active Project Progress')}</p>
-              </div>
-              <button
-                onClick={() => setIsProgressModalOpen(false)}
-                className="p-2 hover:bg-white/20 rounded-xl transition-colors backdrop-blur-sm"
-              >
-                <span translate="no" className="notranslate material-symbols-outlined text-white text-2xl">close</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Modal Body with Animations */}
-          <ProgressModalBody progressQuotesLoading={progressQuotesLoading} buyerOrganization={buyerOrganization} progressRequest={progressRequest} acceptedQuote={acceptedQuote} />
-
-          {/* Modal Footer */}
-          <div className="px-8 py-6 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-3">
-            <button
-              onClick={() => setIsProgressModalOpen(false)}
-              className="px-6 py-3 border border-slate-200 rounded-xl text-sm font-bold text-slate-600 hover:bg-white transition-all shadow-sm"
-            >
-              {tr('Close')}
-            </button>
-            <button
-              onClick={() => {
-                setIsProgressModalOpen(false);
-                setSelectedRequest(progressRequest);
-                setIsModalOpen(true);
-              }}
-              className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-all shadow-lg flex items-center gap-2"
-            >
-              <span translate="no" className="notranslate material-symbols-outlined text-lg">visibility</span>
-              {tr('View Full Details')}
-            </button>
-          </div>
-        </div>
+        <ProjectProgressSteps progressRequest={progressRequest} setIsProgressModalOpen={setIsProgressModalOpen} progressQuotesLoading={progressQuotesLoading} buyerOrganization={buyerOrganization} acceptedQuote={acceptedQuote} setSelectedRequest={setSelectedRequest} setIsModalOpen={setIsModalOpen} />
       </div>
     </>
   );

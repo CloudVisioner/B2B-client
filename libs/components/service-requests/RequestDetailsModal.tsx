@@ -204,6 +204,25 @@ function RequestDetailsModalKeyDetailsGrid({ selectedRequest }: Pick<RequestDeta
   );
 }
 
+function RequestTimestamps({ selectedRequest }: Pick<RequestDetailsModalProps, 'selectedRequest'>) {
+  return (
+    <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-200">
+      <div>
+        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Created')}</p>
+        <p className="text-sm font-semibold text-slate-600">
+          {selectedRequest.createdAt ? formatDate(selectedRequest.createdAt) : 'N/A'}
+        </p>
+      </div>
+      <div>
+        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Last Updated')}</p>
+        <p className="text-sm font-semibold text-slate-600">
+          {selectedRequest.updatedAt ? formatDate(selectedRequest.updatedAt) : 'N/A'}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function RequestDetailsModal({ setIsModalOpen, selectedRequest, setEditingRequest, setIsEditModalOpen, handleCancelRequest, isUpdatingStatus, handlePrimaryAction }: RequestDetailsModalProps) {
   return (
     <div
@@ -243,20 +262,7 @@ export function RequestDetailsModal({ setIsModalOpen, selectedRequest, setEditin
             <RequestDetailsModalQuotesInfoIfOpen selectedRequest={selectedRequest} />
 
             {/* Timestamps */}
-            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-200">
-              <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Created')}</p>
-                <p className="text-sm font-semibold text-slate-600">
-                  {selectedRequest.createdAt ? formatDate(selectedRequest.createdAt) : 'N/A'}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{tr('Last Updated')}</p>
-                <p className="text-sm font-semibold text-slate-600">
-                  {selectedRequest.updatedAt ? formatDate(selectedRequest.updatedAt) : 'N/A'}
-                </p>
-              </div>
-            </div>
+            <RequestTimestamps selectedRequest={selectedRequest} />
           </div>
         </div>
 

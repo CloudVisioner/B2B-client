@@ -11,11 +11,9 @@ import { EditorToolbar } from './EditorToolbar';
 
 type ArticleEditorProps = { content: string; onChange: (content: string) => void };
 
-export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange }) => {
-  const [mounted, setMounted] = useState(false);
-  const [showLinkModal, setShowLinkModal] = useState(false);
-  const [linkUrl, setLinkUrl] = useState('');
+type UseArticleEditorArgs = { content: string; onChange: (content: string) => void; setMounted: React.Dispatch<React.SetStateAction<boolean>>; mounted: boolean };
 
+function useArticleEditor({ content, onChange, setMounted, mounted }: UseArticleEditorArgs) {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -65,6 +63,16 @@ export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange 
       editor.commands.setContent(content);
     }
   }, [content, editor, mounted]);
+
+  return { editor };
+}
+
+export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange }) => {
+  const [mounted, setMounted] = useState(false);
+  const [showLinkModal, setShowLinkModal] = useState(false);
+  const [linkUrl, setLinkUrl] = useState('');
+
+  const { editor } = useArticleEditor({ content, onChange, setMounted, mounted });
 
   if (!mounted || !editor) {
     return (

@@ -281,18 +281,10 @@ function EditRequestFields({ handleSubmit, formData, update, isSaving, removeSki
   );
 }
 
-export function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }: EditServiceRequestModalProps) {
-  const [formData, setFormData] = useState<EditFormData>({
-    title: request.reqTitle || '',
-    category: oneOf(Category, request.reqCategory, '' as const),
-    subcategory: oneOf(SubCategory, request.reqSubCategory, '' as const),
-    budgetRange: firstAmount(request.reqBudgetRange),
-    deadline: request.reqDeadline ? new Date(request.reqDeadline).toISOString().split('T')[0] : '',
-    description: request.reqDescription || '',
-    skills: request.reqSkillsNeeded || [],
-    urgency: oneOf(Urgency, request.reqUrgency, Urgency.NORMAL),
-  });
+type UseEditRequestFormArgs = Pick<EditServiceRequestModalProps, 'isOpen' | 'request' | 'isSaving' | 'onClose'>
+  & { setFormData: any };
 
+function useEditRequestForm({ isOpen, setFormData, request, isSaving, onClose }: UseEditRequestFormArgs) {
   const [skillInput, setSkillInput] = useState('');
 
   useEffect(() => {
@@ -324,6 +316,23 @@ export function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSa
   const update = <K extends keyof EditFormData>(key: K, value: EditFormData[K]) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
+
+  return { update, setSkillInput, skillInput };
+}
+
+export function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }: EditServiceRequestModalProps) {
+  const [formData, setFormData] = useState<EditFormData>({
+    title: request.reqTitle || '',
+    category: oneOf(Category, request.reqCategory, '' as const),
+    subcategory: oneOf(SubCategory, request.reqSubCategory, '' as const),
+    budgetRange: firstAmount(request.reqBudgetRange),
+    deadline: request.reqDeadline ? new Date(request.reqDeadline).toISOString().split('T')[0] : '',
+    description: request.reqDescription || '',
+    skills: request.reqSkillsNeeded || [],
+    urgency: oneOf(Urgency, request.reqUrgency, Urgency.NORMAL),
+  });
+
+  const { update, setSkillInput, skillInput } = useEditRequestForm({ isOpen, setFormData, request, isSaving, onClose });
 
   const addSkill = (skill: string) => {
     const trimmed = skill.trim();

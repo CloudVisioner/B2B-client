@@ -261,6 +261,41 @@ function OrdersBody({ isProvider, setFilter, setPage, filter, loading, data, err
   );
 }
 
+type UseOrderRowActionsArgs = Record<'data' | 'setRating' | 'rateTarget' | 'refetch', any>
+  & { setBusyId: React.Dispatch<React.SetStateAction<string | null>> };
+
+function useOrderRowActions({ data, setBusyId, setRating, rateTarget, refetch }: UseOrderRowActionsArgs) {
+  const [startOrder] = useMutation(START_ORDER);
+  const [deliverOrder] = useMutation(DELIVER_ORDER);
+  const [completeOrder] = useMutation(COMPLETE_ORDER);
+  const [cancelOrder] = useMutation(CANCEL_ORDER);
+
+  const orders: any[] = data?.getMyOrders?.list || [];
+  const total: number = data?.getMyOrders?.metaCounter?.[0]?.total || 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  const run = async (kind: 'start' | 'deliver' | 'complete' | 'cancel', orderId: string) => {
+    const mutate = { start: startOrder, deliver: deliverOrder, complete: completeOrder, cancel: cancelOrder }[kind];
+    if (kind === 'cancel' && !window.confirm(tr('Cancel this order? The job will be closed and cannot be reopened.'))) return;
+    if (kind === 'complete' && !window.confirm(tr('Confirm that the work is done and accepted?'))) return;
+    setBusyId(orderId);
+    const order = orders.find((o) => o._id === orderId);
+    try {
+      const res = await mutate({ variables: { orderId }, context: { headers: getHeaders() } });
+      showToast(tr('Order updated.'), 'success');
+      // Just marked completed: ask for the rating now.
+      if (kind === 'complete' && res.data?.completeOrder?.canRate && order) setRating(rateTarget(order));
+    } catch (e: any) {
+      toastError(e, tr('We could not update this order. Please try again.'));
+    } finally {
+      setBusyId(null);
+      refetch();
+    }
+  };
+
+  return { orders, run, totalPages };
+}
+
 export default function OrdersPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
@@ -294,33 +329,7 @@ export default function OrdersPage() {
     context: { headers: isLoggedIn() ? getHeaders() : {} },
   });
 
-  const [startOrder] = useMutation(START_ORDER);
-  const [deliverOrder] = useMutation(DELIVER_ORDER);
-  const [completeOrder] = useMutation(COMPLETE_ORDER);
-  const [cancelOrder] = useMutation(CANCEL_ORDER);
-
-  const orders: any[] = data?.getMyOrders?.list || [];
-  const total: number = data?.getMyOrders?.metaCounter?.[0]?.total || 0;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-
-  const run = async (kind: 'start' | 'deliver' | 'complete' | 'cancel', orderId: string) => {
-    const mutate = { start: startOrder, deliver: deliverOrder, complete: completeOrder, cancel: cancelOrder }[kind];
-    if (kind === 'cancel' && !window.confirm(tr('Cancel this order? The job will be closed and cannot be reopened.'))) return;
-    if (kind === 'complete' && !window.confirm(tr('Confirm that the work is done and accepted?'))) return;
-    setBusyId(orderId);
-    const order = orders.find((o) => o._id === orderId);
-    try {
-      const res = await mutate({ variables: { orderId }, context: { headers: getHeaders() } });
-      showToast(tr('Order updated.'), 'success');
-      // Just marked completed: ask for the rating now.
-      if (kind === 'complete' && res.data?.completeOrder?.canRate && order) setRating(rateTarget(order));
-    } catch (e: any) {
-      toastError(e, tr('We could not update this order. Please try again.'));
-    } finally {
-      setBusyId(null);
-      refetch();
-    }
-  };
+  const { orders, run, totalPages } = useOrderRowActions({ data, setBusyId, setRating, rateTarget, refetch });
 
   const isProvider = role === 'PROVIDER';
   const Side = isProvider ? ProviderSidebar : Sidebar;

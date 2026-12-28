@@ -123,6 +123,35 @@ type FindJobsContentProps = Pick<ReturnType<typeof useJobBoardState>, 'searchQue
   & Record<'CATEGORY_MAP' | 'SUBCATEGORY_LABELS' | 'filteredJobs' | 'router', any>
   & { categories: string[]; availableSubcategories: string[]; getUrgencyLabel: (urgency?: string | undefined) => "NORMAL" | "VERY URGENT" | "URGENT" };
 
+function FindJobsFooter({ router }: Pick<FindJobsContentProps, 'router'>) {
+  return (
+    <div className="flex flex-wrap items-center gap-4 pt-8 border-t border-[var(--border)]">
+      <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">{tr('Management')}</p>
+      <button
+        onClick={() => router.push('/provider/jobs')}
+        className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-lg">work</span>
+        {tr('Find Jobs')}
+      </button>
+      <button
+        onClick={() => router.push('/provider/organizations')}
+        className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-lg">settings_suggest</span>
+        {tr('Manage Organizations')}
+      </button>
+      <Link
+        href="/provider/help-support"
+        className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-lg">help</span>
+        {tr('Help & Support')}
+      </Link>
+    </div>
+  );
+}
+
 function FindJobsContent({ searchQuery, setSearchQuery, setCurrentPage, selectedCategory, setSelectedCategory, setSelectedSubcategory, categories, CATEGORY_MAP, selectedSubcategory, availableSubcategories, SUBCATEGORY_LABELS, filteredJobs, sortBy, setSortBy, loading, error, refetch, currentPage, cardsPerPage, getUrgencyLabel, setQuotesTarget, setIsQuotesViewOpen, setQuoteTarget, setIsQuoteOpen, router }: FindJobsContentProps) {
   return (
     <main className="flex-1 overflow-y-auto p-8">
@@ -172,30 +201,7 @@ function FindJobsContent({ searchQuery, setSearchQuery, setCurrentPage, selected
 
         <OpenJobsResults loading={loading} error={error} setSelectedCategory={setSelectedCategory} setSelectedSubcategory={setSelectedSubcategory} setSearchQuery={setSearchQuery} refetch={refetch} filteredJobs={filteredJobs} currentPage={currentPage} cardsPerPage={cardsPerPage} getUrgencyLabel={getUrgencyLabel} CATEGORY_MAP={CATEGORY_MAP} setQuotesTarget={setQuotesTarget} setIsQuotesViewOpen={setIsQuotesViewOpen} setQuoteTarget={setQuoteTarget} setIsQuoteOpen={setIsQuoteOpen} setCurrentPage={setCurrentPage} />
 
-        <div className="flex flex-wrap items-center gap-4 pt-8 border-t border-[var(--border)]">
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">{tr('Management')}</p>
-          <button
-            onClick={() => router.push('/provider/jobs')}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
-          >
-            <span translate="no" className="notranslate material-symbols-outlined text-lg">work</span>
-            {tr('Find Jobs')}
-          </button>
-          <button
-            onClick={() => router.push('/provider/organizations')}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
-          >
-            <span translate="no" className="notranslate material-symbols-outlined text-lg">settings_suggest</span>
-            {tr('Manage Organizations')}
-          </button>
-          <Link
-            href="/provider/help-support"
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
-          >
-            <span translate="no" className="notranslate material-symbols-outlined text-lg">help</span>
-            {tr('Help & Support')}
-          </Link>
-        </div>
+        <FindJobsFooter router={router} />
         <div className="pb-8">
           <p className="text-xs text-slate-400 font-medium">{tr('© {value} SME Connect. All rights reserved.', { value: new Date().getFullYear() })}</p>
         </div>
@@ -203,6 +209,7 @@ function FindJobsContent({ searchQuery, setSearchQuery, setCurrentPage, selected
     </main>
   );
 }
+
 
 export default function ProviderJobsPage() {
   // ========== HOOKS & STATE ==========

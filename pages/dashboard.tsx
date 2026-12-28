@@ -213,46 +213,7 @@ function DashboardNeedsYourAction({ company, statusLine, loadingMain, actionItem
   );
 }
 
-export default function DashboardPage() {
-  const router = useRouter();
-  const client = useApolloClient();
-  const currentUser = useReactiveVar(userVar);
-  const [mounted, setMounted] = useState(false);
-  const ctx = { headers: isLoggedIn() ? getHeaders() : {} };
-
-  useEffect(() => {
-    setMounted(true);
-    if (!isLoggedIn()) router.push('/login');
-    else if (getTokenRole() === 'PROVIDER') router.replace('/provider/dashboard'); // buyer pages only
-  }, [router]);
-
-  const { data: orgData } = useQuery(GET_BUYER_ORGANIZATION, { skip: !isLoggedIn(), fetchPolicy: 'cache-first', errorPolicy: 'all', context: ctx });
-  const { data: reqData, loading: reqLoading } = useQuery(GET_BUYER_SERVICE_REQUESTS, {
-    skip: !isLoggedIn(),
-    fetchPolicy: 'cache-and-network',
-    errorPolicy: 'all',
-    pollInterval: 30000,
-    context: ctx,
-    variables: { input: { limit: 100, sortBy: 'createdAt', sortOrder: SortOrder.desc } },
-  });
-  const { data: ordData, loading: ordLoading } = useQuery(GET_MY_ORDERS, {
-    skip: !isLoggedIn(),
-    fetchPolicy: 'cache-and-network',
-    errorPolicy: 'all',
-    pollInterval: 30000,
-    context: ctx,
-    variables: { input: { page: 1, limit: 100 } },
-  });
-
-  const requests: any[] = reqData?.getBuyerServiceRequests?.list || [];
-  const meta = reqData?.getBuyerServiceRequests?.metaCounter;
-  const orders: any[] = ordData?.getMyOrders?.list || [];
-  const activeOrders = orders.filter((o) => ['NEW', 'IN_PROGRESS', 'DELIVERED'].includes(o.orderStatus));
-  const deliveries = orders.filter((o) => o.orderStatus === 'DELIVERED');
-  const completedOrders = orders.filter((o) => o.orderStatus === 'COMPLETED');
-  // One line per provider still waiting for a rating.
-  const unrated = [...new Map(orders.filter((o) => o.canRate).map((o) => [o.orderProviderOrgData?._id, o])).values()];
-  const [rating, setRating] = useState<RateTarget | null>(null);
+function useDashboardSummary({ requests, reqData, client, ctx }: Record<'requests' | 'reqData' | 'client' | 'ctx', any>) {
   const openRequests = requests.filter((r) => r.reqStatus === 'OPEN');
 
   // Quotes to review = PENDING quotes on our OPEN requests
@@ -296,6 +257,51 @@ export default function DashboardPage() {
     const total = months.reduce((a, m) => a + m.value, 0);
     return { months, enough: total >= 3 && months.filter((m) => m.value > 0).length >= 2 };
   }, [requests]);
+
+  return { pendingQuotes, quotesReady, openRequests, chart };
+}
+
+export default function DashboardPage() {
+  const router = useRouter();
+  const client = useApolloClient();
+  const currentUser = useReactiveVar(userVar);
+  const [mounted, setMounted] = useState(false);
+  const ctx = { headers: isLoggedIn() ? getHeaders() : {} };
+
+  useEffect(() => {
+    setMounted(true);
+    if (!isLoggedIn()) router.push('/login');
+    else if (getTokenRole() === 'PROVIDER') router.replace('/provider/dashboard'); // buyer pages only
+  }, [router]);
+
+  const { data: orgData } = useQuery(GET_BUYER_ORGANIZATION, { skip: !isLoggedIn(), fetchPolicy: 'cache-first', errorPolicy: 'all', context: ctx });
+  const { data: reqData, loading: reqLoading } = useQuery(GET_BUYER_SERVICE_REQUESTS, {
+    skip: !isLoggedIn(),
+    fetchPolicy: 'cache-and-network',
+    errorPolicy: 'all',
+    pollInterval: 30000,
+    context: ctx,
+    variables: { input: { limit: 100, sortBy: 'createdAt', sortOrder: SortOrder.desc } },
+  });
+  const { data: ordData, loading: ordLoading } = useQuery(GET_MY_ORDERS, {
+    skip: !isLoggedIn(),
+    fetchPolicy: 'cache-and-network',
+    errorPolicy: 'all',
+    pollInterval: 30000,
+    context: ctx,
+    variables: { input: { page: 1, limit: 100 } },
+  });
+
+  const requests: any[] = reqData?.getBuyerServiceRequests?.list || [];
+  const meta = reqData?.getBuyerServiceRequests?.metaCounter;
+  const orders: any[] = ordData?.getMyOrders?.list || [];
+  const activeOrders = orders.filter((o) => ['NEW', 'IN_PROGRESS', 'DELIVERED'].includes(o.orderStatus));
+  const deliveries = orders.filter((o) => o.orderStatus === 'DELIVERED');
+  const completedOrders = orders.filter((o) => o.orderStatus === 'COMPLETED');
+  // One line per provider still waiting for a rating.
+  const unrated = [...new Map(orders.filter((o) => o.canRate).map((o) => [o.orderProviderOrgData?._id, o])).values()];
+  const [rating, setRating] = useState<RateTarget | null>(null);
+  const { pendingQuotes, quotesReady, openRequests, chart } = useDashboardSummary({ requests, reqData, client, ctx });
 
   const loadingMain = !reqData && reqLoading;
   const loadingOrders = !ordData && ordLoading;

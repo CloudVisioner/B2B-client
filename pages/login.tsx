@@ -157,34 +157,10 @@ function LoginPanel({ loading, setSelectedRole, selectedRole, handleSubmit, erro
   );
 }
 
-export default function LoginPage() {
-  const router = useRouter();
-  const currentUser = useReactiveVar(userVar);
-  const [selectedRole, setSelectedRole] = useState<'buyer' | 'provider'>('buyer');
-  const [formData, setFormData] = useState({
-    userNick: '',
-    userPassword: '',
-  });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+type LoginSubmitHandlerArgs = Record<'formData' | 'router', any>
+  & { setError: React.Dispatch<React.SetStateAction<string>>; setLoading: React.Dispatch<React.SetStateAction<boolean>>; selectedRole: "buyer" | "provider" };
 
-  // Message when another page sent us here (not logged in, or the server rejected the token).
-  useEffect(() => {
-    const reason = router.query.reason;
-    if (reason === 'login') setError(tr('Please log in to see that page.'));
-    else if (reason === 'session') setError(tr('Your session ended. Please log in again.'));
-    else if (reason === 'suspended') setError(tr('Your account is suspended. Contact support.'));
-  }, [router.query.reason]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value,
-    }));
-    setError('');
-  };
-
+function loginSubmitHandler({ setError, setLoading, formData, selectedRole, router }: LoginSubmitHandlerArgs) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -234,6 +210,39 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  return { handleSubmit };
+}
+
+export default function LoginPage() {
+  const router = useRouter();
+  const currentUser = useReactiveVar(userVar);
+  const [selectedRole, setSelectedRole] = useState<'buyer' | 'provider'>('buyer');
+  const [formData, setFormData] = useState({
+    userNick: '',
+    userPassword: '',
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  // Message when another page sent us here (not logged in, or the server rejected the token).
+  useEffect(() => {
+    const reason = router.query.reason;
+    if (reason === 'login') setError(tr('Please log in to see that page.'));
+    else if (reason === 'session') setError(tr('Your session ended. Please log in again.'));
+    else if (reason === 'suspended') setError(tr('Your account is suspended. Contact support.'));
+  }, [router.query.reason]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value,
+    }));
+    setError('');
+  };
+
+  const { handleSubmit } = loginSubmitHandler({ setError, setLoading, formData, selectedRole, router });
 
   return (
     <div className="login-page">

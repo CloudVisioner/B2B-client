@@ -164,6 +164,7 @@ function MarketplaceToolbar({ filtersPanel, searchInput, setSearchInput, setFilt
   );
 }
 
+
 const Marketplace: React.FC<MarketplaceProps> = ({ initialCategory, initialFilters = {}, onSelectProvider, onFilterChange }) => {
   const {
     error, queryVariables, setSelectedCatId, isInitialMount, setSortBy, setMaxBudget, setActiveSubCats,

@@ -175,11 +175,7 @@ function ChatMessageArea({ token, note, quoteId, list, threads, setQuoteId, chat
   );
 }
 
-/**
- * Private messages between the buyer and the provider of one quote (and of the order made from it).
- * Opened by openChat() from the header, the navbar and the "Message" buttons.
- */
-export const UnifiedChatWidget: React.FC = () => {
+function useChatWidgetState() {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [quoteId, setQuoteId] = useState<string | null>(null);
@@ -232,6 +228,16 @@ export const UnifiedChatWidget: React.FC = () => {
     pollInterval: FALLBACK_POLL_MS,
     context,
   });
+
+  return { chat, quoteId, list, context, isOpen, endRef, text, setText, setQuoteId, setIsOpen, token };
+}
+
+/**
+ * Private messages between the buyer and the provider of one quote (and of the order made from it).
+ * Opened by openChat() from the header, the navbar and the "Message" buttons.
+ */
+export const UnifiedChatWidget: React.FC = () => {
+  const { chat, quoteId, list, context, isOpen, endRef, text, setText, setQuoteId, setIsOpen, token } = useChatWidgetState();
   const conversation = chat.data?.getChatConversation?.quoteId === quoteId ? chat.data.getChatConversation : null;
   const messages: Array<{ _id: string; text: string; mine: boolean; createdAt: string }> = conversation?.messages || [];
   const threads: Array<{ quoteId: string; title: string; otherName: string; lastText: string; lastAt: string; unread: number }> =

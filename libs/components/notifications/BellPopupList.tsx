@@ -79,6 +79,23 @@ function BellPopupItem({ notification, handleDeleteNotification }: Pick<BellPopu
   );
 }
 
+function BellPopupError({ refetch }: Pick<BellPopupListProps, 'refetch'>) {
+  return (
+    <div className="px-5 py-8 text-center">
+      <div className="w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/20 mx-auto mb-3 flex items-center justify-center">
+        <span translate="no" className="notranslate material-symbols-outlined text-red-500 text-lg">error</span>
+      </div>
+      <p className="text-xs text-red-500 dark:text-red-400 font-medium">{tr('Failed to load notifications')}</p>
+      <button
+        onClick={() => refetch()}
+        className="mt-2 text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
+      >
+        {tr('Retry')}
+      </button>
+    </div>
+  );
+}
+
 export function BellPopupList({ loading, error, refetch, recentNotifications, handleNotificationClick, handleDeleteNotification }: BellPopupListProps) {
   return (
     <div className="max-h-[480px] overflow-y-auto custom-scrollbar">
@@ -90,18 +107,7 @@ export function BellPopupList({ loading, error, refetch, recentNotifications, ha
           <p className="text-xs text-slate-500 dark:text-slate-400">{tr('Loading...')}</p>
         </div>
       ) : error ? (
-        <div className="px-5 py-8 text-center">
-          <div className="w-8 h-8 rounded-full bg-red-100 dark:bg-red-900/20 mx-auto mb-3 flex items-center justify-center">
-            <span translate="no" className="notranslate material-symbols-outlined text-red-500 text-lg">error</span>
-          </div>
-          <p className="text-xs text-red-500 dark:text-red-400 font-medium">{tr('Failed to load notifications')}</p>
-          <button
-            onClick={() => refetch()}
-            className="mt-2 text-xs text-indigo-600 dark:text-indigo-400 hover:underline"
-          >
-            {tr('Retry')}
-          </button>
-        </div>
+        <BellPopupError refetch={refetch} />
       ) : recentNotifications.length === 0 ? (
         <div className="px-5 py-12 text-center">
           <div className="w-16 h-16 mx-auto mb-3 opacity-20">

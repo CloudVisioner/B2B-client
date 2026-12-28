@@ -145,16 +145,9 @@ function NotificationsBody({ isProvider, unreadCount, markAllAsRead, isMarkingAl
   );
 }
 
-export default function NotificationsPage() {
-  const router = useRouter();
-  const currentUser = useReactiveVar(userVar);
-  const [mounted, setMounted] = useState(false);
-  const [activeFilter, setActiveFilter] = useState<FilterTab>(msg('All'));
-  const [isMarkingAll, setIsMarkingAll] = useState(false);
-  const [isDeletingAll, setIsDeletingAll] = useState(false);
+type UseNotificationFilterArgs = { setMounted: React.Dispatch<React.SetStateAction<boolean>>; activeFilter: string; router: any };
 
-  const isProvider = String(currentUser?.userRole || getTokenRole()).toUpperCase() === 'PROVIDER';
-
+function useNotificationFilter({ setMounted, router, activeFilter }: UseNotificationFilterArgs) {
   useEffect(() => {
     setMounted(true);
     if (!isLoggedIn()) router.push('/login');
@@ -172,6 +165,21 @@ export default function NotificationsPage() {
     // All notifications
     return { read: null, type: null };
   };
+
+  return { getSearchFilter };
+}
+
+export default function NotificationsPage() {
+  const router = useRouter();
+  const currentUser = useReactiveVar(userVar);
+  const [mounted, setMounted] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<FilterTab>(msg('All'));
+  const [isMarkingAll, setIsMarkingAll] = useState(false);
+  const [isDeletingAll, setIsDeletingAll] = useState(false);
+
+  const isProvider = String(currentUser?.userRole || getTokenRole()).toUpperCase() === 'PROVIDER';
+
+  const { getSearchFilter } = useNotificationFilter({ setMounted, router, activeFilter });
 
   const { allNotifications, markAllAsReadMutation, refetch, markAsRead, unreadCount, loading } = useNotificationFeed({ currentUser, getSearchFilter });
 

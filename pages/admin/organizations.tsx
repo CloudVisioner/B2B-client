@@ -77,17 +77,10 @@ function AdminOrganizationsBody({ searchTerm, setSearchTerm, typeFilter, setType
   );
 }
 
-export default function AdminOrganizationsPage() {
-  const router = useRouter();
-  const currentUser = useReactiveVar(userVar);
-  const [mounted, setMounted] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [typeFilter, setTypeFilter] = useState<'all' | OrganizationType>('all');
-  const [statusFilter, setStatusFilter] = useState<'all' | OrganizationStatus>('all');
-  const [selectedOrg, setSelectedOrg] = useState<any>(null);
-  const [page, setPage] = useState(1);
-  const [limit] = useState(20);
+type UseAdminOrganizationsArgs = Record<'typeFilter' | 'statusFilter' | 'router' | 'currentUser' | 'setSelectedOrg', any>
+  & { mounted: boolean; page: number; limit: number; searchTerm: string; setMounted: React.Dispatch<React.SetStateAction<boolean>> };
 
+function useAdminOrganizations({ mounted, page, limit, typeFilter, statusFilter, searchTerm, router, currentUser, setMounted, setSelectedOrg }: UseAdminOrganizationsArgs) {
   const { data: orgsData, loading: orgsLoading, error: orgsError, refetch: refetchOrgs } = useQuery(GET_ALL_ORGANIZATIONS, {
     skip: !mounted || !isLoggedIn(),
     variables: {
@@ -134,6 +127,22 @@ export default function AdminOrganizationsPage() {
       alert(tr('Error: {value}', { value: error.message || tr('Failed to activate organization') }));
     }
   };
+
+  return { orgsLoading, orgsError, organizations, handleSuspendOrg, handleActivateOrg, totalOrgs };
+}
+
+export default function AdminOrganizationsPage() {
+  const router = useRouter();
+  const currentUser = useReactiveVar(userVar);
+  const [mounted, setMounted] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [typeFilter, setTypeFilter] = useState<'all' | OrganizationType>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | OrganizationStatus>('all');
+  const [selectedOrg, setSelectedOrg] = useState<any>(null);
+  const [page, setPage] = useState(1);
+  const [limit] = useState(20);
+
+  const { orgsLoading, orgsError, organizations, handleSuspendOrg, handleActivateOrg, totalOrgs } = useAdminOrganizations({ mounted, page, limit, typeFilter, statusFilter, searchTerm, router, currentUser, setMounted, setSelectedOrg });
 
   if (!mounted) {
     return (

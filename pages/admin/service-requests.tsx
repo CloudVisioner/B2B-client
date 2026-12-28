@@ -109,16 +109,10 @@ function AdminRequestsBody({ searchTerm, setSearchTerm, statusFilter, setStatusF
   );
 }
 
-export default function AdminServiceRequestsPage() {
-  const router = useRouter();
-  const currentUser = useReactiveVar(userVar);
-  const [mounted, setMounted] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | ServiceRequestStatus>('all');
-  const [dateRangeFilter, setDateRangeFilter] = useState<string>('all');
-  const [startDate, setStartDate] = useState<string>('');
-  const [endDate, setEndDate] = useState<string>('');
-  const [selectedRequest, setSelectedRequest] = useState<any>(null);
+type UseAdminRequestsArgs = Record<'statusFilter' | 'router' | 'currentUser', any>
+  & { mounted: boolean; searchTerm: string; dateRangeFilter: string; startDate: string; endDate: string; setMounted: React.Dispatch<React.SetStateAction<boolean>> };
+
+function useAdminRequests({ mounted, statusFilter, searchTerm, dateRangeFilter, startDate, endDate, router, currentUser, setMounted }: UseAdminRequestsArgs) {
   const [page, setPage] = useState(1);
   const [limit] = useState(20);
 
@@ -168,6 +162,21 @@ export default function AdminServiceRequestsPage() {
   };
 
   const [setHidden] = useMutation(SET_CONTENT_HIDDEN);
+
+  return { setHidden, refetchRequests, requestsLoading, requestsError, requests, handleCloseRequest, totalRequests, limit, page, setPage };
+}
+
+export default function AdminServiceRequestsPage() {
+  const router = useRouter();
+  const currentUser = useReactiveVar(userVar);
+  const [mounted, setMounted] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | ServiceRequestStatus>('all');
+  const [dateRangeFilter, setDateRangeFilter] = useState<string>('all');
+  const [startDate, setStartDate] = useState<string>('');
+  const [endDate, setEndDate] = useState<string>('');
+  const [selectedRequest, setSelectedRequest] = useState<any>(null);
+  const { setHidden, refetchRequests, requestsLoading, requestsError, requests, handleCloseRequest, totalRequests, limit, page, setPage } = useAdminRequests({ mounted, statusFilter, searchTerm, dateRangeFilter, startDate, endDate, router, currentUser, setMounted });
   const handleHide = async (id: string, hidden: boolean) => {
     if (hidden && !confirm(tr('Hide this from other users? Nothing is deleted.'))) return;
     try {

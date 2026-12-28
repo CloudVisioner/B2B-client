@@ -13,20 +13,7 @@ type NotificationActionsProps =
     filteredNotifications: Notification[];
   };
 
-/** Clicking a notification marks it read and opens the page it is about. */
-export function notificationActions({ setIsMarkingAll, markAllAsReadMutation, refetch, markAsRead, router, isProvider, getSearchFilter, filteredNotifications, setIsDeletingAll }: NotificationActionsProps) {
-  const markAllAsRead = async () => {
-    setIsMarkingAll(true);
-    try {
-      await markAllAsReadMutation();
-      if (refetch) await refetch();
-    } catch (error) {
-      console.error('Failed to mark all as read:', error);
-    } finally {
-      setIsMarkingAll(false);
-    }
-  };
-
+function notificationClickHandlers({ markAsRead, router, isProvider, getSearchFilter }: Pick<NotificationActionsProps, 'markAsRead' | 'router' | 'isProvider' | 'getSearchFilter'>) {
   const handleNotificationClick = async (notification: Notification) => {
     // Mark as read if not already read
     if (!notification.read) {
@@ -70,6 +57,25 @@ export function notificationActions({ setIsMarkingAll, markAllAsReadMutation, re
       alert(error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to delete notification. Please try again.'));
     }
   };
+
+  return { handleNotificationClick, handleDeleteNotification };
+}
+
+/** Clicking a notification marks it read and opens the page it is about. */
+export function notificationActions({ setIsMarkingAll, markAllAsReadMutation, refetch, markAsRead, router, isProvider, getSearchFilter, filteredNotifications, setIsDeletingAll }: NotificationActionsProps) {
+  const markAllAsRead = async () => {
+    setIsMarkingAll(true);
+    try {
+      await markAllAsReadMutation();
+      if (refetch) await refetch();
+    } catch (error) {
+      console.error('Failed to mark all as read:', error);
+    } finally {
+      setIsMarkingAll(false);
+    }
+  };
+
+  const { handleNotificationClick, handleDeleteNotification } = notificationClickHandlers({ markAsRead, router, isProvider, getSearchFilter });
 
   const [deleteAllNotificationsMutation] = useMutation(DELETE_ALL_NOTIFICATIONS, {
     context: { headers: isLoggedIn() ? getHeaders() : {} },
