@@ -6,7 +6,7 @@ import { userVar } from '../apollo/store';
 import { isLoggedIn, getJwtToken, updateUserInfo, decodeJWT } from '../libs/auth';
 import { Sidebar } from '../libs/components/dashboard/Sidebar';
 import { Header } from '../libs/components/dashboard/Header';
-import { CREATE_ORGANIZATION, UPDATE_MY_PROFILE, CHANGE_MY_PASSWORD, UPLOAD_PROFILE_IMAGE } from '../apollo/user/mutation';
+import { CREATE_ORGANIZATION, UPDATE_MY_PROFILE, UPLOAD_PROFILE_IMAGE } from '../apollo/user/mutation';
 import { GET_BUYER_ORGANIZATION, GET_MY_PROFILE } from '../apollo/user/query';
 import { getHeaders } from '../apollo/utils';
 import {
@@ -463,8 +463,6 @@ function ProfileTab() {
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [imagePreview, setImagePreview] = useState<string>('');
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [showPasswordSection, setShowPasswordSection] = useState(false);
-  const [showPasswords, setShowPasswords] = useState(false);
   
   const [formData, setFormData] = useState({
     userNick: '',
@@ -472,12 +470,6 @@ function ProfileTab() {
     userPhone: '',
     userDescription: '',
     userImage: '',
-  });
-
-  const [passwordData, setPasswordData] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: '',
   });
 
   // Ref to track the latest blob URL for cleanup on unmount
@@ -623,32 +615,12 @@ function ProfileTab() {
     },
   });
 
-  const [changePassword, { loading: isChangingPassword }] = useMutation(CHANGE_MY_PASSWORD, {
-    context: {
-      headers: isLoggedIn() ? getHeaders() : {},
-    },
-    onCompleted: () => {
-      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      setShowPasswordSection(false);
-      alert(tr('Password changed successfully!'));
-    },
-    onError: (error) => {
-      console.error('Error changing password:', error);
-      const errorMessage = error?.graphQLErrors?.[0]?.message || error?.message || tr('Failed to change password. Please try again.');
-      alert(errorMessage);
-    },
-  });
-
   const handleInputChange = (field: string, value: string) => {
     if (!isEditMode) return;
     let next = value;
     if (field === 'userNick') next = value.slice(0, PROFILE_USER_NICK_MAX);
     if (field === 'userDescription') next = value.slice(0, PROFILE_USER_DESCRIPTION_MAX);
     setFormData((prev) => ({ ...prev, [field]: next }));
-  };
-
-  const handlePasswordChange = (field: string, value: string) => {
-    setPasswordData((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -800,36 +772,6 @@ function ProfileTab() {
 
       await updateProfile({
         variables: { input: updateInput },
-      });
-    } catch (error) {
-      // Error handled in onError callback
-    }
-  };
-
-  const handleChangePassword = async () => {
-    if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
-      alert(tr('Please fill in all password fields.'));
-      return;
-    }
-
-    if (passwordData.newPassword !== passwordData.confirmPassword) {
-      alert(tr('New password and confirm password do not match.'));
-      return;
-    }
-
-    if (passwordData.newPassword.length < 5 || passwordData.newPassword.length > 64) {
-      alert(tr('New password must be between 5 and 64 characters.'));
-      return;
-    }
-
-    try {
-      await changePassword({
-        variables: {
-          input: {
-            currentPassword: passwordData.currentPassword,
-            newPassword: passwordData.newPassword,
-          },
-        },
       });
     } catch (error) {
       // Error handled in onError callback
@@ -1007,92 +949,6 @@ function ProfileTab() {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Password Section (Optional) */}
-      <div className="bg-white border border-slate-200 rounded-xl p-8">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h3 className="text-lg font-bold text-slate-900">{tr('Security')}</h3>
-            <p className="text-sm text-slate-500 mt-0.5">{tr('Change your password (optional)')}</p>
-          </div>
-          <button
-            onClick={() => setShowPasswordSection(!showPasswordSection)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 border border-slate-200 transition-colors"
-          >
-            <span translate="no" className="notranslate material-symbols-outlined text-lg">{showPasswordSection ? 'expand_less' : 'expand_more'}</span>
-            {showPasswordSection ? tr('Hide') : tr('Change Password')}
-          </button>
-        </div>
-        
-        {showPasswordSection && (
-          <div className="space-y-4 pt-4 border-t border-slate-100">
-            <div className="flex justify-end mb-2">
-              <button
-                type="button"
-                onClick={() => setShowPasswords(!showPasswords)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
-              >
-                <span translate="no" className="notranslate material-symbols-outlined text-sm">
-                  {showPasswords ? 'visibility_off' : 'visibility'}
-                </span>
-                {showPasswords ? tr('Hide passwords') : tr('Show passwords')}
-              </button>
-            </div>
-            <div className="grid grid-cols-3 gap-6">
-              <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{tr('Current Password')}</label>
-                <input
-                  type={showPasswords ? 'text' : 'password'}
-                  value={passwordData.currentPassword}
-                  onChange={(e) => handlePasswordChange('currentPassword', e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 placeholder:text-slate-400"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{tr('New Password')}</label>
-                <input
-                  type={showPasswords ? 'text' : 'password'}
-                  value={passwordData.newPassword}
-                  onChange={(e) => handlePasswordChange('newPassword', e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 placeholder:text-slate-400"
-                />
-                <p className="text-xs text-slate-400 mt-1">{tr('5-64 characters')}</p>
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{tr('Confirm New Password')}</label>
-                <input
-                  type={showPasswords ? 'text' : 'password'}
-                  value={passwordData.confirmPassword}
-                  onChange={(e) => handlePasswordChange('confirmPassword', e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 placeholder:text-slate-400"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end">
-              <button
-                onClick={handleChangePassword}
-                disabled={isChangingPassword || !passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword}
-                className="bg-[var(--primary)] hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2"
-              >
-                {isChangingPassword ? (
-                  <>
-                    <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
-                    {tr('Changing...')}
-                  </>
-                ) : (
-                  <>
-                    <span translate="no" className="notranslate material-symbols-outlined text-lg">lock</span>
-                    {tr('Update Password')}
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        )}
       </div>
 
       {isEditMode && (

@@ -65,7 +65,7 @@ export const FAQ: FaqGroup[] = [
       {
         id: 'demo',
         q: msg('How does the demo work?'),
-        a: msg('"Try as buyer" or "Try as provider" gives you a private practice account with sample data. The bar at the bottom switches between the buyer and the provider side. A demo lasts 1 hour; each change you make adds 30 minutes, up to 3 hours in total. Then its data is deleted. Demo accounts cannot upload files or change the password.'),
+        a: msg('"Try as buyer" or "Try as provider" gives you a private practice account with sample data. The bar at the bottom switches between the buyer and the provider side. A demo lasts 1 hour; each change you make adds 30 minutes, up to 3 hours in total. Then its data is deleted. Demo accounts cannot upload files.'),
       },
       {
         id: 'ai',

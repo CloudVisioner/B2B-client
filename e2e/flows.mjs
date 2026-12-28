@@ -399,6 +399,7 @@ async function run(locale) {
     await demo.waitForLoadState('networkidle');
     const fields = await demo.locator('input').evaluateAll((all) => all.map((i) => i.value));
     check(!fields.some((v) => /demo-(buyer|provider)-[0-9a-f]/.test(v)), `settings shows the demo code: ${fields.join(', ')}`);
+    check((await demo.locator('input[type="password"]').count()) === 0 && !(await button(demo, 'Change Password').count()), 'settings still offers a password change');
 
     step = 'public pages';
     const guest = await actor();

@@ -166,12 +166,6 @@ export default function BuyerHelpSupportPage() {
                       {tr('Go to Settings → Organization to update your organization details, including name, industry, location, and description.')}
                     </p>
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white mb-2">{tr('How do I change my password?')}</h3>
-                    <p className="text-sm text-slate-600 dark:text-slate-400">
-                      {tr('Go to Settings → Profile and use "Change Password". Choose a password you do not use anywhere else.')}
-                    </p>
-                  </div>
                 </div>
               </section>
 
