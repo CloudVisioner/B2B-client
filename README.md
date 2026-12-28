@@ -13,7 +13,7 @@ Next.js web app for **SMEConnect**. Companies (buyers) post jobs, service provid
 - **Buyers**: post a job (with the AI assistant), compare and accept quotes, follow orders.
 - **Providers**: browse open jobs, send quotes, move orders (start, deliver).
 - **Admin** area: users, organizations, jobs, quotes, orders, articles, support content.
-- Live public chat (websocket, no login needed) and a Chatbase AI widget.
+- Private chat between the buyer and the provider of a quote, and a Chatbase AI widget.
 - **AI assistant** on the post-job page: "Describe what you need" fills the form, shows the missing details as questions, and suggests 3 matching providers. The buyer always checks and clicks Post.
 
 ## Tech stack
@@ -24,7 +24,7 @@ Next.js 15 (Pages Router), React 18, TypeScript, Apollo Client (GraphQL), Tailwi
 
 ```
 pages/        one file per route (buyer, provider/, admin/, post-job, orders, ...)
-libs/         components, auth helper, small utils (toast, initials picture, friendly errors)
+libs/         components/<feature>/, auth helper, small utils, i18n (English and Korean)
 apollo/       GraphQL client, queries and mutations, reactive state
 config/urls.ts  ONE place for every backend URL (from NEXT_PUBLIC_* variables)
 ```
