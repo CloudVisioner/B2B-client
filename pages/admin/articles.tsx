@@ -11,7 +11,7 @@ import { ArticleEditor } from '../../libs/components/admin/ArticleEditor';
 import { GET_ALL_ARTICLES } from '../../apollo/admin/query';
 import { CREATE_ARTICLE, UPDATE_ARTICLE, PUBLISH_ARTICLE, UNPUBLISH_ARTICLE, DELETE_ARTICLE } from '../../apollo/admin/mutation';
 import { UPLOAD_PROFILE_IMAGE } from '../../apollo/user/mutation';
-import { getImageUrl } from '../../libs/utils';
+import { ArticleItem, articleCover } from '../../libs/components/articles/articleDisplay';
 import { tr, dateLocale } from '../../libs/i18n';
 import { codeLabel } from '../../libs/i18n/labels';
 
@@ -350,7 +350,7 @@ export default function AdminArticlesPage() {
                           <div className="flex items-center gap-3">
                             {(article.articleCoverImage || article.thumbnail) && (
                               <img
-                                src={getImageUrl(article.articleCoverImage || article.thumbnail)}
+                                src={articleCover(article, 'card')}
                                 alt={article.title}
                                 className="w-12 h-12 object-cover rounded-lg"
                                 onError={(e) => {
@@ -523,7 +523,7 @@ export default function AdminArticlesPage() {
                         {articleCoverImage && (
                           <div className="relative mx-auto w-full max-w-3xl overflow-hidden rounded-xl border border-slate-300 bg-slate-100 shadow-sm aspect-[1200/630]">
                             <img
-                              src={getImageUrl(articleCoverImage)}
+                              src={articleCover({ articleCoverImage } as ArticleItem)}
                               alt={tr('Cover preview')}
                               className="h-full w-full object-contain object-center"
                               onError={(e) => {

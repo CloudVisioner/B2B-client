@@ -19,8 +19,8 @@ export const MARKET_ALTS: Record<string, string[]> = {
 export const ARTICLE_ALTS: Record<string, string> = {
   request: msg('Two monitors on a dark desk lit by a blue glow'),
   quotes: msg('A city business district with lit towers at dusk'),
-  website: msg('A person working on a laptop in a dim room'),
-  questions: msg('Lit office windows of a glass building at night'),
+  website: msg('A laptop and a tablet on a white desk showing a picture gallery'),
+  questions: msg('A team meeting at a table with laptops showing charts'),
   assistant: msg('Close view of a computer chip on a circuit board'),
   remote: msg('Glowing blue and purple optical fibres'),
 };
