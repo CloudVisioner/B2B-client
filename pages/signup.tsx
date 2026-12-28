@@ -58,6 +58,12 @@ export default function SignupPage() {
       return;
     }
 
+    if (!/^\S+@\S+\.\S+$/.test(formData.email.trim())) {
+      setError(tr('Please enter a valid email address.'));
+      setLoading(false);
+      return;
+    }
+
     // Note: Backend may have different password requirements
     // Remove this validation if backend allows shorter passwords
     if (formData.password.length < 6) {
@@ -185,7 +191,7 @@ export default function SignupPage() {
           </div>
 
           <div className="signup-form-container">
-            <form action="#" className="signup-form" method="POST" onSubmit={handleSubmit}>
+            <form noValidate action="#" className="signup-form" method="POST" onSubmit={handleSubmit}>
               {error && (
                 <div className="signup-form-error" style={{ 
                   padding: '12px', 

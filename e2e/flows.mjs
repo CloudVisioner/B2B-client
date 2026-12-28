@@ -436,6 +436,95 @@ async function run(locale) {
   }
 }
 
+/**
+ * The language switcher on the pages without the main header: it must really receive the click, switch both ways,
+ * survive a reload, sign-up and login, and the form errors must be in the chosen language.
+ */
+async function languageSwitch() {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  const check = (ok, what) => { if (!ok) failures.push(`[language] ${what}`); };
+  for (const width of [1440, 390]) {
+    const context = await browser.newContext({ locale: 'en-US', viewport: { width, height: 800 } });
+    const page = await context.newPage();
+    page.setDefaultTimeout(10000);
+    const lang = () => page.evaluate(() => document.documentElement.lang);
+    const switchTo = async (to) => {
+      await page.locator('button[aria-haspopup="menu"]:visible').first().click();
+      // A real click: it fails when something lies over the menu.
+      await Promise.all([page.waitForEvent('load'), page.locator(`[role="menuitemradio"][lang="${to}"]`).click()]);
+      await page.waitForLoadState('networkidle');
+    };
+    try {
+      for (const path of ['/login', '/signup', '/no-such-page', '/admin/login']) {
+        await page.goto(`${WEB}${path}`, { waitUntil: 'networkidle' });
+        if ((await lang()) !== 'en') await switchTo('en');
+        for (const to of ['ko', 'en']) {
+          await switchTo(to);
+          check((await lang()) === to, `${width} ${path}: did not switch to ${to}`);
+          check(new URL(page.url()).pathname === (to === 'ko' ? `/ko${path}` : path), `${width} ${path}: wrong address ${page.url()}`);
+          await page.reload({ waitUntil: 'networkidle' });
+          check((await lang()) === to, `${width} ${path}: ${to} lost after reload`);
+        }
+      }
+    } catch (error) {
+      check(false, `${width} ${page.url()}: ${error.message.split('\n').slice(0, 4).join(' | ')}`);
+    }
+    await context.close();
+  }
+  // Choose Korean, then sign up and log in: errors and the pages after them stay Korean.
+  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(20000);
+  const tag = `lang${Date.now().toString(36).slice(-5)}`;
+  const submit = () => page.locator('form button[type="submit"]').click();
+  const koreanError = async (what) => {
+    const found = await page.getByText(/[가-힣].*(주세요|없어요|있어요|했어요|않아요|돼요|니다)/).first().waitFor().then(() => true, () => false);
+    check(found, `${what}: no Korean error message`);
+  };
+  try {
+    await page.goto(`${WEB}/signup`, { waitUntil: 'networkidle' });
+    await page.locator('button[aria-haspopup="menu"]:visible').first().click();
+    await Promise.all([page.waitForURL(/\/ko\/signup/), page.locator('[role="menuitemradio"][lang="ko"]').click()]);
+    await page.waitForLoadState('networkidle');
+    const fill = async (nick, email, password) => {
+      await page.locator('input[type="text"]').first().fill(nick);
+      await page.locator('input[type="email"]').fill(email);
+      await page.locator('input[type="password"]').fill(password);
+      await submit();
+    };
+    await submit();
+    await koreanError('sign-up, empty form');
+    await fill(tag, 'not-an-email', PASSWORD);
+    await koreanError('sign-up, bad email');
+    await fill(tag, `${tag}@e2e.test`, '123');
+    await koreanError('sign-up, short password');
+    await fill(tag, `${tag}@e2e.test`, PASSWORD);
+    await page.waitForURL(/\/ko\/(provider\/)?dashboard/);
+    await page.goto(`${WEB}/dashboard`, { waitUntil: 'networkidle' });
+    check(new URL(page.url()).pathname.startsWith('/ko/'), 'Korean lost on an address without /ko after sign-up');
+    await context.clearCookies({ name: 'accessToken' });
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(`${WEB}/login`, { waitUntil: 'networkidle' });
+    check((await page.evaluate(() => document.documentElement.lang)) === 'ko', 'Korean lost on /login after sign-up');
+    await page.locator('input[type="text"]').first().fill(tag);
+    await page.locator('input[type="password"]').fill('wrong-password');
+    await submit();
+    await koreanError('login, wrong password');
+    await page.goto(`${WEB}/signup`, { waitUntil: 'networkidle' });
+    await fill(tag, `${tag}@e2e.test`, PASSWORD);
+    await koreanError('sign-up, name already used');
+    await page.goto(`${WEB}/login`, { waitUntil: 'networkidle' });
+    await page.locator('input[type="text"]').first().fill(tag);
+    await page.locator('input[type="password"]').fill(PASSWORD);
+    await submit();
+    await page.waitForURL(/\/ko\/(provider\/)?dashboard/);
+  } catch (error) {
+    check(false, `sign-up and login: ${error.message.split('\n').slice(0, 4).join(' | ')}`);
+  }
+  await browser.close();
+}
+
+await languageSwitch();
 for (const locale of LOCALES) {
   const before = failures.length;
   sent = 0;

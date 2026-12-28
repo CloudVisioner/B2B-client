@@ -59,6 +59,12 @@ export default function AdminSignupPage() {
       return;
     }
 
+    if (!/^\S+@\S+\.\S+$/.test(formData.email.trim())) {
+      setError(tr('Please enter a valid email address.'));
+      setLoading(false);
+      return;
+    }
+
     if (formData.password.length < 8) {
       setError(tr('Password must be at least 8 characters'));
       setLoading(false);
@@ -120,7 +126,7 @@ export default function AdminSignupPage() {
 
         {/* Signup Card */}
         <div className="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 shadow-2xl p-8">
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form noValidate onSubmit={handleSubmit} className="space-y-5">
             {error && (
               <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-4 flex items-center gap-3">
                 <span translate="no" className="notranslate material-symbols-outlined text-red-400">error</span>

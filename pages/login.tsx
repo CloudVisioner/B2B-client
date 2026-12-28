@@ -129,7 +129,7 @@ export default function LoginPage() {
           </button>
         </div>
 
-        <form action="#" className="login-form" method="POST" onSubmit={handleSubmit}>
+        <form noValidate action="#" className="login-form" method="POST" onSubmit={handleSubmit}>
           {error && (
             <div className="login-form-error" style={{ 
               padding: '12px', 

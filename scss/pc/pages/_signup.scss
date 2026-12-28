@@ -12,6 +12,9 @@
   }
 
   .signup-header {
+    // Above the page content: the blur makes a new layer, and the language menu must not open behind it.
+    position: relative;
+    z-index: 30;
     width: 100%;
     background-color: rgba($white, 0.8);
     backdrop-filter: blur(12px);
