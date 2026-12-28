@@ -6,16 +6,14 @@ import { getHeaders } from '../../../apollo/utils';
 import { useEffect } from 'react';
 import { ServiceRequest } from './types';
 
-export function useJobQuotes({ router, mounted, quotesTarget, quoteTarget, isQuotesViewOpen, isQuoteOpen, setMounted, currentUser }: {
-  router: any;
-  mounted: boolean;
-  quotesTarget: ServiceRequest | null;
-  quoteTarget: ServiceRequest | null;
-  isQuotesViewOpen: boolean;
-  isQuoteOpen: boolean;
-  setMounted: any;
-  currentUser: any;
-}) {
+type UseJobQuotesProps =
+  Record<'router' | 'setMounted' | 'currentUser', any>
+  & {
+    mounted: boolean; quotesTarget: ServiceRequest | null; quoteTarget: ServiceRequest | null;
+    isQuotesViewOpen: boolean; isQuoteOpen: boolean;
+  };
+
+export function useJobQuotes({ router, mounted, quotesTarget, quoteTarget, isQuotesViewOpen, isQuoteOpen, setMounted, currentUser }: UseJobQuotesProps) {
   // Handle quoteId from URL (from notification click)
   const quoteIdFromUrl = router.query.quoteId as string | undefined;
 
@@ -32,10 +30,7 @@ export function useJobQuotes({ router, mounted, quotesTarget, quoteTarget, isQuo
   const currentRequestId = quotesTarget?._id || quoteTarget?._id;
   const isValidRequestId = currentRequestId && currentRequestId.length === 24;
   const shouldFetchQuotes = (isQuotesViewOpen || isQuoteOpen) && isValidRequestId;
-  const {
-    data: quotesData,
-    loading: quotesLoading,
-  } = useQuery(GET_QUOTES_BY_REQUEST, {
+  const { data: quotesData, loading: quotesLoading } = useQuery(GET_QUOTES_BY_REQUEST, {
     variables: { requestId: isValidRequestId ? currentRequestId : '' },
     skip: !shouldFetchQuotes || !isValidRequestId,
     fetchPolicy: 'network-only',
@@ -56,10 +51,5 @@ export function useJobQuotes({ router, mounted, quotesTarget, quoteTarget, isQuo
     }
   }, [router, currentUser]);
 
-  return {
-    quoteIdFromUrl,
-    quoteData,
-    quotesData,
-    quotesLoading,
-  };
+  return { quoteIdFromUrl, quoteData, quotesData, quotesLoading };
 }

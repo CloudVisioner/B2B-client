@@ -2,11 +2,8 @@ import React from 'react';
 import AiDemoCard from './AiDemoCard';
 import { tr } from '../../i18n';
 
-interface HeroProps {
-  onGetStarted: () => void;
-  onWantToHire?: () => void;
-  onWantToWork?: () => void;
-}
+type HeroProps =
+  { onGetStarted: () => void; onWantToHire?: () => void; onWantToWork?: () => void };
 
 const lift = 'transition duration-300 hover:-translate-y-0.5 active:translate-y-0';
 

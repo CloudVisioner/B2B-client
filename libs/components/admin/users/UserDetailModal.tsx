@@ -2,12 +2,11 @@ import { tr } from '../../../i18n';
 import { codeLabel } from '../../../i18n/labels';
 import { getTokenUserId, isAdminPortalRole } from '../../../auth';
 
-interface UserDetailModalProps {
-  setSelectedUser: any;
-  selectedUser: any;
-  formatDate: (dateString: string) => string;
-  handleSetAdmin: (user: any, makeAdmin: boolean) => Promise<void>;
-}
+type UserDetailModalProps =
+  Record<'setSelectedUser' | 'selectedUser', any>
+  & {
+    formatDate: (dateString: string) => string; handleSetAdmin: (user: any, makeAdmin: boolean) => Promise<void>;
+  };
 
 export function UserDetailModal({ setSelectedUser, selectedUser, formatDate, handleSetAdmin }: UserDetailModalProps) {
   return (

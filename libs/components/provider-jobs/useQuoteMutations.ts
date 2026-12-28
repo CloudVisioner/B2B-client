@@ -6,14 +6,13 @@ import { getHeaders } from '../../../apollo/utils';
 import { toastError } from '../../utils/toast';
 import { tr } from '../../i18n';
 
-export function useQuoteMutations({ setIsQuoteOpen, setQuoteTarget, setQuoteAmount, setQuoteMessage, setQuoteValidUntil, refetch }: {
-  setIsQuoteOpen: any;
-  setQuoteTarget: any;
-  setQuoteAmount: any;
-  setQuoteMessage: any;
-  setQuoteValidUntil: any;
-  refetch: any;
-}) {
+type UseQuoteMutationsProps =
+  Record<
+    'setIsQuoteOpen' | 'setQuoteTarget' | 'setQuoteAmount' | 'setQuoteMessage' | 'setQuoteValidUntil'
+    | 'refetch',
+    any>;
+
+export function useQuoteMutations({ setIsQuoteOpen, setQuoteTarget, setQuoteAmount, setQuoteMessage, setQuoteValidUntil, refetch }: UseQuoteMutationsProps) {
   const [createQuote, { loading: creatingQuote }] = useMutation(CREATE_QUOTE, {
     context: { headers: isLoggedIn() ? getHeaders() : {} },
     onCompleted: async () => {
@@ -54,12 +53,5 @@ export function useQuoteMutations({ setIsQuoteOpen, setQuoteTarget, setQuoteAmou
     },
   });
 
-  return {
-    creatingQuote,
-    updatingQuote,
-    updateQuote,
-    createQuote,
-    deleteQuote,
-    deletingQuote,
-  };
+  return { creatingQuote, updatingQuote, updateQuote, createQuote, deleteQuote, deletingQuote };
 }

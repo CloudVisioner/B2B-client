@@ -5,11 +5,7 @@ import { getHeaders } from '../../../apollo/utils';
 import { GET_PROVIDER_ORGANIZATION } from '../../../apollo/user/query';
 import { tr } from '../../i18n';
 
-export function useProviderOrgMutations({ isMountedRef, setIsEditMode, flashSuccess }: {
-  isMountedRef: any;
-  setIsEditMode: any;
-  flashSuccess: () => void;
-}) {
+export function useProviderOrgMutations({ isMountedRef, setIsEditMode, flashSuccess }: Record<'isMountedRef' | 'setIsEditMode', any> & { flashSuccess: () => void }) {
   const [createOrg, { loading: isCreating }] = useMutation(CREATE_PROVIDER_ORG_PROF, {
     context: {
       headers: isLoggedIn() ? getHeaders() : {},

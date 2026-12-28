@@ -2,18 +2,14 @@ import { imageUrl, Section, Chips, Gallery } from './providerProfileParts';
 import { tr, currency } from '../../i18n';
 import { BadgeCheck, Star } from 'lucide-react';
 
-interface ProviderProfileDetailsProps {
-  photos: { title: string; image: string; }[];
-  org: any;
-  about: string;
-  name: string;
-  services: string[];
-  priced: { name: string; price?: number | undefined; unit?: string | undefined; }[];
-  portfolio: { title: string; image: string; }[];
-  written: { rating: number; comment: string; authorName?: string | undefined; projectTitle?: string | undefined; createdAt: string; }[];
-  skills: string[];
-  industries: string[];
-}
+type ProviderProfileDetailsProps =
+  {
+    org: any; photos: { title: string; image: string; }[]; about: string; name: string; services: string[];
+    priced: { name: string; price?: number | undefined; unit?: string | undefined; }[];
+    portfolio: { title: string; image: string; }[];
+    written: { rating: number; comment: string; authorName?: string | undefined; projectTitle?: string | undefined; createdAt: string; }[];
+    skills: string[]; industries: string[];
+  };
 
 export function ProviderProfileDetails({ photos, org, about, name, services, priced, portfolio, written, skills, industries }: ProviderProfileDetailsProps) {
   return (

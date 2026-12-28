@@ -3,12 +3,9 @@ import { CATEGORIES } from '../../utils/categories';
 import { SUBCATEGORIES } from '../provider-settings/subcategories';
 import { useProviderOrgState } from './useProviderOrgState';
 
-interface ProviderCategoriesCardProps {
-  handleCategoryToggle: any;
-  isEditMode: ReturnType<typeof useProviderOrgState>['isEditMode'];
-  formData: ReturnType<typeof useProviderOrgState>['formData'];
-  handleSubCategoryToggle: any;
-}
+type ProviderCategoriesCardProps =
+  Pick<ReturnType<typeof useProviderOrgState>, 'isEditMode' | 'formData'>
+  & Record<'handleCategoryToggle' | 'handleSubCategoryToggle', any>;
 
 export function ProviderCategoriesCard({ handleCategoryToggle, isEditMode, formData, handleSubCategoryToggle }: ProviderCategoriesCardProps) {
   return (

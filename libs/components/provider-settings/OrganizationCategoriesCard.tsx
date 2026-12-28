@@ -4,12 +4,9 @@ import { SUBCATEGORIES } from './subcategories';
 import { organizationInputHandlers } from './organizationInputHandlers';
 import { useOrganizationForm } from './useOrganizationForm';
 
-interface OrganizationCategoriesCardProps {
-  handleCategoryToggle: ReturnType<typeof organizationInputHandlers>['handleCategoryToggle'];
-  isEditMode: ReturnType<typeof useOrganizationForm>['isEditMode'];
-  formData: ReturnType<typeof useOrganizationForm>['formData'];
-  handleSubCategoryToggle: ReturnType<typeof organizationInputHandlers>['handleSubCategoryToggle'];
-}
+type OrganizationCategoriesCardProps =
+  Pick<ReturnType<typeof organizationInputHandlers>, 'handleCategoryToggle' | 'handleSubCategoryToggle'>
+  & Pick<ReturnType<typeof useOrganizationForm>, 'isEditMode' | 'formData'>;
 
 export function OrganizationCategoriesCard({ handleCategoryToggle, isEditMode, formData, handleSubCategoryToggle }: OrganizationCategoriesCardProps) {
   return (

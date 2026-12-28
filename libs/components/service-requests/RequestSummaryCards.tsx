@@ -1,11 +1,7 @@
 import { tr, msg } from '../../i18n';
 import { useRequestQuotes } from './useRequestQuotes';
 
-interface RequestSummaryCardsProps {
-  metaCounter: ReturnType<typeof useRequestQuotes>['metaCounter'];
-}
-
-export function RequestSummaryCards({ metaCounter }: RequestSummaryCardsProps) {
+export function RequestSummaryCards({ metaCounter }: { metaCounter: ReturnType<typeof useRequestQuotes>['metaCounter'] }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
       {[

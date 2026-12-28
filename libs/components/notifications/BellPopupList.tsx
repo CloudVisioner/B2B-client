@@ -1,13 +1,8 @@
 import { tr, dateLocale } from '../../i18n';
 
-interface BellPopupListProps {
-  loading: boolean;
-  error: any;
-  refetch: any;
-  recentNotifications: any;
-  handleNotificationClick: any;
-  handleDeleteNotification: any;
-}
+type BellPopupListProps =
+  Record<'error' | 'refetch' | 'recentNotifications' | 'handleNotificationClick' | 'handleDeleteNotification', any>
+  & { loading: boolean };
 
 export function BellPopupList({ loading, error, refetch, recentNotifications, handleNotificationClick, handleDeleteNotification }: BellPopupListProps) {
   return (

@@ -4,11 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
  * Calm fade and slide when a block scrolls into view (once).
  * Content already on screen, or a visitor who prefers reduced motion, sees no animation.
  */
-const Reveal: React.FC<{ children: React.ReactNode; className?: string; delay?: number }> = ({
-  children,
-  className = '',
-  delay = 0,
-}) => {
+const Reveal: React.FC<{ children: React.ReactNode; className?: string; delay?: number }> = ({ children, className = '', delay = 0 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'plain' | 'hidden' | 'shown'>('plain');
 

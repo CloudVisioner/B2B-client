@@ -9,30 +9,16 @@ import { useJobPostingEffects } from './useJobPostingEffects';
 import { useBuyerOrganizationLookup } from './useBuyerOrganizationLookup';
 import { useJobFormState } from './useJobFormState';
 
-interface JobDetailsStepProps {
-  router: any;
-  aiText: ReturnType<typeof useAiAssistantState>['aiText'];
-  setAiText: ReturnType<typeof useAiAssistantState>['setAiText'];
-  handleAiFill: () => Promise<void>;
-  handleAiClear: () => void;
-  handleAiUndo: () => void;
-  aiLoading: ReturnType<typeof useJobPostingEffects>['aiLoading'];
-  aiError: ReturnType<typeof useAiAssistantState>['aiError'];
-  aiResult: ReturnType<typeof useAiAssistantState>['aiResult'];
-  aiFilled: ReturnType<typeof useAiAssistantState>['aiFilled'];
-  userOrganization: ReturnType<typeof useBuyerOrganizationLookup>['userOrganization'];
-  getImageUrl: ReturnType<typeof useBuyerOrganizationLookup>['getImageUrl'];
-  orgLoading: ReturnType<typeof useBuyerOrganizationLookup>['orgLoading'];
-  hl: any;
-  form: ReturnType<typeof useJobFormState>['form'];
-  update: any;
-  clearHighlight: any;
-  setForm: ReturnType<typeof useJobFormState>['setForm'];
-  removeSkill: (skill: string) => void;
-  skillInput: ReturnType<typeof useJobFormState>['skillInput'];
-  setSkillInput: ReturnType<typeof useJobFormState>['setSkillInput'];
-  addSkill: (skill: string) => void;
-}
+type JobDetailsStepProps =
+  Pick<ReturnType<typeof useAiAssistantState>, 'aiText' | 'setAiText' | 'aiError' | 'aiResult' | 'aiFilled'>
+  & Pick<ReturnType<typeof useBuyerOrganizationLookup>, 'userOrganization' | 'getImageUrl' | 'orgLoading'>
+  & Pick<ReturnType<typeof useJobFormState>, 'form' | 'setForm' | 'skillInput' | 'setSkillInput'>
+  & Record<'router' | 'hl' | 'update' | 'clearHighlight', any>
+  & {
+    aiLoading: ReturnType<typeof useJobPostingEffects>['aiLoading']; handleAiFill: () => Promise<void>;
+    handleAiClear: () => void; handleAiUndo: () => void; removeSkill: (skill: string) => void;
+    addSkill: (skill: string) => void;
+  };
 
 export function JobDetailsStep({ router, aiText, setAiText, handleAiFill, handleAiClear, handleAiUndo, aiLoading, aiError, aiResult, aiFilled, userOrganization, getImageUrl, orgLoading, hl, form, update, clearHighlight, setForm, removeSkill, skillInput, setSkillInput, addSkill }: JobDetailsStepProps) {
   return (

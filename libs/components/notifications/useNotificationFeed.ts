@@ -7,10 +7,12 @@ import { useEffect, useMemo } from 'react';
 import { Notification } from './types';
 import { notificationText } from '../../i18n/notifications';
 
-export function useNotificationFeed({ currentUser, getSearchFilter }: {
-  currentUser: any;
-  getSearchFilter: () => { read: boolean; type: null; } | { read: null; type: null; };
-}) {
+type UseNotificationFeedProps =
+  {
+    currentUser: any; getSearchFilter: () => { read: boolean; type: null; } | { read: null; type: null; };
+  };
+
+export function useNotificationFeed({ currentUser, getSearchFilter }: UseNotificationFeedProps) {
   const { data, loading, error, refetch } = useQuery(GET_NOTIFICATIONS, {
     skip: !isLoggedIn() || !currentUser?._id,
     variables: {
@@ -100,12 +102,5 @@ export function useNotificationFeed({ currentUser, getSearchFilter }: {
 
   const unreadCount = countData?.getUnreadNotificationCount ?? allNotifications.filter(n => !n.read).length;
 
-  return {
-    allNotifications,
-    markAllAsReadMutation,
-    refetch,
-    markAsRead,
-    unreadCount,
-    loading,
-  };
+  return { allNotifications, markAllAsReadMutation, refetch, markAsRead, unreadCount, loading };
 }

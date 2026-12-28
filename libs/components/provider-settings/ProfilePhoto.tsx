@@ -3,16 +3,13 @@ import { useProfileForm } from './useProfileForm';
 import { profileSave } from './profileSave';
 import { profileInputHandlers } from './profileInputHandlers';
 
-interface ProfilePhotoProps {
-  imagePreview: ReturnType<typeof useProfileForm>['imagePreview'];
-  isUploadingImage: ReturnType<typeof useProfileForm>['isUploadingImage'];
-  getInitials: ReturnType<typeof profileSave>['getInitials'];
-  formData: ReturnType<typeof useProfileForm>['formData'];
-  isEditMode: ReturnType<typeof useProfileForm>['isEditMode'];
-  fileInputRef: ReturnType<typeof useProfileForm>['fileInputRef'];
-  handleImageSelect: ReturnType<typeof profileInputHandlers>['handleImageSelect'];
-  imageFile: ReturnType<typeof useProfileForm>['imageFile'];
-}
+type ProfilePhotoProps =
+  Pick<ReturnType<typeof useProfileForm>,
+    'imagePreview' | 'isUploadingImage' | 'formData' | 'isEditMode' | 'fileInputRef' | 'imageFile'>
+  & {
+    handleImageSelect: ReturnType<typeof profileInputHandlers>['handleImageSelect'];
+    getInitials: ReturnType<typeof profileSave>['getInitials'];
+  };
 
 export function ProfilePhoto({ imagePreview, isUploadingImage, getInitials, formData, isEditMode, fileInputRef, handleImageSelect, imageFile }: ProfilePhotoProps) {
   return (

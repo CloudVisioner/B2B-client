@@ -2,35 +2,20 @@ import { tr } from '../../../i18n';
 import { ArticleStatus } from '../../../graphql/schema.generated';
 import { formatAdminDate as formatDate } from '@/libs/utils/formatAdminDate';
 
-export function articleActions({ articleTitle, articleContent, articleSlug, articleDescription, editingArticle, articleThumbnail, articleCoverImage, tagsList, updateArticle, createArticle, setIsCreating, setEditingArticle, setArticleContent, setArticleTitle, setArticleSlug, setArticleDescription, setArticleThumbnail, setArticleCoverImage, setArticleCoverImageFile, setArticleStatus, setArticleTags, setTagsList, setTagInput, refetchArticles, publishArticle, unpublishArticle, deleteArticle }: {
-  articleTitle: string;
-  articleContent: string;
-  articleSlug: string;
-  articleDescription: string;
-  editingArticle: any;
-  articleThumbnail: string;
-  articleCoverImage: string;
-  tagsList: string[];
-  updateArticle: any;
-  createArticle: any;
-  setIsCreating: any;
-  setEditingArticle: any;
-  setArticleContent: any;
-  setArticleTitle: any;
-  setArticleSlug: any;
-  setArticleDescription: any;
-  setArticleThumbnail: any;
-  setArticleCoverImage: any;
-  setArticleCoverImageFile: any;
-  setArticleStatus: any;
-  setArticleTags: any;
-  setTagsList: any;
-  setTagInput: any;
-  refetchArticles: any;
-  publishArticle: any;
-  unpublishArticle: any;
-  deleteArticle: any;
-}) {
+type ArticleActionsProps =
+  Record<
+    'editingArticle' | 'updateArticle' | 'createArticle' | 'setIsCreating' | 'setEditingArticle'
+    | 'setArticleContent' | 'setArticleTitle' | 'setArticleSlug' | 'setArticleDescription'
+    | 'setArticleThumbnail' | 'setArticleCoverImage' | 'setArticleCoverImageFile' | 'setArticleStatus'
+    | 'setArticleTags' | 'setTagsList' | 'setTagInput' | 'refetchArticles' | 'publishArticle'
+    | 'unpublishArticle' | 'deleteArticle',
+    any>
+  & {
+    articleTitle: string; articleContent: string; articleSlug: string; articleDescription: string;
+    articleThumbnail: string; articleCoverImage: string; tagsList: string[];
+  };
+
+export function articleActions({ articleTitle, articleContent, articleSlug, articleDescription, editingArticle, articleThumbnail, articleCoverImage, tagsList, updateArticle, createArticle, setIsCreating, setEditingArticle, setArticleContent, setArticleTitle, setArticleSlug, setArticleDescription, setArticleThumbnail, setArticleCoverImage, setArticleCoverImageFile, setArticleStatus, setArticleTags, setTagsList, setTagInput, refetchArticles, publishArticle, unpublishArticle, deleteArticle }: ArticleActionsProps) {
   const handleSaveArticle = async (isDraft: boolean) => {
     if (!articleTitle.trim()) {
       alert(tr('Please enter a title'));
@@ -127,11 +112,5 @@ export function articleActions({ articleTitle, articleContent, articleSlug, arti
     }
   };
 
-  return {
-    formatDate,
-    handleUnpublishArticle,
-    handlePublishArticle,
-    handleDeleteArticle,
-    handleSaveArticle,
-  };
+  return { formatDate, handleUnpublishArticle, handlePublishArticle, handleDeleteArticle, handleSaveArticle };
 }

@@ -2,14 +2,11 @@ import { tr } from '../../../i18n';
 import { oneOf } from '../../../graphql/oneOf';
 import { OrganizationType, OrganizationStatus } from '../../../graphql/schema.generated';
 
-interface OrganizationFiltersProps {
-  searchTerm: string;
-  setSearchTerm: any;
-  typeFilter: OrganizationType | "all";
-  setTypeFilter: any;
-  statusFilter: "all" | OrganizationStatus;
-  setStatusFilter: any;
-}
+type OrganizationFiltersProps =
+  Record<'setSearchTerm' | 'setTypeFilter' | 'setStatusFilter', any>
+  & {
+    searchTerm: string; typeFilter: OrganizationType | "all"; statusFilter: "all" | OrganizationStatus;
+  };
 
 export function OrganizationFilters({ searchTerm, setSearchTerm, typeFilter, setTypeFilter, statusFilter, setStatusFilter }: OrganizationFiltersProps) {
   return (

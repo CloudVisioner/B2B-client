@@ -5,14 +5,11 @@ import { getJwtToken } from '../../auth';
 import { GRAPHQL_URL } from '@/config/urls';
 import { getUploadErrorMessage } from '@/libs/utils/uploadError';
 
-export function profileImageActions({ isEditMode, setFormData, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef }: {
-  isEditMode: boolean;
-  setFormData: any;
-  imageBlobUrlRef: any;
-  setImageFile: any;
-  setImagePreview: any;
-  fileInputRef: any;
-}) {
+type ProfileImageActionsProps =
+  Record<'setFormData' | 'imageBlobUrlRef' | 'setImageFile' | 'setImagePreview' | 'fileInputRef', any>
+  & { isEditMode: boolean };
+
+export function profileImageActions({ isEditMode, setFormData, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef }: ProfileImageActionsProps) {
   const handleInputChange = (field: string, value: string) => {
     if (!isEditMode) return;
     let next = value;
@@ -91,10 +88,5 @@ export function profileImageActions({ isEditMode, setFormData, imageBlobUrlRef, 
       .slice(0, 2) || 'U';
   };
 
-  return {
-    uploadImageToBackend,
-    getInitials,
-    handleImageSelect,
-    handleInputChange,
-  };
+  return { uploadImageToBackend, getInitials, handleImageSelect, handleInputChange };
 }

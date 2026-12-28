@@ -12,47 +12,19 @@ import { BuyerOrgCard } from './BuyerOrgCard';
    ═══════════════════════════════════════════════════════════ */
 export function BuyerOrganizationTab() {
   const {
-    successTimeoutRef,
-    isEditMode,
-    logoFile,
-    setFormData,
-    logoPreview,
-    setLogoPreview,
-    setShowSuccessMessage,
-    setIsCreated,
-    orgExistedBeforeSaveRef,
-    setIsEditMode,
-    setLogoFile,
-    formData,
-    setIsUploadingLogo,
-    fileInputRef,
-    showSuccessMessage,
-    isCreated,
-    isUploadingLogo,
+    successTimeoutRef, isEditMode, logoFile, setFormData, logoPreview, setLogoPreview, setShowSuccessMessage,
+    setIsCreated, orgExistedBeforeSaveRef, setIsEditMode, setLogoFile, formData, setIsUploadingLogo, fileInputRef,
+    showSuccessMessage, isCreated, isUploadingLogo,
   } = useBuyerOrgForm();
 
-  const {
-    refetch,
-    getImageUrl,
-    organizationExists,
-    orgLoading,
-  } = useBuyerOrgData({ successTimeoutRef, isEditMode, logoFile, setFormData, logoPreview, setLogoPreview });
+  const { refetch, getImageUrl, organizationExists, orgLoading } = useBuyerOrgData({ successTimeoutRef, isEditMode, logoFile, setFormData, logoPreview, setLogoPreview });
 
-  const {
-    isCreating,
-    createOrg,
-    handleInputChange,
-  } = useBuyerOrgMutation({ setShowSuccessMessage, setIsCreated, orgExistedBeforeSaveRef, setIsEditMode, setLogoFile, refetch, successTimeoutRef, isEditMode, setFormData });
+  const { isCreating, createOrg, handleInputChange } = useBuyerOrgMutation({ setShowSuccessMessage, setIsCreated, orgExistedBeforeSaveRef, setIsEditMode, setLogoFile, refetch, successTimeoutRef, isEditMode, setFormData });
 
 
-  const {
-    handleSave,
-  } = buyerOrgSave({ isCreating, formData, logoFile, setIsUploadingLogo, setFormData, setLogoPreview, getImageUrl, setLogoFile, orgExistedBeforeSaveRef, organizationExists, createOrg });
+  const { handleSave } = buyerOrgSave({ isCreating, formData, logoFile, setIsUploadingLogo, setFormData, setLogoPreview, getImageUrl, setLogoFile, orgExistedBeforeSaveRef, organizationExists, createOrg });
 
-  const {
-    getInitials,
-    handleLogoSelect,
-  } = buyerOrgInputs({ isEditMode, fileInputRef, logoPreview, setLogoFile, setLogoPreview });
+  const { getInitials, handleLogoSelect } = buyerOrgInputs({ isEditMode, fileInputRef, logoPreview, setLogoFile, setLogoPreview });
 
   if (!organizationExists) {
     return (

@@ -2,17 +2,12 @@ import { tr } from '../../i18n';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 import { useProviderOrgState } from './useProviderOrgState';
 
-interface ProviderOrgLogoProps {
-  imagePreview: ReturnType<typeof useProviderOrgState>['imagePreview'];
-  formData: ReturnType<typeof useProviderOrgState>['formData'];
-  getImageUrl: (imagePath: string | null | undefined) => string;
-  isUploadingImage: ReturnType<typeof useProviderOrgState>['isUploadingImage'];
-  userName: string;
-  isEditMode: ReturnType<typeof useProviderOrgState>['isEditMode'];
-  fileInputRef: ReturnType<typeof useProviderOrgState>['fileInputRef'];
-  handleImageSelect: any;
-  imageFile: ReturnType<typeof useProviderOrgState>['imageFile'];
-}
+type ProviderOrgLogoProps =
+  Pick<ReturnType<typeof useProviderOrgState>,
+    'imagePreview' | 'formData' | 'isUploadingImage' | 'isEditMode' | 'fileInputRef' | 'imageFile'>
+  & {
+    handleImageSelect: any; getImageUrl: (imagePath: string | null | undefined) => string; userName: string;
+  };
 
 export function ProviderOrgLogo({ imagePreview, formData, getImageUrl, isUploadingImage, userName, isEditMode, fileInputRef, handleImageSelect, imageFile }: ProviderOrgLogoProps) {
   return (

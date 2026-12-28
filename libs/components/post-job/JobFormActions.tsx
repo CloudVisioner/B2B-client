@@ -1,13 +1,9 @@
 import { tr } from '../../i18n';
 import { useJobFormState } from './useJobFormState';
 
-interface JobFormActionsProps {
-  step: ReturnType<typeof useJobFormState>['step'];
-  setStep: ReturnType<typeof useJobFormState>['setStep'];
-  handleSubmit: any;
-  isSubmitting: ReturnType<typeof useJobFormState>['isSubmitting'];
-  router: any;
-}
+type JobFormActionsProps =
+  Pick<ReturnType<typeof useJobFormState>, 'step' | 'setStep' | 'isSubmitting'>
+  & Record<'handleSubmit' | 'router', any>;
 
 export function JobFormActions({ step, setStep, handleSubmit, isSubmitting, router }: JobFormActionsProps) {
   return (

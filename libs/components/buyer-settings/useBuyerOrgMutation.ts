@@ -4,17 +4,14 @@ import { isLoggedIn } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
 import { GET_BUYER_ORGANIZATION } from '../../../apollo/user/query';
 
-export function useBuyerOrgMutation({ setShowSuccessMessage, setIsCreated, orgExistedBeforeSaveRef, setIsEditMode, setLogoFile, refetch, successTimeoutRef, isEditMode, setFormData }: {
-  setShowSuccessMessage: any;
-  setIsCreated: any;
-  orgExistedBeforeSaveRef: any;
-  setIsEditMode: any;
-  setLogoFile: any;
-  refetch: any;
-  successTimeoutRef: any;
-  isEditMode: boolean;
-  setFormData: any;
-}) {
+type UseBuyerOrgMutationProps =
+  Record<
+    'setShowSuccessMessage' | 'setIsCreated' | 'orgExistedBeforeSaveRef' | 'setIsEditMode' | 'setLogoFile'
+    | 'refetch' | 'successTimeoutRef' | 'setFormData',
+    any>
+  & { isEditMode: boolean };
+
+export function useBuyerOrgMutation({ setShowSuccessMessage, setIsCreated, orgExistedBeforeSaveRef, setIsEditMode, setLogoFile, refetch, successTimeoutRef, isEditMode, setFormData }: UseBuyerOrgMutationProps) {
   // NOTE: Removed redundant useEffect that duplicated onCompleted logic above.
   // The onCompleted callback already handles populating formData and logoPreview
   // when orgData loads. Having both caused double state updates.

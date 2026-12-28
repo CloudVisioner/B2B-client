@@ -4,22 +4,15 @@ import { useEffect } from 'react';
 import { useDemoFocus } from '../../utils/demoFocus';
 import { filterAndSortJobs } from './filterAndSortJobs';
 
-export function useJobDeepLinks({ openRequests, quoteIdFromUrl, quoteData, setQuotesTarget, setIsQuotesViewOpen, router, isQuotesViewOpen, quotesTarget, isQuoteOpen, quoteTarget, filteredJobs, cardsPerPage, currentPage, setCurrentPage }: {
-  openRequests: ServiceRequest[];
-  quoteIdFromUrl: string | undefined;
-  quoteData: any;
-  setQuotesTarget: any;
-  setIsQuotesViewOpen: any;
-  router: any;
-  isQuotesViewOpen: boolean;
-  quotesTarget: ServiceRequest | null;
-  isQuoteOpen: boolean;
-  quoteTarget: ServiceRequest | null;
-  filteredJobs: ReturnType<typeof filterAndSortJobs>['filteredJobs'];
-  cardsPerPage: any;
-  currentPage: number;
-  setCurrentPage: any;
-}) {
+type UseJobDeepLinksProps =
+  Record<'quoteData' | 'setQuotesTarget' | 'setIsQuotesViewOpen' | 'router' | 'cardsPerPage' | 'setCurrentPage', any>
+  & {
+    filteredJobs: ReturnType<typeof filterAndSortJobs>['filteredJobs']; openRequests: ServiceRequest[];
+    quoteIdFromUrl: string | undefined; isQuotesViewOpen: boolean; quotesTarget: ServiceRequest | null;
+    isQuoteOpen: boolean; quoteTarget: ServiceRequest | null; currentPage: number;
+  };
+
+export function useJobDeepLinks({ openRequests, quoteIdFromUrl, quoteData, setQuotesTarget, setIsQuotesViewOpen, router, isQuotesViewOpen, quotesTarget, isQuoteOpen, quoteTarget, filteredJobs, cardsPerPage, currentPage, setCurrentPage }: UseJobDeepLinksProps) {
   // Effect to handle quoteId from URL and open quotes modal (moved after openRequests definition)
   useEffect(() => {
     if (quoteIdFromUrl && quoteData?.getQuoteById && openRequests.length > 0) {

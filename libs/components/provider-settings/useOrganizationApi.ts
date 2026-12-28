@@ -5,12 +5,10 @@ import { getHeaders } from '../../../apollo/utils';
 import { CREATE_PROVIDER_ORG_PROF, UPDATE_PROVIDER_ORG_PROF } from '../../../apollo/user/mutation';
 import { tr } from '../../i18n';
 
-export function useOrganizationApi({ setShowSuccessMessage, setIsEditMode, setIsCreated, successTimeoutRef }: {
-  setShowSuccessMessage: any;
-  setIsEditMode: any;
-  setIsCreated: any;
-  successTimeoutRef: any;
-}) {
+type UseOrganizationApiProps =
+  Record<'setShowSuccessMessage' | 'setIsEditMode' | 'setIsCreated' | 'successTimeoutRef', any>;
+
+export function useOrganizationApi({ setShowSuccessMessage, setIsEditMode, setIsCreated, successTimeoutRef }: UseOrganizationApiProps) {
   // ========== APOLLO REQUESTS ==========
   const { data: orgData, loading: orgLoading, refetch, error: orgError } = useQuery(GET_PROVIDER_ORGANIZATION, {
     skip: !isLoggedIn(),
@@ -75,14 +73,5 @@ export function useOrganizationApi({ setShowSuccessMessage, setIsEditMode, setIs
 
   const isSaving = isCreating || isUpdating;
 
-  return {
-    orgData,
-    orgError,
-    organizationExists,
-    updateOrg,
-    createOrg,
-    refetch,
-    isSaving,
-    orgLoading,
-  };
+  return { orgData, orgError, organizationExists, updateOrg, createOrg, refetch, isSaving, orgLoading };
 }

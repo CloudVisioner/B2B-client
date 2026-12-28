@@ -2,14 +2,11 @@ import { PROFILE_USER_DESCRIPTION_MAX, PROFILE_USER_NICK_MAX } from '../../utils
 import React from 'react';
 import { tr } from '../../i18n';
 
-export function profileInputHandlers({ isEditMode, setFormData, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef }: {
-  isEditMode: boolean;
-  setFormData: any;
-  imageBlobUrlRef: any;
-  setImageFile: any;
-  setImagePreview: any;
-  fileInputRef: any;
-}) {
+type ProfileInputHandlersProps =
+  Record<'setFormData' | 'imageBlobUrlRef' | 'setImageFile' | 'setImagePreview' | 'fileInputRef', any>
+  & { isEditMode: boolean };
+
+export function profileInputHandlers({ isEditMode, setFormData, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef }: ProfileInputHandlersProps) {
   // ========== HANDLERS ==========
   const handleInputChange = (field: string, value: string) => {
     if (!isEditMode) return;

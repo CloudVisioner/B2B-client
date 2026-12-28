@@ -4,18 +4,12 @@ import { ServiceRequestStatus } from '../../../graphql/schema.generated';
 import { codeLabel } from '../../../i18n/labels';
 import { filterDateBounds, filterDateError } from '@/libs/utils/filterDate';
 
-interface RequestFiltersProps {
-  searchTerm: string;
-  setSearchTerm: any;
-  statusFilter: ServiceRequestStatus | "all";
-  setStatusFilter: any;
-  dateRangeFilter: string;
-  setDateRangeFilter: any;
-  startDate: string;
-  setStartDate: any;
-  endDate: string;
-  setEndDate: any;
-}
+type RequestFiltersProps =
+  Record<'setSearchTerm' | 'setStatusFilter' | 'setDateRangeFilter' | 'setStartDate' | 'setEndDate', any>
+  & {
+    searchTerm: string; statusFilter: ServiceRequestStatus | "all"; dateRangeFilter: string; startDate: string;
+    endDate: string;
+  };
 
 export function RequestFilters({ searchTerm, setSearchTerm, statusFilter, setStatusFilter, dateRangeFilter, setDateRangeFilter, startDate, setStartDate, endDate, setEndDate }: RequestFiltersProps) {
   return (

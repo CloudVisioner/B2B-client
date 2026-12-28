@@ -43,14 +43,7 @@ export default function NotificationsPage() {
     return { read: null, type: null };
   };
 
-  const {
-    allNotifications,
-    markAllAsReadMutation,
-    refetch,
-    markAsRead,
-    unreadCount,
-    loading,
-  } = useNotificationFeed({ currentUser, getSearchFilter });
+  const { allNotifications, markAllAsReadMutation, refetch, markAsRead, unreadCount, loading } = useNotificationFeed({ currentUser, getSearchFilter });
 
   // Filter notifications based on active filter
   // Note: We fetch with backend filter, but also do client-side filtering for consistency
@@ -68,13 +61,7 @@ export default function NotificationsPage() {
     return allNotifications;
   }, [allNotifications, activeFilter]);
 
-  const {
-    markAllAsRead,
-    handleDeleteAll,
-    handleNotificationClick,
-    formatTime,
-    handleDeleteNotification,
-  } = notificationActions({ setIsMarkingAll, markAllAsReadMutation, refetch, markAsRead, router, isProvider, getSearchFilter, filteredNotifications, setIsDeletingAll });
+  const { markAllAsRead, handleDeleteAll, handleNotificationClick, formatTime, handleDeleteNotification } = notificationActions({ setIsMarkingAll, markAllAsReadMutation, refetch, markAsRead, router, isProvider, getSearchFilter, filteredNotifications, setIsDeletingAll });
 
   if (!mounted) {
     return (

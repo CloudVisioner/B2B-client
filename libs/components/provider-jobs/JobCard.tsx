@@ -4,15 +4,12 @@ import { ServiceRequest } from './types';
 import { jobCategoryMaps } from './jobCategoryMaps';
 import { useJobBoardState } from './useJobBoardState';
 
-interface JobCardProps {
-  job: ServiceRequest;
-  getUrgencyLabel: any;
-  CATEGORY_MAP: ReturnType<typeof jobCategoryMaps>['CATEGORY_MAP'];
-  setQuotesTarget: ReturnType<typeof useJobBoardState>['setQuotesTarget'];
-  setIsQuotesViewOpen: ReturnType<typeof useJobBoardState>['setIsQuotesViewOpen'];
-  setQuoteTarget: ReturnType<typeof useJobBoardState>['setQuoteTarget'];
-  setIsQuoteOpen: ReturnType<typeof useJobBoardState>['setIsQuoteOpen'];
-}
+type JobCardProps =
+  Pick<ReturnType<typeof useJobBoardState>,
+    'setQuotesTarget' | 'setIsQuotesViewOpen' | 'setQuoteTarget' | 'setIsQuoteOpen'>
+  & {
+    getUrgencyLabel: any; CATEGORY_MAP: ReturnType<typeof jobCategoryMaps>['CATEGORY_MAP']; job: ServiceRequest;
+  };
 
 export function JobCard({ job, getUrgencyLabel, CATEGORY_MAP, setQuotesTarget, setIsQuotesViewOpen, setQuoteTarget, setIsQuoteOpen }: JobCardProps) {
   return (

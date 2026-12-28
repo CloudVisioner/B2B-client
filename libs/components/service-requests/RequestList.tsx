@@ -10,18 +10,14 @@ import { useRequestFilters } from './useRequestFilters';
 import { requestActions } from './requestActions';
 import { useRequestUpdates } from './useRequestUpdates';
 
-interface RequestListProps {
-  metaCounter: ReturnType<typeof useRequestQuotes>['metaCounter'];
-  loading: ReturnType<typeof useBuyerRequests>['loading'];
-  error: ReturnType<typeof useBuyerRequests>['error'];
-  serviceRequests: ReturnType<typeof useBuyerRequests>['serviceRequests'];
-  router: any;
-  setSelectedRequest: ReturnType<typeof useRequestFilters>['setSelectedRequest'];
-  setIsModalOpen: ReturnType<typeof useRequestFilters>['setIsModalOpen'];
-  messageProvider: ReturnType<typeof requestActions>['messageProvider'];
-  handlePrimaryAction: ReturnType<typeof requestActions>['handlePrimaryAction'];
-  isUpdatingStatus: ReturnType<typeof useRequestUpdates>['isUpdatingStatus'];
-}
+type RequestListProps =
+  Pick<ReturnType<typeof useBuyerRequests>, 'loading' | 'error' | 'serviceRequests'>
+  & Pick<ReturnType<typeof useRequestFilters>, 'setSelectedRequest' | 'setIsModalOpen'>
+  & Pick<ReturnType<typeof requestActions>, 'messageProvider' | 'handlePrimaryAction'>
+  & {
+    router: any; isUpdatingStatus: ReturnType<typeof useRequestUpdates>['isUpdatingStatus'];
+    metaCounter: ReturnType<typeof useRequestQuotes>['metaCounter'];
+  };
 
 export function RequestList({ metaCounter, loading, error, serviceRequests, router, setSelectedRequest, setIsModalOpen, messageProvider, handlePrimaryAction, isUpdatingStatus }: RequestListProps) {
   return (

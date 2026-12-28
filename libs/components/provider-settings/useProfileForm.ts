@@ -19,20 +19,8 @@ export function useProfileForm() {
   });
 
   return {
-    isEditMode,
-    imageFile,
-    setFormData,
-    imageBlobUrlRef,
-    setImagePreview,
-    passwordTimeoutRef,
-    setImageFile,
-    fileInputRef,
-    formData,
-    setIsUploadingImage,
-    setShowSuccessMessage,
-    setIsEditMode,
-    showSuccessMessage,
-    imagePreview,
+    isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, passwordTimeoutRef, setImageFile,
+    fileInputRef, formData, setIsUploadingImage, setShowSuccessMessage, setIsEditMode, showSuccessMessage, imagePreview,
     isUploadingImage,
   };
 }

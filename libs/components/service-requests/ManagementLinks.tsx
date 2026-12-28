@@ -1,10 +1,6 @@
 import { tr } from '../../i18n';
 
-interface ManagementLinksProps {
-  router: any;
-}
-
-export function ManagementLinks({ router }: ManagementLinksProps) {
+export function ManagementLinks({ router }: { router: any }) {
   return (
     <div className="flex flex-wrap items-center gap-4 pt-8 border-t border-[var(--border)]">
       <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">{tr('Management')}</p>

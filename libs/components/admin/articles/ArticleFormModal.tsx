@@ -3,37 +3,18 @@ import { ArticleFormFields } from './ArticleFormFields';
 import { ArticleModalActions } from './ArticleModalActions';
 import { useArticleFormState } from './useArticleFormState';
 
-interface ArticleFormModalProps {
-  editingArticle: ReturnType<typeof useArticleFormState>['editingArticle'];
-  setIsCreating: ReturnType<typeof useArticleFormState>['setIsCreating'];
-  setEditingArticle: ReturnType<typeof useArticleFormState>['setEditingArticle'];
-  setArticleContent: ReturnType<typeof useArticleFormState>['setArticleContent'];
-  setArticleTitle: ReturnType<typeof useArticleFormState>['setArticleTitle'];
-  setArticleSlug: ReturnType<typeof useArticleFormState>['setArticleSlug'];
-  setArticleDescription: ReturnType<typeof useArticleFormState>['setArticleDescription'];
-  setArticleThumbnail: ReturnType<typeof useArticleFormState>['setArticleThumbnail'];
-  setArticleCoverImage: ReturnType<typeof useArticleFormState>['setArticleCoverImage'];
-  setArticleCoverImageFile: ReturnType<typeof useArticleFormState>['setArticleCoverImageFile'];
-  setArticleStatus: ReturnType<typeof useArticleFormState>['setArticleStatus'];
-  setArticleTags: ReturnType<typeof useArticleFormState>['setArticleTags'];
-  setTagsList: ReturnType<typeof useArticleFormState>['setTagsList'];
-  setTagInput: ReturnType<typeof useArticleFormState>['setTagInput'];
-  articleTitle: ReturnType<typeof useArticleFormState>['articleTitle'];
-  articleSlug: ReturnType<typeof useArticleFormState>['articleSlug'];
-  articleDescription: ReturnType<typeof useArticleFormState>['articleDescription'];
-  articleContent: ReturnType<typeof useArticleFormState>['articleContent'];
-  articleThumbnail: ReturnType<typeof useArticleFormState>['articleThumbnail'];
-  articleStatus: ReturnType<typeof useArticleFormState>['articleStatus'];
-  articleCoverImage: ReturnType<typeof useArticleFormState>['articleCoverImage'];
-  handleCoverImageFileChange: any;
-  isUploadingCoverImage: ReturnType<typeof useArticleFormState>['isUploadingCoverImage'];
-  tagInput: ReturnType<typeof useArticleFormState>['tagInput'];
-  handleTagInputKeyDown: any;
-  handleAddTag: () => void;
-  tagsList: ReturnType<typeof useArticleFormState>['tagsList'];
-  handleRemoveTag: (tagToRemove: string) => void;
-  handleSaveArticle: (isDraft: boolean) => Promise<void>;
-}
+type ArticleFormModalProps =
+  Pick<ReturnType<typeof useArticleFormState>,
+    'editingArticle' | 'setIsCreating' | 'setEditingArticle' | 'setArticleContent' | 'setArticleTitle'
+    | 'setArticleSlug' | 'setArticleDescription' | 'setArticleThumbnail' | 'setArticleCoverImage'
+    | 'setArticleCoverImageFile' | 'setArticleStatus' | 'setArticleTags' | 'setTagsList' | 'setTagInput'
+    | 'articleTitle' | 'articleSlug' | 'articleDescription' | 'articleContent' | 'articleThumbnail'
+    | 'articleStatus' | 'articleCoverImage' | 'isUploadingCoverImage' | 'tagInput' | 'tagsList'>
+  & Record<'handleCoverImageFileChange' | 'handleTagInputKeyDown', any>
+  & {
+    handleAddTag: () => void; handleRemoveTag: (tagToRemove: string) => void;
+    handleSaveArticle: (isDraft: boolean) => Promise<void>;
+  };
 
 export function ArticleFormModal({ editingArticle, setIsCreating, setEditingArticle, setArticleContent, setArticleTitle, setArticleSlug, setArticleDescription, setArticleThumbnail, setArticleCoverImage, setArticleCoverImageFile, setArticleStatus, setArticleTags, setTagsList, setTagInput, articleTitle, articleSlug, articleDescription, articleContent, articleThumbnail, articleStatus, articleCoverImage, handleCoverImageFileChange, isUploadingCoverImage, tagInput, handleTagInputKeyDown, handleAddTag, tagsList, handleRemoveTag, handleSaveArticle }: ArticleFormModalProps) {
   return (

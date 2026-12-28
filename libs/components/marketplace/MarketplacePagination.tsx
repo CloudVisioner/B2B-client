@@ -3,12 +3,9 @@ import { tr } from '../../i18n';
 import { useMarketplaceSearch } from './useMarketplaceSearch';
 import { useMarketplaceResults } from './useMarketplaceResults';
 
-interface MarketplacePaginationProps {
-  setCurrentPage: ReturnType<typeof useMarketplaceSearch>['setCurrentPage'];
-  currentPage: ReturnType<typeof useMarketplaceSearch>['currentPage'];
-  loading: ReturnType<typeof useMarketplaceSearch>['loading'];
-  totalPages: ReturnType<typeof useMarketplaceResults>['totalPages'];
-}
+type MarketplacePaginationProps =
+  Pick<ReturnType<typeof useMarketplaceSearch>, 'setCurrentPage' | 'currentPage' | 'loading'>
+  & { totalPages: ReturnType<typeof useMarketplaceResults>['totalPages'] };
 
 export function MarketplacePagination({ setCurrentPage, currentPage, loading, totalPages }: MarketplacePaginationProps) {
   return (

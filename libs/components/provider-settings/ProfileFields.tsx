@@ -5,11 +5,9 @@ import NumericInput from '../common/NumericInput';
 import { useProfileForm } from './useProfileForm';
 import { profileInputHandlers } from './profileInputHandlers';
 
-interface ProfileFieldsProps {
-  formData: ReturnType<typeof useProfileForm>['formData'];
-  handleInputChange: ReturnType<typeof profileInputHandlers>['handleInputChange'];
-  isEditMode: ReturnType<typeof useProfileForm>['isEditMode'];
-}
+type ProfileFieldsProps =
+  Pick<ReturnType<typeof useProfileForm>, 'formData' | 'isEditMode'>
+  & { handleInputChange: ReturnType<typeof profileInputHandlers>['handleInputChange'] };
 
 export function ProfileFields({ formData, handleInputChange, isEditMode }: ProfileFieldsProps) {
   return (

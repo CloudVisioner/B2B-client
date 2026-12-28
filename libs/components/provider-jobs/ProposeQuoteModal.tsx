@@ -6,30 +6,19 @@ import { tr, currency } from '../../i18n';
 import { codeLabel } from '../../i18n/labels';
 import NumericInput from '../common/NumericInput';
 
+type ProposeQuoteModalProps =
+  {
+    open: boolean; onClose: () => void; job: ServiceRequest | null;
+    onSubmit: (params: { amount: number; message: string; validUntil: string }) => void; disabled?: boolean;
+    providerOrgId?: string; existingQuote?: any; initialAmount?: number | null; initialMessage?: string;
+    initialValidUntil?: string;
+  };
+
 // ── Propose Quote Modal
 export function ProposeQuoteModal({
-  open,
-  onClose,
-  job,
-  onSubmit,
-  disabled,
-  providerOrgId,
-  existingQuote,
-  initialAmount,
-  initialMessage,
+  open, onClose, job, onSubmit, disabled, providerOrgId, existingQuote, initialAmount, initialMessage,
   initialValidUntil,
-}: {
-  open: boolean;
-  onClose: () => void;
-  job: ServiceRequest | null;
-  onSubmit: (params: { amount: number; message: string; validUntil: string }) => void;
-  disabled?: boolean;
-  providerOrgId?: string;
-  existingQuote?: any;
-  initialAmount?: number | null;
-  initialMessage?: string;
-  initialValidUntil?: string;
-}) {
+}: ProposeQuoteModalProps) {
   const [amount, setAmount] = React.useState<number | ''>('');
   const [message, setMessage] = React.useState('');
   const [validUntil, setValidUntil] = React.useState('');

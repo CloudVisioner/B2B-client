@@ -3,32 +3,18 @@ import { tr, dateLocale, currency } from '../../i18n';
 import { codeLabel } from '../../i18n/labels';
 import { openChat } from '../../utils/openChat';
 
+type ViewQuotesModalProps =
+  {
+    open: boolean; onClose: () => void; job: ServiceRequest | null; quotes: any[]; loading: boolean;
+    providerOrgId?: string; currentUserId?: string; onEditQuote?: (quote: any) => void;
+    onDeleteQuote?: (quoteId: string) => void; onResubmitQuote?: (quote: any) => void; deletingQuote?: boolean;
+  };
+
 // ── View Quotes Modal (split mine vs others)
 export function ViewQuotesModal({
-  open,
-  onClose,
-  job,
-  quotes,
-  loading,
-  providerOrgId,
-  currentUserId,
-  onEditQuote,
-  onDeleteQuote,
-  onResubmitQuote,
+  open, onClose, job, quotes, loading, providerOrgId, currentUserId, onEditQuote, onDeleteQuote, onResubmitQuote,
   deletingQuote,
-}: {
-  open: boolean;
-  onClose: () => void;
-  job: ServiceRequest | null;
-  quotes: any[];
-  loading: boolean;
-  providerOrgId?: string;
-  currentUserId?: string;
-  onEditQuote?: (quote: any) => void;
-  onDeleteQuote?: (quoteId: string) => void;
-  onResubmitQuote?: (quote: any) => void;
-  deletingQuote?: boolean;
-}) {
+}: ViewQuotesModalProps) {
   if (!open || !job) return null;
   // Classify quotes based on provider organization ID and (fallback) creator user ID
   const mine = (quotes || []).filter((q: any) => {

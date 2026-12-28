@@ -25,13 +25,11 @@ export interface EditFormData {
   urgency: Urgency;
 }
 
-export interface EditServiceRequestModalProps {
-  request: ServiceRequest;
-  isOpen: boolean;
-  onClose: () => void;
-  onSave: (formData: EditFormData) => Promise<void>;
-  isSaving: boolean;
-}
+export type EditServiceRequestModalProps =
+  {
+    request: ServiceRequest; isOpen: boolean; onClose: () => void; onSave: (formData: EditFormData) => Promise<void>;
+    isSaving: boolean;
+  };
 
 export function EditServiceRequestModal({ request, isOpen, onClose, onSave, isSaving }: EditServiceRequestModalProps) {
   const [formData, setFormData] = useState<EditFormData>({

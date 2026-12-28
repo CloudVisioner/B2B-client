@@ -7,15 +7,13 @@ import { UPDATE_PROVIDER_PROFILE, UPDATE_MY_PROFILE } from '../../../apollo/user
 import { tr } from '../../i18n';
 import { useEffect } from 'react';
 
-export function useProfileData({ isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, getImageUrl, passwordTimeoutRef }: {
-  isEditMode: boolean;
-  imageFile: File | null;
-  setFormData: any;
-  imageBlobUrlRef: any;
-  setImagePreview: any;
-  getImageUrl: (imagePath: string | null | undefined) => string;
-  passwordTimeoutRef: any;
-}) {
+type UseProfileDataProps =
+  Record<'setFormData' | 'imageBlobUrlRef' | 'setImagePreview' | 'passwordTimeoutRef', any>
+  & {
+    isEditMode: boolean; imageFile: File | null; getImageUrl: (imagePath: string | null | undefined) => string;
+  };
+
+export function useProfileData({ isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, getImageUrl, passwordTimeoutRef }: UseProfileDataProps) {
   // ========== APOLLO REQUESTS ==========
   const { data: profileData, loading: profileLoading, refetch: refetchProfile } = useQuery(GET_MY_PROFILE_SELF, {
     skip: !isLoggedIn(),
@@ -91,12 +89,5 @@ export function useProfileData({ isEditMode, imageFile, setFormData, imageBlobUr
     };
   }, []);
 
-  return {
-    profileData,
-    updateProviderProfileMutation,
-    updateUserMutation,
-    refetchProfile,
-    isUpdatingProfile,
-    profileLoading,
-  };
+  return { profileData, updateProviderProfileMutation, updateUserMutation, refetchProfile, isUpdatingProfile, profileLoading };
 }

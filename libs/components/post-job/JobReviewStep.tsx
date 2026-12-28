@@ -3,11 +3,9 @@ import { tr } from '../../i18n';
 import { useJobFormState } from './useJobFormState';
 import { useBuyerOrganizationLookup } from './useBuyerOrganizationLookup';
 
-interface JobReviewStepProps {
-  setStep: ReturnType<typeof useJobFormState>['setStep'];
-  userOrganization: ReturnType<typeof useBuyerOrganizationLookup>['userOrganization'];
-  form: ReturnType<typeof useJobFormState>['form'];
-}
+type JobReviewStepProps =
+  Pick<ReturnType<typeof useJobFormState>, 'setStep' | 'form'>
+  & { userOrganization: ReturnType<typeof useBuyerOrganizationLookup>['userOrganization'] };
 
 export function JobReviewStep({ setStep, userOrganization, form }: JobReviewStepProps) {
   return (

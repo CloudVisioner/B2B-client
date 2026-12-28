@@ -5,17 +5,13 @@ import { isLoggedIn } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
 import { GET_BUYER_ORGANIZATION } from '../../../apollo/user/query';
 
-export function useBuyerOrgEditing({ hasInitializedEditModeRef, organizationExists, setIsEditMode, orgData, setIsSaved, setShowSuccessMessage, setLogoFile, refetch, successTimeoutRef }: {
-  hasInitializedEditModeRef: any;
-  organizationExists: any;
-  setIsEditMode: any;
-  orgData: any;
-  setIsSaved: any;
-  setShowSuccessMessage: any;
-  setLogoFile: any;
-  refetch: any;
-  successTimeoutRef: any;
-}) {
+type UseBuyerOrgEditingProps =
+  Record<
+    'hasInitializedEditModeRef' | 'organizationExists' | 'setIsEditMode' | 'orgData' | 'setIsSaved'
+    | 'setShowSuccessMessage' | 'setLogoFile' | 'refetch' | 'successTimeoutRef',
+    any>;
+
+export function useBuyerOrgEditing({ hasInitializedEditModeRef, organizationExists, setIsEditMode, orgData, setIsSaved, setShowSuccessMessage, setLogoFile, refetch, successTimeoutRef }: UseBuyerOrgEditingProps) {
   // Auto-enable/disable edit mode on initial load only
   useEffect(() => {
     if (hasInitializedEditModeRef.current) return; // Don't interfere after user interactions

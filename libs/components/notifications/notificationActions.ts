@@ -6,18 +6,15 @@ import { isLoggedIn } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
 import { tr, dateLocale } from '../../i18n';
 
+type NotificationActionsProps =
+  Record<'setIsMarkingAll' | 'markAllAsReadMutation' | 'refetch' | 'markAsRead' | 'router' | 'setIsDeletingAll', any>
+  & {
+    isProvider: boolean; getSearchFilter: () => { read: boolean; type: null; } | { read: null; type: null; };
+    filteredNotifications: Notification[];
+  };
+
 /** Clicking a notification marks it read and opens the page it is about. */
-export function notificationActions({ setIsMarkingAll, markAllAsReadMutation, refetch, markAsRead, router, isProvider, getSearchFilter, filteredNotifications, setIsDeletingAll }: {
-  setIsMarkingAll: any;
-  markAllAsReadMutation: any;
-  refetch: any;
-  markAsRead: any;
-  router: any;
-  isProvider: boolean;
-  getSearchFilter: () => { read: boolean; type: null; } | { read: null; type: null; };
-  filteredNotifications: Notification[];
-  setIsDeletingAll: any;
-}) {
+export function notificationActions({ setIsMarkingAll, markAllAsReadMutation, refetch, markAsRead, router, isProvider, getSearchFilter, filteredNotifications, setIsDeletingAll }: NotificationActionsProps) {
   const markAllAsRead = async () => {
     setIsMarkingAll(true);
     try {
@@ -114,11 +111,5 @@ export function notificationActions({ setIsMarkingAll, markAllAsReadMutation, re
     return date.toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' });
   };
 
-  return {
-    markAllAsRead,
-    handleDeleteAll,
-    handleNotificationClick,
-    formatTime,
-    handleDeleteNotification,
-  };
+  return { markAllAsRead, handleDeleteAll, handleNotificationClick, formatTime, handleDeleteNotification };
 }

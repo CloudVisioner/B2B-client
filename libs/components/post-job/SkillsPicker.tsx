@@ -4,14 +4,12 @@ import { CATEGORY_EXTRAS } from './jobFormModel';
 import { useAiAssistantState } from './useAiAssistantState';
 import { useJobFormState } from './useJobFormState';
 
-interface SkillsPickerProps {
-  aiFilled: ReturnType<typeof useAiAssistantState>['aiFilled'];
-  form: ReturnType<typeof useJobFormState>['form'];
-  removeSkill: (skill: string) => void;
-  skillInput: ReturnType<typeof useJobFormState>['skillInput'];
-  setSkillInput: ReturnType<typeof useJobFormState>['setSkillInput'];
-  addSkill: (skill: string) => void;
-}
+type SkillsPickerProps =
+  Pick<ReturnType<typeof useJobFormState>, 'form' | 'skillInput' | 'setSkillInput'>
+  & {
+    aiFilled: ReturnType<typeof useAiAssistantState>['aiFilled']; removeSkill: (skill: string) => void;
+    addSkill: (skill: string) => void;
+  };
 
 export function SkillsPicker({ aiFilled, form, removeSkill, skillInput, setSkillInput, addSkill }: SkillsPickerProps) {
   return (

@@ -1,11 +1,7 @@
 /** Changing a form field and clearing its "filled by AI" highlight. */
 import { FormData } from './jobFormModel';
 
-export function jobFormFields({ setAiFilled, setForm, aiFilled }: {
-  setAiFilled: any;
-  setForm: any;
-  aiFilled: any;
-}) {
+export function jobFormFields({ setAiFilled, setForm, aiFilled }: Record<'setAiFilled' | 'setForm' | 'aiFilled', any>) {
   const clearHighlight = (key: keyof FormData) =>
     setAiFilled((prev) => {
       if (!prev.has(key)) return prev;

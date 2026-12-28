@@ -6,11 +6,10 @@ import { Category, ServiceRequestStatus, SortOrder } from '../../graphql/schema.
 import { oneOf } from '../../graphql/oneOf';
 import { getHeaders } from '../../../apollo/utils';
 
-export function useOpenRequests({ sortBy, mounted, selectedCategory }: {
-  sortBy: "newest" | "budget" | "urgent";
-  mounted: boolean;
-  selectedCategory: string;
-}) {
+type UseOpenRequestsProps =
+  { sortBy: "newest" | "budget" | "urgent"; mounted: boolean; selectedCategory: string };
+
+export function useOpenRequests({ sortBy, mounted, selectedCategory }: UseOpenRequestsProps) {
   // ========== UTILITIES ==========
   const getSortField = (): string => {
     switch (sortBy) {
@@ -52,11 +51,5 @@ export function useOpenRequests({ sortBy, mounted, selectedCategory }: {
   });
   const providerOrgId: string | undefined = providerOrgData?.getProviderOrganization?._id;
 
-  return {
-    refetch,
-    data,
-    loading,
-    error,
-    providerOrgId,
-  };
+  return { refetch, data, loading, error, providerOrgId };
 }

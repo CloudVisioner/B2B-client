@@ -5,19 +5,12 @@ import { useOrganizationForm } from './useOrganizationForm';
 import { useOrganizationApi } from './useOrganizationApi';
 import { organizationInputHandlers } from './organizationInputHandlers';
 
-interface OrganizationProfileCardProps {
-  isEditMode: ReturnType<typeof useOrganizationForm>['isEditMode'];
-  setIsEditMode: ReturnType<typeof useOrganizationForm>['setIsEditMode'];
-  refetch: ReturnType<typeof useOrganizationApi>['refetch'];
-  imagePreview: ReturnType<typeof useOrganizationForm>['imagePreview'];
-  formData: ReturnType<typeof useOrganizationForm>['formData'];
-  getImageUrl: ReturnType<typeof organizationInputHandlers>['getImageUrl'];
-  isUploadingImage: ReturnType<typeof useOrganizationForm>['isUploadingImage'];
-  fileInputRef: ReturnType<typeof useOrganizationForm>['fileInputRef'];
-  handleImageSelect: ReturnType<typeof organizationInputHandlers>['handleImageSelect'];
-  imageFile: ReturnType<typeof useOrganizationForm>['imageFile'];
-  handleInputChange: ReturnType<typeof organizationInputHandlers>['handleInputChange'];
-}
+type OrganizationProfileCardProps =
+  Pick<ReturnType<typeof useOrganizationForm>,
+    'isEditMode' | 'setIsEditMode' | 'imagePreview' | 'formData' | 'isUploadingImage' | 'fileInputRef'
+    | 'imageFile'>
+  & Pick<ReturnType<typeof organizationInputHandlers>, 'getImageUrl' | 'handleImageSelect' | 'handleInputChange'>
+  & { refetch: ReturnType<typeof useOrganizationApi>['refetch'] };
 
 export function OrganizationProfileCard({ isEditMode, setIsEditMode, refetch, imagePreview, formData, getImageUrl, isUploadingImage, fileInputRef, handleImageSelect, imageFile, handleInputChange }: OrganizationProfileCardProps) {
   return (

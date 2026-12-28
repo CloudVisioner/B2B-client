@@ -6,22 +6,15 @@ import { codeLabel } from '../../../i18n/labels';
 import { filterDateBounds, filterDateError } from '@/libs/utils/filterDate';
 import NumericInput from '../../common/NumericInput';
 
-interface OrderFiltersProps {
-  searchTerm: string;
-  setSearchTerm: any;
-  statusFilter: OrderStatus | "all";
-  setStatusFilter: any;
-  dateRangeFilter: string;
-  setDateRangeFilter: any;
-  startDate: string;
-  setStartDate: any;
-  endDate: string;
-  setEndDate: any;
-  amountMin: string;
-  setAmountMin: any;
-  amountMax: string;
-  setAmountMax: any;
-}
+type OrderFiltersProps =
+  Record<
+    'setSearchTerm' | 'setStatusFilter' | 'setDateRangeFilter' | 'setStartDate' | 'setEndDate' | 'setAmountMin'
+    | 'setAmountMax',
+    any>
+  & {
+    searchTerm: string; statusFilter: OrderStatus | "all"; dateRangeFilter: string; startDate: string;
+    endDate: string; amountMin: string; amountMax: string;
+  };
 
 export function OrderFilters({ searchTerm, setSearchTerm, statusFilter, setStatusFilter, dateRangeFilter, setDateRangeFilter, startDate, setStartDate, endDate, setEndDate, amountMin, setAmountMin, amountMax, setAmountMax }: OrderFiltersProps) {
   return (

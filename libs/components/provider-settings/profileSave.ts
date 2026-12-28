@@ -5,23 +5,18 @@ import { tr } from '../../i18n';
 import { clampUserDescription, clampUserNick, getUserNickValidationError } from '../../utils/profileLimits';
 import { userVar } from '../../../apollo/store';
 
-export function profileSave({ formData, imageFile, setIsUploadingImage, profileData, currentUser, validUserId, getUserIdFromToken, updateProviderProfileMutation, updateUserMutation, setFormData, setShowSuccessMessage, setIsEditMode, setImageFile, refetchProfile, passwordTimeoutRef }: {
-  formData: { providerFullName: string; providerDisplayName: string; providerEmail: string; providerPhone: string; userImage: string; };
-  imageFile: File | null;
-  setIsUploadingImage: any;
-  profileData: any;
-  currentUser: any;
-  validUserId: string | null;
-  getUserIdFromToken: () => string | null;
-  updateProviderProfileMutation: any;
-  updateUserMutation: any;
-  setFormData: any;
-  setShowSuccessMessage: any;
-  setIsEditMode: any;
-  setImageFile: any;
-  refetchProfile: any;
-  passwordTimeoutRef: any;
-}) {
+type ProfileSaveProps =
+  Record<
+    'setIsUploadingImage' | 'profileData' | 'currentUser' | 'updateProviderProfileMutation'
+    | 'updateUserMutation' | 'setFormData' | 'setShowSuccessMessage' | 'setIsEditMode' | 'setImageFile'
+    | 'refetchProfile' | 'passwordTimeoutRef',
+    any>
+  & {
+    formData: { providerFullName: string; providerDisplayName: string; providerEmail: string; providerPhone: string; userImage: string; };
+    imageFile: File | null; validUserId: string | null; getUserIdFromToken: () => string | null;
+  };
+
+export function profileSave({ formData, imageFile, setIsUploadingImage, profileData, currentUser, validUserId, getUserIdFromToken, updateProviderProfileMutation, updateUserMutation, setFormData, setShowSuccessMessage, setIsEditMode, setImageFile, refetchProfile, passwordTimeoutRef }: ProfileSaveProps) {
   const uploadImageToBackend = async (file: File): Promise<string> => {
     const formData = new FormData();
     const token = getJwtToken();

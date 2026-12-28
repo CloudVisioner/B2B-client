@@ -3,20 +3,17 @@ import { oneOf } from '../../graphql/oneOf';
 import { Category, SubCategory } from '../../graphql/schema.generated';
 import { organizationInputHandlers } from './organizationInputHandlers';
 
-export function useOrganizationSync({ successTimeoutRef, imageBlobUrlRef, orgData, imageFile, getImageUrl, setImagePreview, setFormData, isEditMode, setImageFile, selectedCategory, setSelectedCategory, orgError }: {
-  successTimeoutRef: any;
-  imageBlobUrlRef: any;
-  orgData: any;
-  imageFile: File | null;
-  getImageUrl: ReturnType<typeof organizationInputHandlers>['getImageUrl'];
-  setImagePreview: any;
-  setFormData: any;
-  isEditMode: boolean;
-  setImageFile: any;
-  selectedCategory: string;
-  setSelectedCategory: any;
-  orgError: any;
-}) {
+type UseOrganizationSyncProps =
+  Record<
+    'successTimeoutRef' | 'imageBlobUrlRef' | 'orgData' | 'setImagePreview' | 'setFormData' | 'setImageFile'
+    | 'setSelectedCategory' | 'orgError',
+    any>
+  & {
+    getImageUrl: ReturnType<typeof organizationInputHandlers>['getImageUrl']; imageFile: File | null;
+    isEditMode: boolean; selectedCategory: string;
+  };
+
+export function useOrganizationSync({ successTimeoutRef, imageBlobUrlRef, orgData, imageFile, getImageUrl, setImagePreview, setFormData, isEditMode, setImageFile, selectedCategory, setSelectedCategory, orgError }: UseOrganizationSyncProps) {
   // ========== LIFECYCLES ==========
   useEffect(() => {
     return () => {

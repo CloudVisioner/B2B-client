@@ -8,13 +8,11 @@ import { tr } from '../../i18n';
 import { useEffect } from 'react';
 import { AI_LOGIN_PATH } from '../common/AiLink';
 
-export function useJobPostingEffects({ setIsSubmitting, router, setMounted, mounted, currentUser }: {
-  setIsSubmitting: any;
-  router: any;
-  setMounted: any;
-  mounted: boolean;
-  currentUser: any;
-}) {
+type UseJobPostingEffectsProps =
+  Record<'setIsSubmitting' | 'router' | 'setMounted' | 'currentUser', any>
+  & { mounted: boolean };
+
+export function useJobPostingEffects({ setIsSubmitting, router, setMounted, mounted, currentUser }: UseJobPostingEffectsProps) {
   const [aiFillForm, { loading: aiLoading }] = useMutation(AI_FILL_JOB_FORM, {
     context: { headers: isLoggedIn() ? getHeaders() : {} },
   });

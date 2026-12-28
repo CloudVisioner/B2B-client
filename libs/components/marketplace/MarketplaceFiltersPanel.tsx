@@ -5,18 +5,14 @@ import { COUNTRIES, BUDGET_MAX, BUDGET_STEP } from './providerDisplay';
 import { ChevronDown, CheckCircle } from 'lucide-react';
 import { useMarketplaceSearch } from './useMarketplaceSearch';
 
-interface MarketplaceFiltersPanelProps {
-  labelCls: "text-sm font-bold text-slate-500 dark:text-slate-400";
-  handleCategoryChange: any;
-  selectedCatId: ReturnType<typeof useMarketplaceSearch>['selectedCatId'];
-  selectedLocation: ReturnType<typeof useMarketplaceSearch>['selectedLocation'];
-  handleLocationChange: (location: string) => void;
-  currentCategory: ReturnType<typeof useMarketplaceSearch>['currentCategory'];
-  activeSubCats: ReturnType<typeof useMarketplaceSearch>['activeSubCats'];
-  toggleSubCat: (id: string) => void;
-  handleBudgetChange: (budget: number) => void;
-  maxBudget: ReturnType<typeof useMarketplaceSearch>['maxBudget'];
-}
+type MarketplaceFiltersPanelProps =
+  Pick<ReturnType<typeof useMarketplaceSearch>,
+    'selectedCatId' | 'selectedLocation' | 'currentCategory' | 'activeSubCats' | 'maxBudget'>
+  & {
+    handleCategoryChange: any; labelCls: "text-sm font-bold text-slate-500 dark:text-slate-400";
+    handleLocationChange: (location: string) => void; toggleSubCat: (id: string) => void;
+    handleBudgetChange: (budget: number) => void;
+  };
 
 export function MarketplaceFiltersPanel({ labelCls, handleCategoryChange, selectedCatId, selectedLocation, handleLocationChange, currentCategory, activeSubCats, toggleSubCat, handleBudgetChange, maxBudget }: MarketplaceFiltersPanelProps) {
   return (

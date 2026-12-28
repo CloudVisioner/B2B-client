@@ -2,13 +2,10 @@ import { tr } from '../../../i18n';
 import { ArticleItem, articleCover } from '../../articles/articleDisplay';
 import { useArticleFormState } from './useArticleFormState';
 
-interface ArticleCoverFieldProps {
-  articleCoverImage: ReturnType<typeof useArticleFormState>['articleCoverImage'];
-  setArticleCoverImage: ReturnType<typeof useArticleFormState>['setArticleCoverImage'];
-  setArticleCoverImageFile: ReturnType<typeof useArticleFormState>['setArticleCoverImageFile'];
-  handleCoverImageFileChange: any;
-  isUploadingCoverImage: ReturnType<typeof useArticleFormState>['isUploadingCoverImage'];
-}
+type ArticleCoverFieldProps =
+  Pick<ReturnType<typeof useArticleFormState>,
+    'articleCoverImage' | 'setArticleCoverImage' | 'setArticleCoverImageFile' | 'isUploadingCoverImage'>
+  & { handleCoverImageFileChange: any };
 
 export function ArticleCoverField({ articleCoverImage, setArticleCoverImage, setArticleCoverImageFile, handleCoverImageFileChange, isUploadingCoverImage }: ArticleCoverFieldProps) {
   return (

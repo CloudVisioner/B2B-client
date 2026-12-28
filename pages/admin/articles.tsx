@@ -20,71 +20,23 @@ export default function AdminArticlesPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
   const {
-    mounted,
-    page,
-    limit,
-    statusFilter,
-    searchTerm,
-    setMounted,
-    editingArticle,
-    setTagsList,
-    setArticleTags,
-    setArticleCoverImage,
-    setArticleCoverImageFile,
-    isCreating,
-    setTagInput,
-    setIsUploadingCoverImage,
-    tagInput,
-    tagsList,
-    articleTitle,
-    articleContent,
-    articleSlug,
-    articleDescription,
-    articleThumbnail,
-    articleCoverImage,
-    setIsCreating,
-    setEditingArticle,
-    setArticleContent,
-    setArticleTitle,
-    setArticleSlug,
-    setArticleDescription,
-    setArticleThumbnail,
-    setArticleStatus,
-    setSearchTerm,
-    setStatusFilter,
-    articleStatus,
-    isUploadingCoverImage,
+    mounted, page, limit, statusFilter, searchTerm, setMounted, editingArticle, setTagsList, setArticleTags,
+    setArticleCoverImage, setArticleCoverImageFile, isCreating, setTagInput, setIsUploadingCoverImage, tagInput,
+    tagsList, articleTitle, articleContent, articleSlug, articleDescription, articleThumbnail, articleCoverImage,
+    setIsCreating, setEditingArticle, setArticleContent, setArticleTitle, setArticleSlug, setArticleDescription,
+    setArticleThumbnail, setArticleStatus, setSearchTerm, setStatusFilter, articleStatus, isUploadingCoverImage,
   } = useArticleFormState();
 
   const {
-    uploadImage,
-    articlesData,
-    updateArticle,
-    createArticle,
-    refetchArticles,
-    publishArticle,
-    unpublishArticle,
-    deleteArticle,
-    articlesLoading,
-    articlesError,
+    uploadImage, articlesData, updateArticle, createArticle, refetchArticles, publishArticle, unpublishArticle,
+    deleteArticle, articlesLoading, articlesError,
   } = useArticlesData({ mounted, page, limit, statusFilter, searchTerm, setMounted, router, currentUser, editingArticle, setTagsList, setArticleTags, setArticleCoverImage, setArticleCoverImageFile, isCreating, setTagInput });
 
-  const {
-    handleCoverImageFileChange,
-    handleTagInputKeyDown,
-    handleAddTag,
-    handleRemoveTag,
-  } = articleInputHandlers({ setIsUploadingCoverImage, uploadImage, setArticleCoverImage, setArticleCoverImageFile, tagInput, tagsList, setTagsList, setArticleTags, setTagInput });
+  const { handleCoverImageFileChange, handleTagInputKeyDown, handleAddTag, handleRemoveTag } = articleInputHandlers({ setIsUploadingCoverImage, uploadImage, setArticleCoverImage, setArticleCoverImageFile, tagInput, tagsList, setTagsList, setArticleTags, setTagInput });
 
   const articles = articlesData?.getAllArticles?.list || [];
 
-  const {
-    formatDate,
-    handleUnpublishArticle,
-    handlePublishArticle,
-    handleDeleteArticle,
-    handleSaveArticle,
-  } = articleActions({ articleTitle, articleContent, articleSlug, articleDescription, editingArticle, articleThumbnail, articleCoverImage, tagsList, updateArticle, createArticle, setIsCreating, setEditingArticle, setArticleContent, setArticleTitle, setArticleSlug, setArticleDescription, setArticleThumbnail, setArticleCoverImage, setArticleCoverImageFile, setArticleStatus, setArticleTags, setTagsList, setTagInput, refetchArticles, publishArticle, unpublishArticle, deleteArticle });
+  const { formatDate, handleUnpublishArticle, handlePublishArticle, handleDeleteArticle, handleSaveArticle } = articleActions({ articleTitle, articleContent, articleSlug, articleDescription, editingArticle, articleThumbnail, articleCoverImage, tagsList, updateArticle, createArticle, setIsCreating, setEditingArticle, setArticleContent, setArticleTitle, setArticleSlug, setArticleDescription, setArticleThumbnail, setArticleCoverImage, setArticleCoverImageFile, setArticleStatus, setArticleTags, setTagsList, setTagInput, refetchArticles, publishArticle, unpublishArticle, deleteArticle });
 
   if (!mounted) {
     return (

@@ -15,47 +15,18 @@ import { BuyerProfileCard } from './BuyerProfileCard';
 export function BuyerProfileTab() {
   const currentUser = useReactiveVar(userVar);
   const {
-    passwordTimeoutRef,
-    imageBlobUrlRef,
-    isEditMode,
-    imageFile,
-    setFormData,
-    setImagePreview,
-    setShowSuccessMessage,
-    setIsEditMode,
-    setImageFile,
-    fileInputRef,
-    formData,
-    setIsUploadingImage,
-    showSuccessMessage,
-    imagePreview,
+    passwordTimeoutRef, imageBlobUrlRef, isEditMode, imageFile, setFormData, setImagePreview, setShowSuccessMessage,
+    setIsEditMode, setImageFile, fileInputRef, formData, setIsUploadingImage, showSuccessMessage, imagePreview,
     isUploadingImage,
   } = useBuyerProfileForm();
 
-  const {
-    validUserId,
-    getImageUrl,
-  } = useProfileImagePreview({ passwordTimeoutRef, imageBlobUrlRef, currentUser });
+  const { validUserId, getImageUrl } = useProfileImagePreview({ passwordTimeoutRef, imageBlobUrlRef, currentUser });
   
-  const {
-    profileData,
-    updateProfile,
-    profileLoading,
-    refetchProfile,
-    isUpdatingProfile,
-  } = useBuyerProfileData({ validUserId, isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, getImageUrl, setShowSuccessMessage, setIsEditMode, setImageFile, passwordTimeoutRef });
+  const { profileData, updateProfile, profileLoading, refetchProfile, isUpdatingProfile } = useBuyerProfileData({ validUserId, isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, getImageUrl, setShowSuccessMessage, setIsEditMode, setImageFile, passwordTimeoutRef });
 
-  const {
-    uploadImageToBackend,
-    getInitials,
-    handleImageSelect,
-    handleInputChange,
-  } = profileImageActions({ isEditMode, setFormData, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef });
+  const { uploadImageToBackend, getInitials, handleImageSelect, handleInputChange } = profileImageActions({ isEditMode, setFormData, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef });
 
-  const {
-    handleRemoveImage,
-    handleSave,
-  } = profileSaveActions({ formData, profileData, currentUser, imageFile, setIsUploadingImage, uploadImageToBackend, updateProfile, isEditMode, imageBlobUrlRef, setImageFile, setImagePreview, setFormData });
+  const { handleRemoveImage, handleSave } = profileSaveActions({ formData, profileData, currentUser, imageFile, setIsUploadingImage, uploadImageToBackend, updateProfile, isEditMode, imageBlobUrlRef, setImageFile, setImagePreview, setFormData });
 
   if (profileLoading) {
     return (

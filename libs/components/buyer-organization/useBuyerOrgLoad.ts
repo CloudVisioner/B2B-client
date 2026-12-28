@@ -5,13 +5,11 @@ import { isLoggedIn } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
 import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
-export function useBuyerOrgLoad({ successTimeoutRef, isEditMode, setFormData, logoFile, setLogoPreview }: {
-  successTimeoutRef: any;
-  isEditMode: boolean;
-  setFormData: any;
-  logoFile: File | null;
-  setLogoPreview: any;
-}) {
+type UseBuyerOrgLoadProps =
+  Record<'successTimeoutRef' | 'setFormData' | 'setLogoPreview', any>
+  & { isEditMode: boolean; logoFile: File | null };
+
+export function useBuyerOrgLoad({ successTimeoutRef, isEditMode, setFormData, logoFile, setLogoPreview }: UseBuyerOrgLoadProps) {
   useEffect(() => {
     return () => {
       if (successTimeoutRef.current) {
@@ -77,11 +75,5 @@ export function useBuyerOrgLoad({ successTimeoutRef, isEditMode, setFormData, lo
 
   const organizationExists = orgData?.getBuyerOrganization?._id;
 
-  return {
-    organizationExists,
-    orgData,
-    refetch,
-    getImageUrl,
-    orgLoading,
-  };
+  return { organizationExists, orgData, refetch, getImageUrl, orgLoading };
 }

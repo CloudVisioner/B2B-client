@@ -23,10 +23,7 @@ interface Notification {
   };
 }
 
-interface NotificationBellProps {
-  userId?: string;
-  userRole?: string;
-}
+type NotificationBellProps = { userId?: string; userRole?: string };
 
 export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, userRole }) => {
   const router = useRouter();

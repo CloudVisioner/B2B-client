@@ -4,16 +4,11 @@ import { DemoBadge } from '../admin/Badges';
 import { MapPin, Star } from 'lucide-react';
 import { tr } from '../../i18n';
 
-interface ProviderProfileHeaderProps {
-  photos: { title: string; image: string; }[];
-  org: any;
-  name: string;
-  picture: string;
-  headline: string;
-  place: string;
-  reviews: number;
-  average: number;
-}
+type ProviderProfileHeaderProps =
+  {
+    org: any; photos: { title: string; image: string; }[]; name: string; picture: string; headline: string;
+    place: string; reviews: number; average: number;
+  };
 
 export function ProviderProfileHeader({ photos, org, name, picture, headline, place, reviews, average }: ProviderProfileHeaderProps) {
   return (

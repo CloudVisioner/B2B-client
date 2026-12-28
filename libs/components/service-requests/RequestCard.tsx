@@ -3,17 +3,12 @@ import { StatusBadge, actionLabel, actionIcon, formatDate, mapCategory } from '.
 import { HiddenBadge } from '../admin/Badges';
 import { tr } from '../../i18n';
 
-interface RequestCardProps {
-  req: any;
-  isOpen: boolean;
-  isDraft: boolean;
-  isActive: boolean;
-  setSelectedRequest: any;
-  setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  messageProvider: any;
-  handlePrimaryAction: any;
-  isUpdatingStatus: boolean;
-}
+type RequestCardProps =
+  Record<'req' | 'setSelectedRequest' | 'messageProvider' | 'handlePrimaryAction', any>
+  & {
+    isOpen: boolean; isDraft: boolean; isActive: boolean;
+    setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>; isUpdatingStatus: boolean;
+  };
 
 export function RequestCard({ req, isOpen, isDraft, isActive, setSelectedRequest, setIsModalOpen, messageProvider, handlePrimaryAction, isUpdatingStatus }: RequestCardProps) {
   return (

@@ -21,20 +21,8 @@ export function useBuyerProfileForm() {
   const imageBlobUrlRef = useRef<string | null>(null);
 
   return {
-    passwordTimeoutRef,
-    imageBlobUrlRef,
-    isEditMode,
-    imageFile,
-    setFormData,
-    setImagePreview,
-    setShowSuccessMessage,
-    setIsEditMode,
-    setImageFile,
-    fileInputRef,
-    formData,
-    setIsUploadingImage,
-    showSuccessMessage,
-    imagePreview,
+    passwordTimeoutRef, imageBlobUrlRef, isEditMode, imageFile, setFormData, setImagePreview, setShowSuccessMessage,
+    setIsEditMode, setImageFile, fileInputRef, formData, setIsUploadingImage, showSuccessMessage, imagePreview,
     isUploadingImage,
   };
 }

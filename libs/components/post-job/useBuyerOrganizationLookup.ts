@@ -18,10 +18,5 @@ export function useBuyerOrganizationLookup() {
   const userOrganization = orgData?.getBuyerOrganization;
   const organizationId = userOrganization?._id;
 
-  return {
-    organizationId,
-    userOrganization,
-    getImageUrl,
-    orgLoading,
-  };
+  return { organizationId, userOrganization, getImageUrl, orgLoading };
 }

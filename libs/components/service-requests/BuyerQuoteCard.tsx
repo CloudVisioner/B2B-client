@@ -2,15 +2,12 @@ import { tr, dateLocale, currency } from '../../i18n';
 import { codeLabel } from '../../i18n/labels';
 import { openChat } from '../../utils/openChat';
 
-interface BuyerQuoteCardProps {
-  quote: any;
-  handleReject: any;
-  rejectingQuote: string | null;
-  acceptingQuote: string | null;
-  isRejecting: boolean | undefined;
-  isAccepting: boolean | undefined;
-  handleAccept: any;
-}
+type BuyerQuoteCardProps =
+  Record<'quote' | 'handleReject' | 'handleAccept', any>
+  & {
+    rejectingQuote: string | null; acceptingQuote: string | null; isRejecting: boolean | undefined;
+    isAccepting: boolean | undefined;
+  };
 
 export function BuyerQuoteCard({ quote, handleReject, rejectingQuote, acceptingQuote, isRejecting, isAccepting, handleAccept }: BuyerQuoteCardProps) {
   return (

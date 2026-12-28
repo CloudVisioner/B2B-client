@@ -43,16 +43,12 @@ export function isAdminPortalRole(role: string | undefined | null): boolean {
   return r === 'ADMIN' || r === 'SUPER_ADMIN' || r === 'CONTENT_ADMIN';
 }
 
-function applyAdminAuthPayload(loginData: {
-  token: string;
-  user: {
-    _id?: string;
-    userNick?: string;
-    userEmail?: string;
-    role?: string;
-    status?: string;
+type ApplyAdminAuthPayloadProps =
+  {
+    token: string; user: { _id?: string; userNick?: string; userEmail?: string; role?: string; status?: string; };
   };
-}): void {
+
+function applyAdminAuthPayload(loginData: ApplyAdminAuthPayloadProps): void {
   const u = loginData.user;
   updateStorage({ jwtToken: loginData.token });
   // Hydrate from JWT first (many APIs put role only in the token).
@@ -152,11 +148,7 @@ export async function adminLogInWithEmail(
  * Bootstrap `adminSignup` — Nestar `AdminSignupInput`: `userNick`, `userEmail`, `password`.
  * API only allows first SUPER_ADMIN when none exists.
  */
-export async function adminSignUp(input: {
-  userNick: string;
-  email: string;
-  password: string;
-}): Promise<void> {
+export async function adminSignUp(input: { userNick: string; email: string; password: string }): Promise<void> {
   const apolloClient = await initializeApollo();
 
   try {
@@ -208,13 +200,12 @@ export async function logInWithEmail(
   }
 }
 
-export async function signUpNew(input: {
-  userNick?: string;
-  fullName?: string;
-  email: string;
-  password: string;
-  memberType: 'buyer' | 'provider';
-}): Promise<void> {
+type SignUpNewProps =
+  {
+    userNick?: string; fullName?: string; email: string; password: string; memberType: 'buyer' | 'provider';
+  };
+
+export async function signUpNew(input: SignUpNewProps): Promise<void> {
   try {
     const apolloClient = await initializeApollo();
     

@@ -9,9 +9,8 @@ export interface MarketplaceFilters {
   search?: string;
 }
 
-export interface MarketplaceProps {
-  initialCategory: CategoryId;
-  initialFilters?: MarketplaceFilters;
-  onSelectProvider: (id: string) => void;
-  onFilterChange?: (filters: { category?: CategoryId } & MarketplaceFilters) => void;
-}
+export type MarketplaceProps =
+  {
+    initialCategory: CategoryId; initialFilters?: MarketplaceFilters; onSelectProvider: (id: string) => void;
+    onFilterChange?: (filters: { category?: CategoryId } & MarketplaceFilters) => void;
+  };

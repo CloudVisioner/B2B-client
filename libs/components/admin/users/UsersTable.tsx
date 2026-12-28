@@ -3,15 +3,12 @@ import { DemoBadge } from '../Badges';
 import { codeLabel } from '../../../i18n/labels';
 import { getTokenUserId } from '../../../auth';
 
-interface UsersTableProps {
-  usersLoading: boolean;
-  usersError: any;
-  users: any;
-  formatDate: (dateString: string) => string;
-  setSelectedUser: any;
-  handleSuspendUser: (userId: string) => Promise<void>;
-  handleActivateUser: (userId: string) => Promise<void>;
-}
+type UsersTableProps =
+  Record<'usersError' | 'users' | 'setSelectedUser', any>
+  & {
+    usersLoading: boolean; formatDate: (dateString: string) => string;
+    handleSuspendUser: (userId: string) => Promise<void>; handleActivateUser: (userId: string) => Promise<void>;
+  };
 
 export function UsersTable({ usersLoading, usersError, users, formatDate, setSelectedUser, handleSuspendUser, handleActivateUser }: UsersTableProps) {
   return (

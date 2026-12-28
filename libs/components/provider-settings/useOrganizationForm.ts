@@ -25,24 +25,8 @@ export function useOrganizationForm() {
   const imageBlobUrlRef = useRef<string | null>(null);
 
   return {
-    setShowSuccessMessage,
-    setIsEditMode,
-    setIsCreated,
-    successTimeoutRef,
-    imageBlobUrlRef,
-    imageFile,
-    setImagePreview,
-    setFormData,
-    isEditMode,
-    setImageFile,
-    selectedCategory,
-    setSelectedCategory,
-    formData,
-    fileInputRef,
-    setIsUploadingImage,
-    showSuccessMessage,
-    isCreated,
-    imagePreview,
-    isUploadingImage,
+    setShowSuccessMessage, setIsEditMode, setIsCreated, successTimeoutRef, imageBlobUrlRef, imageFile, setImagePreview,
+    setFormData, isEditMode, setImageFile, selectedCategory, setSelectedCategory, formData, fileInputRef,
+    setIsUploadingImage, showSuccessMessage, isCreated, imagePreview, isUploadingImage,
   };
 }

@@ -1,20 +1,12 @@
 import { tr } from '../../i18n';
 import { BellPopupList } from './BellPopupList';
 
-interface BellPopupProps {
-  dropdownRef: any;
-  unreadCount: any;
-  hasUnread: boolean;
-  recentNotifications: any;
-  markAllAsRead: () => Promise<void>;
-  loading: boolean;
-  error: any;
-  refetch: any;
-  handleNotificationClick: any;
-  handleDeleteNotification: any;
-  setIsOpen: any;
-  router: any;
-}
+type BellPopupProps =
+  Record<
+    'dropdownRef' | 'unreadCount' | 'recentNotifications' | 'error' | 'refetch' | 'handleNotificationClick'
+    | 'handleDeleteNotification' | 'setIsOpen' | 'router',
+    any>
+  & { hasUnread: boolean; markAllAsRead: () => Promise<void>; loading: boolean };
 
 export function BellPopup({ dropdownRef, unreadCount, hasUnread, recentNotifications, markAllAsRead, loading, error, refetch, handleNotificationClick, handleDeleteNotification, setIsOpen, router }: BellPopupProps) {
   return (

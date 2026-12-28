@@ -4,17 +4,14 @@ import React from 'react';
 import { tr } from '../../i18n';
 import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
-export function providerOrgInputs({ isEditMode, formData, handleInputChange, selectedCategory, setSelectedCategory, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef }: {
-  isEditMode: boolean;
-  formData: any;
-  handleInputChange: (field: string, value: string | string[]) => void;
-  selectedCategory: string;
-  setSelectedCategory: any;
-  imageBlobUrlRef: any;
-  setImageFile: any;
-  setImagePreview: any;
-  fileInputRef: any;
-}) {
+type ProviderOrgInputsProps =
+  Record<'formData' | 'setSelectedCategory' | 'imageBlobUrlRef' | 'setImageFile' | 'setImagePreview' | 'fileInputRef', any>
+  & {
+    isEditMode: boolean; handleInputChange: (field: string, value: string | string[]) => void;
+    selectedCategory: string;
+  };
+
+export function providerOrgInputs({ isEditMode, formData, handleInputChange, selectedCategory, setSelectedCategory, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef }: ProviderOrgInputsProps) {
   const handleCategoryToggle = (category: Category) => {
     if (!isEditMode) return;
     const currentCategories = formData.organizationCategories;
@@ -22,7 +19,7 @@ export function providerOrgInputs({ isEditMode, formData, handleInputChange, sel
       handleInputChange('organizationCategories', currentCategories.filter((c) => c !== category));
       // Remove subcategories for this category
       const subCatsToRemove = SUBCATEGORIES[category]?.map((sc) => sc.value) || [];
-      handleInputChange('organizationSubCategories', 
+      handleInputChange('organizationSubCategories',
         formData.organizationSubCategories.filter((sc) => !subCatsToRemove.includes(sc))
       );
       if (selectedCategory === category) {
@@ -71,10 +68,5 @@ export function providerOrgInputs({ isEditMode, formData, handleInputChange, sel
     }
   };
 
-  return {
-    getImageUrl,
-    handleImageSelect,
-    handleCategoryToggle,
-    handleSubCategoryToggle,
-  };
+  return { getImageUrl, handleImageSelect, handleCategoryToggle, handleSubCategoryToggle };
 }

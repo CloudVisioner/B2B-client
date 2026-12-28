@@ -18,47 +18,18 @@ export function ProviderProfileTab() {
   // ========== HOOKS & STATE ==========
   const currentUser = useReactiveVar(userVar);
   const {
-    isEditMode,
-    imageFile,
-    setFormData,
-    imageBlobUrlRef,
-    setImagePreview,
-    passwordTimeoutRef,
-    setImageFile,
-    fileInputRef,
-    formData,
-    setIsUploadingImage,
-    setShowSuccessMessage,
-    setIsEditMode,
-    showSuccessMessage,
-    imagePreview,
+    isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, passwordTimeoutRef, setImageFile,
+    fileInputRef, formData, setIsUploadingImage, setShowSuccessMessage, setIsEditMode, showSuccessMessage, imagePreview,
     isUploadingImage,
   } = useProfileForm();
 
-  const {
-    getImageUrl,
-    validUserId,
-    getUserIdFromToken,
-  } = profileIdentity({ currentUser });
+  const { getImageUrl, validUserId, getUserIdFromToken } = profileIdentity({ currentUser });
   
-  const {
-    profileData,
-    updateProviderProfileMutation,
-    updateUserMutation,
-    refetchProfile,
-    isUpdatingProfile,
-    profileLoading,
-  } = useProfileData({ isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, getImageUrl, passwordTimeoutRef });
+  const { profileData, updateProviderProfileMutation, updateUserMutation, refetchProfile, isUpdatingProfile, profileLoading } = useProfileData({ isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, getImageUrl, passwordTimeoutRef });
 
-  const {
-    handleImageSelect,
-    handleInputChange,
-  } = profileInputHandlers({ isEditMode, setFormData, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef });
+  const { handleImageSelect, handleInputChange } = profileInputHandlers({ isEditMode, setFormData, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef });
 
-  const {
-    getInitials,
-    handleSave,
-  } = profileSave({ formData, imageFile, setIsUploadingImage, profileData, currentUser, validUserId, getUserIdFromToken, updateProviderProfileMutation, updateUserMutation, setFormData, setShowSuccessMessage, setIsEditMode, setImageFile, refetchProfile, passwordTimeoutRef });
+  const { getInitials, handleSave } = profileSave({ formData, imageFile, setIsUploadingImage, profileData, currentUser, validUserId, getUserIdFromToken, updateProviderProfileMutation, updateUserMutation, setFormData, setShowSuccessMessage, setIsEditMode, setImageFile, refetchProfile, passwordTimeoutRef });
 
   return (
     <div className="space-y-8">

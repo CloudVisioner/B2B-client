@@ -2,18 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useQuery, useMutation } from '@apollo/client';
-import {
-	Briefcase,
-	Building2,
-	Calendar,
-	Clock,
-	Github,
-	Linkedin,
-	MapPin,
-	Twitter,
-	Users,
-	Wallet,
-} from 'lucide-react';
+import { Briefcase, Building2, Calendar, Clock, Github, Linkedin, MapPin, Twitter, Users, Wallet } from 'lucide-react';
 import { errorKind, friendlyError } from '../../utils/friendlyError';
 import { showToast, toastError } from '../../utils/toast';
 import { GET_PROVIDER_DETAIL } from '../../../apollo/user/query';

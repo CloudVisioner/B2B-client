@@ -4,11 +4,9 @@ import { PROFILE_USER_DESCRIPTION_MAX, PROFILE_USER_NICK_MAX } from '../../utils
 import NumericInput from '../common/NumericInput';
 import { useBuyerProfileForm } from './useBuyerProfileForm';
 
-interface BuyerProfileFieldsProps {
-  formData: ReturnType<typeof useBuyerProfileForm>['formData'];
-  handleInputChange: (field: string, value: string) => void;
-  isEditMode: ReturnType<typeof useBuyerProfileForm>['isEditMode'];
-}
+type BuyerProfileFieldsProps =
+  Pick<ReturnType<typeof useBuyerProfileForm>, 'formData' | 'isEditMode'>
+  & { handleInputChange: (field: string, value: string) => void };
 
 export function BuyerProfileFields({ formData, handleInputChange, isEditMode }: BuyerProfileFieldsProps) {
   return (

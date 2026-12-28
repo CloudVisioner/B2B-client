@@ -2,19 +2,12 @@ import { tr } from '../../i18n';
 import { useJobBoardState } from './useJobBoardState';
 import { jobCategoryMaps } from './jobCategoryMaps';
 
-interface JobFiltersProps {
-  searchQuery: ReturnType<typeof useJobBoardState>['searchQuery'];
-  setSearchQuery: ReturnType<typeof useJobBoardState>['setSearchQuery'];
-  setCurrentPage: ReturnType<typeof useJobBoardState>['setCurrentPage'];
-  selectedCategory: ReturnType<typeof useJobBoardState>['selectedCategory'];
-  setSelectedCategory: ReturnType<typeof useJobBoardState>['setSelectedCategory'];
-  setSelectedSubcategory: ReturnType<typeof useJobBoardState>['setSelectedSubcategory'];
-  categories: string[];
-  CATEGORY_MAP: ReturnType<typeof jobCategoryMaps>['CATEGORY_MAP'];
-  selectedSubcategory: ReturnType<typeof useJobBoardState>['selectedSubcategory'];
-  availableSubcategories: string[];
-  SUBCATEGORY_LABELS: ReturnType<typeof jobCategoryMaps>['SUBCATEGORY_LABELS'];
-}
+type JobFiltersProps =
+  Pick<ReturnType<typeof useJobBoardState>,
+    'searchQuery' | 'setSearchQuery' | 'setCurrentPage' | 'selectedCategory' | 'setSelectedCategory'
+    | 'setSelectedSubcategory' | 'selectedSubcategory'>
+  & Pick<ReturnType<typeof jobCategoryMaps>, 'CATEGORY_MAP' | 'SUBCATEGORY_LABELS'>
+  & { categories: string[]; availableSubcategories: string[] };
 
 export function JobFilters({ searchQuery, setSearchQuery, setCurrentPage, selectedCategory, setSelectedCategory, setSelectedSubcategory, categories, CATEGORY_MAP, selectedSubcategory, availableSubcategories, SUBCATEGORY_LABELS }: JobFiltersProps) {
   return (

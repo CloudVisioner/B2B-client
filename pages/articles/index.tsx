@@ -7,17 +7,8 @@ import Footer from '../../libs/components/layout/Footer';
 import { GET_PUBLISHED_ARTICLES } from '../../apollo/admin/query';
 import ArticleCard from '../../libs/components/articles/ArticleCard';
 import {
-  authorName,
-  localArticle,
-  ARTICLE_CATEGORIES,
-  ArticleItem,
-  PAGE_CONTAINER,
-  articleCategory,
-  articleCover,
-  articleCoverAlt,
-  formatArticleDate,
-  readMinutes,
-  sortNewest,
+  authorName, localArticle, ARTICLE_CATEGORIES, ArticleItem, PAGE_CONTAINER, articleCategory, articleCover,
+  articleCoverAlt, formatArticleDate, readMinutes, sortNewest,
 } from '../../libs/components/articles/articleDisplay';
 import { tr, msg } from '../../libs/i18n';
 

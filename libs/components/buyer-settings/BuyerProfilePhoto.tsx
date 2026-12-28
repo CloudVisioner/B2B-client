@@ -1,17 +1,11 @@
 import { tr, msg } from '../../i18n';
 import { useBuyerProfileForm } from './useBuyerProfileForm';
 
-interface BuyerProfilePhotoProps {
-  imagePreview: ReturnType<typeof useBuyerProfileForm>['imagePreview'];
-  isUploadingImage: ReturnType<typeof useBuyerProfileForm>['isUploadingImage'];
-  getInitials: (name: string) => string;
-  formData: ReturnType<typeof useBuyerProfileForm>['formData'];
-  currentUser: any;
-  isEditMode: ReturnType<typeof useBuyerProfileForm>['isEditMode'];
-  fileInputRef: ReturnType<typeof useBuyerProfileForm>['fileInputRef'];
-  handleImageSelect: any;
-  handleRemoveImage: () => void;
-}
+type BuyerProfilePhotoProps =
+  Pick<ReturnType<typeof useBuyerProfileForm>,
+    'imagePreview' | 'isUploadingImage' | 'formData' | 'isEditMode' | 'fileInputRef'>
+  & Record<'currentUser' | 'handleImageSelect', any>
+  & { getInitials: (name: string) => string; handleRemoveImage: () => void };
 
 export function BuyerProfilePhoto({ imagePreview, isUploadingImage, getInitials, formData, currentUser, isEditMode, fileInputRef, handleImageSelect, handleRemoveImage }: BuyerProfilePhotoProps) {
   return (

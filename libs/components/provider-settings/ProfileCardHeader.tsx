@@ -2,11 +2,9 @@ import { tr } from '../../i18n';
 import { useProfileForm } from './useProfileForm';
 import { useProfileData } from './useProfileData';
 
-interface ProfileCardHeaderProps {
-  isEditMode: ReturnType<typeof useProfileForm>['isEditMode'];
-  setIsEditMode: ReturnType<typeof useProfileForm>['setIsEditMode'];
-  refetchProfile: ReturnType<typeof useProfileData>['refetchProfile'];
-}
+type ProfileCardHeaderProps =
+  Pick<ReturnType<typeof useProfileForm>, 'isEditMode' | 'setIsEditMode'>
+  & { refetchProfile: ReturnType<typeof useProfileData>['refetchProfile'] };
 
 export function ProfileCardHeader({ isEditMode, setIsEditMode, refetchProfile }: ProfileCardHeaderProps) {
   return (

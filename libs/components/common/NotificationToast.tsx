@@ -1,22 +1,12 @@
 import React, { useEffect } from 'react';
 
-interface NotificationToastProps {
-  isOpen: boolean;
-  onClose: () => void;
-  type: 'success' | 'error' | 'warning' | 'info';
-  title: string;
-  message: string;
-  duration?: number;
-}
+type NotificationToastProps =
+  {
+    isOpen: boolean; onClose: () => void; type: 'success' | 'error' | 'warning' | 'info'; title: string;
+    message: string; duration?: number;
+  };
 
-export const NotificationToast: React.FC<NotificationToastProps> = ({
-  isOpen,
-  onClose,
-  type,
-  title,
-  message,
-  duration = 5000,
-}) => {
+export const NotificationToast: React.FC<NotificationToastProps> = ({ isOpen, onClose, type, title, message, duration = 5000 }) => {
   useEffect(() => {
     if (isOpen && duration > 0) {
       const timer = setTimeout(() => {

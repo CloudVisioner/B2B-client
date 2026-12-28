@@ -6,32 +6,20 @@ import { ProviderSortInput } from '../../graphql/schema.generated';
 import { CategoryId } from '../../types/index';
 import { MarketplaceFilters } from './types';
 
-export function useMarketplaceResults({ error, queryVariables, setSelectedCatId, initialCategory, isInitialMount, setSortBy, initialFilters, setMaxBudget, setActiveSubCats, setSelectedLocation, setCurrentPage, setSearchQuery, lastFiltersRef, selectedCatId, activeSubCats, selectedLocation, maxBudget, sortBy, currentPage, searchQuery, onFilterChange, data, itemsPerPage, loading }: {
-  error: any;
-  queryVariables: { input: ProviderSortInput; } | null;
-  setSelectedCatId: any;
-  initialCategory: CategoryId;
-  isInitialMount: any;
-  setSortBy: any;
-  initialFilters: MarketplaceFilters;
-  setMaxBudget: any;
-  setActiveSubCats: any;
-  setSelectedLocation: any;
-  setCurrentPage: any;
-  setSearchQuery: any;
-  lastFiltersRef: any;
-  selectedCatId: CategoryId;
-  activeSubCats: string[];
-  selectedLocation: string;
-  maxBudget: number;
-  sortBy: string;
-  currentPage: number;
-  searchQuery: string;
-  onFilterChange: ((filters: { category?: CategoryId | undefined; } & MarketplaceFilters) => void) | undefined;
-  data: any;
-  itemsPerPage: any;
-  loading: boolean;
-}) {
+type UseMarketplaceResultsProps =
+  Record<
+    'error' | 'setSelectedCatId' | 'isInitialMount' | 'setSortBy' | 'setMaxBudget' | 'setActiveSubCats'
+    | 'setSelectedLocation' | 'setCurrentPage' | 'setSearchQuery' | 'lastFiltersRef' | 'data' | 'itemsPerPage',
+    any>
+  & {
+    queryVariables: { input: ProviderSortInput; } | null; initialCategory: CategoryId;
+    initialFilters: MarketplaceFilters; selectedCatId: CategoryId; activeSubCats: string[]; selectedLocation: string;
+    maxBudget: number; sortBy: string; currentPage: number; searchQuery: string;
+    onFilterChange: ((filters: { category?: CategoryId | undefined; } & MarketplaceFilters) => void) | undefined;
+    loading: boolean;
+  };
+
+export function useMarketplaceResults({ error, queryVariables, setSelectedCatId, initialCategory, isInitialMount, setSortBy, initialFilters, setMaxBudget, setActiveSubCats, setSelectedLocation, setCurrentPage, setSearchQuery, lastFiltersRef, selectedCatId, activeSubCats, selectedLocation, maxBudget, sortBy, currentPage, searchQuery, onFilterChange, data, itemsPerPage, loading }: UseMarketplaceResultsProps) {
   // ========== LIFECYCLES ==========
   useEffect(() => {
     if (error) {
@@ -125,10 +113,5 @@ export function useMarketplaceResults({ error, queryVariables, setSelectedCatId,
     }
   }, [loading, totalPages, currentPage]);
 
-  return {
-    totalCount,
-    providers,
-    paginatedProviders,
-    totalPages,
-  };
+  return { totalCount, providers, paginatedProviders, totalPages };
 }

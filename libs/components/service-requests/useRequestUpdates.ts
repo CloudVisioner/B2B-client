@@ -9,13 +9,11 @@ import { tr } from '../../i18n';
 import { useRequestFilters } from './useRequestFilters';
 import { buyerRequestsVariables } from './buyerRequestsVariables';
 
-export function useRequestUpdates({ statusFilter, debouncedSearch, sortBy, setIsEditModalOpen, setEditingRequest }: {
-  statusFilter: ReturnType<typeof useRequestFilters>['statusFilter'];
-  debouncedSearch: ReturnType<typeof useRequestFilters>['debouncedSearch'];
-  sortBy: ReturnType<typeof useRequestFilters>['sortBy'];
-  setIsEditModalOpen: ReturnType<typeof useRequestFilters>['setIsEditModalOpen'];
-  setEditingRequest: ReturnType<typeof useRequestFilters>['setEditingRequest'];
-}) {
+type UseRequestUpdatesProps =
+  Pick<ReturnType<typeof useRequestFilters>,
+    'statusFilter' | 'debouncedSearch' | 'sortBy' | 'setIsEditModalOpen' | 'setEditingRequest'>;
+
+export function useRequestUpdates({ statusFilter, debouncedSearch, sortBy, setIsEditModalOpen, setEditingRequest }: UseRequestUpdatesProps) {
   // Update mutation
   const [updateServiceRequest, { loading: isUpdating }] = useMutation(UPDATE_SERVICE_REQUEST, {
     context: {
@@ -55,10 +53,5 @@ export function useRequestUpdates({ statusFilter, debouncedSearch, sortBy, setIs
     },
   });
 
-  return {
-    updateServiceRequestStatus,
-    isUpdatingStatus,
-    updateServiceRequest,
-    isUpdating,
-  };
+  return { updateServiceRequestStatus, isUpdatingStatus, updateServiceRequest, isUpdating };
 }

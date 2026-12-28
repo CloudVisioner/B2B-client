@@ -3,11 +3,9 @@ import NameInput from '../common/NameInput';
 import { useBuyerOrgForm } from './useBuyerOrgForm';
 import { useBuyerOrgMutation } from './useBuyerOrgMutation';
 
-interface BuyerOrgFieldsProps {
-  formData: ReturnType<typeof useBuyerOrgForm>['formData'];
-  handleInputChange: ReturnType<typeof useBuyerOrgMutation>['handleInputChange'];
-  isEditMode: ReturnType<typeof useBuyerOrgForm>['isEditMode'];
-}
+type BuyerOrgFieldsProps =
+  Pick<ReturnType<typeof useBuyerOrgForm>, 'formData' | 'isEditMode'>
+  & { handleInputChange: ReturnType<typeof useBuyerOrgMutation>['handleInputChange'] };
 
 export function BuyerOrgFields({ formData, handleInputChange, isEditMode }: BuyerOrgFieldsProps) {
   return (

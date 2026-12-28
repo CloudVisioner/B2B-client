@@ -3,15 +3,12 @@ import { StatusBadge, formatDate, mapCategory } from './requestDisplay';
 import { tr, currency } from '../../i18n';
 import { codeLabel } from '../../i18n/labels';
 
-interface ViewProgressModalProps {
-  setIsProgressModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  progressRequest: any;
-  progressQuotesLoading: boolean;
-  buyerOrganization: any;
-  acceptedQuote: any;
-  setSelectedRequest: any;
-  setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-}
+type ViewProgressModalProps =
+  Record<'progressRequest' | 'buyerOrganization' | 'acceptedQuote' | 'setSelectedRequest', any>
+  & {
+    setIsProgressModalOpen: React.Dispatch<React.SetStateAction<boolean>>; progressQuotesLoading: boolean;
+    setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  };
 
 export function ViewProgressModal({ setIsProgressModalOpen, progressRequest, progressQuotesLoading, buyerOrganization, acceptedQuote, setSelectedRequest, setIsModalOpen }: ViewProgressModalProps) {
   return (

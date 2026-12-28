@@ -2,11 +2,7 @@ import { useEffect } from 'react';
 import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 import { getUserIdFromToken } from '@/libs/utils/userIdFromToken';
 
-export function useProfileImagePreview({ passwordTimeoutRef, imageBlobUrlRef, currentUser }: {
-  passwordTimeoutRef: any;
-  imageBlobUrlRef: any;
-  currentUser: any;
-}) {
+export function useProfileImagePreview({ passwordTimeoutRef, imageBlobUrlRef, currentUser }: Record<'passwordTimeoutRef' | 'imageBlobUrlRef' | 'currentUser', any>) {
   useEffect(() => {
     return () => {
       if (passwordTimeoutRef.current) {

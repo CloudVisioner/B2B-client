@@ -4,20 +4,14 @@ import { BuyerProfileFields } from './BuyerProfileFields';
 import { useBuyerProfileForm } from './useBuyerProfileForm';
 import { useBuyerProfileData } from './useBuyerProfileData';
 
-interface BuyerProfileCardProps {
-  isEditMode: ReturnType<typeof useBuyerProfileForm>['isEditMode'];
-  setIsEditMode: ReturnType<typeof useBuyerProfileForm>['setIsEditMode'];
-  refetchProfile: ReturnType<typeof useBuyerProfileData>['refetchProfile'];
-  imagePreview: ReturnType<typeof useBuyerProfileForm>['imagePreview'];
-  isUploadingImage: ReturnType<typeof useBuyerProfileForm>['isUploadingImage'];
-  getInitials: (name: string) => string;
-  formData: ReturnType<typeof useBuyerProfileForm>['formData'];
-  currentUser: any;
-  fileInputRef: ReturnType<typeof useBuyerProfileForm>['fileInputRef'];
-  handleImageSelect: any;
-  handleRemoveImage: () => void;
-  handleInputChange: (field: string, value: string) => void;
-}
+type BuyerProfileCardProps =
+  Pick<ReturnType<typeof useBuyerProfileForm>,
+    'isEditMode' | 'setIsEditMode' | 'imagePreview' | 'isUploadingImage' | 'formData' | 'fileInputRef'>
+  & Record<'currentUser' | 'handleImageSelect', any>
+  & {
+    refetchProfile: ReturnType<typeof useBuyerProfileData>['refetchProfile']; getInitials: (name: string) => string;
+    handleRemoveImage: () => void; handleInputChange: (field: string, value: string) => void;
+  };
 
 export function BuyerProfileCard({ isEditMode, setIsEditMode, refetchProfile, imagePreview, isUploadingImage, getInitials, formData, currentUser, fileInputRef, handleImageSelect, handleRemoveImage, handleInputChange }: BuyerProfileCardProps) {
   return (

@@ -16,51 +16,18 @@ export function ProviderOrganizationTab() {
   // ========== HOOKS & STATE ==========
   const router = useRouter();
   const {
-    setShowSuccessMessage,
-    setIsEditMode,
-    setIsCreated,
-    successTimeoutRef,
-    imageBlobUrlRef,
-    imageFile,
-    setImagePreview,
-    setFormData,
-    isEditMode,
-    setImageFile,
-    selectedCategory,
-    setSelectedCategory,
-    formData,
-    fileInputRef,
-    setIsUploadingImage,
-    showSuccessMessage,
-    isCreated,
-    imagePreview,
-    isUploadingImage,
+    setShowSuccessMessage, setIsEditMode, setIsCreated, successTimeoutRef, imageBlobUrlRef, imageFile, setImagePreview,
+    setFormData, isEditMode, setImageFile, selectedCategory, setSelectedCategory, formData, fileInputRef,
+    setIsUploadingImage, showSuccessMessage, isCreated, imagePreview, isUploadingImage,
   } = useOrganizationForm();
 
-  const {
-    orgData,
-    orgError,
-    organizationExists,
-    updateOrg,
-    createOrg,
-    refetch,
-    isSaving,
-    orgLoading,
-  } = useOrganizationApi({ setShowSuccessMessage, setIsEditMode, setIsCreated, successTimeoutRef });
+  const { orgData, orgError, organizationExists, updateOrg, createOrg, refetch, isSaving, orgLoading } = useOrganizationApi({ setShowSuccessMessage, setIsEditMode, setIsCreated, successTimeoutRef });
 
-  const {
-    getImageUrl,
-    handleImageSelect,
-    handleInputChange,
-    handleCategoryToggle,
-    handleSubCategoryToggle,
-  } = organizationInputHandlers({ isEditMode, setFormData, formData, selectedCategory, setSelectedCategory, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef });
+  const { getImageUrl, handleImageSelect, handleInputChange, handleCategoryToggle, handleSubCategoryToggle } = organizationInputHandlers({ isEditMode, setFormData, formData, selectedCategory, setSelectedCategory, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef });
 
   useOrganizationSync({ successTimeoutRef, imageBlobUrlRef, orgData, imageFile, getImageUrl, setImagePreview, setFormData, isEditMode, setImageFile, selectedCategory, setSelectedCategory, orgError });
 
-  const {
-    handleSave,
-  } = organizationSave({ formData, imageFile, setIsUploadingImage, setFormData, setImagePreview, setImageFile, organizationExists, orgData, updateOrg, createOrg });
+  const { handleSave } = organizationSave({ formData, imageFile, setIsUploadingImage, setFormData, setImagePreview, setImageFile, organizationExists, orgData, updateOrg, createOrg });
 
   // ========== CONDITIONAL RENDERING ==========
   if (!organizationExists && !isEditMode) {

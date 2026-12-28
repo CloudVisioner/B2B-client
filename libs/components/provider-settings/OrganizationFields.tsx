@@ -4,11 +4,9 @@ import NumericInput from '../common/NumericInput';
 import { useOrganizationForm } from './useOrganizationForm';
 import { organizationInputHandlers } from './organizationInputHandlers';
 
-interface OrganizationFieldsProps {
-  formData: ReturnType<typeof useOrganizationForm>['formData'];
-  handleInputChange: ReturnType<typeof organizationInputHandlers>['handleInputChange'];
-  isEditMode: ReturnType<typeof useOrganizationForm>['isEditMode'];
-}
+type OrganizationFieldsProps =
+  Pick<ReturnType<typeof useOrganizationForm>, 'formData' | 'isEditMode'>
+  & { handleInputChange: ReturnType<typeof organizationInputHandlers>['handleInputChange'] };
 
 export function OrganizationFields({ formData, handleInputChange, isEditMode }: OrganizationFieldsProps) {
   return (

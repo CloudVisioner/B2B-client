@@ -2,23 +2,13 @@ import { card, primaryButton, secondaryButton } from './providerProfileParts';
 import { tr } from '../../i18n';
 import { Globe, Mail, Phone, Star } from 'lucide-react';
 
-interface ProviderProfileSidebarProps {
-  price: { label: string; value: string; unit: string; };
-  postRequest: () => Promise<boolean>;
-  facts: any;
-  hasContact: boolean;
-  website: string | null;
-  org: any;
-  socials: any;
-  myRating: number;
-  setHovered: any;
-  saving: boolean;
-  rate: (rating: number) => Promise<void>;
-  hovered: number;
-  reviewText: string;
-  setReviewText: any;
-  saveReview: () => Promise<void>;
-}
+type ProviderProfileSidebarProps =
+  Record<'facts' | 'org' | 'socials' | 'setHovered' | 'setReviewText', any>
+  & {
+    price: { label: string; value: string; unit: string; }; postRequest: () => Promise<boolean>; hasContact: boolean;
+    website: string | null; myRating: number; saving: boolean; rate: (rating: number) => Promise<void>;
+    hovered: number; reviewText: string; saveReview: () => Promise<void>;
+  };
 
 export function ProviderProfileSidebar({ price, postRequest, facts, hasContact, website, org, socials, myRating, setHovered, saving, rate, hovered, reviewText, setReviewText, saveReview }: ProviderProfileSidebarProps) {
   return (

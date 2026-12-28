@@ -8,23 +8,9 @@ import { isLoggedIn, getTokenRole } from '../libs/auth';
 import { getHeaders } from '../apollo/utils';
 import { Sidebar } from '../libs/components/dashboard/Sidebar';
 import { Header } from '../libs/components/dashboard/Header';
+import { GET_BUYER_SERVICE_REQUESTS, GET_MY_ORDERS, GET_BUYER_ORGANIZATION, GET_QUOTES_BY_REQUEST } from '../apollo/user/query';
 import {
-  GET_BUYER_SERVICE_REQUESTS,
-  GET_MY_ORDERS,
-  GET_BUYER_ORGANIZATION,
-  GET_QUOTES_BY_REQUEST,
-} from '../apollo/user/query';
-import {
-  StatCard,
-  Greeting,
-  Panel,
-  EmptyState,
-  ListSkeleton,
-  Skeleton,
-  useFreshIds,
-  PingDot,
-  OrderSteps,
-  ORDER_BADGE,
+  StatCard, Greeting, Panel, EmptyState, ListSkeleton, Skeleton, useFreshIds, PingDot, OrderSteps, ORDER_BADGE,
   BarChart,
 } from '../libs/components/dashboard/dashboardWidgets';
 import RateProvider, { RateTarget } from '../libs/components/common/RateProvider';

@@ -7,23 +7,17 @@ import { useEffect } from 'react';
 import { ArticleStatus } from '../../../graphql/schema.generated';
 import { useAdminPageGuard } from '@/libs/components/admin/useAdminPageGuard';
 
-export function useArticlesData({ mounted, page, limit, statusFilter, searchTerm, setMounted, router, currentUser, editingArticle, setTagsList, setArticleTags, setArticleCoverImage, setArticleCoverImageFile, isCreating, setTagInput }: {
-  mounted: boolean;
-  page: number;
-  limit: number;
-  statusFilter: ArticleStatus | 'all';
-  searchTerm: string;
-  setMounted: any;
-  router: any;
-  currentUser: any;
-  editingArticle: any;
-  setTagsList: any;
-  setArticleTags: any;
-  setArticleCoverImage: any;
-  setArticleCoverImageFile: any;
-  isCreating: boolean;
-  setTagInput: any;
-}) {
+type UseArticlesDataProps =
+  Record<
+    'setMounted' | 'router' | 'currentUser' | 'editingArticle' | 'setTagsList' | 'setArticleTags'
+    | 'setArticleCoverImage' | 'setArticleCoverImageFile' | 'setTagInput',
+    any>
+  & {
+    mounted: boolean; page: number; limit: number; statusFilter: ArticleStatus | 'all'; searchTerm: string;
+    isCreating: boolean;
+  };
+
+export function useArticlesData({ mounted, page, limit, statusFilter, searchTerm, setMounted, router, currentUser, editingArticle, setTagsList, setArticleTags, setArticleCoverImage, setArticleCoverImageFile, isCreating, setTagInput }: UseArticlesDataProps) {
   const { data: articlesData, loading: articlesLoading, error: articlesError, refetch: refetchArticles } = useQuery(GET_ALL_ARTICLES, {
     skip: !mounted || !isLoggedIn(),
     variables: {
@@ -66,15 +60,7 @@ export function useArticlesData({ mounted, page, limit, statusFilter, searchTerm
   }, [editingArticle, isCreating]);
 
   return {
-    uploadImage,
-    articlesData,
-    updateArticle,
-    createArticle,
-    refetchArticles,
-    publishArticle,
-    unpublishArticle,
-    deleteArticle,
-    articlesLoading,
-    articlesError,
+    uploadImage, articlesData, updateArticle, createArticle, refetchArticles, publishArticle, unpublishArticle,
+    deleteArticle, articlesLoading, articlesError,
   };
 }

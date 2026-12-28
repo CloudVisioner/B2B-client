@@ -9,14 +9,11 @@ import { tr } from '../../i18n';
 import { useRequestFilters } from './useRequestFilters';
 import { buyerRequestsVariables } from './buyerRequestsVariables';
 
-export function useQuoteDecisions({ statusFilter, debouncedSearch, sortBy, isQuotesOpen, quotesForRequest, setNotificationToast }: {
-  statusFilter: ReturnType<typeof useRequestFilters>['statusFilter'];
-  debouncedSearch: ReturnType<typeof useRequestFilters>['debouncedSearch'];
-  sortBy: ReturnType<typeof useRequestFilters>['sortBy'];
-  isQuotesOpen: ReturnType<typeof useRequestFilters>['isQuotesOpen'];
-  quotesForRequest: ReturnType<typeof useRequestFilters>['quotesForRequest'];
-  setNotificationToast: ReturnType<typeof useRequestFilters>['setNotificationToast'];
-}) {
+type UseQuoteDecisionsProps =
+  Pick<ReturnType<typeof useRequestFilters>,
+    'statusFilter' | 'debouncedSearch' | 'sortBy' | 'isQuotesOpen' | 'quotesForRequest' | 'setNotificationToast'>;
+
+export function useQuoteDecisions({ statusFilter, debouncedSearch, sortBy, isQuotesOpen, quotesForRequest, setNotificationToast }: UseQuoteDecisionsProps) {
   // Both decisions change the request list, and the quote list if it is open
   const reloadListAndQuotes = () => {
     const queries: any[] = [{ query: GET_BUYER_SERVICE_REQUESTS, variables: buyerRequestsVariables(statusFilter, debouncedSearch, sortBy) }];
@@ -64,10 +61,5 @@ export function useQuoteDecisions({ statusFilter, debouncedSearch, sortBy, isQuo
     },
   });
 
-  return {
-    acceptQuote,
-    rejectQuote,
-    isAcceptingQuote,
-    isRejectingQuote,
-  };
+  return { acceptQuote, rejectQuote, isAcceptingQuote, isRejectingQuote };
 }

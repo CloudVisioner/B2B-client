@@ -5,14 +5,12 @@ import { deadlineError } from '../../utils/deadline';
 import { ServiceRequestStatus, ServiceRequestInput } from '../../graphql/schema.generated';
 import { FormData } from './jobFormModel';
 
+type JobSubmitActionsProps =
+  Record<'organizationId' | 'router' | 'setIsSubmitting' | 'createServiceRequest', any>
+  & { form: FormData };
+
 /** Validates the form, then creates the request as a draft or published. */
-export function jobSubmitActions({ organizationId, router, form, setIsSubmitting, createServiceRequest }: {
-  organizationId: any;
-  router: any;
-  form: FormData;
-  setIsSubmitting: any;
-  createServiceRequest: any;
-}) {
+export function jobSubmitActions({ organizationId, router, form, setIsSubmitting, createServiceRequest }: JobSubmitActionsProps) {
   const handleSubmit = async (status: 'DRAFT' | 'PUBLISHED') => {
     if (!organizationId) {
       showToast(tr('Please create an organization first before posting a service request.'), 'error');

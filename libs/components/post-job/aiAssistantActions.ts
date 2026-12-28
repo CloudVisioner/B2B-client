@@ -5,25 +5,18 @@ import { Category, Urgency } from '../../graphql/schema.generated';
 import { subOptions } from '../../utils/categories';
 import { aiErrorText } from './aiText';
 
+type AiAssistantActionsProps =
+  Record<
+    'setAiError' | 'aiFillForm' | 'formRef' | 'aiFilled' | 'beforeAi' | 'setAiFilled' | 'fillTimers' | 'setForm'
+    | 'setAiResult' | 'setAiText',
+    any>
+  & { aiText: string; aiLoading: boolean; stopFilling: () => void };
+
 /**
  * Fills the form from the AI answer. It never overwrites what the buyer typed, and Undo puts the old values back.
  * The server limits how often it can be used.
  */
-export function aiAssistantActions({ aiText, aiLoading, setAiError, aiFillForm, stopFilling, formRef, aiFilled, beforeAi, setAiFilled, fillTimers, setForm, setAiResult, setAiText }: {
-  aiText: string;
-  aiLoading: boolean;
-  setAiError: any;
-  aiFillForm: any;
-  stopFilling: () => void;
-  formRef: any;
-  aiFilled: any;
-  beforeAi: any;
-  setAiFilled: any;
-  fillTimers: any;
-  setForm: any;
-  setAiResult: any;
-  setAiText: any;
-}) {
+export function aiAssistantActions({ aiText, aiLoading, setAiError, aiFillForm, stopFilling, formRef, aiFilled, beforeAi, setAiFilled, fillTimers, setForm, setAiResult, setAiText }: AiAssistantActionsProps) {
   const handleAiFill = async () => {
     if (!aiText.trim() || aiLoading) return;
     setAiError(null);

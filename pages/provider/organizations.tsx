@@ -28,23 +28,9 @@ export default function ProviderOrganizationsPage() {
   const [mounted, setMounted] = useState(false);
   const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const {
-    isMountedRef,
-    imageBlobUrlRef,
-    imageFile,
-    setImagePreview,
-    isEditMode,
-    setFormData,
-    setImageFile,
-    setSelectedCategory,
-    setIsEditMode,
-    setShowSuccessMessage,
-    formData,
-    selectedCategory,
-    fileInputRef,
-    setIsUploadingImage,
-    showSuccessMessage,
-    imagePreview,
-    isUploadingImage,
+    isMountedRef, imageBlobUrlRef, imageFile, setImagePreview, isEditMode, setFormData, setImageFile,
+    setSelectedCategory, setIsEditMode, setShowSuccessMessage, formData, selectedCategory, fileInputRef,
+    setIsUploadingImage, showSuccessMessage, imagePreview, isUploadingImage,
   } = useProviderOrgState();
 
   useEffect(() => {
@@ -71,16 +57,9 @@ export default function ProviderOrganizationsPage() {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const {
-    getImageUrl,
-    handleImageSelect,
-    handleCategoryToggle,
-    handleSubCategoryToggle,
-  } = providerOrgInputs({ isEditMode, formData, handleInputChange, selectedCategory, setSelectedCategory, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef });
+  const { getImageUrl, handleImageSelect, handleCategoryToggle, handleSubCategoryToggle } = providerOrgInputs({ isEditMode, formData, handleInputChange, selectedCategory, setSelectedCategory, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef });
 
-  const {
-    organizationExists,
-  } = useProviderOrgSync({ orgData, imageFile, getImageUrl, imageBlobUrlRef, setImagePreview, isEditMode, setFormData, setImageFile, setSelectedCategory, orgError, orgLoading, setIsEditMode });
+  const { organizationExists } = useProviderOrgSync({ orgData, imageFile, getImageUrl, imageBlobUrlRef, setImagePreview, isEditMode, setFormData, setImageFile, setSelectedCategory, orgError, orgLoading, setIsEditMode });
 
   const flashSuccess = () => {
     if (!isMountedRef.current) return;
@@ -92,15 +71,9 @@ export default function ProviderOrganizationsPage() {
     }, 3000);
   };
 
-  const {
-    updateOrg,
-    createOrg,
-    isSaving,
-  } = useProviderOrgMutations({ isMountedRef, setIsEditMode, flashSuccess });
+  const { updateOrg, createOrg, isSaving } = useProviderOrgMutations({ isMountedRef, setIsEditMode, flashSuccess });
 
-  const {
-    handleSave,
-  } = providerOrgSave({ formData, imageFile, isMountedRef, setIsUploadingImage, setFormData, imageBlobUrlRef, setImagePreview, setImageFile, organizationExists, orgData, updateOrg, createOrg });
+  const { handleSave } = providerOrgSave({ formData, imageFile, isMountedRef, setIsUploadingImage, setFormData, imageBlobUrlRef, setImagePreview, setImageFile, organizationExists, orgData, updateOrg, createOrg });
 
   if (!mounted) {
     return (

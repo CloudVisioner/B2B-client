@@ -4,23 +4,21 @@ import { Code, Briefcase, Megaphone, Palette, ArrowRight } from 'lucide-react';
 import { CategoryId } from '../../types/index';
 import { tr, msg } from '../../i18n';
 
-interface TopCategoriesProps {
-  onBrowse: (id: CategoryId) => void;
-}
+type TopCategoriesProps = { onBrowse: (id: CategoryId) => void };
 
 const categories: { 
-  id: CategoryId, 
-  icon: any, 
-  name: string, 
-  description: string, 
+  id: CategoryId,
+  icon: any,
+  name: string,
+  description: string,
   gradient: string,
   iconBg: string,
   image: string
 }[] = [
   { 
     id: 'it-software',
-    icon: Code, 
-    name: "IT & Software", 
+    icon: Code,
+    name: "IT & Software",
     description: msg('Web and app development, data and AI, software testing, and cloud infrastructure.'),
     gradient: "from-indigo-500/20 via-indigo-400/10 to-transparent",
     iconBg: "bg-indigo-500/20 backdrop-blur-sm",
@@ -28,8 +26,8 @@ const categories: {
   },
   { 
     id: 'business',
-    icon: Briefcase, 
-    name: msg('Business Services'), 
+    icon: Briefcase,
+    name: msg('Business Services'),
     description: msg('Virtual support, finance and legal, consulting, and HR and operations.'),
     gradient: "from-emerald-500/20 via-emerald-400/10 to-transparent",
     iconBg: "bg-emerald-500/20 backdrop-blur-sm",
@@ -37,8 +35,8 @@ const categories: {
   },
   { 
     id: 'marketing-sales',
-    icon: Megaphone, 
-    name: msg('Marketing & Sales'), 
+    icon: Megaphone,
+    name: msg('Marketing & Sales'),
     description: msg('Digital marketing, social media, copywriting, and sales and lead generation.'),
     gradient: "from-orange-500/20 via-orange-400/10 to-transparent",
     iconBg: "bg-orange-500/20 backdrop-blur-sm",
@@ -46,8 +44,8 @@ const categories: {
   },
   { 
     id: 'design-creative',
-    icon: Palette, 
-    name: msg('Design & Creative'), 
+    icon: Palette,
+    name: msg('Design & Creative'),
     description: msg('Branding, UI/UX and web design, motion and video, illustration and print.'),
     gradient: "from-pink-500/20 via-pink-400/10 to-transparent",
     iconBg: "bg-pink-500/20 backdrop-blur-sm",

@@ -2,9 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { AiResult } from './AiAssistBox';
 import { FormData } from './jobFormModel';
 
-export function useAiAssistantState({ form }: {
-  form: FormData;
-}) {
+export function useAiAssistantState({ form }: { form: FormData }) {
   // ── AI assistant (suggests only; the buyer clicks Post) ──
   const [aiText, setAiText] = useState('');
   const [aiError, setAiError] = useState<string | null>(null);
@@ -22,17 +20,7 @@ export function useAiAssistantState({ form }: {
   useEffect(() => stopFilling, []);
 
   return {
-    setAiFilled,
-    aiFilled,
-    aiText,
-    setAiError,
-    stopFilling,
-    formRef,
-    beforeAi,
-    fillTimers,
-    setAiResult,
-    setAiText,
-    aiError,
-    aiResult,
+    setAiFilled, aiFilled, aiText, setAiError, stopFilling, formRef, beforeAi, fillTimers, setAiResult, setAiText,
+    aiError, aiResult,
   };
 }

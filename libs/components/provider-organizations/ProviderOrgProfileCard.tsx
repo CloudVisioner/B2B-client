@@ -5,23 +5,16 @@ import { ProviderOrgFields } from './ProviderOrgFields';
 import { useProviderOrgSync } from './useProviderOrgSync';
 import { useProviderOrgState } from './useProviderOrgState';
 
-interface ProviderOrgProfileCardProps {
-  organizationExists: ReturnType<typeof useProviderOrgSync>['organizationExists'];
-  orgLoading: boolean;
-  router: any;
-  isEditMode: ReturnType<typeof useProviderOrgState>['isEditMode'];
-  setIsEditMode: ReturnType<typeof useProviderOrgState>['setIsEditMode'];
-  refetch: any;
-  formData: ReturnType<typeof useProviderOrgState>['formData'];
-  imagePreview: ReturnType<typeof useProviderOrgState>['imagePreview'];
-  getImageUrl: (imagePath: string | null | undefined) => string;
-  isUploadingImage: ReturnType<typeof useProviderOrgState>['isUploadingImage'];
-  userName: string;
-  fileInputRef: ReturnType<typeof useProviderOrgState>['fileInputRef'];
-  handleImageSelect: any;
-  imageFile: ReturnType<typeof useProviderOrgState>['imageFile'];
-  handleInputChange: (field: string, value: string | string[]) => void;
-}
+type ProviderOrgProfileCardProps =
+  Pick<ReturnType<typeof useProviderOrgState>,
+    'isEditMode' | 'setIsEditMode' | 'formData' | 'imagePreview' | 'isUploadingImage' | 'fileInputRef'
+    | 'imageFile'>
+  & Record<'router' | 'refetch' | 'handleImageSelect', any>
+  & {
+    organizationExists: ReturnType<typeof useProviderOrgSync>['organizationExists']; orgLoading: boolean;
+    getImageUrl: (imagePath: string | null | undefined) => string; userName: string;
+    handleInputChange: (field: string, value: string | string[]) => void;
+  };
 
 export function ProviderOrgProfileCard({ organizationExists, orgLoading, router, isEditMode, setIsEditMode, refetch, formData, imagePreview, getImageUrl, isUploadingImage, userName, fileInputRef, handleImageSelect, imageFile, handleInputChange }: ProviderOrgProfileCardProps) {
   return (

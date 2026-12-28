@@ -1,13 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import {
-	Search,
-	ChevronDown,
-	ArrowRight,
-	SlidersHorizontal,
-	X,
-	Sparkles,
-} from 'lucide-react';
+import { Search, ChevronDown, ArrowRight, SlidersHorizontal, X, Sparkles } from 'lucide-react';
 import { COUNTRIES } from './providerDisplay';
 import { tr, msg } from '../../i18n';
 import AiLink from '../common/AiLink';
@@ -21,60 +14,18 @@ import { MarketplaceFiltersPanel } from './MarketplaceFiltersPanel';
 
 export { COUNTRIES };
 
-const Marketplace: React.FC<MarketplaceProps> = ({ 
-  initialCategory, 
-  initialFilters = {},
-  onSelectProvider,
-  onFilterChange 
-}) => {
+const Marketplace: React.FC<MarketplaceProps> = ({ initialCategory, initialFilters = {}, onSelectProvider, onFilterChange }) => {
   const {
-    error,
-    queryVariables,
-    setSelectedCatId,
-    isInitialMount,
-    setSortBy,
-    setMaxBudget,
-    setActiveSubCats,
-    setSelectedLocation,
-    setCurrentPage,
-    setSearchQuery,
-    lastFiltersRef,
-    selectedCatId,
-    activeSubCats,
-    selectedLocation,
-    maxBudget,
-    sortBy,
-    currentPage,
-    searchQuery,
-    data,
-    itemsPerPage,
-    loading,
-    setIsSortOpen,
-    setSearchInput,
-    searchInput,
-    resultsRef,
-    filtersOpen,
-    currentCategory,
-    setFiltersOpen,
-    isSortOpen,
-    refetch,
-    getImageUrl,
+    error, queryVariables, setSelectedCatId, isInitialMount, setSortBy, setMaxBudget, setActiveSubCats,
+    setSelectedLocation, setCurrentPage, setSearchQuery, lastFiltersRef, selectedCatId, activeSubCats, selectedLocation,
+    maxBudget, sortBy, currentPage, searchQuery, data, itemsPerPage, loading, setIsSortOpen, setSearchInput,
+    searchInput, resultsRef, filtersOpen, currentCategory, setFiltersOpen, isSortOpen, refetch, getImageUrl,
   } = useMarketplaceSearch({ initialCategory, initialFilters });
 
-  const {
-    totalCount,
-    providers,
-    paginatedProviders,
-    totalPages,
-  } = useMarketplaceResults({ error, queryVariables, setSelectedCatId, initialCategory, isInitialMount, setSortBy, initialFilters, setMaxBudget, setActiveSubCats, setSelectedLocation, setCurrentPage, setSearchQuery, lastFiltersRef, selectedCatId, activeSubCats, selectedLocation, maxBudget, sortBy, currentPage, searchQuery, onFilterChange, data, itemsPerPage, loading });
+  const { totalCount, providers, paginatedProviders, totalPages } = useMarketplaceResults({ error, queryVariables, setSelectedCatId, initialCategory, isInitialMount, setSortBy, initialFilters, setMaxBudget, setActiveSubCats, setSelectedLocation, setCurrentPage, setSearchQuery, lastFiltersRef, selectedCatId, activeSubCats, selectedLocation, maxBudget, sortBy, currentPage, searchQuery, onFilterChange, data, itemsPerPage, loading });
 
   const {
-    handleCategoryChange,
-    handleLocationChange,
-    toggleSubCat,
-    handleBudgetChange,
-    activeFilterCount,
-    handleSortChange,
+    handleCategoryChange, handleLocationChange, toggleSubCat, handleBudgetChange, activeFilterCount, handleSortChange,
     resetAllFilters,
   } = marketplaceFilterHandlers({ setActiveSubCats, setCurrentPage, setSelectedCatId, setSortBy, setIsSortOpen, setSelectedLocation, setMaxBudget, activeSubCats, selectedLocation, maxBudget, setSearchQuery, setSearchInput, searchInput, searchQuery, resultsRef, currentPage, filtersOpen });
 

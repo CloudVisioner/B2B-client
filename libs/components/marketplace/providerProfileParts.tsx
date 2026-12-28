@@ -5,11 +5,10 @@ import { GRAPHQL_URL } from '@/config/urls';
 import { tr } from '../../i18n';
 import { MARKET_ALTS } from '../../content/photos';
 
-export interface ProviderProfileProps {
-  providerId: string | null;
-  onBrowseServices: () => void;
-  onSelectProvider?: (id: string) => void;
-}
+export type ProviderProfileProps =
+  {
+    providerId: string | null; onBrowseServices: () => void; onSelectProvider?: (id: string) => void;
+  };
 
 /* This page shows only what the provider (or the platform) really saved. An empty field is left out. */
 

@@ -3,16 +3,10 @@ import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 import { useOrganizationForm } from './useOrganizationForm';
 import { organizationInputHandlers } from './organizationInputHandlers';
 
-interface OrganizationLogoProps {
-  imagePreview: ReturnType<typeof useOrganizationForm>['imagePreview'];
-  formData: ReturnType<typeof useOrganizationForm>['formData'];
-  getImageUrl: ReturnType<typeof organizationInputHandlers>['getImageUrl'];
-  isUploadingImage: ReturnType<typeof useOrganizationForm>['isUploadingImage'];
-  isEditMode: ReturnType<typeof useOrganizationForm>['isEditMode'];
-  fileInputRef: ReturnType<typeof useOrganizationForm>['fileInputRef'];
-  handleImageSelect: ReturnType<typeof organizationInputHandlers>['handleImageSelect'];
-  imageFile: ReturnType<typeof useOrganizationForm>['imageFile'];
-}
+type OrganizationLogoProps =
+  Pick<ReturnType<typeof useOrganizationForm>,
+    'imagePreview' | 'formData' | 'isUploadingImage' | 'isEditMode' | 'fileInputRef' | 'imageFile'>
+  & Pick<ReturnType<typeof organizationInputHandlers>, 'getImageUrl' | 'handleImageSelect'>;
 
 export function OrganizationLogo({ imagePreview, formData, getImageUrl, isUploadingImage, isEditMode, fileInputRef, handleImageSelect, imageFile }: OrganizationLogoProps) {
   return (

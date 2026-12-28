@@ -6,21 +6,12 @@ import { MarketplacePagination } from './MarketplacePagination';
 import { useMarketplaceSearch } from './useMarketplaceSearch';
 import { useMarketplaceResults } from './useMarketplaceResults';
 
-interface ProviderGridProps {
-  loading: ReturnType<typeof useMarketplaceSearch>['loading'];
-  providers: ReturnType<typeof useMarketplaceResults>['providers'];
-  error: ReturnType<typeof useMarketplaceSearch>['error'];
-  refetch: ReturnType<typeof useMarketplaceSearch>['refetch'];
-  setSelectedCatId: ReturnType<typeof useMarketplaceSearch>['setSelectedCatId'];
-  setSortBy: ReturnType<typeof useMarketplaceSearch>['setSortBy'];
-  resetAllFilters: () => void;
-  paginatedProviders: ReturnType<typeof useMarketplaceResults>['paginatedProviders'];
-  onSelectProvider: (id: string) => void;
-  getImageUrl: ReturnType<typeof useMarketplaceSearch>['getImageUrl'];
-  totalPages: ReturnType<typeof useMarketplaceResults>['totalPages'];
-  setCurrentPage: ReturnType<typeof useMarketplaceSearch>['setCurrentPage'];
-  currentPage: ReturnType<typeof useMarketplaceSearch>['currentPage'];
-}
+type ProviderGridProps =
+  Pick<ReturnType<typeof useMarketplaceSearch>,
+    'loading' | 'error' | 'refetch' | 'setSelectedCatId' | 'setSortBy' | 'getImageUrl' | 'setCurrentPage'
+    | 'currentPage'>
+  & Pick<ReturnType<typeof useMarketplaceResults>, 'providers' | 'paginatedProviders' | 'totalPages'>
+  & { resetAllFilters: () => void; onSelectProvider: (id: string) => void };
 
 export function ProviderGrid({ loading, providers, error, refetch, setSelectedCatId, setSortBy, resetAllFilters, paginatedProviders, onSelectProvider, getImageUrl, totalPages, setCurrentPage, currentPage }: ProviderGridProps) {
   return (

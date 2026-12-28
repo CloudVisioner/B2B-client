@@ -3,12 +3,9 @@ import { CATEGORIES } from '../../utils/categories';
 import { CATEGORY_EXTRAS } from './jobFormModel';
 import { useJobFormState } from './useJobFormState';
 
-interface CategoryPickerProps {
-  hl: any;
-  form: ReturnType<typeof useJobFormState>['form'];
-  clearHighlight: any;
-  setForm: ReturnType<typeof useJobFormState>['setForm'];
-}
+type CategoryPickerProps =
+  Pick<ReturnType<typeof useJobFormState>, 'form' | 'setForm'>
+  & Record<'hl' | 'clearHighlight', any>;
 
 export function CategoryPicker({ hl, form, clearHighlight, setForm }: CategoryPickerProps) {
   return (

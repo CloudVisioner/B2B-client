@@ -1,13 +1,6 @@
 import { tr } from '../../../i18n';
 
-interface LinkModalProps {
-  setShowLinkModal: any;
-  setLinkUrl: any;
-  linkUrl: string;
-  editor: any;
-}
-
-export function LinkModal({ setShowLinkModal, setLinkUrl, linkUrl, editor }: LinkModalProps) {
+export function LinkModal({ setShowLinkModal, setLinkUrl, linkUrl, editor }: Record<'setShowLinkModal' | 'setLinkUrl' | 'editor', any> & { linkUrl: string }) {
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">

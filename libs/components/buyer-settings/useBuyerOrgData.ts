@@ -5,14 +5,11 @@ import { isLoggedIn } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
 import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
-export function useBuyerOrgData({ successTimeoutRef, isEditMode, logoFile, setFormData, logoPreview, setLogoPreview }: {
-  successTimeoutRef: any;
-  isEditMode: boolean;
-  logoFile: File | null;
-  setFormData: any;
-  logoPreview: string;
-  setLogoPreview: any;
-}) {
+type UseBuyerOrgDataProps =
+  Record<'successTimeoutRef' | 'setFormData' | 'setLogoPreview', any>
+  & { isEditMode: boolean; logoFile: File | null; logoPreview: string };
+
+export function useBuyerOrgData({ successTimeoutRef, isEditMode, logoFile, setFormData, logoPreview, setLogoPreview }: UseBuyerOrgDataProps) {
   useEffect(() => {
     return () => {
       if (successTimeoutRef.current) {
@@ -66,10 +63,5 @@ export function useBuyerOrgData({ successTimeoutRef, isEditMode, logoFile, setFo
 
   const organizationExists = orgData?.getBuyerOrganization?._id;
 
-  return {
-    refetch,
-    getImageUrl,
-    organizationExists,
-    orgLoading,
-  };
+  return { refetch, getImageUrl, organizationExists, orgLoading };
 }

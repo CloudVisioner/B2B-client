@@ -4,17 +4,14 @@ import React from 'react';
 import { tr } from '../../i18n';
 import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
-export function organizationInputHandlers({ isEditMode, setFormData, formData, selectedCategory, setSelectedCategory, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef }: {
-  isEditMode: boolean;
-  setFormData: any;
-  formData: any;
-  selectedCategory: string;
-  setSelectedCategory: any;
-  imageBlobUrlRef: any;
-  setImageFile: any;
-  setImagePreview: any;
-  fileInputRef: any;
-}) {
+type OrganizationInputHandlersProps =
+  Record<
+    'setFormData' | 'formData' | 'setSelectedCategory' | 'imageBlobUrlRef' | 'setImageFile' | 'setImagePreview'
+    | 'fileInputRef',
+    any>
+  & { isEditMode: boolean; selectedCategory: string };
+
+export function organizationInputHandlers({ isEditMode, setFormData, formData, selectedCategory, setSelectedCategory, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef }: OrganizationInputHandlersProps) {
   // ========== HANDLERS ==========
   const handleInputChange = (field: string, value: string | string[]) => {
     if (!isEditMode) return;
@@ -28,7 +25,7 @@ export function organizationInputHandlers({ isEditMode, setFormData, formData, s
       handleInputChange('organizationCategories', currentCategories.filter((c) => c !== category));
       // Remove subcategories for this category
       const subCatsToRemove = SUBCATEGORIES[category]?.map((sc) => sc.value) || [];
-      handleInputChange('organizationSubCategories', 
+      handleInputChange('organizationSubCategories',
         formData.organizationSubCategories.filter((sc) => !subCatsToRemove.includes(sc))
       );
       if (selectedCategory === category) {
@@ -77,11 +74,5 @@ export function organizationInputHandlers({ isEditMode, setFormData, formData, s
     }
   };
 
-  return {
-    getImageUrl,
-    handleImageSelect,
-    handleInputChange,
-    handleCategoryToggle,
-    handleSubCategoryToggle,
-  };
+  return { getImageUrl, handleImageSelect, handleInputChange, handleCategoryToggle, handleSubCategoryToggle };
 }

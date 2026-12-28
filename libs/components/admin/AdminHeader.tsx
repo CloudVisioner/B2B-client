@@ -1,10 +1,7 @@
 import React from 'react';
 import LanguageSwitch from '../common/LanguageSwitch';
 
-interface AdminHeaderProps {
-  title: string;
-  subtitle?: string;
-}
+type AdminHeaderProps = { title: string; subtitle?: string };
 
 export const AdminHeader: React.FC<AdminHeaderProps> = ({ title, subtitle }) => {
   return (

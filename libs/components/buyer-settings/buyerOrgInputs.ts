@@ -1,12 +1,10 @@
 import React from 'react';
 
-export function buyerOrgInputs({ isEditMode, fileInputRef, logoPreview, setLogoFile, setLogoPreview }: {
-  isEditMode: boolean;
-  fileInputRef: any;
-  logoPreview: string;
-  setLogoFile: any;
-  setLogoPreview: any;
-}) {
+type BuyerOrgInputsProps =
+  Record<'fileInputRef' | 'setLogoFile' | 'setLogoPreview', any>
+  & { isEditMode: boolean; logoPreview: string };
+
+export function buyerOrgInputs({ isEditMode, fileInputRef, logoPreview, setLogoFile, setLogoPreview }: BuyerOrgInputsProps) {
   const getInitials = (name: string) => {
     return name
       .split(' ')

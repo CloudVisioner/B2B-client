@@ -1,11 +1,10 @@
 import { tr } from '../../i18n';
 
-interface NotificationListProps {
-  filteredNotifications: any;
-  handleNotificationClick: any;
-  formatTime: (dateString: string) => string;
-  handleDeleteNotification: (notificationId: string) => Promise<void>;
-}
+type NotificationListProps =
+  Record<'filteredNotifications' | 'handleNotificationClick', any>
+  & {
+    formatTime: (dateString: string) => string; handleDeleteNotification: (notificationId: string) => Promise<void>;
+  };
 
 export function NotificationList({ filteredNotifications, handleNotificationClick, formatTime, handleDeleteNotification }: NotificationListProps) {
   return (

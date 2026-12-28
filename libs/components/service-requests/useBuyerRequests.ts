@@ -7,13 +7,11 @@ import { useEffect } from 'react';
 import { useRequestFilters } from './useRequestFilters';
 import { buyerRequestsVariables } from './buyerRequestsVariables';
 
-export function useBuyerRequests({ statusFilter, debouncedSearch, sortBy, router, setStatusFilter }: {
-  statusFilter: ReturnType<typeof useRequestFilters>['statusFilter'];
-  debouncedSearch: ReturnType<typeof useRequestFilters>['debouncedSearch'];
-  sortBy: ReturnType<typeof useRequestFilters>['sortBy'];
-  router: any;
-  setStatusFilter: ReturnType<typeof useRequestFilters>['setStatusFilter'];
-}) {
+type UseBuyerRequestsProps =
+  Pick<ReturnType<typeof useRequestFilters>, 'statusFilter' | 'debouncedSearch' | 'sortBy' | 'setStatusFilter'>
+  & { router: any };
+
+export function useBuyerRequests({ statusFilter, debouncedSearch, sortBy, router, setStatusFilter }: UseBuyerRequestsProps) {
   // Fetch service requests from backend
   // Apollo auto-refetches when variables change, so no manual refetch effect needed
   const { data, loading, error } = useQuery(GET_BUYER_SERVICE_REQUESTS, {
@@ -46,11 +44,5 @@ export function useBuyerRequests({ statusFilter, debouncedSearch, sortBy, router
     }
   }, [router.isReady, router.query.status]);
 
-  return {
-    serviceRequests,
-    orgData,
-    data,
-    loading,
-    error,
-  };
+  return { serviceRequests, orgData, data, loading, error };
 }

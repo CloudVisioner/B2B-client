@@ -2,14 +2,11 @@ import React from 'react';
 import { tr } from '../../i18n';
 import { CATEGORY_SKILLS } from './categorySkills';
 
-interface SkillsFieldProps {
-  formData: any;
-  isSaving: boolean;
-  removeSkill: (skill: string) => void;
-  skillInput: string;
-  setSkillInput: React.Dispatch<React.SetStateAction<string>>;
-  addSkill: (skill: string) => void;
-}
+type SkillsFieldProps =
+  {
+    formData: any; isSaving: boolean; removeSkill: (skill: string) => void; skillInput: string;
+    setSkillInput: React.Dispatch<React.SetStateAction<string>>; addSkill: (skill: string) => void;
+  };
 
 export function SkillsField({ formData, isSaving, removeSkill, skillInput, setSkillInput, addSkill }: SkillsFieldProps) {
   return (

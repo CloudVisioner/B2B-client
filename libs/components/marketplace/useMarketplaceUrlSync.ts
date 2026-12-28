@@ -1,14 +1,10 @@
 import { useEffect, useRef } from 'react';
 
-export function useMarketplaceUrlSync({ searchInput, searchQuery, setSearchQuery, setCurrentPage, resultsRef, currentPage, filtersOpen }: {
-  searchInput: string;
-  searchQuery: string;
-  setSearchQuery: any;
-  setCurrentPage: any;
-  resultsRef: any;
-  currentPage: number;
-  filtersOpen: boolean;
-}) {
+type UseMarketplaceUrlSyncProps =
+  Record<'setSearchQuery' | 'setCurrentPage' | 'resultsRef', any>
+  & { searchInput: string; searchQuery: string; currentPage: number; filtersOpen: boolean };
+
+export function useMarketplaceUrlSync({ searchInput, searchQuery, setSearchQuery, setCurrentPage, resultsRef, currentPage, filtersOpen }: UseMarketplaceUrlSyncProps) {
   // Typing in the search box updates the real query after a short pause (saves backend calls)
   useEffect(() => {
     const t = setTimeout(() => {

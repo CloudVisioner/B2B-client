@@ -8,16 +8,5 @@ export function useJobFormState() {
   const [step, setStep] = useState<1 | 2>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  return {
-    form,
-    setIsSubmitting,
-    setMounted,
-    mounted,
-    setForm,
-    setSkillInput,
-    setStep,
-    step,
-    skillInput,
-    isSubmitting,
-  };
+  return { form, setIsSubmitting, setMounted, mounted, setForm, setSkillInput, setStep, step, skillInput, isSubmitting };
 }

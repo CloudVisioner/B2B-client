@@ -7,24 +7,13 @@ import { useJobQuotes } from './useJobQuotes';
 import { useOpenRequests } from './useOpenRequests';
 import { useQuoteMutations } from './useQuoteMutations';
 
-interface ViewQuotesModalContainerProps {
-  isQuotesViewOpen: ReturnType<typeof useJobBoardState>['isQuotesViewOpen'];
-  setIsQuotesViewOpen: ReturnType<typeof useJobBoardState>['setIsQuotesViewOpen'];
-  setQuotesTarget: ReturnType<typeof useJobBoardState>['setQuotesTarget'];
-  quotesTarget: ReturnType<typeof useJobBoardState>['quotesTarget'];
-  quotesData: ReturnType<typeof useJobQuotes>['quotesData'];
-  quotesLoading: ReturnType<typeof useJobQuotes>['quotesLoading'];
-  providerOrgId: ReturnType<typeof useOpenRequests>['providerOrgId'];
-  currentUser: any;
-  setEditingQuote: ReturnType<typeof useJobBoardState>['setEditingQuote'];
-  setQuoteTarget: ReturnType<typeof useJobBoardState>['setQuoteTarget'];
-  setQuoteAmount: ReturnType<typeof useJobBoardState>['setQuoteAmount'];
-  setQuoteMessage: ReturnType<typeof useJobBoardState>['setQuoteMessage'];
-  setQuoteValidUntil: ReturnType<typeof useJobBoardState>['setQuoteValidUntil'];
-  setIsQuoteOpen: ReturnType<typeof useJobBoardState>['setIsQuoteOpen'];
-  deleteQuote: ReturnType<typeof useQuoteMutations>['deleteQuote'];
-  deletingQuote: ReturnType<typeof useQuoteMutations>['deletingQuote'];
-}
+type ViewQuotesModalContainerProps =
+  Pick<ReturnType<typeof useJobBoardState>,
+    'isQuotesViewOpen' | 'setIsQuotesViewOpen' | 'setQuotesTarget' | 'quotesTarget' | 'setEditingQuote'
+    | 'setQuoteTarget' | 'setQuoteAmount' | 'setQuoteMessage' | 'setQuoteValidUntil' | 'setIsQuoteOpen'>
+  & Pick<ReturnType<typeof useJobQuotes>, 'quotesData' | 'quotesLoading'>
+  & Pick<ReturnType<typeof useQuoteMutations>, 'deleteQuote' | 'deletingQuote'>
+  & { currentUser: any; providerOrgId: ReturnType<typeof useOpenRequests>['providerOrgId'] };
 
 export function ViewQuotesModalContainer({ isQuotesViewOpen, setIsQuotesViewOpen, setQuotesTarget, quotesTarget, quotesData, quotesLoading, providerOrgId, currentUser, setEditingQuote, setQuoteTarget, setQuoteAmount, setQuoteMessage, setQuoteValidUntil, setIsQuoteOpen, deleteQuote, deletingQuote }: ViewQuotesModalContainerProps) {
   return (

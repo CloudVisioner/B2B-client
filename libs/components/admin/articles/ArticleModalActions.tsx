@@ -1,23 +1,12 @@
 import { tr } from '../../../i18n';
 import { useArticleFormState } from './useArticleFormState';
 
-interface ArticleModalActionsProps {
-  setIsCreating: ReturnType<typeof useArticleFormState>['setIsCreating'];
-  setEditingArticle: ReturnType<typeof useArticleFormState>['setEditingArticle'];
-  setArticleContent: ReturnType<typeof useArticleFormState>['setArticleContent'];
-  setArticleTitle: ReturnType<typeof useArticleFormState>['setArticleTitle'];
-  setArticleSlug: ReturnType<typeof useArticleFormState>['setArticleSlug'];
-  setArticleDescription: ReturnType<typeof useArticleFormState>['setArticleDescription'];
-  setArticleThumbnail: ReturnType<typeof useArticleFormState>['setArticleThumbnail'];
-  setArticleCoverImage: ReturnType<typeof useArticleFormState>['setArticleCoverImage'];
-  setArticleCoverImageFile: ReturnType<typeof useArticleFormState>['setArticleCoverImageFile'];
-  setArticleStatus: ReturnType<typeof useArticleFormState>['setArticleStatus'];
-  setArticleTags: ReturnType<typeof useArticleFormState>['setArticleTags'];
-  setTagsList: ReturnType<typeof useArticleFormState>['setTagsList'];
-  setTagInput: ReturnType<typeof useArticleFormState>['setTagInput'];
-  handleSaveArticle: (isDraft: boolean) => Promise<void>;
-  editingArticle: ReturnType<typeof useArticleFormState>['editingArticle'];
-}
+type ArticleModalActionsProps =
+  Pick<ReturnType<typeof useArticleFormState>,
+    'setIsCreating' | 'setEditingArticle' | 'setArticleContent' | 'setArticleTitle' | 'setArticleSlug'
+    | 'setArticleDescription' | 'setArticleThumbnail' | 'setArticleCoverImage' | 'setArticleCoverImageFile'
+    | 'setArticleStatus' | 'setArticleTags' | 'setTagsList' | 'setTagInput' | 'editingArticle'>
+  & { handleSaveArticle: (isDraft: boolean) => Promise<void> };
 
 export function ArticleModalActions({ setIsCreating, setEditingArticle, setArticleContent, setArticleTitle, setArticleSlug, setArticleDescription, setArticleThumbnail, setArticleCoverImage, setArticleCoverImageFile, setArticleStatus, setArticleTags, setTagsList, setTagInput, handleSaveArticle, editingArticle }: ArticleModalActionsProps) {
   return (

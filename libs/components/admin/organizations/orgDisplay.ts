@@ -8,13 +8,13 @@ export function isProviderOrgType(t: string | undefined) {
   return t === 'SERVICE_PROVIDER' || t === 'PROVIDER';
 }
 
-export function formatOrgActivity(org: {
-  organizationType?: string;
-  requestCount?: number | null;
-  quoteCount?: number | null;
-  orderCount?: number | null;
-  memberCount?: number | null;
-}) {
+type FormatOrgActivityProps =
+  {
+    organizationType?: string; requestCount?: number | null; quoteCount?: number | null; orderCount?: number | null;
+    memberCount?: number | null;
+  };
+
+export function formatOrgActivity(org: FormatOrgActivityProps) {
   const members = Number(org.memberCount) || 0;
   const counted = (n: number, one: string, many: string) => tr(n === 1 ? one : many, { n });
   const membersText = counted(members, msg('{n} member'), msg('{n} members'));

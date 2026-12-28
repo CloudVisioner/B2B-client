@@ -5,13 +5,9 @@ import { Urgency } from '../../graphql/schema.generated';
 import { codeLabel } from '../../i18n/labels';
 import { useJobFormState } from './useJobFormState';
 
-interface TitleAndCategoryProps {
-  hl: any;
-  form: ReturnType<typeof useJobFormState>['form'];
-  update: any;
-  clearHighlight: any;
-  setForm: ReturnType<typeof useJobFormState>['setForm'];
-}
+type TitleAndCategoryProps =
+  Pick<ReturnType<typeof useJobFormState>, 'form' | 'setForm'>
+  & Record<'hl' | 'update' | 'clearHighlight', any>;
 
 export function TitleAndCategory({ hl, form, update, clearHighlight, setForm }: TitleAndCategoryProps) {
   return (

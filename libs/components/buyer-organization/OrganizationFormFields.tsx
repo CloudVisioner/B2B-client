@@ -1,11 +1,11 @@
 import { tr, msg } from '../../i18n';
 import NameInput from '../common/NameInput';
 
-interface OrganizationFormFieldsProps {
-  formData: { orgName: string; industry: string; location: string; description: string; logoUrl: string; };
-  handleInputChange: (field: string, value: string) => void;
-  isEditMode: boolean;
-}
+type OrganizationFormFieldsProps =
+  {
+    formData: { orgName: string; industry: string; location: string; description: string; logoUrl: string; };
+    handleInputChange: (field: string, value: string) => void; isEditMode: boolean;
+  };
 
 export function OrganizationFormFields({ formData, handleInputChange, isEditMode }: OrganizationFormFieldsProps) {
   return (

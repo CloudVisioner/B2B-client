@@ -2,16 +2,10 @@ import { tr, msg } from '../../i18n';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 import { useBuyerOrgForm } from './useBuyerOrgForm';
 
-interface BuyerOrgLogoProps {
-  logoPreview: ReturnType<typeof useBuyerOrgForm>['logoPreview'];
-  formData: ReturnType<typeof useBuyerOrgForm>['formData'];
-  isUploadingLogo: ReturnType<typeof useBuyerOrgForm>['isUploadingLogo'];
-  getInitials: (name: string) => string;
-  isEditMode: ReturnType<typeof useBuyerOrgForm>['isEditMode'];
-  fileInputRef: ReturnType<typeof useBuyerOrgForm>['fileInputRef'];
-  handleLogoSelect: any;
-  logoFile: ReturnType<typeof useBuyerOrgForm>['logoFile'];
-}
+type BuyerOrgLogoProps =
+  Pick<ReturnType<typeof useBuyerOrgForm>,
+    'logoPreview' | 'formData' | 'isUploadingLogo' | 'isEditMode' | 'fileInputRef' | 'logoFile'>
+  & { handleLogoSelect: any; getInitials: (name: string) => string };
 
 export function BuyerOrgLogo({ logoPreview, formData, isUploadingLogo, getInitials, isEditMode, fileInputRef, handleLogoSelect, logoFile }: BuyerOrgLogoProps) {
   return (

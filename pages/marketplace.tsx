@@ -12,6 +12,12 @@ const MARKETPLACE_SORT_OPTIONS = [msg('Newest'), msg('Cheapest'), msg('Highest R
 /** The same as the content in Marketplace.tsx. */
 const BANNER_CONTAINER = 'mx-auto w-full max-w-7xl px-4';
 
+type MarketplacePageProps =
+    {
+      category?: CategoryId; subcategory?: string[]; location?: string; budget?: number; sort?: string; page?: number;
+      search?: string;
+    };
+
 export default function MarketplacePage() {
   // ========== HOOKS & STATE ==========
   const router = useRouter();
@@ -47,15 +53,7 @@ export default function MarketplacePage() {
     }
   };
 
-  const handleFilterChange = (filters: {
-    category?: CategoryId;
-    subcategory?: string[];
-    location?: string;
-    budget?: number;
-    sort?: string;
-    page?: number;
-    search?: string;
-  }) => {
+  const handleFilterChange = (filters: MarketplacePageProps) => {
     const query: Record<string, string | string[] | number> = {};
     
     if (filters.category) query.category = filters.category;

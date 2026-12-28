@@ -3,15 +3,12 @@ import { DemoBadge } from '../Badges';
 import { isBuyerOrgType, isProviderOrgType, formatOrgActivity } from './orgDisplay';
 import { codeLabel } from '../../../i18n/labels';
 
-interface OrganizationsTableProps {
-  orgsLoading: boolean;
-  orgsError: any;
-  organizations: any;
-  formatDate: (dateString: string) => string;
-  setSelectedOrg: any;
-  handleSuspendOrg: (orgId: string) => Promise<void>;
-  handleActivateOrg: (orgId: string) => Promise<void>;
-}
+type OrganizationsTableProps =
+  Record<'orgsError' | 'organizations' | 'setSelectedOrg', any>
+  & {
+    orgsLoading: boolean; formatDate: (dateString: string) => string;
+    handleSuspendOrg: (orgId: string) => Promise<void>; handleActivateOrg: (orgId: string) => Promise<void>;
+  };
 
 export function OrganizationsTable({ orgsLoading, orgsError, organizations, formatDate, setSelectedOrg, handleSuspendOrg, handleActivateOrg }: OrganizationsTableProps) {
   return (

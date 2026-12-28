@@ -2,14 +2,9 @@ import { tr } from '../../../i18n';
 import { oneOf } from '../../../graphql/oneOf';
 import { UserRole, UserStatus } from '../../../graphql/schema.generated';
 
-interface UserFiltersProps {
-  searchTerm: string;
-  setSearchTerm: any;
-  roleFilter: UserRole | "all";
-  setRoleFilter: any;
-  statusFilter: "all" | UserStatus;
-  setStatusFilter: any;
-}
+type UserFiltersProps =
+  Record<'setSearchTerm' | 'setRoleFilter' | 'setStatusFilter', any>
+  & { searchTerm: string; roleFilter: UserRole | "all"; statusFilter: "all" | UserStatus };
 
 export function UserFilters({ searchTerm, setSearchTerm, roleFilter, setRoleFilter, statusFilter, setStatusFilter }: UserFiltersProps) {
   return (

@@ -2,15 +2,13 @@ import { tr } from '../../../i18n';
 import { codeLabel } from '../../../i18n/labels';
 import { DemoBadge, HiddenBadge } from '../Badges';
 
-interface RequestsTableProps {
-  requestsLoading: boolean;
-  requestsError: any;
-  requests: any;
-  formatDate: (dateString: string) => string;
-  setSelectedRequest: any;
-  handleCloseRequest: (requestId: string) => Promise<void>;
-  handleHide: (id: string, hidden: boolean) => Promise<void>;
-}
+type RequestsTableProps =
+  Record<'requestsError' | 'requests' | 'setSelectedRequest', any>
+  & {
+    requestsLoading: boolean; formatDate: (dateString: string) => string;
+    handleCloseRequest: (requestId: string) => Promise<void>;
+    handleHide: (id: string, hidden: boolean) => Promise<void>;
+  };
 
 export function RequestsTable({ requestsLoading, requestsError, requests, formatDate, setSelectedRequest, handleCloseRequest, handleHide }: RequestsTableProps) {
   return (

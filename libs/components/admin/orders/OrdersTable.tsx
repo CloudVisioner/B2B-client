@@ -2,15 +2,9 @@ import { tr, currency } from '../../../i18n';
 import { codeLabel } from '../../../i18n/labels';
 import { DemoBadge } from '../Badges';
 
-interface OrdersTableProps {
-  ordersLoading: boolean;
-  ordersError: any;
-  orders: any;
-  formatDate: (dateString: string) => string;
-  setSelectedOrder: any;
-  setNewStatus: any;
-  setAdminNotes: any;
-}
+type OrdersTableProps =
+  Record<'ordersError' | 'orders' | 'setSelectedOrder' | 'setNewStatus' | 'setAdminNotes', any>
+  & { ordersLoading: boolean; formatDate: (dateString: string) => string };
 
 export function OrdersTable({ ordersLoading, ordersError, orders, formatDate, setSelectedOrder, setNewStatus, setAdminNotes }: OrdersTableProps) {
   return (

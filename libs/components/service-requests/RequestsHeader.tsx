@@ -4,16 +4,13 @@ import { useBuyerRequests } from './useBuyerRequests';
 import { useRequestQuotes } from './useRequestQuotes';
 import { useRequestFilters } from './useRequestFilters';
 
-interface RequestsHeaderProps {
-  loading: ReturnType<typeof useBuyerRequests>['loading'];
-  metaCounter: ReturnType<typeof useRequestQuotes>['metaCounter'];
-  searchQuery: ReturnType<typeof useRequestFilters>['searchQuery'];
-  setSearchQuery: ReturnType<typeof useRequestFilters>['setSearchQuery'];
-  statusFilter: ReturnType<typeof useRequestFilters>['statusFilter'];
-  setStatusFilter: ReturnType<typeof useRequestFilters>['setStatusFilter'];
-  sortBy: ReturnType<typeof useRequestFilters>['sortBy'];
-  setSortBy: ReturnType<typeof useRequestFilters>['setSortBy'];
-}
+type RequestsHeaderProps =
+  Pick<ReturnType<typeof useRequestFilters>,
+    'searchQuery' | 'setSearchQuery' | 'statusFilter' | 'setStatusFilter' | 'sortBy' | 'setSortBy'>
+  & {
+    metaCounter: ReturnType<typeof useRequestQuotes>['metaCounter'];
+    loading: ReturnType<typeof useBuyerRequests>['loading'];
+  };
 
 export function RequestsHeader({ loading, metaCounter, searchQuery, setSearchQuery, statusFilter, setStatusFilter, sortBy, setSortBy }: RequestsHeaderProps) {
   return (

@@ -11,10 +11,7 @@ import { tr } from '../../i18n';
 import LanguageSwitch from '../common/LanguageSwitch';
 import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
-interface HeaderProps {
-  title?: string;
-  subtitle?: string;
-}
+type HeaderProps = { title?: string; subtitle?: string };
 
 export const Header: React.FC<HeaderProps> = ({ title, subtitle }) => {
   const router = useRouter();

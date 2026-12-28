@@ -4,27 +4,18 @@ import { codeLabel } from '../../../i18n/labels';
 import { useArticlesData } from './useArticlesData';
 import { useArticleFormState } from './useArticleFormState';
 
-interface ArticlesTableProps {
-  articlesLoading: ReturnType<typeof useArticlesData>['articlesLoading'];
-  articlesError: ReturnType<typeof useArticlesData>['articlesError'];
-  articles: any;
-  formatDate: (dateString: string) => string;
-  setEditingArticle: ReturnType<typeof useArticleFormState>['setEditingArticle'];
-  setArticleTitle: ReturnType<typeof useArticleFormState>['setArticleTitle'];
-  setArticleSlug: ReturnType<typeof useArticleFormState>['setArticleSlug'];
-  setArticleDescription: ReturnType<typeof useArticleFormState>['setArticleDescription'];
-  setArticleContent: ReturnType<typeof useArticleFormState>['setArticleContent'];
-  setArticleThumbnail: ReturnType<typeof useArticleFormState>['setArticleThumbnail'];
-  setArticleCoverImage: ReturnType<typeof useArticleFormState>['setArticleCoverImage'];
-  setArticleCoverImageFile: ReturnType<typeof useArticleFormState>['setArticleCoverImageFile'];
-  setArticleStatus: ReturnType<typeof useArticleFormState>['setArticleStatus'];
-  setTagsList: ReturnType<typeof useArticleFormState>['setTagsList'];
-  setArticleTags: ReturnType<typeof useArticleFormState>['setArticleTags'];
-  setIsCreating: ReturnType<typeof useArticleFormState>['setIsCreating'];
-  handleUnpublishArticle: (articleId: string) => Promise<void>;
-  handlePublishArticle: (articleId: string) => Promise<void>;
-  handleDeleteArticle: (articleId: string) => Promise<void>;
-}
+type ArticlesTableProps =
+  Pick<ReturnType<typeof useArticlesData>, 'articlesLoading' | 'articlesError'>
+  & Pick<ReturnType<typeof useArticleFormState>,
+    'setEditingArticle' | 'setArticleTitle' | 'setArticleSlug' | 'setArticleDescription' | 'setArticleContent'
+    | 'setArticleThumbnail' | 'setArticleCoverImage' | 'setArticleCoverImageFile' | 'setArticleStatus'
+    | 'setTagsList' | 'setArticleTags' | 'setIsCreating'>
+  & {
+    articles: any; formatDate: (dateString: string) => string;
+    handleUnpublishArticle: (articleId: string) => Promise<void>;
+    handlePublishArticle: (articleId: string) => Promise<void>;
+    handleDeleteArticle: (articleId: string) => Promise<void>;
+  };
 
 export function ArticlesTable({ articlesLoading, articlesError, articles, formatDate, setEditingArticle, setArticleTitle, setArticleSlug, setArticleDescription, setArticleContent, setArticleThumbnail, setArticleCoverImage, setArticleCoverImageFile, setArticleStatus, setTagsList, setArticleTags, setIsCreating, handleUnpublishArticle, handlePublishArticle, handleDeleteArticle }: ArticlesTableProps) {
   return (

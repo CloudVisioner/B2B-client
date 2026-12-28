@@ -5,19 +5,14 @@ import { useBuyerOrgForm } from './useBuyerOrgForm';
 import { useBuyerOrgData } from './useBuyerOrgData';
 import { useBuyerOrgMutation } from './useBuyerOrgMutation';
 
-interface BuyerOrgCardProps {
-  isEditMode: ReturnType<typeof useBuyerOrgForm>['isEditMode'];
-  setIsEditMode: ReturnType<typeof useBuyerOrgForm>['setIsEditMode'];
-  refetch: ReturnType<typeof useBuyerOrgData>['refetch'];
-  logoPreview: ReturnType<typeof useBuyerOrgForm>['logoPreview'];
-  formData: ReturnType<typeof useBuyerOrgForm>['formData'];
-  isUploadingLogo: ReturnType<typeof useBuyerOrgForm>['isUploadingLogo'];
-  getInitials: (name: string) => string;
-  fileInputRef: ReturnType<typeof useBuyerOrgForm>['fileInputRef'];
-  handleLogoSelect: any;
-  logoFile: ReturnType<typeof useBuyerOrgForm>['logoFile'];
-  handleInputChange: ReturnType<typeof useBuyerOrgMutation>['handleInputChange'];
-}
+type BuyerOrgCardProps =
+  Pick<ReturnType<typeof useBuyerOrgForm>,
+    'isEditMode' | 'setIsEditMode' | 'logoPreview' | 'formData' | 'isUploadingLogo' | 'fileInputRef'
+    | 'logoFile'>
+  & {
+    handleLogoSelect: any; handleInputChange: ReturnType<typeof useBuyerOrgMutation>['handleInputChange'];
+    refetch: ReturnType<typeof useBuyerOrgData>['refetch']; getInitials: (name: string) => string;
+  };
 
 export function BuyerOrgCard({ isEditMode, setIsEditMode, refetch, logoPreview, formData, isUploadingLogo, getInitials, fileInputRef, handleLogoSelect, logoFile, handleInputChange }: BuyerOrgCardProps) {
   return (

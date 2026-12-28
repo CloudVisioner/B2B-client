@@ -3,18 +3,14 @@ import { nameProblem } from '../../utils/name';
 import { ProviderOrganizationInput, UpdateProviderOrganizationInput } from '../../graphql/schema.generated';
 import { uploadProviderOrganizationImage as uploadImageToBackend } from '@/libs/utils/uploadProviderOrganizationImage';
 
-export function organizationSave({ formData, imageFile, setIsUploadingImage, setFormData, setImagePreview, setImageFile, organizationExists, orgData, updateOrg, createOrg }: {
-  formData: any;
-  imageFile: File | null;
-  setIsUploadingImage: any;
-  setFormData: any;
-  setImagePreview: any;
-  setImageFile: any;
-  organizationExists: any;
-  orgData: any;
-  updateOrg: any;
-  createOrg: any;
-}) {
+type OrganizationSaveProps =
+  Record<
+    'formData' | 'setIsUploadingImage' | 'setFormData' | 'setImagePreview' | 'setImageFile'
+    | 'organizationExists' | 'orgData' | 'updateOrg' | 'createOrg',
+    any>
+  & { imageFile: File | null };
+
+export function organizationSave({ formData, imageFile, setIsUploadingImage, setFormData, setImagePreview, setImageFile, organizationExists, orgData, updateOrg, createOrg }: OrganizationSaveProps) {
 
   const handleSave = async () => {
     if (!formData.organizationName.trim()) {

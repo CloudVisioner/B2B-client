@@ -1,19 +1,18 @@
 import { nameProblem } from '../../utils/name';
 import { uploadOrganizationImage } from '../../utils/uploadOrganizationImage';
 
-export function buyerOrgSave({ isCreating, formData, logoFile, setIsUploadingLogo, setFormData, setLogoPreview, getImageUrl, setLogoFile, orgExistedBeforeSaveRef, organizationExists, createOrg }: {
-  isCreating: boolean;
-  formData: { orgName: string; industry: string; location: string; description: string; logoUrl: string; };
-  logoFile: File | null;
-  setIsUploadingLogo: any;
-  setFormData: any;
-  setLogoPreview: any;
-  getImageUrl: (imagePath: string | null | undefined) => string;
-  setLogoFile: any;
-  orgExistedBeforeSaveRef: any;
-  organizationExists: any;
-  createOrg: any;
-}) {
+type BuyerOrgSaveProps =
+  Record<
+    'setIsUploadingLogo' | 'setFormData' | 'setLogoPreview' | 'setLogoFile' | 'orgExistedBeforeSaveRef'
+    | 'organizationExists' | 'createOrg',
+    any>
+  & {
+    isCreating: boolean;
+    formData: { orgName: string; industry: string; location: string; description: string; logoUrl: string; };
+    logoFile: File | null; getImageUrl: (imagePath: string | null | undefined) => string;
+  };
+
+export function buyerOrgSave({ isCreating, formData, logoFile, setIsUploadingLogo, setFormData, setLogoPreview, getImageUrl, setLogoFile, orgExistedBeforeSaveRef, organizationExists, createOrg }: BuyerOrgSaveProps) {
   const handleSave = async () => {
     if (isCreating) return;
     if (!formData.orgName || !formData.industry || !formData.location || !formData.description?.trim()) {

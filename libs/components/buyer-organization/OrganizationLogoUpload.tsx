@@ -1,16 +1,13 @@
 import { tr, msg } from '../../i18n';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
 
-interface OrganizationLogoUploadProps {
-  logoPreview: string;
-  formData: { orgName: string; industry: string; location: string; description: string; logoUrl: string; };
-  isUploadingLogo: boolean;
-  getInitials: (name: string) => string;
-  fileInputRef: any;
-  handleLogoSelect: any;
-  isEditMode: boolean;
-  logoFile: File | null;
-}
+type OrganizationLogoUploadProps =
+  Record<'fileInputRef' | 'handleLogoSelect', any>
+  & {
+    logoPreview: string;
+    formData: { orgName: string; industry: string; location: string; description: string; logoUrl: string; };
+    isUploadingLogo: boolean; getInitials: (name: string) => string; isEditMode: boolean; logoFile: File | null;
+  };
 
 export function OrganizationLogoUpload({ logoPreview, formData, isUploadingLogo, getInitials, fileInputRef, handleLogoSelect, isEditMode, logoFile }: OrganizationLogoUploadProps) {
   return (

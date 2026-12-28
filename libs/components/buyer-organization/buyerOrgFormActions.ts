@@ -2,23 +2,19 @@ import { nameProblem } from '../../utils/name';
 import { uploadOrganizationImage } from '../../utils/uploadOrganizationImage';
 import React from 'react';
 
-export function buyerOrgFormActions({ isEditMode, setFormData, setIsSaved, orgData, logoPreview, getImageUrl, setLogoPreview, setLogoFile, setIsEditMode, isCreating, formData, logoFile, setIsUploadingLogo, createOrg, fileInputRef }: {
-  isEditMode: boolean;
-  setFormData: any;
-  setIsSaved: any;
-  orgData: any;
-  logoPreview: string;
-  getImageUrl: (imagePath: string | null | undefined) => string;
-  setLogoPreview: any;
-  setLogoFile: any;
-  setIsEditMode: any;
-  isCreating: boolean;
-  formData: { orgName: string; industry: string; location: string; description: string; logoUrl: string; };
-  logoFile: File | null;
-  setIsUploadingLogo: any;
-  createOrg: any;
-  fileInputRef: any;
-}) {
+type BuyerOrgFormActionsProps =
+  Record<
+    'setFormData' | 'setIsSaved' | 'orgData' | 'setLogoPreview' | 'setLogoFile' | 'setIsEditMode'
+    | 'setIsUploadingLogo' | 'createOrg' | 'fileInputRef',
+    any>
+  & {
+    isEditMode: boolean; logoPreview: string; getImageUrl: (imagePath: string | null | undefined) => string;
+    isCreating: boolean;
+    formData: { orgName: string; industry: string; location: string; description: string; logoUrl: string; };
+    logoFile: File | null;
+  };
+
+export function buyerOrgFormActions({ isEditMode, setFormData, setIsSaved, orgData, logoPreview, getImageUrl, setLogoPreview, setLogoFile, setIsEditMode, isCreating, formData, logoFile, setIsUploadingLogo, createOrg, fileInputRef }: BuyerOrgFormActionsProps) {
   const handleInputChange = (field: string, value: string) => {
     if (!isEditMode) return;
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -151,11 +147,5 @@ export function buyerOrgFormActions({ isEditMode, setFormData, setIsSaved, orgDa
     }
   };
 
-  return {
-    handleEditToggle,
-    getInitials,
-    handleLogoSelect,
-    handleInputChange,
-    handleSave,
-  };
+  return { handleEditToggle, getInitials, handleLogoSelect, handleInputChange, handleSave };
 }

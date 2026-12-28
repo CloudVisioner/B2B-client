@@ -2,20 +2,17 @@ import { tr } from '../../i18n';
 import { clampUserDescription, clampUserNick, getUserNickValidationError } from '../../utils/profileLimits';
 import { getUserIdFromToken } from '@/libs/utils/userIdFromToken';
 
-export function profileSaveActions({ formData, profileData, currentUser, imageFile, setIsUploadingImage, uploadImageToBackend, updateProfile, isEditMode, imageBlobUrlRef, setImageFile, setImagePreview, setFormData }: {
-  formData: { userNick: string; userEmail: string; userPhone: string; userDescription: string; userImage: string; };
-  profileData: any;
-  currentUser: any;
-  imageFile: File | null;
-  setIsUploadingImage: any;
-  uploadImageToBackend: (file: File) => Promise<string>;
-  updateProfile: any;
-  isEditMode: boolean;
-  imageBlobUrlRef: any;
-  setImageFile: any;
-  setImagePreview: any;
-  setFormData: any;
-}) {
+type ProfileSaveActionsProps =
+  Record<
+    'profileData' | 'currentUser' | 'setIsUploadingImage' | 'updateProfile' | 'imageBlobUrlRef' | 'setImageFile'
+    | 'setImagePreview' | 'setFormData',
+    any>
+  & {
+    formData: { userNick: string; userEmail: string; userPhone: string; userDescription: string; userImage: string; };
+    imageFile: File | null; uploadImageToBackend: (file: File) => Promise<string>; isEditMode: boolean;
+  };
+
+export function profileSaveActions({ formData, profileData, currentUser, imageFile, setIsUploadingImage, uploadImageToBackend, updateProfile, isEditMode, imageBlobUrlRef, setImageFile, setImagePreview, setFormData }: ProfileSaveActionsProps) {
   const handleSave = async () => {
     if (!formData.userNick || !formData.userEmail) {
       alert(tr('Please fill in all required fields (Display Name, Email).'));
@@ -36,7 +33,7 @@ export function profileSaveActions({ formData, profileData, currentUser, imageFi
 
     if (!userIdToSave) {
       console.error('User ID not found:', { 
-        profileData: profileData?.getUser?._id, 
+        profileData: profileData?.getUser?._id,
         currentUser: currentUser?._id,
         currentUserFull: currentUser 
       });

@@ -2,20 +2,17 @@ import { useEffect } from 'react';
 import { oneOf } from '../../graphql/oneOf';
 import { Category, SubCategory } from '../../graphql/schema.generated';
 
-export function useProviderOrgSync({ orgData, imageFile, getImageUrl, imageBlobUrlRef, setImagePreview, isEditMode, setFormData, setImageFile, setSelectedCategory, orgError, orgLoading, setIsEditMode }: {
-  orgData: any;
-  imageFile: File | null;
-  getImageUrl: (imagePath: string | null | undefined) => string;
-  imageBlobUrlRef: any;
-  setImagePreview: any;
-  isEditMode: boolean;
-  setFormData: any;
-  setImageFile: any;
-  setSelectedCategory: any;
-  orgError: any;
-  orgLoading: boolean;
-  setIsEditMode: any;
-}) {
+type UseProviderOrgSyncProps =
+  Record<
+    'orgData' | 'imageBlobUrlRef' | 'setImagePreview' | 'setFormData' | 'setImageFile' | 'setSelectedCategory'
+    | 'orgError' | 'setIsEditMode',
+    any>
+  & {
+    imageFile: File | null; getImageUrl: (imagePath: string | null | undefined) => string; isEditMode: boolean;
+    orgLoading: boolean;
+  };
+
+export function useProviderOrgSync({ orgData, imageFile, getImageUrl, imageBlobUrlRef, setImagePreview, isEditMode, setFormData, setImageFile, setSelectedCategory, orgError, orgLoading, setIsEditMode }: UseProviderOrgSyncProps) {
   // Update form data when organization data is loaded
   useEffect(() => {
     if (orgData?.getProviderOrganization) {

@@ -4,15 +4,12 @@ import { tr } from '../../i18n';
 import { subCategoryLabel } from '../../utils/categories';
 import { codeLabel } from '../../i18n/labels';
 
-interface RequestDetailsModalProps {
-  setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  selectedRequest: any;
-  setEditingRequest: any;
-  setIsEditModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  handleCancelRequest: any;
-  isUpdatingStatus: boolean;
-  handlePrimaryAction: any;
-}
+type RequestDetailsModalProps =
+  Record<'selectedRequest' | 'setEditingRequest' | 'handleCancelRequest' | 'handlePrimaryAction', any>
+  & {
+    setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+    setIsEditModalOpen: React.Dispatch<React.SetStateAction<boolean>>; isUpdatingStatus: boolean;
+  };
 
 export function RequestDetailsModal({ setIsModalOpen, selectedRequest, setEditingRequest, setIsEditModalOpen, handleCancelRequest, isUpdatingStatus, handlePrimaryAction }: RequestDetailsModalProps) {
   return (

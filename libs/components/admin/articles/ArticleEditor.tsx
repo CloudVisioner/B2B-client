@@ -9,10 +9,7 @@ import { tr } from '../../../i18n';
 import { LinkModal } from './LinkModal';
 import { EditorToolbar } from './EditorToolbar';
 
-interface ArticleEditorProps {
-  content: string;
-  onChange: (content: string) => void;
-}
+type ArticleEditorProps = { content: string; onChange: (content: string) => void };
 
 export const ArticleEditor: React.FC<ArticleEditorProps> = ({ content, onChange }) => {
   const [mounted, setMounted] = useState(false);

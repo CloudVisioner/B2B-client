@@ -27,45 +27,15 @@ import { JobDetailsStep } from '../libs/components/post-job/JobDetailsStep';
 export default function PostJobPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
-  const {
-    form,
-    setIsSubmitting,
-    setMounted,
-    mounted,
-    setForm,
-    setSkillInput,
-    setStep,
-    step,
-    skillInput,
-    isSubmitting,
-  } = useJobFormState();
+  const { form, setIsSubmitting, setMounted, mounted, setForm, setSkillInput, setStep, step, skillInput, isSubmitting } = useJobFormState();
+
+  const { organizationId, userOrganization, getImageUrl, orgLoading } = useBuyerOrganizationLookup();
 
   const {
-    organizationId,
-    userOrganization,
-    getImageUrl,
-    orgLoading,
-  } = useBuyerOrganizationLookup();
-
-  const {
-    setAiFilled,
-    aiFilled,
-    aiText,
-    setAiError,
-    stopFilling,
-    formRef,
-    beforeAi,
-    fillTimers,
-    setAiResult,
-    setAiText,
-    aiError,
-    aiResult,
+    setAiFilled, aiFilled, aiText, setAiError, stopFilling, formRef, beforeAi, fillTimers, setAiResult, setAiText,
+    aiError, aiResult,
   } = useAiAssistantState({ form });
-  const {
-    aiLoading,
-    aiFillForm,
-    createServiceRequest,
-  } = useJobPostingEffects({ setIsSubmitting, router, setMounted, mounted, currentUser });
+  const { aiLoading, aiFillForm, createServiceRequest } = useJobPostingEffects({ setIsSubmitting, router, setMounted, mounted, currentUser });
 
   if (!mounted || !router.isReady) {
     return (
@@ -88,17 +58,9 @@ export default function PostJobPage() {
     return null;
   }
 
-  const {
-    update,
-    hl,
-    clearHighlight,
-  } = jobFormFields({ setAiFilled, setForm, aiFilled });
+  const { update, hl, clearHighlight } = jobFormFields({ setAiFilled, setForm, aiFilled });
 
-  const {
-    handleAiFill,
-    handleAiClear,
-    handleAiUndo,
-  } = aiAssistantActions({ aiText, aiLoading, setAiError, aiFillForm, stopFilling, formRef, aiFilled, beforeAi, setAiFilled, fillTimers, setForm, setAiResult, setAiText });
+  const { handleAiFill, handleAiClear, handleAiUndo } = aiAssistantActions({ aiText, aiLoading, setAiError, aiFillForm, stopFilling, formRef, aiFilled, beforeAi, setAiFilled, fillTimers, setForm, setAiResult, setAiText });
 
   const addSkill = (skill: string) => {
     const trimmed = skill.trim();
@@ -113,9 +75,7 @@ export default function PostJobPage() {
   const filledFields = [form.title, form.category, form.budgetRange, form.deadline, form.description].filter(Boolean).length;
   const progressPct = Math.round((filledFields / 5) * 100);
 
-  const {
-    handleSubmit,
-  } = jobSubmitActions({ organizationId, router, form, setIsSubmitting, createServiceRequest });
+  const { handleSubmit } = jobSubmitActions({ organizationId, router, form, setIsSubmitting, createServiceRequest });
 
   return (
     <div className="flex h-screen w-full bg-dashboard-canvas overflow-hidden antialiased">

@@ -4,32 +4,15 @@ import { ArticleCoverField } from './ArticleCoverField';
 import { ArticleStatusAndTags } from './ArticleStatusAndTags';
 import { useArticleFormState } from './useArticleFormState';
 
-interface ArticleFormFieldsProps {
-  articleTitle: ReturnType<typeof useArticleFormState>['articleTitle'];
-  setArticleTitle: ReturnType<typeof useArticleFormState>['setArticleTitle'];
-  articleSlug: ReturnType<typeof useArticleFormState>['articleSlug'];
-  setArticleSlug: ReturnType<typeof useArticleFormState>['setArticleSlug'];
-  articleDescription: ReturnType<typeof useArticleFormState>['articleDescription'];
-  setArticleDescription: ReturnType<typeof useArticleFormState>['setArticleDescription'];
-  articleContent: ReturnType<typeof useArticleFormState>['articleContent'];
-  setArticleContent: ReturnType<typeof useArticleFormState>['setArticleContent'];
-  articleThumbnail: ReturnType<typeof useArticleFormState>['articleThumbnail'];
-  setArticleThumbnail: ReturnType<typeof useArticleFormState>['setArticleThumbnail'];
-  articleStatus: ReturnType<typeof useArticleFormState>['articleStatus'];
-  editingArticle: ReturnType<typeof useArticleFormState>['editingArticle'];
-  setArticleStatus: ReturnType<typeof useArticleFormState>['setArticleStatus'];
-  articleCoverImage: ReturnType<typeof useArticleFormState>['articleCoverImage'];
-  setArticleCoverImage: ReturnType<typeof useArticleFormState>['setArticleCoverImage'];
-  setArticleCoverImageFile: ReturnType<typeof useArticleFormState>['setArticleCoverImageFile'];
-  handleCoverImageFileChange: any;
-  isUploadingCoverImage: ReturnType<typeof useArticleFormState>['isUploadingCoverImage'];
-  tagInput: ReturnType<typeof useArticleFormState>['tagInput'];
-  setTagInput: ReturnType<typeof useArticleFormState>['setTagInput'];
-  handleTagInputKeyDown: any;
-  handleAddTag: () => void;
-  tagsList: ReturnType<typeof useArticleFormState>['tagsList'];
-  handleRemoveTag: (tagToRemove: string) => void;
-}
+type ArticleFormFieldsProps =
+  Pick<ReturnType<typeof useArticleFormState>,
+    'articleTitle' | 'setArticleTitle' | 'articleSlug' | 'setArticleSlug' | 'articleDescription'
+    | 'setArticleDescription' | 'articleContent' | 'setArticleContent' | 'articleThumbnail'
+    | 'setArticleThumbnail' | 'articleStatus' | 'editingArticle' | 'setArticleStatus' | 'articleCoverImage'
+    | 'setArticleCoverImage' | 'setArticleCoverImageFile' | 'isUploadingCoverImage' | 'tagInput' | 'setTagInput'
+    | 'tagsList'>
+  & Record<'handleCoverImageFileChange' | 'handleTagInputKeyDown', any>
+  & { handleAddTag: () => void; handleRemoveTag: (tagToRemove: string) => void };
 
 export function ArticleFormFields({ articleTitle, setArticleTitle, articleSlug, setArticleSlug, articleDescription, setArticleDescription, articleContent, setArticleContent, articleThumbnail, setArticleThumbnail, articleStatus, editingArticle, setArticleStatus, articleCoverImage, setArticleCoverImage, setArticleCoverImageFile, handleCoverImageFileChange, isUploadingCoverImage, tagInput, setTagInput, handleTagInputKeyDown, handleAddTag, tagsList, handleRemoveTag }: ArticleFormFieldsProps) {
   return (

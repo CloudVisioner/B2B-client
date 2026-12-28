@@ -7,19 +7,17 @@ import { UPDATE_MY_PROFILE } from '../../../apollo/user/mutation';
 import { userVar } from '../../../apollo/store';
 import { tr } from '../../i18n';
 
-export function useBuyerProfileData({ validUserId, isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, getImageUrl, setShowSuccessMessage, setIsEditMode, setImageFile, passwordTimeoutRef }: {
-  validUserId: string | null;
-  isEditMode: boolean;
-  imageFile: File | null;
-  setFormData: any;
-  imageBlobUrlRef: any;
-  setImagePreview: any;
-  getImageUrl: (imagePath: string | null | undefined) => string;
-  setShowSuccessMessage: any;
-  setIsEditMode: any;
-  setImageFile: any;
-  passwordTimeoutRef: any;
-}) {
+type UseBuyerProfileDataProps =
+  Record<
+    'setFormData' | 'imageBlobUrlRef' | 'setImagePreview' | 'setShowSuccessMessage' | 'setIsEditMode'
+    | 'setImageFile' | 'passwordTimeoutRef',
+    any>
+  & {
+    validUserId: string | null; isEditMode: boolean; imageFile: File | null;
+    getImageUrl: (imagePath: string | null | undefined) => string;
+  };
+
+export function useBuyerProfileData({ validUserId, isEditMode, imageFile, setFormData, imageBlobUrlRef, setImagePreview, getImageUrl, setShowSuccessMessage, setIsEditMode, setImageFile, passwordTimeoutRef }: UseBuyerProfileDataProps) {
   const { data: profileData, loading: profileLoading, refetch: refetchProfile } = useQuery(GET_MY_PROFILE, {
     skip: !isLoggedIn() || !validUserId,
     variables: { userId: validUserId || '' },
@@ -113,11 +111,5 @@ export function useBuyerProfileData({ validUserId, isEditMode, imageFile, setFor
     },
   });
 
-  return {
-    profileData,
-    updateProfile,
-    profileLoading,
-    refetchProfile,
-    isUpdatingProfile,
-  };
+  return { profileData, updateProfile, profileLoading, refetchProfile, isUpdatingProfile };
 }

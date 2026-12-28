@@ -3,20 +3,14 @@ import { demoCover } from '../marketplace/providerDisplay';
 import { OrganizationLogoUpload } from './OrganizationLogoUpload';
 import { OrganizationFormFields } from './OrganizationFormFields';
 
-interface OrganizationFormCardProps {
-  organizationExists: any;
-  isEditMode: boolean;
-  handleEditToggle: () => void;
-  isSaved: boolean;
-  logoPreview: string;
-  formData: { orgName: string; industry: string; location: string; description: string; logoUrl: string; };
-  isUploadingLogo: boolean;
-  getInitials: (name: string) => string;
-  fileInputRef: any;
-  handleLogoSelect: any;
-  logoFile: File | null;
-  handleInputChange: (field: string, value: string) => void;
-}
+type OrganizationFormCardProps =
+  Record<'organizationExists' | 'fileInputRef' | 'handleLogoSelect', any>
+  & {
+    isEditMode: boolean; handleEditToggle: () => void; isSaved: boolean; logoPreview: string;
+    formData: { orgName: string; industry: string; location: string; description: string; logoUrl: string; };
+    isUploadingLogo: boolean; getInitials: (name: string) => string; logoFile: File | null;
+    handleInputChange: (field: string, value: string) => void;
+  };
 
 export function OrganizationFormCard({ organizationExists, isEditMode, handleEditToggle, isSaved, logoPreview, formData, isUploadingLogo, getInitials, fileInputRef, handleLogoSelect, logoFile, handleInputChange }: OrganizationFormCardProps) {
   return (

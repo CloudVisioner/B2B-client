@@ -2,12 +2,9 @@ import { tr } from '../../i18n';
 import { useJobBoardState } from './useJobBoardState';
 import { filterAndSortJobs } from './filterAndSortJobs';
 
-interface JobsPaginationProps {
-  setCurrentPage: ReturnType<typeof useJobBoardState>['setCurrentPage'];
-  currentPage: ReturnType<typeof useJobBoardState>['currentPage'];
-  filteredJobs: ReturnType<typeof filterAndSortJobs>['filteredJobs'];
-  cardsPerPage: ReturnType<typeof useJobBoardState>['cardsPerPage'];
-}
+type JobsPaginationProps =
+  Pick<ReturnType<typeof useJobBoardState>, 'setCurrentPage' | 'currentPage' | 'cardsPerPage'>
+  & { filteredJobs: ReturnType<typeof filterAndSortJobs>['filteredJobs'] };
 
 export function JobsPagination({ setCurrentPage, currentPage, filteredJobs, cardsPerPage }: JobsPaginationProps) {
   return (

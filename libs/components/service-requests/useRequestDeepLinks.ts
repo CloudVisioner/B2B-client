@@ -9,18 +9,13 @@ import { useDemoFocus } from '../../utils/demoFocus';
 import { useBuyerRequests } from './useBuyerRequests';
 import { useRequestFilters } from './useRequestFilters';
 
-export function useRequestDeepLinks({ router, serviceRequests, setQuotesForRequest, setIsQuotesOpen, isQuotesOpen, quotesForRequest, isProgressModalOpen, progressRequest, isModalOpen, selectedRequest }: {
-  router: any;
-  serviceRequests: ReturnType<typeof useBuyerRequests>['serviceRequests'];
-  setQuotesForRequest: ReturnType<typeof useRequestFilters>['setQuotesForRequest'];
-  setIsQuotesOpen: ReturnType<typeof useRequestFilters>['setIsQuotesOpen'];
-  isQuotesOpen: ReturnType<typeof useRequestFilters>['isQuotesOpen'];
-  quotesForRequest: ReturnType<typeof useRequestFilters>['quotesForRequest'];
-  isProgressModalOpen: ReturnType<typeof useRequestFilters>['isProgressModalOpen'];
-  progressRequest: ReturnType<typeof useRequestFilters>['progressRequest'];
-  isModalOpen: ReturnType<typeof useRequestFilters>['isModalOpen'];
-  selectedRequest: ReturnType<typeof useRequestFilters>['selectedRequest'];
-}) {
+type UseRequestDeepLinksProps =
+  Pick<ReturnType<typeof useRequestFilters>,
+    'setQuotesForRequest' | 'setIsQuotesOpen' | 'isQuotesOpen' | 'quotesForRequest' | 'isProgressModalOpen'
+    | 'progressRequest' | 'isModalOpen' | 'selectedRequest'>
+  & { router: any; serviceRequests: ReturnType<typeof useBuyerRequests>['serviceRequests'] };
+
+export function useRequestDeepLinks({ router, serviceRequests, setQuotesForRequest, setIsQuotesOpen, isQuotesOpen, quotesForRequest, isProgressModalOpen, progressRequest, isModalOpen, selectedRequest }: UseRequestDeepLinksProps) {
   // Handle quoteId from URL (from notification click)
   const quoteIdFromUrl = router.query.quoteId as string | undefined;
 

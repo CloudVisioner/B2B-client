@@ -1,13 +1,10 @@
 import { useEffect } from 'react';
 import { isLoggedIn } from '../../auth';
 
-export function useProviderOrgGuards({ setMounted, router, currentUser, successTimeoutRef, imageBlobUrlRef }: {
-  setMounted: any;
-  router: any;
-  currentUser: any;
-  successTimeoutRef: any;
-  imageBlobUrlRef: any;
-}) {
+type UseProviderOrgGuardsProps =
+  Record<'setMounted' | 'router' | 'currentUser' | 'successTimeoutRef' | 'imageBlobUrlRef', any>;
+
+export function useProviderOrgGuards({ setMounted, router, currentUser, successTimeoutRef, imageBlobUrlRef }: UseProviderOrgGuardsProps) {
   // Auth / role gate (keep deps tight to avoid reruns that feel like "auto loops")
   useEffect(() => {
     setMounted(true);

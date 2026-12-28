@@ -55,18 +55,14 @@ const TONES: Record<Tone, string> = {
   sky: 'bg-sky-100 text-sky-600 dark:bg-sky-500/20 dark:text-sky-300',
 };
 
+type StatCardProps =
+  {
+    href: string; icon: string; tone: Tone; label: string; value: number; format?: (n: number) => string;
+    sub?: string | null; note?: string; loading?: boolean;
+  };
+
 /** Clickable stat card: colored icon chip, number, label, optional real "this week" line. */
-export function StatCard(props: {
-  href: string;
-  icon: string;
-  tone: Tone;
-  label: string;
-  value: number;
-  format?: (n: number) => string;
-  sub?: string | null;
-  note?: string;
-  loading?: boolean;
-}) {
+export function StatCard(props: StatCardProps) {
   if (props.loading) {
     return (
       <div className="bg-white border border-slate-200 rounded-xl p-5">

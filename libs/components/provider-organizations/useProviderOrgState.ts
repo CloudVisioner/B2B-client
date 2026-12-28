@@ -23,22 +23,8 @@ export function useProviderOrgState() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   return {
-    isMountedRef,
-    imageBlobUrlRef,
-    imageFile,
-    setImagePreview,
-    isEditMode,
-    setFormData,
-    setImageFile,
-    setSelectedCategory,
-    setIsEditMode,
-    setShowSuccessMessage,
-    formData,
-    selectedCategory,
-    fileInputRef,
-    setIsUploadingImage,
-    showSuccessMessage,
-    imagePreview,
-    isUploadingImage,
+    isMountedRef, imageBlobUrlRef, imageFile, setImagePreview, isEditMode, setFormData, setImageFile,
+    setSelectedCategory, setIsEditMode, setShowSuccessMessage, formData, selectedCategory, fileInputRef,
+    setIsUploadingImage, showSuccessMessage, imagePreview, isUploadingImage,
   };
 }

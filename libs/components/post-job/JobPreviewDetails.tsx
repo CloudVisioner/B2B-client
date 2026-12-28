@@ -5,11 +5,9 @@ import { subCategoryLabel } from '../../utils/categories';
 import { useJobFormState } from './useJobFormState';
 import { useBuyerOrganizationLookup } from './useBuyerOrganizationLookup';
 
-interface JobPreviewDetailsProps {
-  setStep: ReturnType<typeof useJobFormState>['setStep'];
-  userOrganization: ReturnType<typeof useBuyerOrganizationLookup>['userOrganization'];
-  form: ReturnType<typeof useJobFormState>['form'];
-}
+type JobPreviewDetailsProps =
+  Pick<ReturnType<typeof useJobFormState>, 'setStep' | 'form'>
+  & { userOrganization: ReturnType<typeof useBuyerOrganizationLookup>['userOrganization'] };
 
 export function JobPreviewDetails({ setStep, userOrganization, form }: JobPreviewDetailsProps) {
   return (

@@ -2,11 +2,9 @@ import { tr } from '../../i18n';
 import NameInput from '../common/NameInput';
 import { useProviderOrgState } from './useProviderOrgState';
 
-interface ProviderOrgFieldsProps {
-  formData: ReturnType<typeof useProviderOrgState>['formData'];
-  handleInputChange: (field: string, value: string | string[]) => void;
-  isEditMode: ReturnType<typeof useProviderOrgState>['isEditMode'];
-}
+type ProviderOrgFieldsProps =
+  Pick<ReturnType<typeof useProviderOrgState>, 'formData' | 'isEditMode'>
+  & { handleInputChange: (field: string, value: string | string[]) => void };
 
 export function ProviderOrgFields({ formData, handleInputChange, isEditMode }: ProviderOrgFieldsProps) {
   return (

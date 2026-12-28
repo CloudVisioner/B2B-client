@@ -1,11 +1,8 @@
 import { tr } from '../../../i18n';
 
-interface EditorToolbarProps {
-  editor: any;
-  setLinkUrl: any;
-  setShowLinkModal: any;
-  handleImageUpload: () => void;
-}
+type EditorToolbarProps =
+  Record<'editor' | 'setLinkUrl' | 'setShowLinkModal', any>
+  & { handleImageUpload: () => void };
 
 export function EditorToolbar({ editor, setLinkUrl, setShowLinkModal, handleImageUpload }: EditorToolbarProps) {
   return (

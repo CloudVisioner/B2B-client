@@ -8,27 +8,16 @@ import { useQuoteMutations } from './useQuoteMutations';
 import { useOpenRequests } from './useOpenRequests';
 import { useJobQuotes } from './useJobQuotes';
 
-interface ProposeQuoteModalContainerProps {
-  isQuoteOpen: ReturnType<typeof useJobBoardState>['isQuoteOpen'];
-  setIsQuoteOpen: ReturnType<typeof useJobBoardState>['setIsQuoteOpen'];
-  setQuoteTarget: ReturnType<typeof useJobBoardState>['setQuoteTarget'];
-  setQuoteAmount: ReturnType<typeof useJobBoardState>['setQuoteAmount'];
-  setQuoteMessage: ReturnType<typeof useJobBoardState>['setQuoteMessage'];
-  setQuoteValidUntil: ReturnType<typeof useJobBoardState>['setQuoteValidUntil'];
-  setEditingQuote: ReturnType<typeof useJobBoardState>['setEditingQuote'];
-  quoteTarget: ReturnType<typeof useJobBoardState>['quoteTarget'];
-  creatingQuote: ReturnType<typeof useQuoteMutations>['creatingQuote'];
-  updatingQuote: ReturnType<typeof useQuoteMutations>['updatingQuote'];
-  providerOrgId: ReturnType<typeof useOpenRequests>['providerOrgId'];
-  editingQuote: ReturnType<typeof useJobBoardState>['editingQuote'];
-  quotesData: ReturnType<typeof useJobQuotes>['quotesData'];
-  currentUser: any;
-  quoteAmount: ReturnType<typeof useJobBoardState>['quoteAmount'];
-  quoteMessage: ReturnType<typeof useJobBoardState>['quoteMessage'];
-  quoteValidUntil: ReturnType<typeof useJobBoardState>['quoteValidUntil'];
-  updateQuote: ReturnType<typeof useQuoteMutations>['updateQuote'];
-  createQuote: ReturnType<typeof useQuoteMutations>['createQuote'];
-}
+type ProposeQuoteModalContainerProps =
+  Pick<ReturnType<typeof useJobBoardState>,
+    'isQuoteOpen' | 'setIsQuoteOpen' | 'setQuoteTarget' | 'setQuoteAmount' | 'setQuoteMessage'
+    | 'setQuoteValidUntil' | 'setEditingQuote' | 'quoteTarget' | 'editingQuote' | 'quoteAmount' | 'quoteMessage'
+    | 'quoteValidUntil'>
+  & Pick<ReturnType<typeof useQuoteMutations>, 'creatingQuote' | 'updatingQuote' | 'updateQuote' | 'createQuote'>
+  & {
+    currentUser: any; quotesData: ReturnType<typeof useJobQuotes>['quotesData'];
+    providerOrgId: ReturnType<typeof useOpenRequests>['providerOrgId'];
+  };
 
 export function ProposeQuoteModalContainer({ isQuoteOpen, setIsQuoteOpen, setQuoteTarget, setQuoteAmount, setQuoteMessage, setQuoteValidUntil, setEditingQuote, quoteTarget, creatingQuote, updatingQuote, providerOrgId, editingQuote, quotesData, currentUser, quoteAmount, quoteMessage, quoteValidUntil, updateQuote, createQuote }: ProposeQuoteModalContainerProps) {
   return (

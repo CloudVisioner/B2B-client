@@ -3,25 +3,17 @@ import { BUDGET_MAX } from './providerDisplay';
 import { msg } from '../../i18n';
 import { useMarketplaceUrlSync } from './useMarketplaceUrlSync';
 
-export function marketplaceFilterHandlers({ setActiveSubCats, setCurrentPage, setSelectedCatId, setSortBy, setIsSortOpen, setSelectedLocation, setMaxBudget, activeSubCats, selectedLocation, maxBudget, setSearchQuery, setSearchInput, searchInput, searchQuery, resultsRef, currentPage, filtersOpen }: {
-  setActiveSubCats: any;
-  setCurrentPage: any;
-  setSelectedCatId: any;
-  setSortBy: any;
-  setIsSortOpen: any;
-  setSelectedLocation: any;
-  setMaxBudget: any;
-  activeSubCats: string[];
-  selectedLocation: string;
-  maxBudget: number;
-  setSearchQuery: any;
-  setSearchInput: any;
-  searchInput: string;
-  searchQuery: string;
-  resultsRef: any;
-  currentPage: number;
-  filtersOpen: boolean;
-}) {
+type MarketplaceFilterHandlersProps =
+  Record<
+    'setActiveSubCats' | 'setCurrentPage' | 'setSelectedCatId' | 'setSortBy' | 'setIsSortOpen'
+    | 'setSelectedLocation' | 'setMaxBudget' | 'setSearchQuery' | 'setSearchInput' | 'resultsRef',
+    any>
+  & {
+    activeSubCats: string[]; selectedLocation: string; maxBudget: number; searchInput: string; searchQuery: string;
+    currentPage: number; filtersOpen: boolean;
+  };
+
+export function marketplaceFilterHandlers({ setActiveSubCats, setCurrentPage, setSelectedCatId, setSortBy, setIsSortOpen, setSelectedLocation, setMaxBudget, activeSubCats, selectedLocation, maxBudget, setSearchQuery, setSearchInput, searchInput, searchQuery, resultsRef, currentPage, filtersOpen }: MarketplaceFilterHandlersProps) {
   // ========== HANDLERS ==========
   const toggleSubCat = (id: string) => {
     setActiveSubCats(prev => {
@@ -70,12 +62,7 @@ export function marketplaceFilterHandlers({ setActiveSubCats, setCurrentPage, se
   useMarketplaceUrlSync({ searchInput, searchQuery, setSearchQuery, setCurrentPage, resultsRef, currentPage, filtersOpen });
 
   return {
-    handleCategoryChange,
-    handleLocationChange,
-    toggleSubCat,
-    handleBudgetChange,
-    activeFilterCount,
-    handleSortChange,
+    handleCategoryChange, handleLocationChange, toggleSubCat, handleBudgetChange, activeFilterCount, handleSortChange,
     resetAllFilters,
   };
 }

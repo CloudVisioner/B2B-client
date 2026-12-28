@@ -14,9 +14,7 @@ import { tr } from '../../i18n';
 import LanguageSwitch from '../common/LanguageSwitch';
 import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
-interface ProviderHeaderProps {
-  title?: string;
-}
+type ProviderHeaderProps = { title?: string };
 
 export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
   const router = useRouter();

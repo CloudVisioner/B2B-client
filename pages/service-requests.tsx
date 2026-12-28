@@ -32,78 +32,29 @@ export default function ServiceRequestsPage() {
   const client = useApolloClient();
   const currentUser = useReactiveVar(userVar);
   const {
-    statusFilter,
-    debouncedSearch,
-    sortBy,
-    setStatusFilter,
-    setQuotesForRequest,
-    setIsQuotesOpen,
-    isQuotesOpen,
-    quotesForRequest,
-    isProgressModalOpen,
-    progressRequest,
-    isModalOpen,
-    selectedRequest,
-    setNotificationToast,
-    setIsEditModalOpen,
-    setEditingRequest,
-    setMounted,
-    setIsModalOpen,
-    setProgressRequest,
-    setIsProgressModalOpen,
-    setSelectedRequest,
-    mounted,
-    notificationToast,
-    searchQuery,
-    setSearchQuery,
-    setSortBy,
-    isEditModalOpen,
+    statusFilter, debouncedSearch, sortBy, setStatusFilter, setQuotesForRequest, setIsQuotesOpen, isQuotesOpen,
+    quotesForRequest, isProgressModalOpen, progressRequest, isModalOpen, selectedRequest, setNotificationToast,
+    setIsEditModalOpen, setEditingRequest, setMounted, setIsModalOpen, setProgressRequest, setIsProgressModalOpen,
+    setSelectedRequest, mounted, notificationToast, searchQuery, setSearchQuery, setSortBy, isEditModalOpen,
     editingRequest,
   } = useRequestFilters();
 
-  const {
-    serviceRequests,
-    orgData,
-    data,
-    loading,
-    error,
-  } = useBuyerRequests({ statusFilter, debouncedSearch, sortBy, router, setStatusFilter });
+  const { serviceRequests, orgData, data, loading, error } = useBuyerRequests({ statusFilter, debouncedSearch, sortBy, router, setStatusFilter });
 
-  const {
-    quotesRequestId,
-  } = useRequestDeepLinks({ router, serviceRequests, setQuotesForRequest, setIsQuotesOpen, isQuotesOpen, quotesForRequest, isProgressModalOpen, progressRequest, isModalOpen, selectedRequest });
+  const { quotesRequestId } = useRequestDeepLinks({ router, serviceRequests, setQuotesForRequest, setIsQuotesOpen, isQuotesOpen, quotesForRequest, isProgressModalOpen, progressRequest, isModalOpen, selectedRequest });
   const shouldFetchQuotes = isQuotesOpen && !!quotesRequestId && quotesRequestId.length > 0;
-  const {
-    data: quotesData,
-    loading: quotesLoading,
-    refetch: refetchQuotes,
-  } = useQuery(GET_QUOTES_BY_REQUEST, {
+  const { data: quotesData, loading: quotesLoading, refetch: refetchQuotes } = useQuery(GET_QUOTES_BY_REQUEST, {
     variables: { requestId: quotesRequestId || '' },
     skip: !shouldFetchQuotes,
     fetchPolicy: 'network-only',
     context: { headers: isLoggedIn() ? getHeaders() : {} },
   });
 
-  const {
-    metaCounter,
-    progressQuotesLoading,
-    buyerOrganization,
-    acceptedQuote,
-  } = useRequestQuotes({ progressRequest, isProgressModalOpen, orgData, data });
+  const { metaCounter, progressQuotesLoading, buyerOrganization, acceptedQuote } = useRequestQuotes({ progressRequest, isProgressModalOpen, orgData, data });
 
-  const {
-    acceptQuote,
-    rejectQuote,
-    isAcceptingQuote,
-    isRejectingQuote,
-  } = useQuoteDecisions({ statusFilter, debouncedSearch, sortBy, isQuotesOpen, quotesForRequest, setNotificationToast });
+  const { acceptQuote, rejectQuote, isAcceptingQuote, isRejectingQuote } = useQuoteDecisions({ statusFilter, debouncedSearch, sortBy, isQuotesOpen, quotesForRequest, setNotificationToast });
 
-  const {
-    updateServiceRequestStatus,
-    isUpdatingStatus,
-    updateServiceRequest,
-    isUpdating,
-  } = useRequestUpdates({ statusFilter, debouncedSearch, sortBy, setIsEditModalOpen, setEditingRequest });
+  const { updateServiceRequestStatus, isUpdatingStatus, updateServiceRequest, isUpdating } = useRequestUpdates({ statusFilter, debouncedSearch, sortBy, setIsEditModalOpen, setEditingRequest });
 
   useEffect(() => {
     setMounted(true);
@@ -122,11 +73,7 @@ export default function ServiceRequestsPage() {
     return () => window.removeEventListener('keydown', handleEscape);
   }, [isModalOpen]);
 
-  const {
-    messageProvider,
-    handlePrimaryAction,
-    handleCancelRequest,
-  } = requestActions({ updateServiceRequestStatus, setIsModalOpen, client, setQuotesForRequest, setIsQuotesOpen, setProgressRequest, setIsProgressModalOpen, router, setSelectedRequest });
+  const { messageProvider, handlePrimaryAction, handleCancelRequest } = requestActions({ updateServiceRequestStatus, setIsModalOpen, client, setQuotesForRequest, setIsQuotesOpen, setProgressRequest, setIsProgressModalOpen, router, setSelectedRequest });
 
   /* SSR skeleton */
   if (!mounted) {

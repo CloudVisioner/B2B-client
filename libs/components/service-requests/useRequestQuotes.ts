@@ -6,19 +6,15 @@ import { getHeaders } from '../../../apollo/utils';
 import { useRequestFilters } from './useRequestFilters';
 import { useBuyerRequests } from './useBuyerRequests';
 
-export function useRequestQuotes({ progressRequest, isProgressModalOpen, orgData, data }: {
-  progressRequest: ReturnType<typeof useRequestFilters>['progressRequest'];
-  isProgressModalOpen: ReturnType<typeof useRequestFilters>['isProgressModalOpen'];
-  orgData: ReturnType<typeof useBuyerRequests>['orgData'];
-  data: ReturnType<typeof useBuyerRequests>['data'];
-}) {
+type UseRequestQuotesProps =
+  Pick<ReturnType<typeof useRequestFilters>, 'progressRequest' | 'isProgressModalOpen'>
+  & Pick<ReturnType<typeof useBuyerRequests>, 'orgData' | 'data'>;
+
+export function useRequestQuotes({ progressRequest, isProgressModalOpen, orgData, data }: UseRequestQuotesProps) {
   // Fetch quotes for progress request (to get accepted quote)
   const progressRequestId = progressRequest?._id;
   const shouldFetchProgressQuotes = isProgressModalOpen && !!progressRequestId && progressRequestId.length > 0;
-  const {
-    data: progressQuotesData,
-    loading: progressQuotesLoading,
-  } = useQuery(GET_QUOTES_BY_REQUEST, {
+  const { data: progressQuotesData, loading: progressQuotesLoading } = useQuery(GET_QUOTES_BY_REQUEST, {
     variables: { requestId: progressRequestId || '' },
     skip: !shouldFetchProgressQuotes,
     fetchPolicy: 'network-only',
@@ -38,10 +34,5 @@ export function useRequestQuotes({ progressRequest, isProgressModalOpen, orgData
     cancelled: 0,
   };
 
-  return {
-    metaCounter,
-    progressQuotesLoading,
-    buyerOrganization,
-    acceptedQuote,
-  };
+  return { metaCounter, progressQuotesLoading, buyerOrganization, acceptedQuote };
 }

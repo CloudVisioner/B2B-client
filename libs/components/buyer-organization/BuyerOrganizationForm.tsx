@@ -23,26 +23,11 @@ export function BuyerOrganizationForm() {
   const [isEditMode, setIsEditMode] = useState(false);
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
-  const {
-    organizationExists,
-    orgData,
-    refetch,
-    getImageUrl,
-    orgLoading,
-  } = useBuyerOrgLoad({ successTimeoutRef, isEditMode, setFormData, logoFile, setLogoPreview });
+  const { organizationExists, orgData, refetch, getImageUrl, orgLoading } = useBuyerOrgLoad({ successTimeoutRef, isEditMode, setFormData, logoFile, setLogoPreview });
 
-  const {
-    isCreating,
-    createOrg,
-  } = useBuyerOrgEditing({ hasInitializedEditModeRef, organizationExists, setIsEditMode, orgData, setIsSaved, setShowSuccessMessage, setLogoFile, refetch, successTimeoutRef });
+  const { isCreating, createOrg } = useBuyerOrgEditing({ hasInitializedEditModeRef, organizationExists, setIsEditMode, orgData, setIsSaved, setShowSuccessMessage, setLogoFile, refetch, successTimeoutRef });
 
-  const {
-    handleEditToggle,
-    getInitials,
-    handleLogoSelect,
-    handleInputChange,
-    handleSave,
-  } = buyerOrgFormActions({ isEditMode, setFormData, setIsSaved, orgData, logoPreview, getImageUrl, setLogoPreview, setLogoFile, setIsEditMode, isCreating, formData, logoFile, setIsUploadingLogo, createOrg, fileInputRef });
+  const { handleEditToggle, getInitials, handleLogoSelect, handleInputChange, handleSave } = buyerOrgFormActions({ isEditMode, setFormData, setIsSaved, orgData, logoPreview, getImageUrl, setLogoPreview, setLogoFile, setIsEditMode, isCreating, formData, logoFile, setIsUploadingLogo, createOrg, fileInputRef });
 
   return (
     <div className="space-y-8">

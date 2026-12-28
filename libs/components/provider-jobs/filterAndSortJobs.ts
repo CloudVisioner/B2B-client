@@ -1,13 +1,13 @@
 /** Search, category filter and sort of the job list, done in the browser. */
 import { ServiceRequest } from './types';
 
-export function filterAndSortJobs({ openRequests, searchQuery, selectedCategory, selectedSubcategory, sortBy }: {
-  openRequests: ServiceRequest[];
-  searchQuery: string;
-  selectedCategory: string;
-  selectedSubcategory: string;
-  sortBy: "newest" | "budget" | "urgent";
-}) {
+type FilterAndSortJobsProps =
+  {
+    openRequests: ServiceRequest[]; searchQuery: string; selectedCategory: string; selectedSubcategory: string;
+    sortBy: "newest" | "budget" | "urgent";
+  };
+
+export function filterAndSortJobs({ openRequests, searchQuery, selectedCategory, selectedSubcategory, sortBy }: FilterAndSortJobsProps) {
   // ========== UTILITIES ==========
   let filteredJobs = openRequests.filter(job => {
     const matchesSearch = !searchQuery || 

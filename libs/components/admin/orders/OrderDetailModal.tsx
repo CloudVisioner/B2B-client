@@ -2,16 +2,12 @@ import { tr, currency } from '../../../i18n';
 import { ORDER_STATUSES, isFinished } from './orderStatus';
 import { codeLabel } from '../../../i18n/labels';
 
-interface OrderDetailModalProps {
-  setSelectedOrder: any;
-  setNewStatus: any;
-  setAdminNotes: any;
-  selectedOrder: any;
-  newStatus: string;
-  adminNotes: string;
-  handleAddNotes: () => Promise<void>;
-  handleChangeStatus: () => Promise<void>;
-}
+type OrderDetailModalProps =
+  Record<'setSelectedOrder' | 'setNewStatus' | 'setAdminNotes' | 'selectedOrder', any>
+  & {
+    newStatus: string; adminNotes: string; handleAddNotes: () => Promise<void>;
+    handleChangeStatus: () => Promise<void>;
+  };
 
 export function OrderDetailModal({ setSelectedOrder, setNewStatus, setAdminNotes, selectedOrder, newStatus, adminNotes, handleAddNotes, handleChangeStatus }: OrderDetailModalProps) {
   return (

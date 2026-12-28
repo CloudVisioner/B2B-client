@@ -9,21 +9,20 @@ import { openChat } from '../../utils/openChat';
 import { useRequestUpdates } from './useRequestUpdates';
 import { useRequestFilters } from './useRequestFilters';
 
+type RequestActionsProps =
+  Pick<ReturnType<typeof useRequestFilters>,
+    'setIsModalOpen' | 'setQuotesForRequest' | 'setIsQuotesOpen' | 'setProgressRequest'
+    | 'setIsProgressModalOpen' | 'setSelectedRequest'>
+  & Record<'client' | 'router', any>
+  & {
+    updateServiceRequestStatus: ReturnType<typeof useRequestUpdates>['updateServiceRequestStatus'];
+  };
+
 /**
  * The main button depends on the status: publish a draft, view quotes, view progress or review.
  * Cancelling asks first, because waiting quotes are rejected.
  */
-export function requestActions({ updateServiceRequestStatus, setIsModalOpen, client, setQuotesForRequest, setIsQuotesOpen, setProgressRequest, setIsProgressModalOpen, router, setSelectedRequest }: {
-  updateServiceRequestStatus: ReturnType<typeof useRequestUpdates>['updateServiceRequestStatus'];
-  setIsModalOpen: ReturnType<typeof useRequestFilters>['setIsModalOpen'];
-  client: any;
-  setQuotesForRequest: ReturnType<typeof useRequestFilters>['setQuotesForRequest'];
-  setIsQuotesOpen: ReturnType<typeof useRequestFilters>['setIsQuotesOpen'];
-  setProgressRequest: ReturnType<typeof useRequestFilters>['setProgressRequest'];
-  setIsProgressModalOpen: ReturnType<typeof useRequestFilters>['setIsProgressModalOpen'];
-  router: any;
-  setSelectedRequest: ReturnType<typeof useRequestFilters>['setSelectedRequest'];
-}) {
+export function requestActions({ updateServiceRequestStatus, setIsModalOpen, client, setQuotesForRequest, setIsQuotesOpen, setProgressRequest, setIsProgressModalOpen, router, setSelectedRequest }: RequestActionsProps) {
   /** HANDLERS **/
 
   const handleCancelRequest = async (req: ServiceRequest) => {

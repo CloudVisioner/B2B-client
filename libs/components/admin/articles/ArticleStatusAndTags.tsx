@@ -1,14 +1,11 @@
 import { tr } from '../../../i18n';
 import { useArticleFormState } from './useArticleFormState';
 
-interface ArticleStatusAndTagsProps {
-  tagInput: ReturnType<typeof useArticleFormState>['tagInput'];
-  setTagInput: ReturnType<typeof useArticleFormState>['setTagInput'];
-  handleTagInputKeyDown: any;
-  handleAddTag: () => void;
-  tagsList: ReturnType<typeof useArticleFormState>['tagsList'];
-  handleRemoveTag: (tagToRemove: string) => void;
-}
+type ArticleStatusAndTagsProps =
+  Pick<ReturnType<typeof useArticleFormState>, 'tagInput' | 'setTagInput' | 'tagsList'>
+  & {
+    handleTagInputKeyDown: any; handleAddTag: () => void; handleRemoveTag: (tagToRemove: string) => void;
+  };
 
 export function ArticleStatusAndTags({ tagInput, setTagInput, handleTagInputKeyDown, handleAddTag, tagsList, handleRemoveTag }: ArticleStatusAndTagsProps) {
   return (

@@ -1,17 +1,14 @@
 import { tr } from '../../../i18n';
 import React from 'react';
 
-export function articleInputHandlers({ setIsUploadingCoverImage, uploadImage, setArticleCoverImage, setArticleCoverImageFile, tagInput, tagsList, setTagsList, setArticleTags, setTagInput }: {
-  setIsUploadingCoverImage: any;
-  uploadImage: any;
-  setArticleCoverImage: any;
-  setArticleCoverImageFile: any;
-  tagInput: string;
-  tagsList: string[];
-  setTagsList: any;
-  setArticleTags: any;
-  setTagInput: any;
-}) {
+type ArticleInputHandlersProps =
+  Record<
+    'setIsUploadingCoverImage' | 'uploadImage' | 'setArticleCoverImage' | 'setArticleCoverImageFile'
+    | 'setTagsList' | 'setArticleTags' | 'setTagInput',
+    any>
+  & { tagInput: string; tagsList: string[] };
+
+export function articleInputHandlers({ setIsUploadingCoverImage, uploadImage, setArticleCoverImage, setArticleCoverImageFile, tagInput, tagsList, setTagsList, setArticleTags, setTagInput }: ArticleInputHandlersProps) {
   const handleCoverImageUpload = async (file: File) => {
     if (!file) return;
 
@@ -67,10 +64,5 @@ export function articleInputHandlers({ setIsUploadingCoverImage, uploadImage, se
     }
   };
 
-  return {
-    handleCoverImageFileChange,
-    handleTagInputKeyDown,
-    handleAddTag,
-    handleRemoveTag,
-  };
+  return { handleCoverImageFileChange, handleTagInputKeyDown, handleAddTag, handleRemoveTag };
 }

@@ -27,66 +27,20 @@ export default function ProviderJobsPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
   const {
-    sortBy,
-    mounted,
-    selectedCategory,
-    setIsQuoteOpen,
-    setQuoteTarget,
-    setQuoteAmount,
-    setQuoteMessage,
-    setQuoteValidUntil,
-    quotesTarget,
-    quoteTarget,
-    isQuotesViewOpen,
-    isQuoteOpen,
-    setMounted,
-    setQuotesTarget,
-    setIsQuotesViewOpen,
-    cardsPerPage,
-    currentPage,
-    setCurrentPage,
-    searchQuery,
-    selectedSubcategory,
-    setSearchQuery,
-    setSelectedCategory,
-    setSelectedSubcategory,
-    setSortBy,
-    setEditingQuote,
-    editingQuote,
-    quoteAmount,
-    quoteMessage,
+    sortBy, mounted, selectedCategory, setIsQuoteOpen, setQuoteTarget, setQuoteAmount, setQuoteMessage,
+    setQuoteValidUntil, quotesTarget, quoteTarget, isQuotesViewOpen, isQuoteOpen, setMounted, setQuotesTarget,
+    setIsQuotesViewOpen, cardsPerPage, currentPage, setCurrentPage, searchQuery, selectedSubcategory, setSearchQuery,
+    setSelectedCategory, setSelectedSubcategory, setSortBy, setEditingQuote, editingQuote, quoteAmount, quoteMessage,
     quoteValidUntil,
   } = useJobBoardState();
 
-  const {
-    refetch,
-    data,
-    loading,
-    error,
-    providerOrgId,
-  } = useOpenRequests({ sortBy, mounted, selectedCategory });
+  const { refetch, data, loading, error, providerOrgId } = useOpenRequests({ sortBy, mounted, selectedCategory });
 
-  const {
-    creatingQuote,
-    updatingQuote,
-    updateQuote,
-    createQuote,
-    deleteQuote,
-    deletingQuote,
-  } = useQuoteMutations({ setIsQuoteOpen, setQuoteTarget, setQuoteAmount, setQuoteMessage, setQuoteValidUntil, refetch });
+  const { creatingQuote, updatingQuote, updateQuote, createQuote, deleteQuote, deletingQuote } = useQuoteMutations({ setIsQuoteOpen, setQuoteTarget, setQuoteAmount, setQuoteMessage, setQuoteValidUntil, refetch });
 
-  const {
-    quoteIdFromUrl,
-    quoteData,
-    quotesData,
-    quotesLoading,
-  } = useJobQuotes({ router, mounted, quotesTarget, quoteTarget, isQuotesViewOpen, isQuoteOpen, setMounted, currentUser });
+  const { quoteIdFromUrl, quoteData, quotesData, quotesLoading } = useJobQuotes({ router, mounted, quotesTarget, quoteTarget, isQuotesViewOpen, isQuoteOpen, setMounted, currentUser });
 
-  const {
-    CATEGORY_NAMES,
-    CATEGORY_MAP,
-    SUBCATEGORY_LABELS,
-  } = jobCategoryMaps();
+  const { CATEGORY_NAMES, CATEGORY_MAP, SUBCATEGORY_LABELS } = jobCategoryMaps();
 
   // Extract service requests from API response
   const serviceRequests: ServiceRequest[] = data?.getServiceRequests?.list || [];
@@ -94,9 +48,7 @@ export default function ProviderJobsPage() {
   // Filter out any non-OPEN requests (backend should handle this via search.reqStatus, but double-check for safety)
   const openRequests = serviceRequests.filter(req => req.reqStatus === 'OPEN');
 
-  const {
-    filteredJobs,
-  } = filterAndSortJobs({ openRequests, searchQuery, selectedCategory, selectedSubcategory, sortBy });
+  const { filteredJobs } = filterAndSortJobs({ openRequests, searchQuery, selectedCategory, selectedSubcategory, sortBy });
 
   useJobDeepLinks({ openRequests, quoteIdFromUrl, quoteData, setQuotesTarget, setIsQuotesViewOpen, router, isQuotesViewOpen, quotesTarget, isQuoteOpen, quoteTarget, filteredJobs, cardsPerPage, currentPage, setCurrentPage });
 

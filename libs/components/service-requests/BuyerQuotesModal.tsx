@@ -6,18 +6,12 @@ import { BuyerQuoteCard } from './BuyerQuoteCard';
 /* ═══════════════════════════════════════════════════════════
    Premium Buyer Quotes Modal Component
    ═══════════════════════════════════════════════════════════ */
-export interface BuyerQuotesModalProps {
-  open: boolean;
-  onClose: () => void;
-  request: ServiceRequest;
-  quotes: any[];
-  loading: boolean;
-  onAcceptQuote: (quoteId: string) => Promise<void>;
-  onRejectQuote: (quoteId: string) => Promise<void>;
-  isAccepting?: boolean;
-  isRejecting?: boolean;
-  refetchQuotes?: () => Promise<any>;
-}
+export type BuyerQuotesModalProps =
+  {
+    open: boolean; onClose: () => void; request: ServiceRequest; quotes: any[]; loading: boolean;
+    onAcceptQuote: (quoteId: string) => Promise<void>; onRejectQuote: (quoteId: string) => Promise<void>;
+    isAccepting?: boolean; isRejecting?: boolean; refetchQuotes?: () => Promise<any>;
+  };
 
 export function BuyerQuotesModal({ open, onClose, request, quotes, loading, onAcceptQuote, onRejectQuote, isAccepting, isRejecting, refetchQuotes }: BuyerQuotesModalProps) {
   const [acceptingQuote, setAcceptingQuote] = useState<string | null>(null);

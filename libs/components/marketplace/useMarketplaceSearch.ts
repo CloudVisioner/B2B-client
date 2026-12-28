@@ -10,10 +10,7 @@ import { GET_PROVIDERS_SORTED } from '../../../apollo/user/query';
 import { MarketplaceFilters } from './types';
 import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
-export function useMarketplaceSearch({ initialCategory, initialFilters }: {
-  initialCategory: CategoryId;
-  initialFilters: MarketplaceFilters;
-}) {
+export function useMarketplaceSearch({ initialCategory, initialFilters }: { initialCategory: CategoryId; initialFilters: MarketplaceFilters }) {
   // ========== HOOKS & STATE ==========
   const [selectedCatId, setSelectedCatId] = useState<CategoryId>(initialCategory);
   const [sortBy, setSortBy] = useState(initialFilters.sort || msg('Newest'));
@@ -78,8 +75,8 @@ export function useMarketplaceSearch({ initialCategory, initialFilters }: {
     {
       variables: queryVariables || { 
         input: { 
-          categoryId: Category.IT_AND_SOFTWARE, 
-          page: 1, 
+          categoryId: Category.IT_AND_SOFTWARE,
+          page: 1,
           limit: 100, // Fetch more for client-side filtering
           sortBy: 'createdAt'
         } 
@@ -94,36 +91,9 @@ export function useMarketplaceSearch({ initialCategory, initialFilters }: {
   const data = freshData ?? previousData;
 
   return {
-    error,
-    queryVariables,
-    setSelectedCatId,
-    isInitialMount,
-    setSortBy,
-    setMaxBudget,
-    setActiveSubCats,
-    setSelectedLocation,
-    setCurrentPage,
-    setSearchQuery,
-    lastFiltersRef,
-    selectedCatId,
-    activeSubCats,
-    selectedLocation,
-    maxBudget,
-    sortBy,
-    currentPage,
-    searchQuery,
-    data,
-    itemsPerPage,
-    loading,
-    setIsSortOpen,
-    setSearchInput,
-    searchInput,
-    resultsRef,
-    filtersOpen,
-    currentCategory,
-    setFiltersOpen,
-    isSortOpen,
-    refetch,
-    getImageUrl,
+    error, queryVariables, setSelectedCatId, isInitialMount, setSortBy, setMaxBudget, setActiveSubCats,
+    setSelectedLocation, setCurrentPage, setSearchQuery, lastFiltersRef, selectedCatId, activeSubCats, selectedLocation,
+    maxBudget, sortBy, currentPage, searchQuery, data, itemsPerPage, loading, setIsSortOpen, setSearchInput,
+    searchInput, resultsRef, filtersOpen, currentCategory, setFiltersOpen, isSortOpen, refetch, getImageUrl,
   };
 }
