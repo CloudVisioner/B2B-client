@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useQuery, useMutation } from '@apollo/client';
 import {
-  AlertCircle, BadgeCheck, Briefcase, Building2, Calendar, Github, Globe,
+  AlertCircle, BadgeCheck, Briefcase, Building2, Calendar, Clock, Github, Globe,
   Linkedin, Mail, MapPin, Phone, Star, Twitter, Users, Wallet,
 } from 'lucide-react';
 import { errorKind, friendlyError } from '../../utils/friendlyError';
@@ -20,6 +20,7 @@ import { mapCategoryFromBackend, mapSubCategoryFromBackend } from '../../utils/p
 import { tr, msg, currency } from '../../i18n';
 import { placeName, demoCover } from './providerDisplay';
 import Flag, { flagCode } from '../common/Flag';
+import { MARKET_ALTS } from '../../content/photos';
 
 interface ProviderProfileProps {
   providerId: string | null;
@@ -92,6 +93,47 @@ const Picture: React.FC<{ name: string; src: string }> = ({ name, src }) => {
       onError={() => setFailed(true)}
       className="h-28 w-28 rounded-2xl border-4 border-white bg-slate-100 object-cover shadow-md dark:border-slate-900 dark:bg-slate-800 sm:h-36 sm:w-36"
     />
+  );
+};
+
+const MARKET_PHOTO = /\/demo\/market\/([a-z]+)-([1-4])\.webp$/;
+const photoAlt = (src: string): string => {
+  const [, key, n] = src.match(MARKET_PHOTO) || [];
+  const alt = MARKET_ALTS[key]?.[Number(n) - 1];
+  return alt ? tr(alt) : '';
+};
+
+/** One large photo and four small ones to choose from. Every box has a fixed ratio, so nothing moves while loading. */
+const Gallery: React.FC<{ photos: string[] }> = ({ photos }) => {
+  const [at, setAt] = useState(0);
+  const small = (src: string) => src.replace('.webp', '-640.webp');
+  return (
+    <section className={card} aria-label={tr('Photos')}>
+      <img
+        src={photos[at]}
+        srcSet={`${small(photos[at])} 640w, ${photos[at]} 1280w`}
+        sizes="(min-width: 1024px) 700px, 100vw"
+        alt={photoAlt(photos[at])}
+        width={1280}
+        height={853}
+        className="aspect-[3/2] h-auto w-full rounded-xl bg-slate-100 object-cover dark:bg-slate-800"
+      />
+      <ul className="mt-3 grid grid-cols-4 gap-2 sm:gap-3">
+        {photos.map((src, i) => (
+          <li key={src}>
+            <button
+              type="button"
+              onClick={() => setAt(i)}
+              aria-pressed={i === at}
+              aria-label={photoAlt(src)}
+              className={`block w-full overflow-hidden rounded-lg !p-0 ring-2 ${i === at ? 'ring-indigo-600' : 'ring-transparent'}`}
+            >
+              <img src={small(src)} alt="" loading="lazy" width={640} height={427} className="aspect-[3/2] h-auto w-full bg-slate-100 object-cover dark:bg-slate-800" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 };
 
@@ -210,7 +252,10 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
       : { label: tr('Price'), value: tr('On request'), unit: '' };
 
   const priced: Array<{ name: string; price?: number; unit?: string }> = org.orgServices || [];
-  const portfolio: Array<{ title: string; image: string }> = org.orgPortfolio || [];
+  const allWork: Array<{ title: string; image: string }> = org.orgPortfolio || [];
+  // Sample stock photos are shown as a gallery, not presented as past work.
+  const photos = allWork.filter((item) => MARKET_PHOTO.test(item.image));
+  const portfolio = allWork.filter((item) => !MARKET_PHOTO.test(item.image));
   const written: Array<{ rating: number; comment: string; authorName?: string; projectTitle?: string; createdAt: string }> = org.orgReviews || [];
 
   const hasContact = !!(website || org.organizationEmail || org.organizationPhoneNumber || socials.length);
@@ -220,6 +265,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
   const facts = [
     { icon: Briefcase, label: tr('Category'), value: categories.map((c) => tr(c.name)).join(', ') },
     { icon: Users, label: tr('Team size'), value: org.organizationTeamSize > 0 ? tr('{n} people', { n: org.organizationTeamSize }) : '' },
+    { icon: Clock, label: tr('Response time'), value: org.isDemo && org.orgResponseTimeAvg > 0 ? tr('Within {n} hours', { n: org.orgResponseTimeAvg }) : '' },
     { icon: Calendar, label: tr('Founded'), value: org.establishmentYear ? String(org.establishmentYear) : '' },
     { icon: Building2, label: tr('Projects'), value: org.orgTotalProjects > 0 ? String(org.orgTotalProjects) : '' },
     { icon: Wallet, label: tr('Minimum project'), value: org.minProjectSize > 0 ? `${currency()}${org.minProjectSize.toLocaleString()}` : '' },
@@ -274,13 +320,13 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
 
         {/* ---------- header ---------- */}
         <header className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-[0_1px_8px_rgba(15,23,42,0.04)] dark:border-slate-800 dark:bg-slate-900">
-          {demoCover(org.organizationImage) ? (
+          {photos.length ? null : demoCover(org.organizationImage) ? (
             <img src={demoCover(org.organizationImage)} alt="" width={1600} height={600} className="aspect-[8/3] max-h-64 w-full object-cover" />
           ) : (
             <div className="h-40 bg-gradient-to-br from-indigo-100 via-purple-50 to-white dark:from-indigo-950/70 dark:via-purple-950/30 dark:to-slate-900" />
           )}
           <div className="px-6 pb-8 sm:px-10 sm:pb-10">
-            <div className="-mt-14 sm:-mt-16">
+            <div className={photos.length ? 'pt-8' : '-mt-14 sm:-mt-16'}>
               <Picture name={name} src={picture} />
             </div>
             <div className="mt-5">
@@ -307,6 +353,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
         {/* ---------- body ---------- */}
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_20rem]">
           <div className="min-w-0 space-y-8">
+            {photos.length > 0 && <Gallery key={org._id} photos={photos.map((item) => item.image)} />}
             <Section title={tr('About')}>
               <p className="max-w-[70ch] whitespace-pre-line break-words text-[17px] leading-8 text-slate-600 dark:text-slate-300">
                 {about || tr('{name} has not written a description yet.', { name: name })}

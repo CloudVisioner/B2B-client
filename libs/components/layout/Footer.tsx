@@ -86,7 +86,8 @@ const Footer: React.FC = () => {
         <div className="flex flex-col items-center justify-between gap-6 border-t border-slate-200 pt-8 dark:border-slate-800 md:flex-row">
           <p className="text-center text-sm font-medium text-slate-400 dark:text-slate-500 md:text-left">{tr('© {value} SME Connect. All rights reserved.', { value: new Date().getFullYear() })}</p>
           <p className="text-center text-xs font-medium text-slate-400 dark:text-slate-500">
-            {tr('Demo data: sample companies, people and reviews are invented.')}
+            {tr('Demo data: sample companies, people and reviews are invented.')}{' '}
+            <a href="https://pixabay.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-indigo-600">{tr('Photos from Pixabay')}</a>
           </p>
         </div>
       </div>

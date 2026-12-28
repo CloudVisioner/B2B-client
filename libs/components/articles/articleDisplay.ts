@@ -1,6 +1,7 @@
 import { getImageUrl } from '@/config/urls';
 import { dateLocale, getLocale, msg, tr } from '../../i18n';
 import { ARTICLES_KO, FAQS_KO } from '../../i18n/content-ko';
+import { ARTICLE_ALTS } from '../../content/photos';
 
 export const ARTICLE_CATEGORIES = [msg('Hiring'), msg('Pricing'), msg('Working with providers'), msg('Using AI')] as const;
 // Same width and side padding as the navbar
@@ -25,11 +26,33 @@ export function articleCategory(a: ArticleItem): string {
   return tags.find((t) => (ARTICLE_CATEGORIES as readonly string[]).includes(t)) || tags[0] || msg('Guide');
 }
 
+// The starter articles were saved with these pictures. Their new photos are swapped in here, so no article
+// record has to change, and a cover an admin uploaded stays as it is.
+const STARTER_PHOTOS: Record<string, string> = {
+  '/images/request.webp': 'request',
+  '/images/business.webp': 'quotes',
+  '/images/design.webp': 'website',
+  '/images/helpme.webp': 'questions',
+  '/images/tech.webp': 'assistant',
+  '/images/markeingg.webp': 'remote',
+};
+
+const coverPath = (a: ArticleItem) => a.articleCoverImage || a.thumbnail || '';
+const starterPhoto = (path: string) => STARTER_PHOTOS[path] || path.match(/^\/images\/articles\/([a-z]+)\.webp$/)?.[1];
+
 /** Our own photos start with /images/ and are served by the frontend; uploads come from the API. */
-export function articleCover(a: ArticleItem): string {
-  const path = a.articleCoverImage || a.thumbnail || '';
+export function articleCover(a: ArticleItem, size: 'card' | 'full' = 'full'): string {
+  const path = coverPath(a);
   if (!path) return '';
+  const photo = starterPhoto(path);
+  if (photo) return `/images/articles/${photo}${size === 'card' ? '-640' : ''}.webp`;
   return path.startsWith('/images/') ? path : getImageUrl(path);
+}
+
+/** A description of our own cover photo; an uploaded cover has none. */
+export function articleCoverAlt(a: ArticleItem): string {
+  const alt = ARTICLE_ALTS[starterPhoto(coverPath(a)) || ''];
+  return alt ? tr(alt) : '';
 }
 
 export function readMinutes(body?: string): number {

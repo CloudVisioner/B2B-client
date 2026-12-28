@@ -1,11 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArticleItem, articleCategory, articleCover, formatArticleDate, readMinutes, localArticle } from './articleDisplay';
+import { ArticleItem, articleCategory, articleCover, articleCoverAlt, formatArticleDate, readMinutes, localArticle } from './articleDisplay';
 import { tr } from '../../i18n';
 
 /** Card for the grid and for "Related articles": lifts on hover, the cover zooms. */
 const ArticleCard: React.FC<{ article: ArticleItem }> = ({ article }) => {
-  const cover = articleCover(article);
+  const cover = articleCover(article, 'card');
   return (
     <Link
       href={`/articles/${article.slug}`}
@@ -15,7 +15,7 @@ const ArticleCard: React.FC<{ article: ArticleItem }> = ({ article }) => {
         {cover && (
           <img
             src={cover}
-            alt=""
+            alt={articleCoverAlt(article)}
             loading="lazy"
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />

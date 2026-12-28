@@ -45,6 +45,7 @@ export const GET_PROVIDER_DETAIL: Doc<'GET_PROVIDER_DETAIL'> = gql`
       _id
       orgServices { name price unit }
       orgPortfolio { title image }
+      orgResponseTimeAvg
       orgReviews { rating comment authorName projectTitle createdAt }
       myComment
       organizationName

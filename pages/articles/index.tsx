@@ -14,6 +14,7 @@ import {
   PAGE_CONTAINER,
   articleCategory,
   articleCover,
+  articleCoverAlt,
   formatArticleDate,
   readMinutes,
   sortNewest,
@@ -92,7 +93,7 @@ export default function ArticlesPage() {
                     {articleCover(featured) && (
                       <img
                         src={articleCover(featured)}
-                        alt=""
+                        alt={articleCoverAlt(featured)}
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                       />
                     )}

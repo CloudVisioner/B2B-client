@@ -14,6 +14,7 @@ import {
   PAGE_CONTAINER,
   articleCategory,
   articleCover,
+  articleCoverAlt,
   formatArticleDate,
   readMinutes,
   sortNewest,
@@ -196,7 +197,7 @@ export default function ArticlePage() {
 
         {cover && (
           <div className="mb-14 overflow-hidden rounded-3xl bg-slate-200 dark:bg-slate-700">
-            <img src={cover} alt="" className="h-[240px] w-full object-cover sm:h-[360px] lg:h-[440px]" />
+            <img src={cover} alt={articleCoverAlt(article)} className="h-[240px] w-full object-cover sm:h-[360px] lg:h-[440px]" />
           </div>
         )}
 

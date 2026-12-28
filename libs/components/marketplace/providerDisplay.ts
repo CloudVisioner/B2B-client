@@ -1,3 +1,4 @@
+import { MARKET_ALTS } from '../../content/photos';
 import type { CategoryId, Provider } from '../../types/index';
 import { tr, currency, msg } from '../../i18n';
 
@@ -136,6 +137,7 @@ function hash(text: string): number {
 export function demoCover(logo: unknown): string | undefined {
   const key = typeof logo === 'string' ? logo.match(/\/demo\/logos\/([a-z]+)\.svg$/)?.[1] : undefined;
   if (!key) return undefined;
+  if (MARKET_ALTS[key]) return `/demo/market/${key}-1.webp`;
   const own: Record<string, string> = { maru: 'demo-buyer', haneul: 'demo-provider' };
   return `/demo/covers/${own[key] || key}.webp`;
 }

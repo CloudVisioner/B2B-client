@@ -77,3 +77,5 @@ The companies are invented: the people in the photos are models and are not conn
 | portfolio/pexels-669615.jpg | Lukas Blazek | https://www.pexels.com/photo/669615/ | Pexels License |
 | portfolio/pexels-7688336.jpg | Kindel Media | https://www.pexels.com/photo/7688336/ | Pexels License |
 | portfolio/pexels-95916.jpg | AS Photography | https://www.pexels.com/photo/95916/ | Pexels License |
+
+The photos in `market/` and `../images/articles/` are from Pixabay: see `docs/image-credits.md` in the project docs.

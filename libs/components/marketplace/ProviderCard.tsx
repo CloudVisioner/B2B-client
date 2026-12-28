@@ -6,7 +6,15 @@ import type { Provider } from '../../types/index';
 import { initialsAvatarUrl, showInitialsOnError } from '../../utils/initialsAvatar';
 import { coverFor, demoCover, hasRating, priceDisplay, ratingLabel, subCategoryLabel, placeName } from './providerDisplay';
 import Flag, { flagCode } from '../common/Flag';
-import { tr } from '../../i18n';
+import { msg, tr } from '../../i18n';
+import { MARKET_ALTS } from '../../content/photos';
+
+const CATEGORY_NAMES: Record<string, string> = {
+  'it-software': msg('IT & Software'),
+  business: msg('Business Services'),
+  'marketing-sales': msg('Marketing & Sales'),
+  'design-creative': msg('Design & Creative'),
+};
 
 interface ProviderCardProps {
   provider: Provider;
@@ -22,6 +30,8 @@ interface ProviderCardProps {
  */
 const ProviderCard: React.FC<ProviderCardProps> = ({ provider, onSelect, resolveImage }) => {
   const own = demoCover(provider.avatar);
+  const market = own?.match(/\/demo\/market\/([a-z]+)-1\.webp$/)?.[1];
+  const category = CATEGORY_NAMES[String(Array.isArray(provider.categoryId) ? provider.categoryId[0] : provider.categoryId)];
   const cover = own ? { src: own, x: 50, y: 50, zoom: 1 } : coverFor(provider);
   const price = priceDisplay(provider);
   const flag = flagCode(provider.flag) || flagCode(provider.location);
@@ -42,12 +52,14 @@ const ProviderCard: React.FC<ProviderCardProps> = ({ provider, onSelect, resolve
       className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-slate-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-white/10 dark:bg-slate-900 dark:hover:border-indigo-400"
     >
       {/* Cover photo */}
-      <div className="relative h-44 w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+      <div className="relative aspect-[3/2] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
         {/* Outer layer zooms ~5% on hover; inner image has its own fixed crop zoom */}
         <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100">
           <Image
-            src={cover.src}
-            alt=""
+            // Our sample photos have a ready 640px copy for cards.
+            src={market ? cover.src.replace('.webp', '-640.webp') : cover.src}
+            unoptimized={!!market}
+            alt={market ? tr(MARKET_ALTS[market][0]) : ''}
             fill
             sizes="(min-width: 1024px) 320px, (min-width: 768px) 45vw, 100vw"
             className="object-cover"
@@ -59,6 +71,9 @@ const ProviderCard: React.FC<ProviderCardProps> = ({ provider, onSelect, resolve
           />
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
+        {category && (
+          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-slate-800 shadow-sm">{tr(category)}</span>
+        )}
       </div>
 
       {/* Avatar overlaps the bottom edge of the cover */}
