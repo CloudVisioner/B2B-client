@@ -4,7 +4,6 @@
 import ko from './ko.json';
 
 export type Locale = 'en' | 'ko';
-export const LOCALES: Locale[] = ['en', 'ko'];
 export const LOCALE_COOKIE = 'NEXT_LOCALE';
 
 const DICTIONARY = ko as Record<string, string>;

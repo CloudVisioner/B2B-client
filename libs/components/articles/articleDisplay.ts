@@ -1,6 +1,6 @@
 import { getImageUrl } from '@/config/urls';
 import { dateLocale, getLocale, msg, tr } from '../../i18n';
-import { ARTICLES_KO, FAQS_KO } from '../../i18n/content-ko';
+import { ARTICLES_KO } from '../../i18n/content-ko';
 import { ARTICLE_ALTS } from '../../content/photos';
 
 export const ARTICLE_CATEGORIES = [msg('Hiring'), msg('Pricing'), msg('Working with providers'), msg('Using AI')] as const;
@@ -77,11 +77,6 @@ export function withHeadingIds(html: string): { html: string; headings: { id: st
 export function localArticle<T extends { title: string; shortDescription?: string; body?: string }>(a: T): T {
   const ko = getLocale() === 'ko' ? ARTICLES_KO[a.title] : undefined;
   return ko ? { ...a, ...ko, body: a.body === undefined ? undefined : ko.body.trim() } : a;
-}
-
-export function localFaq<T extends { question: string; answer: string }>(f: T): T {
-  const ko = getLocale() === 'ko' ? FAQS_KO[f.question] : undefined;
-  return ko ? { ...f, ...ko } : f;
 }
 
 export const authorName = () => tr('SME Connect team');

@@ -6,36 +6,6 @@ import { gql } from '@apollo/client';
 // ============================================
 
 /**
- * Get Providers by Category (with filters)
- * Public query - no authentication required
- */
-export const GET_PROVIDERS_BY_CATEGORY: Doc<'GET_PROVIDERS_BY_CATEGORY'> = gql`
-  query GetProvidersByCategory($input: ProviderCategoryInput!) {
-    getProvidersByCategory(input: $input) {
-      list {
-        _id
-        organizationName
-        organizationEmail
-        organizationCountry
-        organizationDescription
-        categoryId
-        subCategory
-        organizationImage
-        organizationHourlyRate
-        orgAverageRating
-        reviewsCount
-        budgetRange
-        createdAt
-        deletedAt
-      }
-      metaCounter {
-        total
-      }
-    }
-  }
-`;
-
-/**
  * Get Provider Detail
  * Public query - email/phone only shown if user is logged in (pass auth token)
  */

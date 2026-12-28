@@ -3,50 +3,32 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { friendlyError } from '../../utils/friendlyError';
 import { useQuery } from '@apollo/client';
-import { 
-  Search, ChevronDown, Shield, Cloud, Network, 
-  Headphones, Database, FileCode, Star, 
-  CheckCircle, ArrowRight, ChevronLeft, ChevronRight,
-  Code, Briefcase, Megaphone, Palette, Calculator, Scale, Target, PenTool, Layout, Video, MapPin, Building2, DollarSign, Users, Loader2, AlertCircle,
-  SlidersHorizontal, X, Sparkles
+import {
+  Search,
+  ChevronDown,
+  CheckCircle,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Code,
+  Briefcase,
+  Megaphone,
+  Palette,
+  Loader2,
+  AlertCircle,
+  SlidersHorizontal,
+  X,
+  Sparkles,
 } from 'lucide-react';
-import { CategoryId, ServiceCategory, Provider } from '../../types/index';
+import { CategoryId, ServiceCategory } from '../../types/index';
 import { GET_PROVIDERS_SORTED } from '../../../apollo/user/query';
-import { mapBackendProviderToList, mapSortOption, mapCategoryToBackend, mapSubCategoryToBackend, mapSubCategoryFromBackend } from '../../utils/providerMapper';
+import { mapBackendProviderToList, mapSortOption, mapCategoryToBackend, mapSubCategoryToBackend } from '../../utils/providerMapper';
 import { GRAPHQL_URL } from '@/config/urls';
 import ProviderCard from './ProviderCard';
 import { COUNTRIES, BUDGET_MAX, BUDGET_STEP } from './providerDisplay';
 import Flag, { flagCode } from '../common/Flag';
 import { tr, msg, currency } from '../../i18n';
 import AiLink from '../common/AiLink';
-
-/** Lower bound of a budget string for "max $/hr" filtering (e.g. "4000-8000" → 4000, not 40008000). */
-function parseBudgetRangeLowerBound(raw: string): number | null {
-  const t = raw.trim();
-  if (!t) return null;
-  if (t.includes('-')) {
-    const parts = t
-      .split('-')
-      .map((p) => parseFloat(String(p).replace(/[^0-9.]/g, '')))
-      .filter((n) => Number.isFinite(n) && n > 0);
-    if (parts.length === 0) return null;
-    return Math.min(...parts);
-  }
-  const n = parseFloat(t.replace(/[^0-9.]/g, ''));
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
-/** Numeric rate used for marketplace budget slider (hourly first, else parsed budgetRange). */
-function effectiveProviderRateCap(provider: Provider): number | null {
-  const hourly = Number(provider.startingRate);
-  if (Number.isFinite(hourly) && hourly > 0) {
-    return hourly;
-  }
-  if (provider.budgetRange == null) return null;
-  const raw =
-    typeof provider.budgetRange === 'string' ? provider.budgetRange : String(provider.budgetRange);
-  return parseBudgetRangeLowerBound(raw);
-}
 
 export const CATEGORIES: ServiceCategory[] = [
   {

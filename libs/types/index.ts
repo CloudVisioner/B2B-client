@@ -1,8 +1,4 @@
-import React from 'react';
-
 export type CategoryId = 'it-software' | 'business' | 'marketing-sales' | 'design-creative';
-
-export type PageId = 'home' | 'marketplace' | 'results' | 'provider-profile' | 'articles';
 
 export interface ServiceSubCategory {
   id: string;
@@ -15,7 +11,6 @@ export interface CaseStudy {
   metricValue: string;
   image: string;
 }
-
 
 export interface BackendProviderListItem {
   _id: string;
@@ -52,36 +47,6 @@ export interface BackendProviderListItem {
   industries?: string[] | null;
   createdAt: string;
 }
-
-export interface BackendProviderDetail extends BackendProviderListItem {
-  bio: string;
-  minProjectSize: number;
-  establishmentYear: number;
-  teamSize: number;
-  orgWebsiteUrl: string;
-  orgSkills?: string[] | null;
-  email?: string;
-  phone?: string;
-  linkedIn?: string;
-  twitter?: string;
-  github?: string;
-  updatedAt: string;
-  myRating?: number | null;
-  orgOwnerData?: {
-    _id: string;
-    userNick: string;
-    userEmail: string;
-    userRole: string;
-  };
-}
-
-export interface ProviderListResponse {
-  list: BackendProviderListItem[];
-  metaCounter: {
-    total: number;
-  };
-}
-
 
 export interface Provider {
   id: string;
@@ -133,109 +98,3 @@ export interface ServiceCategory {
   color: string;
 }
 
-export interface Category {
-  id: string;
-  name: string;
-  description: string;
-  icon: React.ReactNode;
-}
-
-export interface Step {
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-}
-
-export interface Testimonial {
-  text: string;
-  author: string;
-  role: string;
-  avatar: string;
-}
-
-
-export interface BackendTestimonial {
-  _id: string;
-  providerId?: string;
-  text: string;
-  rating: number;
-  authorName: string;
-  authorRole: string;
-  authorCompany: string;
-  authorAvatar?: string;
-  projectTitle?: string;
-  createdAt: string;
-}
-
-export interface TestimonialListResponse {
-  list: BackendTestimonial[];
-  metaCounter: {
-    total: number;
-  };
-}
-
-
-export interface PortfolioMetric {
-  label: string;
-  value: string;
-}
-
-export interface BackendPortfolio {
-  _id: string;
-  title: string;
-  description: string;
-  coverImage?: string;
-  images: string[];
-  metrics: PortfolioMetric[];
-  tags?: string[];
-  clientName?: string;
-  clientLogo?: string;
-  industry?: string;
-  projectUrl?: string;
-  providerId?: string;
-  providerName?: string;
-  providerAvatar?: string;
-  completedAt?: string;
-  createdAt: string;
-}
-
-
-export interface LandingStatistics {
-  totalProviders: number;
-  totalProjectsCompleted: number;
-  totalIndustriesServed: number;
-  totalClientsServed: number;
-  totalCountriesReached: number;
-  averageSatisfactionRate: number;
-  totalActiveServiceRequests: number;
-  platformEstablishedYear: number;
-}
-
-
-export interface ClientTestimonial {
-  id: string;
-  text: string;
-  rating: number;
-  author: string;
-  role: string;
-  company: string;
-  avatar?: string;
-  projectTitle?: string;
-}
-
-export interface PortfolioItem {
-  id: string;
-  title: string;
-  description: string;
-  coverImage?: string;
-  images: string[];
-  metrics: PortfolioMetric[];
-  tags: string[];
-  clientName?: string;
-  clientLogo?: string;
-  industry?: string;
-  projectUrl?: string;
-  providerName?: string;
-  providerAvatar?: string;
-  completedAt?: string;
-}

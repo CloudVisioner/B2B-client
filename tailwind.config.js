@@ -13,9 +13,5 @@ module.exports = {
       },
     },
   },
-  plugins: [
-    // @tailwindcss/typography - Install with: npm install @tailwindcss/typography --save-dev
-    // Uncomment after installation:
-    // require('@tailwindcss/typography'),
-  ],
+  plugins: [],
 }

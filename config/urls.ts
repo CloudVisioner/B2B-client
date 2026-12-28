@@ -3,7 +3,7 @@
  *
  * Canonical (new) names – use these in .env files:
  *   NEXT_PUBLIC_API_GRAPHQL_URL      e.g. http://localhost:4001/graphql
- *   NEXT_PUBLIC_API_WS               e.g. ws://localhost:4001/graphql   (GraphQL subscriptions)
+ *   NEXT_PUBLIC_API_WS               older name, used as a fallback for the chat websocket
  *   NEXT_PUBLIC_PUBLIC_CHAT_WS_URL   e.g. ws://localhost:4001           (plain chat websocket)
  *   NEXT_PUBLIC_IMAGE_BASE_URL       optional; defaults to the API host
  *
@@ -63,10 +63,6 @@ export function getImageUrl(imagePath: string | null | undefined): string {
 }
 
 // ---- WebSockets -----------------------------------------------------------
-/** GraphQL subscriptions websocket, e.g. ws://localhost:4001/graphql */
-export const GRAPHQL_WS_URL: string =
-  clean(process.env.NEXT_PUBLIC_API_WS) || clean(process.env.REACT_APP_API_WS) || toWs(GRAPHQL_URL);
-
 /** Plain (non-GraphQL) chat websocket base, e.g. ws://localhost:4001 */
 export const CHAT_WS_URL: string = stripGraphql(
   clean(process.env.NEXT_PUBLIC_PUBLIC_CHAT_WS_URL) ||

@@ -14,7 +14,7 @@ import { GET_PROVIDER_ORGANIZATION } from '../../apollo/user/query';
 import { GRAPHQL_URL } from '@/config/urls';
 import { getUploadErrorMessage } from '@/libs/utils/uploadError';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
-import { tr, msg } from '../../libs/i18n';
+import { tr } from '../../libs/i18n';
 import { nameProblem } from '../../libs/utils/name';
 import NameInput from '../../libs/components/common/NameInput';
 import { demoCover } from '../../libs/components/marketplace/providerDisplay';

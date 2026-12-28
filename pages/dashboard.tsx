@@ -15,8 +15,17 @@ import {
   GET_QUOTES_BY_REQUEST,
 } from '../apollo/user/query';
 import {
-  StatCard, Greeting, Panel, EmptyState, ListSkeleton, Skeleton, useFreshIds, PingDot,
-  OrderSteps, ORDER_BADGE, ORDER_STEPS, BarChart,
+  StatCard,
+  Greeting,
+  Panel,
+  EmptyState,
+  ListSkeleton,
+  Skeleton,
+  useFreshIds,
+  PingDot,
+  OrderSteps,
+  ORDER_BADGE,
+  BarChart,
 } from '../libs/components/dashboard/dashKit';
 import RateProvider, { RateTarget } from '../libs/components/common/RateProvider';
 import { tr, msg, dateLocale, currency } from '../libs/i18n';

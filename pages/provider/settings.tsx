@@ -12,7 +12,6 @@ import { ProviderHeader } from '../../libs/components/dashboard/ProviderHeader';
 import { CREATE_PROVIDER_ORG_PROF, UPDATE_PROVIDER_ORG_PROF, UPDATE_PROVIDER_PROFILE, UPDATE_MY_PROFILE } from '../../apollo/user/mutation';
 import { GET_PROVIDER_ORGANIZATION, GET_MY_PROFILE_SELF } from '../../apollo/user/query';
 import { getHeaders } from '../../apollo/utils';
-import { mapCategoryToBackend, mapSubCategoryToBackend } from '../../libs/utils/providerMapper';
 import {
   clampUserDescription,
   clampUserNick,

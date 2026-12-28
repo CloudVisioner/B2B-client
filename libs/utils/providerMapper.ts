@@ -1,6 +1,6 @@
 import { Category, SubCategory } from '../graphql/schema.generated';
 import { oneOf } from '../graphql/oneOf';
-import { BackendProviderListItem, BackendProviderDetail, Provider } from '../types';
+import { BackendProviderListItem, Provider } from '../types';
 
 function normalizeToStringArray(value: any): string[] {
   if (!value) {
@@ -70,31 +70,6 @@ export function mapBackendProviderToList(backend: BackendProviderListItem): Prov
         : backend.createdAt != null
           ? String(backend.createdAt)
           : '',
-  };
-}
-
-export function mapBackendProviderDetail(backend: BackendProviderDetail): Provider {
-  const base = mapBackendProviderToList(backend);
-  
-  // Support multiple possible backend field names
-  const orgSkillsArray = normalizeToStringArray(
-    (backend as any).orgSkills ?? (backend as any).organizationSpecialties
-  );
-  const industriesArray = normalizeToStringArray(backend.industries);
-  
-  return {
-    ...base,
-    bio: (backend as any).bio || backend.organizationDescription || (backend as any).orgDescription,
-    establishmentYear: backend.establishmentYear,
-    teamSize: (backend as any).teamSize ?? (backend as any).organizationTeamSize,
-    minProjectSize: backend.minProjectSize,
-    orgWebsiteUrl: (backend as any).orgWebsiteUrl ?? (backend as any).organizationWebsiteUrl,
-    expertise: orgSkillsArray.length > 0 ? orgSkillsArray : industriesArray,
-    email: (backend as any).email ?? (backend as any).organizationEmail,
-    phone: (backend as any).phone ?? (backend as any).organizationPhoneNumber,
-    linkedIn: (backend as any).linkedIn ?? (backend as any).socialLinks?.linkedIn,
-    twitter: (backend as any).twitter ?? (backend as any).socialLinks?.twitter,
-    github: (backend as any).github ?? (backend as any).socialLinks?.github,
   };
 }
 

@@ -34,7 +34,6 @@ export default function NotificationsPage() {
   const currentUser = useReactiveVar(userVar);
   const [mounted, setMounted] = useState(false);
   const [activeFilter, setActiveFilter] = useState<FilterTab>(msg('All'));
-  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isMarkingAll, setIsMarkingAll] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
 

@@ -1,6 +1,5 @@
 import decode from 'jwt-decode';
 import { userVar } from '../../apollo/store';
-import { User } from '../../apollo/store';
 import { initializeApollo } from '../../apollo/client';
 import { UserRole } from '../graphql/schema.generated';
 import { LOGIN, SIGNUP } from '../../apollo/user/mutation';
@@ -232,12 +231,6 @@ export async function signUpNew(input: {
       userRole: input.memberType === 'buyer' ? UserRole.BUYER : UserRole.PROVIDER,
     };
 
-    console.log(tr('Sending signup request:'), {
-      input: {
-        ...userInput,
-        userPassword: '***',
-      },
-    });
 
     const result = await apolloClient.mutate({
       mutation: SIGNUP,
@@ -299,13 +292,6 @@ export function logIn(token: string): void {
   }
 }
 
-export function signUp(token: string): void {
-  if (typeof window !== 'undefined') {
-    updateStorage({ jwtToken: token });
-    updateUserInfo(token);
-  }
-}
-
 /** True while the visitor is logged in to a private demo sandbox. */
 export function isDemoSandbox(): boolean {
   if (typeof window === 'undefined') return false;
@@ -358,7 +344,3 @@ export function isLoggedIn(): boolean {
   return true;
 }
 
-export function getCurrentUser(): User | null {
-  const user = userVar();
-  return user?._id ? user : null;
-}

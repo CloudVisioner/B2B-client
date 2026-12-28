@@ -1,12 +1,10 @@
-import { ApolloClient, InMemoryCache, ApolloLink, split } from '@apollo/client';
+import { ApolloClient, InMemoryCache, ApolloLink } from '@apollo/client';
 import { getMainDefinition } from '@apollo/client/utilities';
-import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
-import { createClient } from 'graphql-ws';
 import { onError } from '@apollo/client/link/error';
 import { createUploadLink } from 'apollo-upload-client';
 import { getHeaders } from './utils';
 import { getJwtToken, logOut } from '../libs/auth';
-import { GRAPHQL_URL, GRAPHQL_WS_URL } from '@/config/urls';
+import { GRAPHQL_URL } from '@/config/urls';
 import { stripLocale, localePath, getLocale } from '../libs/i18n';
 import { errorReason } from '../libs/utils/errorReason';
 import { koreanError } from '../libs/i18n/errors-ko';
@@ -132,30 +130,7 @@ const httpLink = createUploadLink({
   credentials: 'include',
 });
 
-const wsLink = typeof window !== 'undefined'
-  ? new GraphQLWsLink(
-      createClient({
-        url: GRAPHQL_WS_URL,
-        connectionParams: () => ({
-          ...getHeaders(),
-        }),
-      })
-    )
-  : null;
 
-const splitLink = typeof window !== 'undefined' && wsLink
-  ? split(
-      ({ query }) => {
-        const definition = getMainDefinition(query);
-        return (
-          definition.kind === 'OperationDefinition' &&
-          definition.operation === 'subscription'
-        );
-      },
-      wsLink,
-      httpLink
-    )
-  : httpLink;
 
 /**
  * Backend sometimes returns `organizationImage` as `String` or `[String]`.
@@ -186,7 +161,7 @@ const organizationImageFieldPolicy = {
 
 function createApolloClient() {
   return new ApolloClient({
-    link: ApolloLink.from([errorLink, demoLink, authLink, splitLink]),
+    link: ApolloLink.from([errorLink, demoLink, authLink, httpLink]),
     cache: new InMemoryCache({
       typePolicies: {
         Query: {

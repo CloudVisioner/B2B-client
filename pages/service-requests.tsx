@@ -2,7 +2,7 @@ import NumericInput from '../libs/components/common/NumericInput';
 import React, { useState, useEffect } from 'react';
 import { deadlineBounds, deadlineError } from '../libs/utils/deadline';
 import { CATEGORIES, categoryLabel, subCategoryLabel, subOptions } from '../libs/categories';
-import { Category, SubCategory, ServiceRequestStatus, SortOrder, Urgency, ServiceRequestUpdate, BuyerServiceRequestFilterInput } from '../libs/graphql/schema.generated';
+import { Category, SubCategory, ServiceRequestStatus, SortOrder, Urgency, ServiceRequestUpdate } from '../libs/graphql/schema.generated';
 import { oneOf } from '../libs/graphql/oneOf';
 import { showToast, toastError } from '../libs/utils/toast';
 import { friendlyError } from '../libs/utils/friendlyError';
@@ -216,7 +216,7 @@ export default function ServiceRequestsPage() {
   const quoteIdFromUrl = router.query.quoteId as string | undefined;
   
   // Fetch quote by ID to get requestId when quoteId is in URL
-  const { data: quoteData, error: quoteError } = useQuery(GET_QUOTE_BY_ID, {
+  const { data: quoteData } = useQuery(GET_QUOTE_BY_ID, {
     variables: { quoteId: quoteIdFromUrl || '' },
     skip: !quoteIdFromUrl || !isLoggedIn() || quoteIdFromUrl.length !== 24,
     fetchPolicy: 'network-only',
@@ -478,14 +478,13 @@ export default function ServiceRequestsPage() {
     // DRAFT → publish immediately to OPEN
     if (req.reqStatus === 'DRAFT') {
       try {
-        const result = await updateServiceRequestStatus({
+        await updateServiceRequestStatus({
           variables: {
             requestId: req._id,
             status: ServiceRequestStatus.OPEN,
           },
         });
         // Success - the refetchQueries will update the list automatically
-        console.log('Request published successfully:', result);
       } catch (error: any) {
         // Show error to user
         toastError(error, tr('We could not publish this request. Please try again.'));

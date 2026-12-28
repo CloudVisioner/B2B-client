@@ -1,4 +1,4 @@
-import { dateLocale, tr } from './i18n';
+import { tr } from './i18n';
 import { nameProblem } from './utils/name';
 /**
  * Backend DTO limits (UpdateUser / UpdateAdminProfile): enforce on the client so saves don’t loop on validation errors.
@@ -26,16 +26,3 @@ export function getUserNickValidationError(raw: string): string | null {
   return null;
 }
 
-export function formatDate(date: string | Date): string {
-  return new Date(date).toLocaleDateString(dateLocale());
-}
-
-export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(amount);
-}
-
-/** Converts relative image paths to full URLs (implemented in config/urls.ts). */
-export { getImageUrl } from '@/config/urls';

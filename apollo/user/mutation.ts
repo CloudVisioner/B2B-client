@@ -71,17 +71,6 @@ export const UPDATE_MY_PROFILE: Doc<'UPDATE_MY_PROFILE'> = gql`
 `;
 
 /**
- * Change My Password
- * Changes the current user's password
- * Requires current password for verification
- */
-export const CHANGE_MY_PASSWORD: Doc<'CHANGE_MY_PASSWORD'> = gql`
-  mutation ChangeMyPassword($input: ChangePasswordInput!) {
-    changeMyPassword(input: $input)
-  }
-`;
-
-/**
  * Upload Profile Image
  * Uploads a profile image for the current user
  */

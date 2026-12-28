@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { CheckCircle } from 'lucide-react';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../apollo/store';
 import { logInWithEmail, normalizeRole, isValidRole } from '../libs/auth';

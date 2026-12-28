@@ -146,7 +146,6 @@ export default function AdminArticlesPage() {
   };
 
   const articles = articlesData?.getAllArticles?.list || [];
-  const totalArticles = articlesData?.getAllArticles?.metaCounter?.[0]?.total || 0;
 
   const handleSaveArticle = async (isDraft: boolean) => {
     if (!articleTitle.trim()) {

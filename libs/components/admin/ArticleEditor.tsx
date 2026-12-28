@@ -5,7 +5,7 @@ import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
 import Link from '@tiptap/extension-link';
-import { tr, currency } from '../../i18n';
+import { tr } from '../../i18n';
 
 interface ArticleEditorProps {
   content: string;

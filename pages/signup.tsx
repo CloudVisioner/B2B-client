@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../apollo/store';
 import { signUpNew, normalizeRole, isValidRole } from '../libs/auth';
 import { tr } from '../libs/i18n';

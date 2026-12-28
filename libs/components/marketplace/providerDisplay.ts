@@ -17,9 +17,6 @@ export const COUNTRIES = [
   { name: msg('United Kingdom') },
 ];
 
-/** Cities we can name in Korean. Any other city is shown as the company wrote it. */
-export const CITY_NAMES = [msg('Seoul'), msg('Busan'), msg('Incheon'), msg('Daegu'), msg('Daejeon'), msg('Gwangju'), msg('Seongnam'), msg('Suwon'), msg('Tokyo'), msg('San Francisco')];
-
 /** "City, Country" in the reader's language. */
 export const placeName = (city?: string | null, country?: string | null): string =>
   [city, country].filter(Boolean).map((part) => tr(part as string)).join(', ');

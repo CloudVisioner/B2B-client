@@ -59,24 +59,6 @@ interface ServiceRequest {
   };
 }
 
-// Helper function to format date as "X hours/days ago"
-const formatTimeAgo = (dateString: string): string => {
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMs / 3600000);
-  const diffDays = Math.floor(diffMs / 86400000);
-
-  if (diffMins < 60) {
-    return tr('{diffMins} minute{s} ago', { diffMins: diffMins, s: diffMins !== 1 ? 's' : '' });
-  } else if (diffHours < 24) {
-    return tr('{diffHours} hour{s} ago', { diffHours: diffHours, s: diffHours !== 1 ? 's' : '' });
-  } else {
-    return tr('{diffDays} day{s} ago', { diffDays: diffDays, s: diffDays !== 1 ? 's' : '' });
-  }
-};
-
 export default function ProviderJobsPage() {
   // ========== HOOKS & STATE ==========
   const router = useRouter();
@@ -85,7 +67,6 @@ export default function ProviderJobsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>('all');
-  const [selectedLocation, setSelectedLocation] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'newest' | 'budget' | 'urgent'>('newest');
   const [isQuoteOpen, setIsQuoteOpen] = useState(false);
   const [quoteTarget, setQuoteTarget] = useState<ServiceRequest | null>(null);
@@ -183,7 +164,7 @@ export default function ProviderJobsPage() {
   const quoteIdFromUrl = router.query.quoteId as string | undefined;
   
   // Fetch quote by ID to get requestId when quoteId is in URL
-  const { data: quoteData, error: quoteError } = useQuery(GET_QUOTE_BY_ID, {
+  const { data: quoteData } = useQuery(GET_QUOTE_BY_ID, {
     variables: { quoteId: quoteIdFromUrl || '' },
     skip: !quoteIdFromUrl || !isLoggedIn() || !mounted || quoteIdFromUrl.length !== 24,
     fetchPolicy: 'network-only',
@@ -339,17 +320,6 @@ export default function ProviderJobsPage() {
         return 0;
     }
   });
-
-  const getUrgencyColor = (urgency?: string) => {
-    if (!urgency) return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
-    const urgencyLower = urgency.toLowerCase();
-    if (urgencyLower.includes('very') || urgencyLower.includes('critical')) {
-      return 'bg-red-100 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800';
-    } else if (urgencyLower.includes('urgent')) {
-      return 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800';
-    }
-    return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
-  };
 
   const getUrgencyLabel = (urgency?: string) => {
     if (!urgency) return 'NORMAL';

@@ -1,5 +1,4 @@
 import React from 'react';
-import Image from 'next/image';
 import { ProviderSidebar } from '../../libs/components/dashboard/ProviderSidebar';
 import { ProviderHeader } from '../../libs/components/dashboard/ProviderHeader';
 import { tr } from '../../libs/i18n';

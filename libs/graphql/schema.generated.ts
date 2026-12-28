@@ -653,7 +653,6 @@ export interface OperationVariables {
   LOGIN: { input: LoginInput };
   SIGNUP: { input: SignupInput };
   UPDATE_MY_PROFILE: { input: UserUpdate };
-  CHANGE_MY_PASSWORD: { input: ChangePasswordInput };
   UPLOAD_PROFILE_IMAGE: { file: any; target: string };
   CREATE_ORGANIZATION: { input: BuyerOrganizationInput };
   CREATE_SERVICE_REQUEST: { input: ServiceRequestInput };
@@ -683,7 +682,6 @@ export interface OperationVariables {
   MARK_ALL_NOTIFICATIONS_AS_READ: Record<string, never>;
   DELETE_NOTIFICATION: { notificationId: string };
   DELETE_ALL_NOTIFICATIONS: Record<string, never>;
-  GET_PROVIDERS_BY_CATEGORY: { input: ProviderCategoryInput };
   GET_PROVIDER_DETAIL: { orgId: string };
   GET_PROVIDERS_SORTED: { input: ProviderSortInput };
   GET_QUOTE_BY_ID: { quoteId: string };

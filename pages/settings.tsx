@@ -6,7 +6,7 @@ import { userVar } from '../apollo/store';
 import { isLoggedIn, getJwtToken, updateUserInfo, decodeJWT } from '../libs/auth';
 import { Sidebar } from '../libs/components/dashboard/Sidebar';
 import { Header } from '../libs/components/dashboard/Header';
-import { CREATE_ORGANIZATION, UPDATE_MY_PROFILE, UPLOAD_PROFILE_IMAGE } from '../apollo/user/mutation';
+import { CREATE_ORGANIZATION, UPDATE_MY_PROFILE } from '../apollo/user/mutation';
 import { GET_BUYER_ORGANIZATION, GET_MY_PROFILE } from '../apollo/user/query';
 import { getHeaders } from '../apollo/utils';
 import {
