@@ -443,4 +443,6 @@ for (const locale of LOCALES) {
   console.log(`${locale}: ${sent} requests, ${failures.length - before} failures`);
 }
 if (failures.length) console.log([...new Set(failures)].join('\n'));
+// GitHub shows these on the run page, also to someone who cannot open the log.
+if (process.env.GITHUB_ACTIONS) for (const f of new Set(failures)) console.log(`::error::${f.replace(/\r?\n/g, ' ')}`);
 process.exit(failures.length ? 1 : 0);
