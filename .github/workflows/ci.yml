@@ -58,6 +58,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: CloudVisioner/Service-Marketplace
+          ref: master # the branch the server images are built from
           path: _api
 
       - name: Start MongoDB 8.0 replica set
