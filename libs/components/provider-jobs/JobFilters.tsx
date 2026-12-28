@@ -1,6 +1,6 @@
 import { tr } from '../../i18n';
-import { useJobBoardState } from './hooks/useJobBoardState';
-import { useJobCategories } from './hooks/useJobCategories';
+import { useJobBoardState } from './useJobBoardState';
+import { jobCategoryMaps } from './jobCategoryMaps';
 
 interface JobFiltersProps {
   searchQuery: ReturnType<typeof useJobBoardState>['searchQuery'];
@@ -10,10 +10,10 @@ interface JobFiltersProps {
   setSelectedCategory: ReturnType<typeof useJobBoardState>['setSelectedCategory'];
   setSelectedSubcategory: ReturnType<typeof useJobBoardState>['setSelectedSubcategory'];
   categories: string[];
-  CATEGORY_MAP: ReturnType<typeof useJobCategories>['CATEGORY_MAP'];
+  CATEGORY_MAP: ReturnType<typeof jobCategoryMaps>['CATEGORY_MAP'];
   selectedSubcategory: ReturnType<typeof useJobBoardState>['selectedSubcategory'];
   availableSubcategories: string[];
-  SUBCATEGORY_LABELS: ReturnType<typeof useJobCategories>['SUBCATEGORY_LABELS'];
+  SUBCATEGORY_LABELS: ReturnType<typeof jobCategoryMaps>['SUBCATEGORY_LABELS'];
 }
 
 export function JobFilters({ searchQuery, setSearchQuery, setCurrentPage, selectedCategory, setSelectedCategory, setSelectedSubcategory, categories, CATEGORY_MAP, selectedSubcategory, availableSubcategories, SUBCATEGORY_LABELS }: JobFiltersProps) {

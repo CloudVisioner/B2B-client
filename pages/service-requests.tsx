@@ -11,13 +11,13 @@ import { BuyerQuotesModal } from '../libs/components/service-requests/BuyerQuote
 import { EditServiceRequestModal } from '../libs/components/service-requests/EditServiceRequestModal';
 import { RequestDetailsModal } from '../libs/components/service-requests/RequestDetailsModal';
 import { ViewProgressModal } from '../libs/components/service-requests/ViewProgressModal';
-import { useRequestFilters } from '../libs/components/service-requests/hooks/useRequestFilters';
-import { useBuyerRequests } from '../libs/components/service-requests/hooks/useBuyerRequests';
-import { useRequestDeepLinks } from '../libs/components/service-requests/hooks/useRequestDeepLinks';
-import { useRequestQuotes } from '../libs/components/service-requests/hooks/useRequestQuotes';
-import { useQuoteDecisions } from '../libs/components/service-requests/hooks/useQuoteDecisions';
-import { useRequestUpdates } from '../libs/components/service-requests/hooks/useRequestUpdates';
-import { useRequestButtons } from '../libs/components/service-requests/hooks/useRequestButtons';
+import { useRequestFilters } from '../libs/components/service-requests/useRequestFilters';
+import { useBuyerRequests } from '../libs/components/service-requests/useBuyerRequests';
+import { useRequestDeepLinks } from '../libs/components/service-requests/useRequestDeepLinks';
+import { useRequestQuotes } from '../libs/components/service-requests/useRequestQuotes';
+import { useQuoteDecisions } from '../libs/components/service-requests/useQuoteDecisions';
+import { useRequestUpdates } from '../libs/components/service-requests/useRequestUpdates';
+import { requestActions } from '../libs/components/service-requests/requestActions';
 
 /* ═══════════════════════════════════════════════════════════
    Page
@@ -125,7 +125,7 @@ export default function ServiceRequestsPage() {
     messageProvider,
     handlePrimaryAction,
     handleCancelRequest,
-  } = useRequestButtons({ updateServiceRequestStatus, setIsModalOpen, client, setQuotesForRequest, setIsQuotesOpen, setProgressRequest, setIsProgressModalOpen, router, setSelectedRequest });
+  } = requestActions({ updateServiceRequestStatus, setIsModalOpen, client, setQuotesForRequest, setIsQuotesOpen, setProgressRequest, setIsProgressModalOpen, router, setSelectedRequest });
 
   /* SSR skeleton */
   if (!mounted) {

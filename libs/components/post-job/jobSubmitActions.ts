@@ -2,7 +2,7 @@ import { showToast } from '../../utils/toast';
 import { tr } from '../../i18n';
 import { deadlineError } from '../../utils/deadline';
 import { ServiceRequestStatus, ServiceRequestInput } from '../../graphql/schema.generated';
-import { FormData } from './form';
+import { FormData } from './jobFormModel';
 
 export function jobSubmitActions({ organizationId, router, form, setIsSubmitting, createServiceRequest }: {
   organizationId: any;

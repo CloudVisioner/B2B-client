@@ -1,12 +1,12 @@
 import { tr } from '../../i18n';
 import NameInput from '../common/NameInput';
 import NumericInput from '../common/NumericInput';
-import { useOrganizationForm } from './hooks/useOrganizationForm';
-import { useOrganizationInputs } from './hooks/useOrganizationInputs';
+import { useOrganizationForm } from './useOrganizationForm';
+import { organizationInputHandlers } from './organizationInputHandlers';
 
 interface OrganizationFieldsProps {
   formData: ReturnType<typeof useOrganizationForm>['formData'];
-  handleInputChange: ReturnType<typeof useOrganizationInputs>['handleInputChange'];
+  handleInputChange: ReturnType<typeof organizationInputHandlers>['handleInputChange'];
   isEditMode: ReturnType<typeof useOrganizationForm>['isEditMode'];
 }
 

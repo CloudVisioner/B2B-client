@@ -4,7 +4,7 @@ import Footer from '../libs/components/layout/Footer';
 import Reveal from '../libs/components/home/Reveal';
 import FlowDiagram from '../libs/components/about/FlowDiagram';
 import ArchitectureDiagram from '../libs/components/about/ArchitectureDiagram';
-import { AboutBanner } from '../libs/components/common/pageBanners';
+import { AboutBanner } from '../libs/components/common/pageBannerPresets';
 import { tr, msg } from '../libs/i18n';
 
 // Facts come from the code and from docs/ai-eval.md. Nothing here is a marketing number.

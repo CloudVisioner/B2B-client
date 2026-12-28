@@ -26,7 +26,7 @@ import {
   OrderSteps,
   ORDER_BADGE,
   BarChart,
-} from '../libs/components/dashboard/dashKit';
+} from '../libs/components/dashboard/dashboardWidgets';
 import RateProvider, { RateTarget } from '../libs/components/common/RateProvider';
 import { tr, msg, dateLocale, currency } from '../libs/i18n';
 

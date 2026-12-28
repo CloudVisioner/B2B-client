@@ -20,16 +20,16 @@ import { GET_PROVIDER_DETAIL } from '../../../apollo/user/query';
 import { RATE_ORGANIZATION } from '../../../apollo/user/mutation';
 import { getHeaders } from '../../../apollo/utils';
 import { isLoggedIn } from '../../auth';
-import { CATEGORIES } from './serviceCategories';
+import { CATEGORIES } from './marketplaceCategories';
 import { mapCategoryFromBackend, mapSubCategoryFromBackend } from '../../utils/providerMapper';
 import { tr, msg, currency } from '../../i18n';
 import { placeName } from './providerDisplay';
 import Flag, { flagCode } from '../common/Flag';
 
-import { ProviderProfileProps, primaryButton, secondaryButton, imageUrl, webUrl, ratingKey, list, MARKET_PHOTO, StatusScreen, Skeleton } from './profileParts';
-import { ProfileSidebar } from './ProfileSidebar';
-import { ProfileDetails } from './ProfileDetails';
-import { ProfileHeader } from './ProfileHeader';
+import { ProviderProfileProps, primaryButton, secondaryButton, imageUrl, webUrl, ratingKey, list, MARKET_PHOTO, StatusScreen, Skeleton } from './providerProfileParts';
+import { ProviderProfileSidebar } from './ProviderProfileSidebar';
+import { ProviderProfileDetails } from './ProviderProfileDetails';
+import { ProviderProfileHeader } from './ProviderProfileHeader';
 
 /* This page shows only what the provider (or the platform) really saved. An empty field is left out. */
 
@@ -205,7 +205,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
         </div>
 
         {/* ---------- header ---------- */}
-        <ProfileHeader
+        <ProviderProfileHeader
           photos={photos}
           org={org}
           name={name}
@@ -218,7 +218,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
 
         {/* ---------- body ---------- */}
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_20rem]">
-          <ProfileDetails
+          <ProviderProfileDetails
             photos={photos}
             org={org}
             about={about}
@@ -231,7 +231,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
             industries={industries}
           />
 
-          <ProfileSidebar
+          <ProviderProfileSidebar
             price={price}
             postRequest={postRequest}
             facts={facts}

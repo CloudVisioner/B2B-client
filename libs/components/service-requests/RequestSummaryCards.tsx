@@ -1,5 +1,5 @@
 import { tr, msg } from '../../i18n';
-import { useRequestQuotes } from './hooks/useRequestQuotes';
+import { useRequestQuotes } from './useRequestQuotes';
 
 interface RequestSummaryCardsProps {
   metaCounter: ReturnType<typeof useRequestQuotes>['metaCounter'];

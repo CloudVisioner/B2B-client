@@ -1,4 +1,4 @@
-import { FormData } from './form';
+import { FormData } from './jobFormModel';
 import { oneOf } from '../../graphql/oneOf';
 import { Category, Urgency } from '../../graphql/schema.generated';
 import { subOptions } from '../../categories';

@@ -1,9 +1,9 @@
 import { tr } from '../../i18n';
 import { OrganizationLogo } from './OrganizationLogo';
 import { OrganizationFields } from './OrganizationFields';
-import { useOrganizationForm } from './hooks/useOrganizationForm';
-import { useOrganizationApi } from './hooks/useOrganizationApi';
-import { useOrganizationInputs } from './hooks/useOrganizationInputs';
+import { useOrganizationForm } from './useOrganizationForm';
+import { useOrganizationApi } from './useOrganizationApi';
+import { organizationInputHandlers } from './organizationInputHandlers';
 
 interface OrganizationProfileCardProps {
   isEditMode: ReturnType<typeof useOrganizationForm>['isEditMode'];
@@ -11,12 +11,12 @@ interface OrganizationProfileCardProps {
   refetch: ReturnType<typeof useOrganizationApi>['refetch'];
   imagePreview: ReturnType<typeof useOrganizationForm>['imagePreview'];
   formData: ReturnType<typeof useOrganizationForm>['formData'];
-  getImageUrl: ReturnType<typeof useOrganizationInputs>['getImageUrl'];
+  getImageUrl: ReturnType<typeof organizationInputHandlers>['getImageUrl'];
   isUploadingImage: ReturnType<typeof useOrganizationForm>['isUploadingImage'];
   fileInputRef: ReturnType<typeof useOrganizationForm>['fileInputRef'];
-  handleImageSelect: ReturnType<typeof useOrganizationInputs>['handleImageSelect'];
+  handleImageSelect: ReturnType<typeof organizationInputHandlers>['handleImageSelect'];
   imageFile: ReturnType<typeof useOrganizationForm>['imageFile'];
-  handleInputChange: ReturnType<typeof useOrganizationInputs>['handleInputChange'];
+  handleInputChange: ReturnType<typeof organizationInputHandlers>['handleInputChange'];
 }
 
 export function OrganizationProfileCard({ isEditMode, setIsEditMode, refetch, imagePreview, formData, getImageUrl, isUploadingImage, fileInputRef, handleImageSelect, imageFile, handleInputChange }: OrganizationProfileCardProps) {

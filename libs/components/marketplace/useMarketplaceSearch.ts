@@ -2,7 +2,7 @@ import { useState, useRef, useMemo } from 'react';
 import { CategoryId } from '../../types/index';
 import { msg } from '../../i18n';
 import { BUDGET_MAX } from './providerDisplay';
-import { CATEGORIES } from './serviceCategories';
+import { CATEGORIES } from './marketplaceCategories';
 import { GRAPHQL_URL } from '@/config/urls';
 import { mapSortOption, mapCategoryToBackend, mapSubCategoryToBackend } from '../../utils/providerMapper';
 import { Category, SubCategory, ProviderSortInput } from '../../graphql/schema.generated';

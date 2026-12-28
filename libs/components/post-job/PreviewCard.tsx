@@ -1,4 +1,4 @@
-import { FormData } from './form';
+import { FormData } from './jobFormModel';
 import { GRAPHQL_URL } from '@/config/urls';
 import { tr, dateLocale, currency, msg } from '../../i18n';
 import { categoryLabel, subCategoryLabel } from '../../categories';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FormData, INITIAL } from './form';
+import { FormData, INITIAL } from './jobFormModel';
 
 export function useJobFormState() {
   const [mounted, setMounted] = useState(false);

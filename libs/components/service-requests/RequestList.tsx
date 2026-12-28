@@ -4,11 +4,11 @@ import { friendlyError } from '../../utils/friendlyError';
 import { ServiceRequest } from './types';
 import { RequestCard } from './RequestCard';
 import { ManagementLinks } from './ManagementLinks';
-import { useRequestQuotes } from './hooks/useRequestQuotes';
-import { useBuyerRequests } from './hooks/useBuyerRequests';
-import { useRequestFilters } from './hooks/useRequestFilters';
-import { useRequestButtons } from './hooks/useRequestButtons';
-import { useRequestUpdates } from './hooks/useRequestUpdates';
+import { useRequestQuotes } from './useRequestQuotes';
+import { useBuyerRequests } from './useBuyerRequests';
+import { useRequestFilters } from './useRequestFilters';
+import { requestActions } from './requestActions';
+import { useRequestUpdates } from './useRequestUpdates';
 
 interface RequestListProps {
   metaCounter: ReturnType<typeof useRequestQuotes>['metaCounter'];
@@ -18,8 +18,8 @@ interface RequestListProps {
   router: any;
   setSelectedRequest: ReturnType<typeof useRequestFilters>['setSelectedRequest'];
   setIsModalOpen: ReturnType<typeof useRequestFilters>['setIsModalOpen'];
-  messageProvider: ReturnType<typeof useRequestButtons>['messageProvider'];
-  handlePrimaryAction: ReturnType<typeof useRequestButtons>['handlePrimaryAction'];
+  messageProvider: ReturnType<typeof requestActions>['messageProvider'];
+  handlePrimaryAction: ReturnType<typeof requestActions>['handlePrimaryAction'];
   isUpdatingStatus: ReturnType<typeof useRequestUpdates>['isUpdatingStatus'];
 }
 

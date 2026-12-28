@@ -1,14 +1,14 @@
 import { tr } from '../../i18n';
 import { CATEGORIES } from '../../categories';
 import { SUBCATEGORIES } from './subcategories';
-import { useOrganizationInputs } from './hooks/useOrganizationInputs';
-import { useOrganizationForm } from './hooks/useOrganizationForm';
+import { organizationInputHandlers } from './organizationInputHandlers';
+import { useOrganizationForm } from './useOrganizationForm';
 
 interface OrganizationCategoriesCardProps {
-  handleCategoryToggle: ReturnType<typeof useOrganizationInputs>['handleCategoryToggle'];
+  handleCategoryToggle: ReturnType<typeof organizationInputHandlers>['handleCategoryToggle'];
   isEditMode: ReturnType<typeof useOrganizationForm>['isEditMode'];
   formData: ReturnType<typeof useOrganizationForm>['formData'];
-  handleSubCategoryToggle: ReturnType<typeof useOrganizationInputs>['handleSubCategoryToggle'];
+  handleSubCategoryToggle: ReturnType<typeof organizationInputHandlers>['handleSubCategoryToggle'];
 }
 
 export function OrganizationCategoriesCard({ handleCategoryToggle, isEditMode, formData, handleSubCategoryToggle }: OrganizationCategoriesCardProps) {

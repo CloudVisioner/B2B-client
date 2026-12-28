@@ -1,11 +1,11 @@
 import { tr } from '../../i18n';
-import { useJobBoardState } from './hooks/useJobBoardState';
-import { useFilteredJobs } from './hooks/useFilteredJobs';
+import { useJobBoardState } from './useJobBoardState';
+import { filterAndSortJobs } from './filterAndSortJobs';
 
 interface JobsPaginationProps {
   setCurrentPage: ReturnType<typeof useJobBoardState>['setCurrentPage'];
   currentPage: ReturnType<typeof useJobBoardState>['currentPage'];
-  filteredJobs: ReturnType<typeof useFilteredJobs>['filteredJobs'];
+  filteredJobs: ReturnType<typeof filterAndSortJobs>['filteredJobs'];
   cardsPerPage: ReturnType<typeof useJobBoardState>['cardsPerPage'];
 }
 

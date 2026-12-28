@@ -1,16 +1,16 @@
 import { tr } from '../../i18n';
-import { useProfileForm } from './hooks/useProfileForm';
-import { useProfileSave } from './hooks/useProfileSave';
-import { useProfileInputs } from './hooks/useProfileInputs';
+import { useProfileForm } from './useProfileForm';
+import { profileSave } from './profileSave';
+import { profileInputHandlers } from './profileInputHandlers';
 
 interface ProfilePhotoProps {
   imagePreview: ReturnType<typeof useProfileForm>['imagePreview'];
   isUploadingImage: ReturnType<typeof useProfileForm>['isUploadingImage'];
-  getInitials: ReturnType<typeof useProfileSave>['getInitials'];
+  getInitials: ReturnType<typeof profileSave>['getInitials'];
   formData: ReturnType<typeof useProfileForm>['formData'];
   isEditMode: ReturnType<typeof useProfileForm>['isEditMode'];
   fileInputRef: ReturnType<typeof useProfileForm>['fileInputRef'];
-  handleImageSelect: ReturnType<typeof useProfileInputs>['handleImageSelect'];
+  handleImageSelect: ReturnType<typeof profileInputHandlers>['handleImageSelect'];
   imageFile: ReturnType<typeof useProfileForm>['imageFile'];
 }
 

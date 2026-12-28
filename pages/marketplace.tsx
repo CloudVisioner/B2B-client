@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import Marketplace from '../libs/components/marketplace/Marketplace';
 import Footer from '../libs/components/layout/Footer';
-import { MarketplaceBanner } from '../libs/components/common/pageBanners';
+import { MarketplaceBanner } from '../libs/components/common/pageBannerPresets';
 import { CategoryId } from '../libs/types';
 import { BUDGET_MAX } from '../libs/components/marketplace/providerDisplay';
 import { msg } from '../libs/i18n';

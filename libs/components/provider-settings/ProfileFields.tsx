@@ -1,13 +1,13 @@
 import { tr } from '../../i18n';
-import { PROFILE_USER_DESCRIPTION_MAX, PROFILE_USER_NICK_MAX } from '../../utils';
+import { PROFILE_USER_DESCRIPTION_MAX, PROFILE_USER_NICK_MAX } from '../../profileLimits';
 import NameInput from '../common/NameInput';
 import NumericInput from '../common/NumericInput';
-import { useProfileForm } from './hooks/useProfileForm';
-import { useProfileInputs } from './hooks/useProfileInputs';
+import { useProfileForm } from './useProfileForm';
+import { profileInputHandlers } from './profileInputHandlers';
 
 interface ProfileFieldsProps {
   formData: ReturnType<typeof useProfileForm>['formData'];
-  handleInputChange: ReturnType<typeof useProfileInputs>['handleInputChange'];
+  handleInputChange: ReturnType<typeof profileInputHandlers>['handleInputChange'];
   isEditMode: ReturnType<typeof useProfileForm>['isEditMode'];
 }
 

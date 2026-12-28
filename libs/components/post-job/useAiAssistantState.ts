@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { AiResult } from './AiAssistBox';
-import { FormData } from './form';
+import { FormData } from './jobFormModel';
 
 export function useAiAssistantState({ form }: {
   form: FormData;

@@ -6,8 +6,8 @@ import { isLoggedIn } from '../../libs/auth';
 import { ProviderSidebar } from '../../libs/components/dashboard/ProviderSidebar';
 import { ProviderHeader } from '../../libs/components/dashboard/ProviderHeader';
 import { tr, msg } from '../../libs/i18n';
-import { OrganizationTab } from '../../libs/components/provider-settings/OrganizationTab';
-import { ProfileTab } from '../../libs/components/provider-settings/ProfileTab';
+import { ProviderOrganizationTab } from '../../libs/components/provider-settings/ProviderOrganizationTab';
+import { ProviderProfileTab } from '../../libs/components/provider-settings/ProviderProfileTab';
 
 /* ═══════════════════════════════════════════════════════════
    Tab definitions
@@ -57,11 +57,11 @@ export default function ProviderSettingsPage() {
   const renderTabContent = () => {
     switch (activeTab) {
       case 'organization':
-        return <OrganizationTab />;
+        return <ProviderOrganizationTab />;
       case 'profile':
-        return <ProfileTab />;
+        return <ProviderProfileTab />;
       default:
-        return <OrganizationTab />;
+        return <ProviderOrganizationTab />;
     }
   };
 

@@ -1,7 +1,7 @@
 import { ServiceRequestStatus, SortOrder } from '../../graphql/schema.generated';
 import React, { useEffect } from 'react';
 import { MenuButton } from './mobileMenu';
-import { useGreeting } from './dashKit';
+import { useGreeting } from './dashboardWidgets';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery } from '@apollo/client';

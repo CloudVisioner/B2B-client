@@ -1,8 +1,8 @@
 import { Header } from '../dashboard/Header';
 import { tr } from '../../i18n';
-import { useBuyerRequests } from './hooks/useBuyerRequests';
-import { useRequestQuotes } from './hooks/useRequestQuotes';
-import { useRequestFilters } from './hooks/useRequestFilters';
+import { useBuyerRequests } from './useBuyerRequests';
+import { useRequestQuotes } from './useRequestQuotes';
+import { useRequestFilters } from './useRequestFilters';
 
 interface RequestsHeaderProps {
   loading: ReturnType<typeof useBuyerRequests>['loading'];

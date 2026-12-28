@@ -3,7 +3,7 @@ import Head from 'next/head';
 import { useMutation } from '@apollo/client';
 import { CheckCircle, ChevronDown, Mail, MessageCircle, Search, Send, Sparkles } from 'lucide-react';
 import Footer from '../libs/components/layout/Footer';
-import { SupportBanner } from '../libs/components/common/pageBanners';
+import { SupportBanner } from '../libs/components/common/pageBannerPresets';
 import { CREATE_SUPPORT_REQUEST } from '../apollo/user/mutation';
 import { PAGE_CONTAINER } from '../libs/components/articles/articleDisplay';
 import { tr, msg } from '../libs/i18n';

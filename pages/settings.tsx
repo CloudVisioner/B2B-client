@@ -6,8 +6,8 @@ import { isLoggedIn } from '../libs/auth';
 import { Sidebar } from '../libs/components/dashboard/Sidebar';
 import { Header } from '../libs/components/dashboard/Header';
 import { tr, msg } from '../libs/i18n';
-import { OrganizationTab } from '../libs/components/settings/OrganizationTab';
-import { ProfileTab } from '../libs/components/settings/ProfileTab';
+import { BuyerOrganizationTab } from '../libs/components/buyer-settings/BuyerOrganizationTab';
+import { BuyerProfileTab } from '../libs/components/buyer-settings/BuyerProfileTab';
 
 /* ═══════════════════════════════════════════════════════════
    Tab definitions
@@ -51,8 +51,8 @@ export default function SettingsPage() {
 
   const renderTab = () => {
     switch (activeTab) {
-      case 'organization': return <OrganizationTab />;
-      case 'profile': return <ProfileTab />;
+      case 'organization': return <BuyerOrganizationTab />;
+      case 'profile': return <BuyerProfileTab />;
     }
   };
 

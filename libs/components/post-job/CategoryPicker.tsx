@@ -1,6 +1,6 @@
 import { tr } from '../../i18n';
 import { CATEGORIES } from '../../categories';
-import { CATEGORY_EXTRAS } from './form';
+import { CATEGORY_EXTRAS } from './jobFormModel';
 import { useJobFormState } from './useJobFormState';
 
 interface CategoryPickerProps {

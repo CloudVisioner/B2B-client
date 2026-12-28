@@ -1,16 +1,16 @@
 import { tr } from '../../i18n';
 import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
-import { useOrganizationForm } from './hooks/useOrganizationForm';
-import { useOrganizationInputs } from './hooks/useOrganizationInputs';
+import { useOrganizationForm } from './useOrganizationForm';
+import { organizationInputHandlers } from './organizationInputHandlers';
 
 interface OrganizationLogoProps {
   imagePreview: ReturnType<typeof useOrganizationForm>['imagePreview'];
   formData: ReturnType<typeof useOrganizationForm>['formData'];
-  getImageUrl: ReturnType<typeof useOrganizationInputs>['getImageUrl'];
+  getImageUrl: ReturnType<typeof organizationInputHandlers>['getImageUrl'];
   isUploadingImage: ReturnType<typeof useOrganizationForm>['isUploadingImage'];
   isEditMode: ReturnType<typeof useOrganizationForm>['isEditMode'];
   fileInputRef: ReturnType<typeof useOrganizationForm>['fileInputRef'];
-  handleImageSelect: ReturnType<typeof useOrganizationInputs>['handleImageSelect'];
+  handleImageSelect: ReturnType<typeof organizationInputHandlers>['handleImageSelect'];
   imageFile: ReturnType<typeof useOrganizationForm>['imageFile'];
 }
 

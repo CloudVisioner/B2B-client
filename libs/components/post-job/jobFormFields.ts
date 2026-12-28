@@ -1,4 +1,4 @@
-import { FormData } from './form';
+import { FormData } from './jobFormModel';
 
 export function jobFormFields({ setAiFilled, setForm, aiFilled }: {
   setAiFilled: any;

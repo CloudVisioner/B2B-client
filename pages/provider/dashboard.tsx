@@ -21,7 +21,7 @@ import {
   useFreshIds,
   OrderSteps,
   ORDER_BADGE,
-} from '../../libs/components/dashboard/dashKit';
+} from '../../libs/components/dashboard/dashboardWidgets';
 import { tr, dateLocale, currency } from '../../libs/i18n';
 
 /* ═══════════════════════════════════════════════════════════

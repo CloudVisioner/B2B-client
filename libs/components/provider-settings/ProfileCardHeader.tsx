@@ -1,6 +1,6 @@
 import { tr } from '../../i18n';
-import { useProfileForm } from './hooks/useProfileForm';
-import { useProfileData } from './hooks/useProfileData';
+import { useProfileForm } from './useProfileForm';
+import { useProfileData } from './useProfileData';
 
 interface ProfileCardHeaderProps {
   isEditMode: ReturnType<typeof useProfileForm>['isEditMode'];

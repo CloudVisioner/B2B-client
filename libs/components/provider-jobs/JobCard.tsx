@@ -1,13 +1,13 @@
 import { codeLabel } from '../../i18n/labels';
 import { tr } from '../../i18n';
 import { ServiceRequest } from './types';
-import { useJobCategories } from './hooks/useJobCategories';
-import { useJobBoardState } from './hooks/useJobBoardState';
+import { jobCategoryMaps } from './jobCategoryMaps';
+import { useJobBoardState } from './useJobBoardState';
 
 interface JobCardProps {
   job: ServiceRequest;
   getUrgencyLabel: any;
-  CATEGORY_MAP: ReturnType<typeof useJobCategories>['CATEGORY_MAP'];
+  CATEGORY_MAP: ReturnType<typeof jobCategoryMaps>['CATEGORY_MAP'];
   setQuotesTarget: ReturnType<typeof useJobBoardState>['setQuotesTarget'];
   setIsQuotesViewOpen: ReturnType<typeof useJobBoardState>['setIsQuotesViewOpen'];
   setQuoteTarget: ReturnType<typeof useJobBoardState>['setQuoteTarget'];

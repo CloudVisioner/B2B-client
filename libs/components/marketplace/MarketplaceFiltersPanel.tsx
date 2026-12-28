@@ -1,5 +1,5 @@
 import { tr, currency } from '../../i18n';
-import { CATEGORIES } from './serviceCategories';
+import { CATEGORIES } from './marketplaceCategories';
 import Flag, { flagCode } from '../common/Flag';
 import { COUNTRIES, BUDGET_MAX, BUDGET_STEP } from './providerDisplay';
 import { ChevronDown, CheckCircle } from 'lucide-react';

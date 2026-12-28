@@ -7,16 +7,16 @@ import { isLoggedIn } from '../../libs/auth';
 import { ProviderSidebar } from '../../libs/components/dashboard/ProviderSidebar';
 import { ProviderHeader } from '../../libs/components/dashboard/ProviderHeader';
 import { tr } from '../../libs/i18n';
-import { useFilteredJobs } from '../../libs/components/provider-jobs/hooks/useFilteredJobs';
+import { filterAndSortJobs } from '../../libs/components/provider-jobs/filterAndSortJobs';
 import { ServiceRequest } from '../../libs/components/provider-jobs/types';
-import { useJobDeepLinks } from '../../libs/components/provider-jobs/hooks/useJobDeepLinks';
-import { useJobCategories } from '../../libs/components/provider-jobs/hooks/useJobCategories';
-import { useJobQuotes } from '../../libs/components/provider-jobs/hooks/useJobQuotes';
-import { useQuoteMutations } from '../../libs/components/provider-jobs/hooks/useQuoteMutations';
-import { useOpenRequests } from '../../libs/components/provider-jobs/hooks/useOpenRequests';
-import { useJobBoardState } from '../../libs/components/provider-jobs/hooks/useJobBoardState';
-import { ViewQuotesMount } from '../../libs/components/provider-jobs/ViewQuotesMount';
-import { ProposeQuoteMount } from '../../libs/components/provider-jobs/ProposeQuoteMount';
+import { useJobDeepLinks } from '../../libs/components/provider-jobs/useJobDeepLinks';
+import { jobCategoryMaps } from '../../libs/components/provider-jobs/jobCategoryMaps';
+import { useJobQuotes } from '../../libs/components/provider-jobs/useJobQuotes';
+import { useQuoteMutations } from '../../libs/components/provider-jobs/useQuoteMutations';
+import { useOpenRequests } from '../../libs/components/provider-jobs/useOpenRequests';
+import { useJobBoardState } from '../../libs/components/provider-jobs/useJobBoardState';
+import { ViewQuotesModalContainer } from '../../libs/components/provider-jobs/ViewQuotesModalContainer';
+import { ProposeQuoteModalContainer } from '../../libs/components/provider-jobs/ProposeQuoteModalContainer';
 import { JobsPagination } from '../../libs/components/provider-jobs/JobsPagination';
 import { JobCard } from '../../libs/components/provider-jobs/JobCard';
 import { JobFilters } from '../../libs/components/provider-jobs/JobFilters';
@@ -85,7 +85,7 @@ export default function ProviderJobsPage() {
     CATEGORY_NAMES,
     CATEGORY_MAP,
     SUBCATEGORY_LABELS,
-  } = useJobCategories();
+  } = jobCategoryMaps();
 
   // Extract service requests from API response
   const serviceRequests: ServiceRequest[] = data?.getServiceRequests?.list || [];
@@ -95,7 +95,7 @@ export default function ProviderJobsPage() {
 
   const {
     filteredJobs,
-  } = useFilteredJobs({ openRequests, searchQuery, selectedCategory, selectedSubcategory, sortBy });
+  } = filterAndSortJobs({ openRequests, searchQuery, selectedCategory, selectedSubcategory, sortBy });
 
   useJobDeepLinks({ openRequests, quoteIdFromUrl, quoteData, setQuotesTarget, setIsQuotesViewOpen, router, isQuotesViewOpen, quotesTarget, isQuoteOpen, quoteTarget, filteredJobs, cardsPerPage, currentPage, setCurrentPage });
 
@@ -290,7 +290,7 @@ export default function ProviderJobsPage() {
           </div>
         </main>
         {/* Propose Quote Modal Mount */}
-        <ProposeQuoteMount
+        <ProposeQuoteModalContainer
           isQuoteOpen={isQuoteOpen}
           setIsQuoteOpen={setIsQuoteOpen}
           setQuoteTarget={setQuoteTarget}
@@ -312,7 +312,7 @@ export default function ProviderJobsPage() {
           createQuote={createQuote}
         />
         {/* View Quotes Modal */}
-        <ViewQuotesMount
+        <ViewQuotesModalContainer
           isQuotesViewOpen={isQuotesViewOpen}
           setIsQuotesViewOpen={setIsQuotesViewOpen}
           setQuotesTarget={setQuotesTarget}
