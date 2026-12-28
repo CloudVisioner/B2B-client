@@ -8,6 +8,23 @@ type BellPopupProps =
     any>
   & { hasUnread: boolean; markAllAsRead: () => Promise<void>; loading: boolean };
 
+function BellPopupHeader({ hasUnread, recentNotifications, markAllAsRead }: Pick<BellPopupProps, 'hasUnread' | 'recentNotifications' | 'markAllAsRead'>) {
+  return (
+    hasUnread && recentNotifications.length > 0 && (
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          markAllAsRead();
+        }}
+        className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors flex items-center gap-1.5"
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-sm">done_all</span>
+        {tr('Mark all as read')}
+      </button>
+    )
+  );
+}
+
 export function BellPopup({ dropdownRef, unreadCount, hasUnread, recentNotifications, markAllAsRead, loading, error, refetch, handleNotificationClick, handleDeleteNotification, setIsOpen, router }: BellPopupProps) {
   return (
     <div
@@ -31,18 +48,7 @@ export function BellPopup({ dropdownRef, unreadCount, hasUnread, recentNotificat
             </span>
           )}
         </div>
-        {hasUnread && recentNotifications.length > 0 && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              markAllAsRead();
-            }}
-            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors flex items-center gap-1.5"
-          >
-            <span translate="no" className="notranslate material-symbols-outlined text-sm">done_all</span>
-            {tr('Mark all as read')}
-          </button>
-        )}
+        <BellPopupHeader hasUnread={hasUnread} recentNotifications={recentNotifications} markAllAsRead={markAllAsRead} />
       </div>
 
       {/* Modern Notifications List with Custom Scrollbar */}

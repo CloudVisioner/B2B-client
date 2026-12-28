@@ -11,6 +11,36 @@ import { ProfileFields } from './ProfileFields';
 import { ProfilePhoto } from './ProfilePhoto';
 import { ProfileCardHeader } from './ProfileCardHeader';
 
+type ProviderProfilePhotoUploadProps = Pick<ReturnType<typeof useProfileForm>, 'isEditMode' | 'isUploadingImage' | 'formData'>
+  & Pick<ReturnType<typeof profileSave>, 'handleSave'>
+  & Pick<ReturnType<typeof useProfileData>, 'isUpdatingProfile' | 'profileLoading'>;
+
+function ProviderProfilePhotoUpload({ isEditMode, handleSave, isUpdatingProfile, isUploadingImage, profileLoading, formData }: ProviderProfilePhotoUploadProps) {
+  return (
+    isEditMode && (
+      <div className="flex justify-end">
+        <button
+          onClick={handleSave}
+    disabled={isUpdatingProfile || isUploadingImage || profileLoading || !formData.providerDisplayName || !formData.providerEmail}
+          className="bg-[var(--primary)] hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2"
+        >
+    {isUpdatingProfile || isUploadingImage ? (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
+        {isUploadingImage ? tr('Uploading Image...') : tr('Saving...')}
+            </>
+          ) : (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">save</span>
+              {tr('Save Changes')}
+            </>
+          )}
+        </button>
+      </div>
+    )
+  );
+}
+
 /* ═══════════════════════════════════════════════════════════
    Profile Tab
    ═══════════════════════════════════════════════════════════ */
@@ -67,27 +97,7 @@ export function ProviderProfileTab() {
         </div>
       </div>
 
-            {isEditMode && (
-              <div className="flex justify-end">
-                <button
-                  onClick={handleSave}
-            disabled={isUpdatingProfile || isUploadingImage || profileLoading || !formData.providerDisplayName || !formData.providerEmail}
-                  className="bg-[var(--primary)] hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2"
-                >
-            {isUpdatingProfile || isUploadingImage ? (
-                    <>
-                      <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
-                {isUploadingImage ? tr('Uploading Image...') : tr('Saving...')}
-                    </>
-                  ) : (
-                    <>
-                      <span translate="no" className="notranslate material-symbols-outlined text-lg">save</span>
-                      {tr('Save Changes')}
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
+            <ProviderProfilePhotoUpload isEditMode={isEditMode} handleSave={handleSave} isUpdatingProfile={isUpdatingProfile} isUploadingImage={isUploadingImage} profileLoading={profileLoading} formData={formData} />
           </div>
   );
 }

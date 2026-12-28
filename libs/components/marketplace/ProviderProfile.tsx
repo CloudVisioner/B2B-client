@@ -20,6 +20,88 @@ import { ProviderProfileSidebar } from './ProviderProfileSidebar';
 import { ProviderProfileDetails } from './ProviderProfileDetails';
 import { ProviderProfileHeader } from './ProviderProfileHeader';
 
+type ProviderProfileBodyProps = Record<'photos' | 'org' | 'priced' | 'portfolio' | 'written' | 'price' | 'postRequest' | 'facts' | 'socials' | 'rate' | 'saveReview', any>
+  & { about: string; name: string; services: string[]; skills: string[]; industries: string[]; hasContact: boolean; website: string | null; myRating: number; setHovered: React.Dispatch<React.SetStateAction<number>>; saving: boolean; hovered: number; reviewText: string; setReviewText: React.Dispatch<React.SetStateAction<string>> };
+
+function ProviderProfileBody({ photos, org, about, name, services, priced, portfolio, written, skills, industries, price, postRequest, facts, hasContact, website, socials, myRating, setHovered, saving, rate, hovered, reviewText, setReviewText, saveReview }: ProviderProfileBodyProps) {
+  return (
+    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_20rem]">
+      <ProviderProfileDetails
+        photos={photos}
+        org={org}
+        about={about}
+        name={name}
+        services={services}
+        priced={priced}
+        portfolio={portfolio}
+        written={written}
+        skills={skills}
+        industries={industries}
+      />
+
+      <ProviderProfileSidebar
+        price={price}
+        postRequest={postRequest}
+        facts={facts}
+        hasContact={hasContact}
+        website={website}
+        org={org}
+        socials={socials}
+        myRating={myRating}
+        setHovered={setHovered}
+        saving={saving}
+        rate={rate}
+        hovered={hovered}
+        reviewText={reviewText}
+        setReviewText={setReviewText}
+        saveReview={saveReview}
+      />
+    </div>
+  );
+}
+
+type ProviderProfileBreadcrumbProps = Record<'categories' | 'photos' | 'org' | 'priced' | 'portfolio' | 'written' | 'price' | 'postRequest' | 'facts' | 'socials' | 'rate' | 'saveReview', any>
+  & { name: string; onBrowseServices: () => void; picture: string; headline: string; place: string; reviews: number; average: number; about: string; services: string[]; skills: string[]; industries: string[]; hasContact: boolean; website: string | null; myRating: number; setHovered: React.Dispatch<React.SetStateAction<number>>; saving: boolean; hovered: number; reviewText: string; setReviewText: React.Dispatch<React.SetStateAction<string>> };
+
+function ProviderProfileBreadcrumb({ categories, name, onBrowseServices, photos, org, picture, headline, place, reviews, average, about, services, priced, portfolio, written, skills, industries, price, postRequest, facts, hasContact, website, socials, myRating, setHovered, saving, rate, hovered, reviewText, setReviewText, saveReview }: ProviderProfileBreadcrumbProps) {
+  return (
+    <div className="mx-auto max-w-6xl space-y-8 px-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* A div, not <nav>: a global style pins every <nav> to the top of the page. */}
+      <div role="navigation" aria-label={tr('Breadcrumb')} className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+        <Link href="/marketplace" className="hover:text-indigo-600">{tr('Marketplace')}</Link>
+        <span>/</span>
+        {categories[0] && (
+          <>
+            <Link href={`/marketplace?category=${categories[0].id}`} className="hover:text-indigo-600">{tr(categories[0].name)}</Link>
+            <span>/</span>
+          </>
+        )}
+        <span className="text-slate-700 dark:text-slate-300">{name}</span>
+      </div>
+        <button type="button" onClick={onBrowseServices} className="text-sm font-medium text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400">
+          {tr('← Back to results')}
+        </button>
+      </div>
+
+      {/* ---------- header ---------- */}
+      <ProviderProfileHeader
+        photos={photos}
+        org={org}
+        name={name}
+        picture={picture}
+        headline={headline}
+        place={place}
+        reviews={reviews}
+        average={average}
+      />
+
+      {/* ---------- body ---------- */}
+      <ProviderProfileBody photos={photos} org={org} about={about} name={name} services={services} priced={priced} portfolio={portfolio} written={written} skills={skills} industries={industries} price={price} postRequest={postRequest} facts={facts} hasContact={hasContact} website={website} socials={socials} myRating={myRating} setHovered={setHovered} saving={saving} rate={rate} hovered={hovered} reviewText={reviewText} setReviewText={setReviewText} saveReview={saveReview} />
+    </div>
+  );
+}
+
 /* This page shows only what the provider (or the platform) really saved. An empty field is left out. */
 
 /** Relative upload paths are served by our API. */
@@ -174,71 +256,7 @@ const ProviderProfile: React.FC<ProviderProfileProps> = ({ providerId, onBrowseS
 
   return (
     <div className="min-h-screen w-full bg-[#f8fafc] pb-20 pt-8 dark:bg-[#0f172a]">
-      <div className="mx-auto max-w-6xl space-y-8 px-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* A div, not <nav>: a global style pins every <nav> to the top of the page. */}
-        <div role="navigation" aria-label={tr('Breadcrumb')} className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
-          <Link href="/marketplace" className="hover:text-indigo-600">{tr('Marketplace')}</Link>
-          <span>/</span>
-          {categories[0] && (
-            <>
-              <Link href={`/marketplace?category=${categories[0].id}`} className="hover:text-indigo-600">{tr(categories[0].name)}</Link>
-              <span>/</span>
-            </>
-          )}
-          <span className="text-slate-700 dark:text-slate-300">{name}</span>
-        </div>
-          <button type="button" onClick={onBrowseServices} className="text-sm font-medium text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400">
-            {tr('← Back to results')}
-          </button>
-        </div>
-
-        {/* ---------- header ---------- */}
-        <ProviderProfileHeader
-          photos={photos}
-          org={org}
-          name={name}
-          picture={picture}
-          headline={headline}
-          place={place}
-          reviews={reviews}
-          average={average}
-        />
-
-        {/* ---------- body ---------- */}
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_20rem]">
-          <ProviderProfileDetails
-            photos={photos}
-            org={org}
-            about={about}
-            name={name}
-            services={services}
-            priced={priced}
-            portfolio={portfolio}
-            written={written}
-            skills={skills}
-            industries={industries}
-          />
-
-          <ProviderProfileSidebar
-            price={price}
-            postRequest={postRequest}
-            facts={facts}
-            hasContact={hasContact}
-            website={website}
-            org={org}
-            socials={socials}
-            myRating={myRating}
-            setHovered={setHovered}
-            saving={saving}
-            rate={rate}
-            hovered={hovered}
-            reviewText={reviewText}
-            setReviewText={setReviewText}
-            saveReview={saveReview}
-          />
-        </div>
-      </div>
+      <ProviderProfileBreadcrumb categories={categories} name={name} onBrowseServices={onBrowseServices} photos={photos} org={org} picture={picture} headline={headline} place={place} reviews={reviews} average={average} about={about} services={services} priced={priced} portfolio={portfolio} written={written} skills={skills} industries={industries} price={price} postRequest={postRequest} facts={facts} hasContact={hasContact} website={website} socials={socials} myRating={myRating} setHovered={setHovered} saving={saving} rate={rate} hovered={hovered} reviewText={reviewText} setReviewText={setReviewText} saveReview={saveReview} />
     </div>
   );
 };

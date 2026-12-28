@@ -11,6 +11,45 @@ type ProviderProfileDetailsProps =
     skills: string[]; industries: string[];
   };
 
+function ProviderProfileDetailsServices({ services }: Pick<ProviderProfileDetailsProps, 'services'>) {
+  return (
+    services.length > 0 && (
+      <Section title={tr('Services')}>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {services.map((service) => (
+            <li key={service} className="flex items-center gap-3 rounded-xl border border-slate-100 px-5 py-4 font-semibold text-slate-800 dark:border-slate-800 dark:text-slate-200">
+              <BadgeCheck className="h-5 w-5 flex-shrink-0 text-indigo-600 dark:text-indigo-400" />
+              {service}
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  );
+}
+
+function ProviderProfileDetailsPrices({ priced }: Pick<ProviderProfileDetailsProps, 'priced'>) {
+  return (
+    priced.length > 0 && (
+      <Section title={tr('Prices')}>
+        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+          {priced.map((s) => (
+            <li key={s.name} className="flex items-center justify-between gap-4 py-3">
+              <span className="font-semibold text-slate-800 dark:text-slate-200">{tr(s.name)}</span>
+              {s.price ? (
+                <span className="shrink-0 text-sm text-slate-500">
+                  {tr('from')}{' '}<span className="text-base font-bold text-slate-900 dark:text-white">{currency()}{s.price.toLocaleString('en-US')}</span>
+                  {s.unit ? ` / ${s.unit}` : ''}
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  );
+}
+
 export function ProviderProfileDetails({ photos, org, about, name, services, priced, portfolio, written, skills, industries }: ProviderProfileDetailsProps) {
   return (
     <div className="min-w-0 space-y-8">
@@ -20,35 +59,8 @@ export function ProviderProfileDetails({ photos, org, about, name, services, pri
           {about || tr('{name} has not written a description yet.', { name: name })}
         </p>
       </Section>
-      {services.length > 0 && (
-        <Section title={tr('Services')}>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {services.map((service) => (
-              <li key={service} className="flex items-center gap-3 rounded-xl border border-slate-100 px-5 py-4 font-semibold text-slate-800 dark:border-slate-800 dark:text-slate-200">
-                <BadgeCheck className="h-5 w-5 flex-shrink-0 text-indigo-600 dark:text-indigo-400" />
-                {service}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-      {priced.length > 0 && (
-        <Section title={tr('Prices')}>
-          <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-            {priced.map((s) => (
-              <li key={s.name} className="flex items-center justify-between gap-4 py-3">
-                <span className="font-semibold text-slate-800 dark:text-slate-200">{tr(s.name)}</span>
-                {s.price ? (
-                  <span className="shrink-0 text-sm text-slate-500">
-                    {tr('from')}{' '}<span className="text-base font-bold text-slate-900 dark:text-white">{currency()}{s.price.toLocaleString('en-US')}</span>
-                    {s.unit ? ` / ${s.unit}` : ''}
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
+      <ProviderProfileDetailsServices services={services} />
+      <ProviderProfileDetailsPrices priced={priced} />
       {portfolio.length > 0 && (
         <Section title={tr('Portfolio')}>
           <ul className="grid gap-4 sm:grid-cols-3">

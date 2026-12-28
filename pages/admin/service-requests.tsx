@@ -17,6 +17,98 @@ import { RequestFilters } from '../../libs/components/admin/service-requests/Req
 import { formatAdminDate as formatDate } from '@/libs/utils/formatAdminDate';
 import { useAdminPageGuard } from '@/libs/components/admin/useAdminPageGuard';
 
+function RequestDetailsPanel({ selectedRequest, setSelectedRequest, handleCloseRequest }: Record<'selectedRequest' | 'setSelectedRequest' | 'handleCloseRequest', any>) {
+  return (
+    selectedRequest && (
+      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="p-6 border-b border-slate-200 flex items-center justify-between">
+            <h3 className="text-xl font-bold text-slate-900">{tr('Request Details')}</h3>
+            <button onClick={() => setSelectedRequest(null)} className="p-2 hover:bg-slate-100 rounded-lg">
+              <span translate="no" className="notranslate material-symbols-outlined text-slate-600">close</span>
+            </button>
+          </div>
+          <div className="p-6 space-y-4">
+            <div><label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Title')}</label><p className="text-sm text-slate-900">{selectedRequest.reqTitle}</p></div>
+            <div><label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Buyer Organization')}</label><p className="text-sm text-slate-900">{selectedRequest.reqBuyerOrgData?.organizationName}</p></div>
+            <div><label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Status')}</label>
+              <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
+                selectedRequest.reqStatus === 'OPEN' ? 'bg-blue-100 text-blue-700' :
+                selectedRequest.reqStatus === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' :
+                'bg-slate-100 text-slate-700'
+              }`}>{codeLabel('request', selectedRequest.reqStatus)}</span>
+            </div>
+            <div><label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Quotes Received')}</label><p className="text-sm text-slate-900">{selectedRequest.reqTotalQuotes || 0}</p></div>
+          </div>
+          <div className="p-6 border-t border-slate-200 flex items-center justify-end gap-3">
+            <button onClick={() => setSelectedRequest(null)} className="px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-lg font-semibold">{tr('Close')}</button>
+            {selectedRequest && selectedRequest.reqStatus !== 'CLOSED' && (
+              <button onClick={() => handleCloseRequest(selectedRequest._id)} className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold">{tr('Close Request')}</button>
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  );
+}
+
+type AdminRequestsBodyProps = Record<'statusFilter' | 'setStatusFilter' | 'requestsError' | 'requests' | 'setSelectedRequest' | 'handleCloseRequest' | 'handleHide' | 'selectedRequest' | 'totalRequests', any>
+  & { searchTerm: string; setSearchTerm: React.Dispatch<React.SetStateAction<string>>; dateRangeFilter: string; setDateRangeFilter: React.Dispatch<React.SetStateAction<string>>; startDate: string; setStartDate: React.Dispatch<React.SetStateAction<string>>; endDate: string; setEndDate: React.Dispatch<React.SetStateAction<string>>; requestsLoading: boolean; limit: number; page: number; setPage: React.Dispatch<React.SetStateAction<number>> };
+
+function AdminRequestsBody({ searchTerm, setSearchTerm, statusFilter, setStatusFilter, dateRangeFilter, setDateRangeFilter, startDate, setStartDate, endDate, setEndDate, requestsLoading, requestsError, requests, setSelectedRequest, handleCloseRequest, handleHide, selectedRequest, totalRequests, limit, page, setPage }: AdminRequestsBodyProps) {
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-10">
+      <RequestFilters
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
+        dateRangeFilter={dateRangeFilter}
+        setDateRangeFilter={setDateRangeFilter}
+        startDate={startDate}
+        setStartDate={setStartDate}
+        endDate={endDate}
+        setEndDate={setEndDate}
+      />
+
+      <RequestsTable
+        requestsLoading={requestsLoading}
+        requestsError={requestsError}
+        requests={requests}
+        formatDate={formatDate}
+        setSelectedRequest={setSelectedRequest}
+        handleCloseRequest={handleCloseRequest}
+        handleHide={handleHide}
+      />
+
+      <RequestDetailsPanel selectedRequest={selectedRequest} setSelectedRequest={setSelectedRequest} handleCloseRequest={handleCloseRequest} />
+
+      {/* Pagination */}
+      {totalRequests > limit && (
+        <div className="mt-6 flex items-center justify-between">
+          <p className="text-sm text-slate-600">{tr('Showing {value} to {Math} of {totalRequests} requests', { value: ((page - 1) * limit) + 1, Math: Math.min(page * limit, totalRequests), totalRequests: totalRequests })}</p>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setPage(p => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="px-4 py-2 border border-slate-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50"
+            >
+              {tr('Previous')}
+            </button>
+            <button
+              onClick={() => setPage(p => p + 1)}
+              disabled={page * limit >= totalRequests}
+              className="px-4 py-2 border border-slate-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50"
+            >
+              {tr('Next')}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminServiceRequestsPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
@@ -117,84 +209,7 @@ export default function AdminServiceRequestsPage() {
 
         {/* ── Scrollable Body ── */}
         <main className="flex-1 overflow-y-auto bg-[#F9FAFB]">
-          <div className="max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-10">
-            <RequestFilters
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              statusFilter={statusFilter}
-              setStatusFilter={setStatusFilter}
-              dateRangeFilter={dateRangeFilter}
-              setDateRangeFilter={setDateRangeFilter}
-              startDate={startDate}
-              setStartDate={setStartDate}
-              endDate={endDate}
-              setEndDate={setEndDate}
-            />
-
-            <RequestsTable
-              requestsLoading={requestsLoading}
-              requestsError={requestsError}
-              requests={requests}
-              formatDate={formatDate}
-              setSelectedRequest={setSelectedRequest}
-              handleCloseRequest={handleCloseRequest}
-              handleHide={handleHide}
-            />
-
-            {selectedRequest && (
-              <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-                  <div className="p-6 border-b border-slate-200 flex items-center justify-between">
-                    <h3 className="text-xl font-bold text-slate-900">{tr('Request Details')}</h3>
-                    <button onClick={() => setSelectedRequest(null)} className="p-2 hover:bg-slate-100 rounded-lg">
-                      <span translate="no" className="notranslate material-symbols-outlined text-slate-600">close</span>
-                    </button>
-                  </div>
-                  <div className="p-6 space-y-4">
-                    <div><label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Title')}</label><p className="text-sm text-slate-900">{selectedRequest.reqTitle}</p></div>
-                    <div><label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Buyer Organization')}</label><p className="text-sm text-slate-900">{selectedRequest.reqBuyerOrgData?.organizationName}</p></div>
-                    <div><label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Status')}</label>
-                      <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                        selectedRequest.reqStatus === 'OPEN' ? 'bg-blue-100 text-blue-700' :
-                        selectedRequest.reqStatus === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' :
-                        'bg-slate-100 text-slate-700'
-                      }`}>{codeLabel('request', selectedRequest.reqStatus)}</span>
-                    </div>
-                    <div><label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Quotes Received')}</label><p className="text-sm text-slate-900">{selectedRequest.reqTotalQuotes || 0}</p></div>
-                  </div>
-                  <div className="p-6 border-t border-slate-200 flex items-center justify-end gap-3">
-                    <button onClick={() => setSelectedRequest(null)} className="px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-lg font-semibold">{tr('Close')}</button>
-                    {selectedRequest && selectedRequest.reqStatus !== 'CLOSED' && (
-                      <button onClick={() => handleCloseRequest(selectedRequest._id)} className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold">{tr('Close Request')}</button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Pagination */}
-            {totalRequests > limit && (
-              <div className="mt-6 flex items-center justify-between">
-                <p className="text-sm text-slate-600">{tr('Showing {value} to {Math} of {totalRequests} requests', { value: ((page - 1) * limit) + 1, Math: Math.min(page * limit, totalRequests), totalRequests: totalRequests })}</p>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setPage(p => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="px-4 py-2 border border-slate-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50"
-                  >
-                    {tr('Previous')}
-                  </button>
-                  <button
-                    onClick={() => setPage(p => p + 1)}
-                    disabled={page * limit >= totalRequests}
-                    className="px-4 py-2 border border-slate-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-slate-50"
-                  >
-                    {tr('Next')}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          <AdminRequestsBody searchTerm={searchTerm} setSearchTerm={setSearchTerm} statusFilter={statusFilter} setStatusFilter={setStatusFilter} dateRangeFilter={dateRangeFilter} setDateRangeFilter={setDateRangeFilter} startDate={startDate} setStartDate={setStartDate} endDate={endDate} setEndDate={setEndDate} requestsLoading={requestsLoading} requestsError={requestsError} requests={requests} setSelectedRequest={setSelectedRequest} handleCloseRequest={handleCloseRequest} handleHide={handleHide} selectedRequest={selectedRequest} totalRequests={totalRequests} limit={limit} page={page} setPage={setPage} />
         </main>
       </div>
     </div>

@@ -9,22 +9,72 @@ type JobPreviewDetailsProps =
   Pick<ReturnType<typeof useJobFormState>, 'setStep' | 'form'>
   & { userOrganization: ReturnType<typeof useBuyerOrganizationLookup>['userOrganization'] };
 
+function JobPreviewDetailsReviewYourRequest({ setStep }: Pick<JobPreviewDetailsProps, 'setStep'>) {
+  return (
+    <div className="px-8 py-5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+      <div>
+        <h3 className="text-base font-bold text-slate-900">{tr('Review Your Request')}</h3>
+        <p className="text-sm text-slate-500 mt-0.5">{tr('Make sure everything looks correct before publishing')}</p>
+      </div>
+      <button
+        onClick={() => setStep(1)}
+        className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-600 hover:bg-white transition-colors flex items-center gap-1"
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-sm">edit</span>
+        {tr('Edit')}
+      </button>
+    </div>
+  );
+}
+
+function JobPreviewDetailsMetaGrid({ form }: Pick<JobPreviewDetailsProps, 'form'>) {
+  return (
+    <div className="grid grid-cols-4 gap-6 p-5 bg-slate-50 rounded-xl">
+      <div className="flex items-center gap-2">
+        <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">payments</span>
+        <div>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Budget')}</p>
+          <p className="text-sm font-bold text-slate-700">
+            {form.budgetRange || <span className="text-slate-300">{tr('Not set')}</span>}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">calendar_month</span>
+        <div>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Deadline')}</p>
+          <p className="text-sm font-bold text-slate-700">
+            {form.deadline
+              ? new Date(form.deadline).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
+              : '—'}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">sell</span>
+        <div>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Category')}</p>
+          <p className="text-sm font-bold text-slate-700">{form.category || '—'}</p>
+          {form.subcategory && (
+            <p className="text-xs text-slate-500 mt-0.5">{tr(subCategoryLabel(form.subcategory))}</p>
+          )}
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">speed</span>
+        <div>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Urgency')}</p>
+          <p className="text-sm font-bold text-slate-700">{codeLabel('urgency', form.urgency)}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function JobPreviewDetails({ setStep, userOrganization, form }: JobPreviewDetailsProps) {
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-      <div className="px-8 py-5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h3 className="text-base font-bold text-slate-900">{tr('Review Your Request')}</h3>
-          <p className="text-sm text-slate-500 mt-0.5">{tr('Make sure everything looks correct before publishing')}</p>
-        </div>
-        <button
-          onClick={() => setStep(1)}
-          className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-600 hover:bg-white transition-colors flex items-center gap-1"
-        >
-          <span translate="no" className="notranslate material-symbols-outlined text-sm">edit</span>
-          {tr('Edit')}
-        </button>
-      </div>
+      <JobPreviewDetailsReviewYourRequest setStep={setStep} />
 
       <div className="p-8 space-y-8">
         {/* Title section */}
@@ -52,45 +102,7 @@ export function JobPreviewDetails({ setStep, userOrganization, form }: JobPrevie
         </div>
 
         {/* Meta grid */}
-        <div className="grid grid-cols-4 gap-6 p-5 bg-slate-50 rounded-xl">
-          <div className="flex items-center gap-2">
-            <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">payments</span>
-            <div>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Budget')}</p>
-              <p className="text-sm font-bold text-slate-700">
-                {form.budgetRange || <span className="text-slate-300">{tr('Not set')}</span>}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">calendar_month</span>
-            <div>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Deadline')}</p>
-              <p className="text-sm font-bold text-slate-700">
-                {form.deadline
-                  ? new Date(form.deadline).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
-                  : '—'}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">sell</span>
-            <div>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Category')}</p>
-              <p className="text-sm font-bold text-slate-700">{form.category || '—'}</p>
-              {form.subcategory && (
-                <p className="text-xs text-slate-500 mt-0.5">{tr(subCategoryLabel(form.subcategory))}</p>
-              )}
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">speed</span>
-            <div>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Urgency')}</p>
-              <p className="text-sm font-bold text-slate-700">{codeLabel('urgency', form.urgency)}</p>
-            </div>
-          </div>
-        </div>
+        <JobPreviewDetailsMetaGrid form={form} />
 
         {/* Description */}
         <div>

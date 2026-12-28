@@ -8,6 +8,155 @@ import { adminSignUp, normalizeRole, isValidRole, isLoggedIn, isAdminPortalRole 
 import { tr } from '../../libs/i18n';
 import { nameProblem } from '../../libs/utils/name';
 
+function AdminUsernameField({ formData, handleInputChange }: Record<'formData' | 'handleInputChange', any>) {
+  return (
+    <div>
+      <label htmlFor="userNick" className="block text-sm font-semibold text-slate-200 mb-2">
+        {tr('Username')}
+      </label>
+      <div className="relative">
+        <span translate="no" className="absolute left-4 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400">
+          person
+        </span>
+        <input
+          id="userNick"
+          name="userNick"
+          type="text"
+          value={formData.userNick}
+          onChange={handleInputChange}
+          className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+          placeholder={tr('Choose a username')}
+          required
+        />
+      </div>
+    </div>
+  );
+}
+
+function AdminEmailField({ formData, handleInputChange }: Record<'formData' | 'handleInputChange', any>) {
+  return (
+    <div>
+      <label htmlFor="email" className="block text-sm font-semibold text-slate-200 mb-2">
+        {tr('Email')}
+      </label>
+      <div className="relative">
+        <span translate="no" className="absolute left-4 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400">
+          email
+        </span>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          value={formData.email}
+          onChange={handleInputChange}
+          className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+          placeholder={tr('Enter your email')}
+          required
+        />
+      </div>
+    </div>
+  );
+}
+
+function AdminPasswordField({ formData, handleInputChange }: Record<'formData' | 'handleInputChange', any>) {
+  return (
+    <div>
+      <label htmlFor="password" className="block text-sm font-semibold text-slate-200 mb-2">
+        {tr('Password')}
+      </label>
+      <div className="relative">
+        <span translate="no" className="absolute left-4 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400">
+          lock
+        </span>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          value={formData.password}
+          onChange={handleInputChange}
+          className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+          placeholder={tr('Create a password (min. 8 characters)')}
+          required
+        />
+      </div>
+    </div>
+  );
+}
+
+function AdminConfirmPasswordField({ formData, handleInputChange }: Record<'formData' | 'handleInputChange', any>) {
+  return (
+    <div>
+      <label htmlFor="confirmPassword" className="block text-sm font-semibold text-slate-200 mb-2">
+        {tr('Confirm Password')}
+      </label>
+      <div className="relative">
+        <span translate="no" className="absolute left-4 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400">
+          lock
+        </span>
+        <input
+          id="confirmPassword"
+          name="confirmPassword"
+          type="password"
+          value={formData.confirmPassword}
+          onChange={handleInputChange}
+          className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+          placeholder={tr('Confirm your password')}
+          required
+        />
+      </div>
+    </div>
+  );
+}
+
+type AdminSignupFormProps = Record<'handleSubmit' | 'formData' | 'handleInputChange', any>
+  & { error: string; adminExists: boolean; loading: boolean };
+
+function AdminSignupForm({ handleSubmit, error, adminExists, formData, handleInputChange, loading }: AdminSignupFormProps) {
+  return (
+    <form noValidate onSubmit={handleSubmit} className="space-y-5">
+      {error && (
+        <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-4 flex items-center gap-3">
+          <span translate="no" className="notranslate material-symbols-outlined text-red-400">error</span>
+          <p className="text-red-200 text-sm">{error}</p>
+        </div>
+      )}
+
+      {adminExists && (
+        <div className="bg-amber-500/20 border border-amber-500/50 rounded-lg p-4 flex items-center gap-3">
+          <span translate="no" className="notranslate material-symbols-outlined text-amber-400">warning</span>
+          <p className="text-amber-200 text-sm">{tr('An admin account already exists. Only one admin is allowed.')}</p>
+        </div>
+      )}
+
+      <AdminUsernameField formData={formData} handleInputChange={handleInputChange} />
+
+      <AdminEmailField formData={formData} handleInputChange={handleInputChange} />
+
+      <AdminPasswordField formData={formData} handleInputChange={handleInputChange} />
+
+      <AdminConfirmPasswordField formData={formData} handleInputChange={handleInputChange} />
+
+      <button
+        type="submit"
+        disabled={loading}
+        className="w-full py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold rounded-lg shadow-lg shadow-indigo-500/50 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
+      >
+        {loading ? (
+          <>
+            <span translate="no" className="notranslate material-symbols-outlined animate-spin">sync</span>
+            <span>{tr('Creating account...')}</span>
+          </>
+        ) : (
+          <>
+            <span translate="no" className="notranslate material-symbols-outlined">person_add</span>
+            <span>{tr('Create Admin Account')}</span>
+          </>
+        )}
+      </button>
+    </form>
+  );
+}
+
 export default function AdminSignupPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
@@ -126,123 +275,7 @@ export default function AdminSignupPage() {
 
         {/* Signup Card */}
         <div className="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 shadow-2xl p-8">
-          <form noValidate onSubmit={handleSubmit} className="space-y-5">
-            {error && (
-              <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-4 flex items-center gap-3">
-                <span translate="no" className="notranslate material-symbols-outlined text-red-400">error</span>
-                <p className="text-red-200 text-sm">{error}</p>
-              </div>
-            )}
-
-            {adminExists && (
-              <div className="bg-amber-500/20 border border-amber-500/50 rounded-lg p-4 flex items-center gap-3">
-                <span translate="no" className="notranslate material-symbols-outlined text-amber-400">warning</span>
-                <p className="text-amber-200 text-sm">{tr('An admin account already exists. Only one admin is allowed.')}</p>
-              </div>
-            )}
-
-            <div>
-              <label htmlFor="userNick" className="block text-sm font-semibold text-slate-200 mb-2">
-                {tr('Username')}
-              </label>
-              <div className="relative">
-                <span translate="no" className="absolute left-4 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400">
-                  person
-                </span>
-                <input
-                  id="userNick"
-                  name="userNick"
-                  type="text"
-                  value={formData.userNick}
-                  onChange={handleInputChange}
-                  className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-                  placeholder={tr('Choose a username')}
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-slate-200 mb-2">
-                {tr('Email')}
-              </label>
-              <div className="relative">
-                <span translate="no" className="absolute left-4 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400">
-                  email
-                </span>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-                  placeholder={tr('Enter your email')}
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="password" className="block text-sm font-semibold text-slate-200 mb-2">
-                {tr('Password')}
-              </label>
-              <div className="relative">
-                <span translate="no" className="absolute left-4 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400">
-                  lock
-                </span>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-                  placeholder={tr('Create a password (min. 8 characters)')}
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-semibold text-slate-200 mb-2">
-                {tr('Confirm Password')}
-              </label>
-              <div className="relative">
-                <span translate="no" className="absolute left-4 top-1/2 -translate-y-1/2 notranslate material-symbols-outlined text-slate-400">
-                  lock
-                </span>
-                <input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type="password"
-                  value={formData.confirmPassword}
-                  onChange={handleInputChange}
-                  className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-                  placeholder={tr('Confirm your password')}
-                  required
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold rounded-lg shadow-lg shadow-indigo-500/50 transition-all transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
-            >
-              {loading ? (
-                <>
-                  <span translate="no" className="notranslate material-symbols-outlined animate-spin">sync</span>
-                  <span>{tr('Creating account...')}</span>
-                </>
-              ) : (
-                <>
-                  <span translate="no" className="notranslate material-symbols-outlined">person_add</span>
-                  <span>{tr('Create Admin Account')}</span>
-                </>
-              )}
-            </button>
-          </form>
+          <AdminSignupForm handleSubmit={handleSubmit} error={error} adminExists={adminExists} formData={formData} handleInputChange={handleInputChange} loading={loading} />
 
           <div className="mt-6 pt-6 border-t border-white/10">
             <p className="text-xs text-slate-400 text-center mb-4">

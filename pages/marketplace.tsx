@@ -18,6 +18,30 @@ type MarketplacePageProps =
       search?: string;
     };
 
+type MarketplaceModalsProps = Record<'getInitialCategory' | 'handleFilterChange', any>
+  & { subcategory: string | string[] | undefined; location: string | string[] | undefined; budget: string | string[] | undefined; getInitialSort: () => string; page: string | string[] | undefined; search: string | string[] | undefined; handleSelectProvider: (id: string) => void };
+
+function MarketplaceModals({ getInitialCategory, subcategory, location, budget, getInitialSort, page, search, handleSelectProvider, handleFilterChange }: MarketplaceModalsProps) {
+  return (
+    <main className="main-content">
+      <MarketplaceBanner container={BANNER_CONTAINER} />
+      <Marketplace 
+        initialCategory={getInitialCategory()}
+        initialFilters={{
+          subcategory: subcategory ? (Array.isArray(subcategory) ? subcategory : [subcategory]) : [],
+          location: (location as string) || msg('All Countries'),
+          budget: budget ? Math.min(parseInt(budget as string, 10), BUDGET_MAX) : BUDGET_MAX,
+          sort: getInitialSort(),
+          page: page ? parseInt(page as string, 10) : 1,
+          search: (search as string) || '',
+        }}
+        onSelectProvider={handleSelectProvider}
+        onFilterChange={handleFilterChange}
+      />
+    </main>
+  );
+}
+
 export default function MarketplacePage() {
   // ========== HOOKS & STATE ==========
   const router = useRouter();
@@ -90,22 +114,7 @@ export default function MarketplacePage() {
 
   return (
     <div className="app-container">
-      <main className="main-content">
-        <MarketplaceBanner container={BANNER_CONTAINER} />
-        <Marketplace 
-          initialCategory={getInitialCategory()}
-          initialFilters={{
-            subcategory: subcategory ? (Array.isArray(subcategory) ? subcategory : [subcategory]) : [],
-            location: (location as string) || msg('All Countries'),
-            budget: budget ? Math.min(parseInt(budget as string, 10), BUDGET_MAX) : BUDGET_MAX,
-            sort: getInitialSort(),
-            page: page ? parseInt(page as string, 10) : 1,
-            search: (search as string) || '',
-          }}
-          onSelectProvider={handleSelectProvider}
-          onFilterChange={handleFilterChange}
-        />
-      </main>
+      <MarketplaceModals getInitialCategory={getInitialCategory} subcategory={subcategory} location={location} budget={budget} getInitialSort={getInitialSort} page={page} search={search} handleSelectProvider={handleSelectProvider} handleFilterChange={handleFilterChange} />
       <Footer />
     </div>
   );

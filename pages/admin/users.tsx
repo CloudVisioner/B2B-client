@@ -16,6 +16,64 @@ import { UserFilters } from '../../libs/components/admin/users/UserFilters';
 import { formatAdminDate as formatDate } from '@/libs/utils/formatAdminDate';
 import { useAdminPageGuard } from '@/libs/components/admin/useAdminPageGuard';
 
+type AdminUsersBodyProps = Record<'roleFilter' | 'setRoleFilter' | 'statusFilter' | 'setStatusFilter' | 'usersError' | 'users' | 'setSelectedUser' | 'handleSuspendUser' | 'handleActivateUser' | 'totalUsers' | 'selectedUser' | 'handleSetAdmin', any>
+  & { searchTerm: string; setSearchTerm: React.Dispatch<React.SetStateAction<string>>; usersLoading: boolean; limit: number; page: number; setPage: React.Dispatch<React.SetStateAction<number>> };
+
+function AdminUsersBody({ searchTerm, setSearchTerm, roleFilter, setRoleFilter, statusFilter, setStatusFilter, usersLoading, usersError, users, setSelectedUser, handleSuspendUser, handleActivateUser, totalUsers, limit, page, setPage, selectedUser, handleSetAdmin }: AdminUsersBodyProps) {
+  return (
+    <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
+      {/* ── Header ── */}
+      <AdminHeader title={tr('Users Management')} subtitle={tr('View and manage all platform users')} />
+
+      {/* ── Scrollable Body ── */}
+      <main className="flex-1 overflow-y-auto bg-dashboard-canvas">
+        <div className="max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-10">
+          {/* Filters */}
+          <UserFilters
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            roleFilter={roleFilter}
+            setRoleFilter={setRoleFilter}
+            statusFilter={statusFilter}
+            setStatusFilter={setStatusFilter}
+          />
+
+          {/* Users Table */}
+          <UsersTable
+            usersLoading={usersLoading}
+            usersError={usersError}
+            users={users}
+            formatDate={formatDate}
+            setSelectedUser={setSelectedUser}
+            handleSuspendUser={handleSuspendUser}
+            handleActivateUser={handleActivateUser}
+          />
+
+          {totalUsers > limit && (
+            <div className="mt-6 flex items-center justify-between">
+              <p className="text-sm text-slate-600">{tr('Showing {from} to {to} of {total}', { from: (page - 1) * limit + 1, to: Math.min(page * limit, totalUsers), total: totalUsers })}</p>
+              <div className="flex gap-2">
+                <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="px-4 py-2 border border-slate-300 rounded-lg disabled:opacity-50 hover:bg-slate-50">{tr('Previous')}</button>
+                <button onClick={() => setPage(p => p + 1)} disabled={page * limit >= totalUsers} className="px-4 py-2 border border-slate-300 rounded-lg disabled:opacity-50 hover:bg-slate-50">{tr('Next')}</button>
+              </div>
+            </div>
+          )}
+
+          {/* User Detail Modal */}
+          {selectedUser && (
+            <UserDetailModal
+              setSelectedUser={setSelectedUser}
+              selectedUser={selectedUser}
+              formatDate={formatDate}
+              handleSetAdmin={handleSetAdmin}
+            />
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
+
 export default function AdminUsersPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
@@ -111,56 +169,7 @@ export default function AdminUsersPage() {
       <AdminSidebar />
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
-        {/* ── Header ── */}
-        <AdminHeader title={tr('Users Management')} subtitle={tr('View and manage all platform users')} />
-
-        {/* ── Scrollable Body ── */}
-        <main className="flex-1 overflow-y-auto bg-dashboard-canvas">
-          <div className="max-w-7xl mx-auto px-4 py-6 md:px-8 md:py-10">
-            {/* Filters */}
-            <UserFilters
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              roleFilter={roleFilter}
-              setRoleFilter={setRoleFilter}
-              statusFilter={statusFilter}
-              setStatusFilter={setStatusFilter}
-            />
-
-            {/* Users Table */}
-            <UsersTable
-              usersLoading={usersLoading}
-              usersError={usersError}
-              users={users}
-              formatDate={formatDate}
-              setSelectedUser={setSelectedUser}
-              handleSuspendUser={handleSuspendUser}
-              handleActivateUser={handleActivateUser}
-            />
-
-            {totalUsers > limit && (
-              <div className="mt-6 flex items-center justify-between">
-                <p className="text-sm text-slate-600">{tr('Showing {from} to {to} of {total}', { from: (page - 1) * limit + 1, to: Math.min(page * limit, totalUsers), total: totalUsers })}</p>
-                <div className="flex gap-2">
-                  <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="px-4 py-2 border border-slate-300 rounded-lg disabled:opacity-50 hover:bg-slate-50">{tr('Previous')}</button>
-                  <button onClick={() => setPage(p => p + 1)} disabled={page * limit >= totalUsers} className="px-4 py-2 border border-slate-300 rounded-lg disabled:opacity-50 hover:bg-slate-50">{tr('Next')}</button>
-                </div>
-              </div>
-            )}
-
-            {/* User Detail Modal */}
-            {selectedUser && (
-              <UserDetailModal
-                setSelectedUser={setSelectedUser}
-                selectedUser={selectedUser}
-                formatDate={formatDate}
-                handleSetAdmin={handleSetAdmin}
-              />
-            )}
-          </div>
-        </main>
-      </div>
+      <AdminUsersBody searchTerm={searchTerm} setSearchTerm={setSearchTerm} roleFilter={roleFilter} setRoleFilter={setRoleFilter} statusFilter={statusFilter} setStatusFilter={setStatusFilter} usersLoading={usersLoading} usersError={usersError} users={users} setSelectedUser={setSelectedUser} handleSuspendUser={handleSuspendUser} handleActivateUser={handleActivateUser} totalUsers={totalUsers} limit={limit} page={page} setPage={setPage} selectedUser={selectedUser} handleSetAdmin={handleSetAdmin} />
     </div>
   );
 }

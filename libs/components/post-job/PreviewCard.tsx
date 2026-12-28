@@ -5,6 +5,84 @@ import { Urgency } from '../../graphql/schema.generated';
 import { codeLabel } from '../../i18n/labels';
 import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
+function PreviewCardSection({ form }: { form: any }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {form.category && (
+        <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+          {tr(categoryLabel(form.category))}
+        </span>
+      )}
+      {form.subcategory && (
+        <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+          {tr(subCategoryLabel(form.subcategory))}
+        </span>
+      )}
+      <span className={`px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${
+        form.urgency === Urgency.CRITICAL ? 'bg-red-50 text-red-700 border border-red-100'
+          : form.urgency === Urgency.URGENT ? 'bg-amber-50 text-amber-700 border border-amber-100'
+          : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+      }`}>
+        {codeLabel('urgency', form.urgency)}
+      </span>
+    </div>
+  );
+}
+
+function PreviewCardOrgBadge({ userOrganization, getInitials }: { getInitials: (name: string) => string; userOrganization: any }) {
+  return (
+    userOrganization && (
+      <div className="flex items-center gap-2">
+        {userOrganization.organizationImage ? (
+          <div className="h-6 w-6 overflow-hidden rounded bg-indigo-100">
+            <img
+              src={getImageUrl(userOrganization.organizationImage)}
+              alt={userOrganization.organizationName || tr('Organization')}
+              className="block h-full w-full min-h-0 object-cover object-center"
+            />
+          </div>
+        ) : (
+          <div className="w-6 h-6 rounded bg-indigo-100 flex items-center justify-center">
+            <span className="text-[9px] font-bold text-indigo-700">
+              {getInitials(userOrganization.organizationName || msg('Organization'))}
+            </span>
+          </div>
+        )}
+        <span className="text-xs font-semibold text-slate-500">{userOrganization.organizationName || tr('Organization')}</span>
+      </div>
+    )
+  );
+}
+
+function PreviewCardBudget({ form }: { form: any }) {
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      <div className="flex items-center gap-2">
+        <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">payments</span>
+        <div>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Budget')}</p>
+          <p className="text-sm font-bold text-slate-700">
+            {form.budgetRange
+              ? `${currency()}${Number(form.budgetRange).toLocaleString()}`
+              : <span className="text-slate-300">{tr('Not set')}</span>}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-2">
+        <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">calendar_month</span>
+        <div>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Deadline')}</p>
+          <p className="text-sm font-bold text-slate-700">
+            {form.deadline
+              ? new Date(form.deadline).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
+              : <span className="text-slate-300">{tr('Not set')}</span>}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ═══════════════════════════════════════════════════════════
    Preview Card
    ═══════════════════════════════════════════════════════════ */
@@ -25,75 +103,15 @@ export function PreviewCard({ form, userOrganization }: { form: FormData; userOr
       </div>
       <div className="p-6 space-y-4 overflow-hidden">
         {/* Org badge */}
-        {userOrganization && (
-          <div className="flex items-center gap-2">
-            {userOrganization.organizationImage ? (
-              <div className="h-6 w-6 overflow-hidden rounded bg-indigo-100">
-                <img
-                  src={getImageUrl(userOrganization.organizationImage)}
-                  alt={userOrganization.organizationName || tr('Organization')}
-                  className="block h-full w-full min-h-0 object-cover object-center"
-                />
-              </div>
-            ) : (
-              <div className="w-6 h-6 rounded bg-indigo-100 flex items-center justify-center">
-                <span className="text-[9px] font-bold text-indigo-700">
-                  {getInitials(userOrganization.organizationName || msg('Organization'))}
-                </span>
-              </div>
-            )}
-            <span className="text-xs font-semibold text-slate-500">{userOrganization.organizationName || tr('Organization')}</span>
-          </div>
-        )}
+        <PreviewCardOrgBadge userOrganization={userOrganization} getInitials={getInitials} />
 
         <h3 className="text-lg font-bold text-slate-900 leading-tight">
           {form.title || <span className="text-slate-300 italic">{tr('Untitled Request')}</span>}
         </h3>
 
-        <div className="flex flex-wrap gap-2">
-          {form.category && (
-            <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
-              {tr(categoryLabel(form.category))}
-            </span>
-          )}
-          {form.subcategory && (
-            <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
-              {tr(subCategoryLabel(form.subcategory))}
-            </span>
-          )}
-          <span className={`px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider ${
-            form.urgency === Urgency.CRITICAL ? 'bg-red-50 text-red-700 border border-red-100'
-              : form.urgency === Urgency.URGENT ? 'bg-amber-50 text-amber-700 border border-amber-100'
-              : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-          }`}>
-            {codeLabel('urgency', form.urgency)}
-          </span>
-        </div>
+        <PreviewCardSection form={form} />
 
-        <div className="grid grid-cols-2 gap-4">
-          <div className="flex items-center gap-2">
-            <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">payments</span>
-            <div>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Budget')}</p>
-              <p className="text-sm font-bold text-slate-700">
-                {form.budgetRange
-                  ? `${currency()}${Number(form.budgetRange).toLocaleString()}`
-                  : <span className="text-slate-300">{tr('Not set')}</span>}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span translate="no" className="notranslate material-symbols-outlined text-slate-400 text-lg">calendar_month</span>
-            <div>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{tr('Deadline')}</p>
-              <p className="text-sm font-bold text-slate-700">
-                {form.deadline
-                  ? new Date(form.deadline).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric', year: 'numeric' })
-                  : <span className="text-slate-300">{tr('Not set')}</span>}
-              </p>
-            </div>
-          </div>
-        </div>
+        <PreviewCardBudget form={form} />
 
         {form.description && (
           <p className="text-sm text-slate-600 leading-relaxed break-words whitespace-pre-wrap overflow-hidden">{form.description}</p>

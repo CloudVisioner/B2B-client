@@ -32,6 +32,123 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </div>
 );
 
+function ArticleCover({ headings, goToSection, activeId }: Record<'headings' | 'goToSection', any> & { activeId: string }) {
+  return (
+    <ul className="space-y-1 border-l border-slate-200 dark:border-slate-700">
+      {headings.map((h) => (
+        <li key={h.id}>
+          <a
+            href={`#${h.id}`}
+            onClick={(e) => goToSection(e, h.id)}
+            aria-current={activeId === h.id ? 'location' : undefined}
+            className={`-ml-px block border-l-2 py-1.5 pl-4 text-[15px] leading-snug transition-colors ${
+              activeId === h.id
+                ? 'border-indigo-600 font-semibold text-indigo-600 dark:border-indigo-400 dark:text-indigo-300'
+                : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+            }`}
+          >
+            {h.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ArticleWithContents({ headings, mobileTocRef, tocList, html, tocRef }: Record<'headings' | 'mobileTocRef' | 'tocList' | 'tocRef', any> & { html: string }) {
+  return (
+    <div className="grid gap-12 lg:grid-cols-[minmax(0,70ch)_260px] xl:gap-24">
+      <div>
+        {/* Contents (phone and tablet). Not <nav>: a global style pins every <nav> to the top of the screen. */}
+        {headings.length > 1 && (
+          <details
+            ref={mobileTocRef}
+            className="group mb-8 rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800 lg:hidden"
+          >
+            <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-base font-bold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
+              {tr('Contents')}{' '}<ChevronDown className="h-5 w-5 transition-transform group-open:rotate-180" />
+            </summary>
+            <div role="navigation" aria-label={tr('Contents')} className="max-h-[60vh] overflow-y-auto px-5 pb-4">
+              {tocList}
+            </div>
+          </details>
+        )}
+
+        <div className={BODY_STYLE} dangerouslySetInnerHTML={{ __html: html }} />
+
+        {/* Call to action */}
+        <div className="mt-16 rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 p-8 text-white shadow-lg shadow-indigo-500/20 sm:p-10">
+          <h2 className="mb-2 text-2xl font-bold sm:text-3xl">{tr('Ready to find a provider?')}</h2>
+          <p className="mb-6 max-w-xl text-lg text-white/90">
+            {tr('Describe your job, receive quotes from providers and compare them in one place.')}
+          </p>
+          <Link
+            href="/post-job"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#ffffff] px-6 py-3 text-base font-bold text-indigo-700 transition-all hover:-translate-y-0.5 hover:bg-indigo-50"
+          >
+            {tr('Post a job')}{' '}<ArrowRight className="h-5 w-5" />
+          </Link>
+        </div>
+      </div>
+
+      {/* Table of contents (desktop) */}
+      {headings.length > 1 && (
+        <aside className="hidden lg:block">
+          <div ref={tocRef} role="navigation" aria-label={tr('Table of contents')} className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto overscroll-contain">
+            <p className="mb-4 text-base font-bold text-slate-900 dark:text-white">{tr('In this article')}</p>
+            {tocList}
+          </div>
+        </aside>
+      )}
+    </div>
+  );
+}
+
+type ArticleAllArticlesProps = Record<'article' | 'headings' | 'mobileTocRef' | 'tocList' | 'tocRef' | 'related', any>
+  & { cover: string; html: string };
+
+function ArticleAllArticles({ article, cover, headings, mobileTocRef, tocList, html, tocRef, related }: ArticleAllArticlesProps) {
+  return (
+    <article className={`${PAGE_CONTAINER} pb-20 pt-32 sm:pt-36`}>
+      <Link
+        href="/articles"
+        className="mb-8 inline-flex items-center gap-2 text-base font-medium text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-300"
+      >
+        <ArrowLeft className="h-4 w-4" />{' '}{tr('All articles')}
+      </Link>
+
+      <header className="mb-10 max-w-3xl">
+        <span className="mb-4 inline-block rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-200">
+          {tr(articleCategory(article))}
+        </span>
+        <h1 className="mb-5 text-4xl font-bold leading-tight text-slate-900 dark:text-white sm:text-5xl">{article.title}</h1>
+        <p className="mb-5 text-xl leading-relaxed text-slate-600 dark:text-slate-300">{article.shortDescription}</p>
+        <p className="text-base text-slate-500 dark:text-slate-400">{tr('{ARTICLE_AUTHOR} · {value} · {value2} min read', { ARTICLE_AUTHOR: authorName(), value: formatArticleDate(article.publishedAt), value2: readMinutes(article.body) })}</p>
+      </header>
+
+      {cover && (
+        <div className="mb-14 overflow-hidden rounded-3xl bg-slate-200 dark:bg-slate-700">
+          <img src={cover} alt={articleCoverAlt(article)} className="h-[240px] w-full object-cover sm:h-[360px] lg:h-[440px]" />
+        </div>
+      )}
+
+      <ArticleWithContents headings={headings} mobileTocRef={mobileTocRef} tocList={tocList} html={html} tocRef={tocRef} />
+
+      {/* Related articles */}
+      {related.length > 0 && (
+        <section className="mt-24">
+          <h2 className="mb-8 text-3xl font-bold text-slate-900 dark:text-white">{tr('Related articles')}</h2>
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {related.map((a) => (
+              <ArticleCard key={a._id} article={a} />
+            ))}
+          </div>
+        </section>
+      )}
+    </article>
+  );
+}
+
 export default function ArticlePage() {
   const router = useRouter();
   const slug = typeof router.query.slug === 'string' ? router.query.slug : '';
@@ -114,24 +231,7 @@ export default function ArticlePage() {
   };
 
   const tocList = (
-    <ul className="space-y-1 border-l border-slate-200 dark:border-slate-700">
-      {headings.map((h) => (
-        <li key={h.id}>
-          <a
-            href={`#${h.id}`}
-            onClick={(e) => goToSection(e, h.id)}
-            aria-current={activeId === h.id ? 'location' : undefined}
-            className={`-ml-px block border-l-2 py-1.5 pl-4 text-[15px] leading-snug transition-colors ${
-              activeId === h.id
-                ? 'border-indigo-600 font-semibold text-indigo-600 dark:border-indigo-400 dark:text-indigo-300'
-                : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-            }`}
-          >
-            {h.text}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <ArticleCover headings={headings} goToSection={goToSection} activeId={activeId} />
   );
 
   if (!slug || (loading && !article)) {
@@ -169,86 +269,7 @@ export default function ArticlePage() {
         {article.shortDescription && <meta name="description" content={article.shortDescription} />}
       </Head>
 
-      <article className={`${PAGE_CONTAINER} pb-20 pt-32 sm:pt-36`}>
-        <Link
-          href="/articles"
-          className="mb-8 inline-flex items-center gap-2 text-base font-medium text-slate-600 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-300"
-        >
-          <ArrowLeft className="h-4 w-4" />{' '}{tr('All articles')}
-        </Link>
-
-        <header className="mb-10 max-w-3xl">
-          <span className="mb-4 inline-block rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-200">
-            {tr(articleCategory(article))}
-          </span>
-          <h1 className="mb-5 text-4xl font-bold leading-tight text-slate-900 dark:text-white sm:text-5xl">{article.title}</h1>
-          <p className="mb-5 text-xl leading-relaxed text-slate-600 dark:text-slate-300">{article.shortDescription}</p>
-          <p className="text-base text-slate-500 dark:text-slate-400">{tr('{ARTICLE_AUTHOR} · {value} · {value2} min read', { ARTICLE_AUTHOR: authorName(), value: formatArticleDate(article.publishedAt), value2: readMinutes(article.body) })}</p>
-        </header>
-
-        {cover && (
-          <div className="mb-14 overflow-hidden rounded-3xl bg-slate-200 dark:bg-slate-700">
-            <img src={cover} alt={articleCoverAlt(article)} className="h-[240px] w-full object-cover sm:h-[360px] lg:h-[440px]" />
-          </div>
-        )}
-
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,70ch)_260px] xl:gap-24">
-          <div>
-            {/* Contents (phone and tablet). Not <nav>: a global style pins every <nav> to the top of the screen. */}
-            {headings.length > 1 && (
-              <details
-                ref={mobileTocRef}
-                className="group mb-8 rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800 lg:hidden"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 text-base font-bold text-slate-900 dark:text-white [&::-webkit-details-marker]:hidden">
-                  {tr('Contents')}{' '}<ChevronDown className="h-5 w-5 transition-transform group-open:rotate-180" />
-                </summary>
-                <div role="navigation" aria-label={tr('Contents')} className="max-h-[60vh] overflow-y-auto px-5 pb-4">
-                  {tocList}
-                </div>
-              </details>
-            )}
-
-            <div className={BODY_STYLE} dangerouslySetInnerHTML={{ __html: html }} />
-
-            {/* Call to action */}
-            <div className="mt-16 rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 p-8 text-white shadow-lg shadow-indigo-500/20 sm:p-10">
-              <h2 className="mb-2 text-2xl font-bold sm:text-3xl">{tr('Ready to find a provider?')}</h2>
-              <p className="mb-6 max-w-xl text-lg text-white/90">
-                {tr('Describe your job, receive quotes from providers and compare them in one place.')}
-              </p>
-              <Link
-                href="/post-job"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#ffffff] px-6 py-3 text-base font-bold text-indigo-700 transition-all hover:-translate-y-0.5 hover:bg-indigo-50"
-              >
-                {tr('Post a job')}{' '}<ArrowRight className="h-5 w-5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Table of contents (desktop) */}
-          {headings.length > 1 && (
-            <aside className="hidden lg:block">
-              <div ref={tocRef} role="navigation" aria-label={tr('Table of contents')} className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto overscroll-contain">
-                <p className="mb-4 text-base font-bold text-slate-900 dark:text-white">{tr('In this article')}</p>
-                {tocList}
-              </div>
-            </aside>
-          )}
-        </div>
-
-        {/* Related articles */}
-        {related.length > 0 && (
-          <section className="mt-24">
-            <h2 className="mb-8 text-3xl font-bold text-slate-900 dark:text-white">{tr('Related articles')}</h2>
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {related.map((a) => (
-                <ArticleCard key={a._id} article={a} />
-              ))}
-            </div>
-          </section>
-        )}
-      </article>
+      <ArticleAllArticles article={article} cover={cover} headings={headings} mobileTocRef={mobileTocRef} tocList={tocList} html={html} tocRef={tocRef} related={related} />
     </Shell>
   );
 }

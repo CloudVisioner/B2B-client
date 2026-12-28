@@ -14,23 +14,65 @@ type MarketplaceFiltersPanelProps =
     handleBudgetChange: (budget: number) => void;
   };
 
+function FiltersPanelHeader({ handleCategoryChange, selectedCatId }: Pick<MarketplaceFiltersPanelProps, 'handleCategoryChange' | 'selectedCatId'>) {
+  return (
+    <div className="grid grid-cols-1 gap-2">
+      {CATEGORIES.map(cat => (
+        <button
+          key={cat.id}
+          onClick={() => handleCategoryChange(cat.id)}
+          className={`flex items-center gap-3 px-4 py-3 rounded-xl border text-base font-semibold transition-all ${selectedCatId === cat.id ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-100 dark:shadow-indigo-900/50' : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-200 dark:hover:border-indigo-600 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20'}`}
+        >
+          <cat.icon className={`w-5 h-5 ${selectedCatId === cat.id ? 'text-white' : 'text-indigo-600'}`} />
+          {tr(cat.name)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function BudgetFilter({ labelCls, handleBudgetChange, maxBudget }: Pick<MarketplaceFiltersPanelProps, 'labelCls' | 'handleBudgetChange' | 'maxBudget'>) {
+  return (
+    <div className="space-y-5 pt-4 border-t border-slate-200 dark:border-slate-700">
+      <div className="flex items-center justify-between">
+        <h4 className={labelCls}>{tr('Budget')}</h4>
+        <button
+          type="button"
+          onClick={() => handleBudgetChange(BUDGET_MAX)}
+          className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+        >
+          {tr('Reset')}
+        </button>
+      </div>
+      <div className="space-y-4">
+        <div className="flex justify-between items-center text-base font-bold text-slate-500 dark:text-slate-400">
+          <span>{maxBudget < BUDGET_MAX ? tr('Up to') : tr('Any price')}</span>
+          <span className="text-slate-900 dark:text-white">
+            {maxBudget < BUDGET_MAX ? tr('${maxBudget}/hr', { maxBudget: maxBudget }) : tr('${BUDGET_MAX}+/hr', { BUDGET_MAX: BUDGET_MAX })}
+          </span>
+        </div>
+        <input
+          type="range" min="0" max={BUDGET_MAX} step={BUDGET_STEP}
+          value={maxBudget}
+          aria-label={tr('Maximum hourly budget')}
+          onChange={(e) => handleBudgetChange(parseInt(e.target.value))}
+          className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+        />
+        <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500 font-medium">
+          <span>$0</span>
+          <span>{currency()}{BUDGET_MAX}+</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function MarketplaceFiltersPanel({ labelCls, handleCategoryChange, selectedCatId, selectedLocation, handleLocationChange, currentCategory, activeSubCats, toggleSubCat, handleBudgetChange, maxBudget }: MarketplaceFiltersPanelProps) {
   return (
     <div className="space-y-8">
       <div className="space-y-4">
         <h4 className={labelCls}>{tr('Category')}</h4>
-        <div className="grid grid-cols-1 gap-2">
-          {CATEGORIES.map(cat => (
-            <button
-              key={cat.id}
-              onClick={() => handleCategoryChange(cat.id)}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl border text-base font-semibold transition-all ${selectedCatId === cat.id ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-100 dark:shadow-indigo-900/50' : 'bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-200 dark:hover:border-indigo-600 hover:bg-indigo-50/50 dark:hover:bg-indigo-900/20'}`}
-            >
-              <cat.icon className={`w-5 h-5 ${selectedCatId === cat.id ? 'text-white' : 'text-indigo-600'}`} />
-              {tr(cat.name)}
-            </button>
-          ))}
-        </div>
+        <FiltersPanelHeader handleCategoryChange={handleCategoryChange} selectedCatId={selectedCatId} />
       </div>
 
       <div className="space-y-4">
@@ -71,37 +113,7 @@ export function MarketplaceFiltersPanel({ labelCls, handleCategoryChange, select
         </div>
       </div>
 
-      <div className="space-y-5 pt-4 border-t border-slate-200 dark:border-slate-700">
-        <div className="flex items-center justify-between">
-          <h4 className={labelCls}>{tr('Budget')}</h4>
-          <button
-            type="button"
-            onClick={() => handleBudgetChange(BUDGET_MAX)}
-            className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
-          >
-            {tr('Reset')}
-          </button>
-        </div>
-        <div className="space-y-4">
-          <div className="flex justify-between items-center text-base font-bold text-slate-500 dark:text-slate-400">
-            <span>{maxBudget < BUDGET_MAX ? tr('Up to') : tr('Any price')}</span>
-            <span className="text-slate-900 dark:text-white">
-              {maxBudget < BUDGET_MAX ? tr('${maxBudget}/hr', { maxBudget: maxBudget }) : tr('${BUDGET_MAX}+/hr', { BUDGET_MAX: BUDGET_MAX })}
-            </span>
-          </div>
-          <input
-            type="range" min="0" max={BUDGET_MAX} step={BUDGET_STEP}
-            value={maxBudget}
-            aria-label={tr('Maximum hourly budget')}
-            onChange={(e) => handleBudgetChange(parseInt(e.target.value))}
-            className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
-          />
-          <div className="flex justify-between text-xs text-slate-400 dark:text-slate-500 font-medium">
-            <span>$0</span>
-            <span>{currency()}{BUDGET_MAX}+</span>
-          </div>
-        </div>
-      </div>
+      <BudgetFilter labelCls={labelCls} handleBudgetChange={handleBudgetChange} maxBudget={maxBudget} />
     </div>
   );
 }

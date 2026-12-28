@@ -8,6 +8,33 @@ type OrganizationCategoriesCardProps =
   Pick<ReturnType<typeof organizationInputHandlers>, 'handleCategoryToggle' | 'handleSubCategoryToggle'>
   & Pick<ReturnType<typeof useOrganizationForm>, 'isEditMode' | 'formData'>;
 
+function OrganizationCategoriesCardCategoriesSelection({ handleCategoryToggle, isEditMode, formData }: Pick<OrganizationCategoriesCardProps, 'handleCategoryToggle' | 'isEditMode' | 'formData'>) {
+  return (
+    <div>
+      <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
+        {tr('Categories')}
+      </label>
+      <div className="flex flex-wrap gap-3">
+        {CATEGORIES.map((cat) => (
+          <button
+            key={cat.value}
+            type="button"
+            onClick={() => handleCategoryToggle(cat.value)}
+            disabled={!isEditMode}
+            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                formData.organizationCategories.includes(cat.value)
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+              } ${!isEditMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+          >
+            {tr(cat.label)}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function OrganizationCategoriesCard({ handleCategoryToggle, isEditMode, formData, handleSubCategoryToggle }: OrganizationCategoriesCardProps) {
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8">
@@ -18,28 +45,7 @@ export function OrganizationCategoriesCard({ handleCategoryToggle, isEditMode, f
 
       <div className="space-y-6">
         {/* Categories Selection */}
-        <div>
-          <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
-            {tr('Categories')}
-          </label>
-          <div className="flex flex-wrap gap-3">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat.value}
-                type="button"
-                onClick={() => handleCategoryToggle(cat.value)}
-                disabled={!isEditMode}
-                className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-                    formData.organizationCategories.includes(cat.value)
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                  } ${!isEditMode ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
-              >
-                {tr(cat.label)}
-              </button>
-            ))}
-          </div>
-        </div>
+        <OrganizationCategoriesCardCategoriesSelection handleCategoryToggle={handleCategoryToggle} isEditMode={isEditMode} formData={formData} />
 
         {/* Subcategories - Show for all selected categories */}
         {formData.organizationCategories.length > 0 && (

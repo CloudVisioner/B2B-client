@@ -8,6 +8,27 @@ type UserDetailModalProps =
     formatDate: (dateString: string) => string; handleSetAdmin: (user: any, makeAdmin: boolean) => Promise<void>;
   };
 
+function UserDetailActions({ setSelectedUser, selectedUser, handleSetAdmin }: Pick<UserDetailModalProps, 'setSelectedUser' | 'selectedUser' | 'handleSetAdmin'>) {
+  return (
+    <div className="p-6 border-t border-slate-200 flex items-center justify-end gap-3">
+      <button
+        onClick={() => setSelectedUser(null)}
+        className="px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-lg font-semibold transition-colors"
+      >
+        {tr('Close')}
+      </button>
+      {selectedUser._id !== getTokenUserId() && !selectedUser.isDemo && (
+        <button
+          onClick={() => handleSetAdmin(selectedUser, !isAdminPortalRole(selectedUser.userRole))}
+          className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition-colors"
+        >
+          {isAdminPortalRole(selectedUser.userRole) ? tr('Remove admin') : tr('Make admin')}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function UserDetailModal({ setSelectedUser, selectedUser, formatDate, handleSetAdmin }: UserDetailModalProps) {
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -58,22 +79,7 @@ export function UserDetailModal({ setSelectedUser, selectedUser, formatDate, han
             <p className="text-sm text-slate-900">{formatDate(selectedUser.createdAt)}</p>
           </div>
         </div>
-        <div className="p-6 border-t border-slate-200 flex items-center justify-end gap-3">
-          <button
-            onClick={() => setSelectedUser(null)}
-            className="px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-lg font-semibold transition-colors"
-          >
-            {tr('Close')}
-          </button>
-          {selectedUser._id !== getTokenUserId() && !selectedUser.isDemo && (
-            <button
-              onClick={() => handleSetAdmin(selectedUser, !isAdminPortalRole(selectedUser.userRole))}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold transition-colors"
-            >
-              {isAdminPortalRole(selectedUser.userRole) ? tr('Remove admin') : tr('Make admin')}
-            </button>
-          )}
-        </div>
+        <UserDetailActions setSelectedUser={setSelectedUser} selectedUser={selectedUser} handleSetAdmin={handleSetAdmin} />
       </div>
     </div>
   );

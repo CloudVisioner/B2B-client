@@ -16,6 +16,129 @@ import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
 type ProviderHeaderProps = { title?: string };
 
+function AvailableRequestsStat({ availableRequests, router }: Record<'availableRequests' | 'router', any>) {
+  return (
+    <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 p-5">
+      <div className="flex items-start justify-between">
+        <div className="flex-1">
+          <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">{tr('Available Requests')}</p>
+          <p className="text-4xl font-black text-slate-900 dark:text-white mb-3">{availableRequests.length}</p>
+          <button
+            onClick={() => router.push('/provider/jobs')}
+            className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-1 group"
+          >
+            {tr('Browse Jobs')}
+            <span translate="no" className="notranslate material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+          </button>
+        </div>
+        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-100 to-indigo-200 dark:from-indigo-900/30 dark:to-indigo-800/30 flex items-center justify-center flex-shrink-0">
+          <span translate="no" className="notranslate material-symbols-outlined text-indigo-600 dark:text-indigo-400 text-xl">description</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type ProviderHeaderTopBarProps = Record<'organization' | 'currentUser' | 'router', any>
+  & { displayTitle: string; title: string | undefined; userImage: string | null; displayName: string; getInitials: (name: string) => string };
+
+function ProviderHeaderTopBar({ displayTitle, organization, title, currentUser, router, userImage, displayName, getInitials }: ProviderHeaderTopBarProps) {
+  return (
+    <div className="h-20 flex items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
+      <div className="flex items-center gap-2 sm:gap-6 flex-1 min-w-0">
+        <MenuButton />
+        <div className="min-w-0">
+          <h1 className="text-sm sm:text-lg font-black text-slate-900 dark:text-white truncate">
+            {displayTitle}
+          </h1>
+          {organization && !title && (
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+              {organization.organizationIndustry || tr('Provider Organization')}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="flex items-center gap-1 sm:gap-3">
+        <LanguageSwitch />
+        <NotificationBell userId={currentUser?._id} userRole={currentUser?.userRole} />
+        <div className="h-8 w-[1px] bg-slate-200 dark:bg-slate-800"></div>
+        <button
+          type="button"
+          onClick={() => router.push('/provider/settings')}
+          className="rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          {userImage ? (
+            <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-slate-100 shadow-lg ring-2 ring-indigo-500/20 transition-all hover:ring-indigo-500/40 dark:bg-slate-800">
+              <img
+                src={userImage}
+                alt={displayName}
+                className="block h-full w-full min-h-0 object-cover object-center"
+                onError={(e) => {
+                  const el = e.target as HTMLImageElement;
+                  el.onerror = null;
+                  el.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=4F46E5&color=fff`;
+                }}
+              />
+            </span>
+          ) : (
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-lg hover:from-indigo-600 hover:to-indigo-700 transition-all" style={{ display: 'flex' }}>
+              {getInitials(displayName)}
+            </div>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+type ProviderStatsCardsProps = Record<'availableRequests' | 'router' | 'myQuotes' | 'acceptedQuotes' | 'pendingQuotes' | 'activeOrders', any>;
+
+function ProviderStatsCards({ availableRequests, router, myQuotes, acceptedQuotes, pendingQuotes, activeOrders }: ProviderStatsCardsProps) {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Available Requests Stat */}
+      <AvailableRequestsStat availableRequests={availableRequests} router={router} />
+
+      {/* My Quotes Stat */}
+      <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 p-5">
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">{tr('My Quotes')}</p>
+            <p className="text-4xl font-black text-slate-900 dark:text-white mb-3">{myQuotes.length}</p>
+            <div className="flex items-center gap-3 text-xs font-semibold">
+              <span className="text-emerald-600 dark:text-emerald-400">{tr('{count} Accepted', { count: acceptedQuotes.length })}</span>
+              <span className="text-amber-600 dark:text-amber-400">{tr('{count} Pending', { count: pendingQuotes.length })}</span>
+            </div>
+          </div>
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-200 dark:from-emerald-900/30 dark:to-emerald-800/30 flex items-center justify-center flex-shrink-0">
+            <span translate="no" className="notranslate material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-xl">request_quote</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Active Orders Stat */}
+      <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 p-5">
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">{tr('Active Orders')}</p>
+            <p className="text-4xl font-black text-slate-900 dark:text-white mb-3">{activeOrders.length}</p>
+            <button
+              onClick={() => router.push('/orders')}
+              className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center gap-1 group"
+            >
+              {tr('View Orders')}
+              <span translate="no" className="notranslate material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+            </button>
+          </div>
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900/30 dark:to-blue-800/30 flex items-center justify-center flex-shrink-0">
+            <span translate="no" className="notranslate material-symbols-outlined text-blue-600 dark:text-blue-400 text-xl">work</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
@@ -161,50 +284,7 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
       
       <div className="relative z-10">
         {/* Top Bar */}
-        <div className="h-20 flex items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 sm:gap-6 flex-1 min-w-0">
-            <MenuButton />
-            <div className="min-w-0">
-              <h1 className="text-sm sm:text-lg font-black text-slate-900 dark:text-white truncate">
-                {displayTitle}
-              </h1>
-              {organization && !title && (
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
-                  {organization.organizationIndustry || tr('Provider Organization')}
-                </p>
-              )}
-            </div>
-          </div>
-          <div className="flex items-center gap-1 sm:gap-3">
-            <LanguageSwitch />
-            <NotificationBell userId={currentUser?._id} userRole={currentUser?.userRole} />
-            <div className="h-8 w-[1px] bg-slate-200 dark:bg-slate-800"></div>
-            <button
-              type="button"
-              onClick={() => router.push('/provider/settings')}
-              className="rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            >
-              {userImage ? (
-                <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-slate-100 shadow-lg ring-2 ring-indigo-500/20 transition-all hover:ring-indigo-500/40 dark:bg-slate-800">
-                  <img
-                    src={userImage}
-                    alt={displayName}
-                    className="block h-full w-full min-h-0 object-cover object-center"
-                    onError={(e) => {
-                      const el = e.target as HTMLImageElement;
-                      el.onerror = null;
-                      el.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=4F46E5&color=fff`;
-                    }}
-                  />
-                </span>
-              ) : (
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center text-white font-black text-sm shadow-lg hover:from-indigo-600 hover:to-indigo-700 transition-all" style={{ display: 'flex' }}>
-                  {getInitials(displayName)}
-                </div>
-              )}
-            </button>
-          </div>
-        </div>
+        <ProviderHeaderTopBar displayTitle={displayTitle} organization={organization} title={title} currentUser={currentUser} router={router} userImage={userImage} displayName={displayName} getInitials={getInitials} />
 
         {/* Greeting and Stats Section */}
         {!title && (
@@ -219,64 +299,7 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
             </div>
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {/* Available Requests Stat */}
-              <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 p-5">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">{tr('Available Requests')}</p>
-                    <p className="text-4xl font-black text-slate-900 dark:text-white mb-3">{availableRequests.length}</p>
-                    <button
-                      onClick={() => router.push('/provider/jobs')}
-                      className="text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 flex items-center gap-1 group"
-                    >
-                      {tr('Browse Jobs')}
-                      <span translate="no" className="notranslate material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
-                    </button>
-                  </div>
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-100 to-indigo-200 dark:from-indigo-900/30 dark:to-indigo-800/30 flex items-center justify-center flex-shrink-0">
-                    <span translate="no" className="notranslate material-symbols-outlined text-indigo-600 dark:text-indigo-400 text-xl">description</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* My Quotes Stat */}
-              <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 p-5">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">{tr('My Quotes')}</p>
-                    <p className="text-4xl font-black text-slate-900 dark:text-white mb-3">{myQuotes.length}</p>
-                    <div className="flex items-center gap-3 text-xs font-semibold">
-                      <span className="text-emerald-600 dark:text-emerald-400">{tr('{count} Accepted', { count: acceptedQuotes.length })}</span>
-                      <span className="text-amber-600 dark:text-amber-400">{tr('{count} Pending', { count: pendingQuotes.length })}</span>
-                    </div>
-                  </div>
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-100 to-emerald-200 dark:from-emerald-900/30 dark:to-emerald-800/30 flex items-center justify-center flex-shrink-0">
-                    <span translate="no" className="notranslate material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-xl">request_quote</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Active Orders Stat */}
-              <div className="bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-200/60 dark:border-slate-700/60 shadow-sm hover:shadow-md transition-all duration-300 p-5">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">{tr('Active Orders')}</p>
-                    <p className="text-4xl font-black text-slate-900 dark:text-white mb-3">{activeOrders.length}</p>
-                    <button
-                      onClick={() => router.push('/orders')}
-                      className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center gap-1 group"
-                    >
-                      {tr('View Orders')}
-                      <span translate="no" className="notranslate material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
-                    </button>
-                  </div>
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900/30 dark:to-blue-800/30 flex items-center justify-center flex-shrink-0">
-                    <span translate="no" className="notranslate material-symbols-outlined text-blue-600 dark:text-blue-400 text-xl">work</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <ProviderStatsCards availableRequests={availableRequests} router={router} myQuotes={myQuotes} acceptedQuotes={acceptedQuotes} pendingQuotes={pendingQuotes} activeOrders={activeOrders} />
           </div>
         )}
       </div>

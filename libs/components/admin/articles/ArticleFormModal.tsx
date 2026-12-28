@@ -16,6 +16,33 @@ type ArticleFormModalProps =
     handleSaveArticle: (isDraft: boolean) => Promise<void>;
   };
 
+type ArticleFormModalFooterProps = Pick<ArticleFormModalProps, 'setIsCreating' | 'setEditingArticle' | 'setArticleContent' | 'setArticleTitle' | 'setArticleSlug' | 'setArticleDescription' | 'setArticleThumbnail' | 'setArticleCoverImage' | 'setArticleCoverImageFile' | 'setArticleStatus' | 'setArticleTags' | 'setTagsList' | 'setTagInput'>;
+
+function ArticleFormModalFooter({ setIsCreating, setEditingArticle, setArticleContent, setArticleTitle, setArticleSlug, setArticleDescription, setArticleThumbnail, setArticleCoverImage, setArticleCoverImageFile, setArticleStatus, setArticleTags, setTagsList, setTagInput }: ArticleFormModalFooterProps) {
+  return (
+    <button
+      onClick={() => {
+        setIsCreating(false);
+        setEditingArticle(null);
+        setArticleContent('');
+        setArticleTitle('');
+        setArticleSlug('');
+        setArticleDescription('');
+        setArticleThumbnail('');
+        setArticleCoverImage('');
+        setArticleCoverImageFile(null);
+        setArticleStatus('DRAFT');
+        setArticleTags('');
+        setTagsList([]);
+        setTagInput('');
+      }}
+      className="p-2 hover:bg-slate-100 rounded-lg"
+    >
+      <span translate="no" className="notranslate material-symbols-outlined text-slate-600">close</span>
+    </button>
+  );
+}
+
 export function ArticleFormModal({ editingArticle, setIsCreating, setEditingArticle, setArticleContent, setArticleTitle, setArticleSlug, setArticleDescription, setArticleThumbnail, setArticleCoverImage, setArticleCoverImageFile, setArticleStatus, setArticleTags, setTagsList, setTagInput, articleTitle, articleSlug, articleDescription, articleContent, articleThumbnail, articleStatus, articleCoverImage, handleCoverImageFileChange, isUploadingCoverImage, tagInput, handleTagInputKeyDown, handleAddTag, tagsList, handleRemoveTag, handleSaveArticle }: ArticleFormModalProps) {
   return (
     <div className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
@@ -23,26 +50,7 @@ export function ArticleFormModal({ editingArticle, setIsCreating, setEditingArti
         <h3 className="text-xl font-bold text-slate-900">
           {editingArticle ? tr('Edit Article') : tr('Create New Article')}
         </h3>
-        <button
-          onClick={() => {
-            setIsCreating(false);
-            setEditingArticle(null);
-            setArticleContent('');
-            setArticleTitle('');
-            setArticleSlug('');
-            setArticleDescription('');
-            setArticleThumbnail('');
-            setArticleCoverImage('');
-            setArticleCoverImageFile(null);
-            setArticleStatus('DRAFT');
-            setArticleTags('');
-            setTagsList([]);
-            setTagInput('');
-          }}
-          className="p-2 hover:bg-slate-100 rounded-lg"
-        >
-          <span translate="no" className="notranslate material-symbols-outlined text-slate-600">close</span>
-        </button>
+        <ArticleFormModalFooter setIsCreating={setIsCreating} setEditingArticle={setEditingArticle} setArticleContent={setArticleContent} setArticleTitle={setArticleTitle} setArticleSlug={setArticleSlug} setArticleDescription={setArticleDescription} setArticleThumbnail={setArticleThumbnail} setArticleCoverImage={setArticleCoverImage} setArticleCoverImageFile={setArticleCoverImageFile} setArticleStatus={setArticleStatus} setArticleTags={setArticleTags} setTagsList={setTagsList} setTagInput={setTagInput} />
       </div>
       <ArticleFormFields
         articleTitle={articleTitle}

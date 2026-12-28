@@ -10,6 +10,88 @@ type OrganizationsTableProps =
     handleSuspendOrg: (orgId: string) => Promise<void>; handleActivateOrg: (orgId: string) => Promise<void>;
   };
 
+type OrganizationRowActionsProps = Pick<OrganizationsTableProps, 'setSelectedOrg' | 'handleSuspendOrg' | 'handleActivateOrg'>
+  & { org: any };
+
+function OrganizationRowActions({ setSelectedOrg, org, handleSuspendOrg, handleActivateOrg }: OrganizationRowActionsProps) {
+  return (
+    <td className="px-6 py-4 whitespace-nowrap">
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => setSelectedOrg(org)}
+          className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+          title={tr('View Details')}
+        >
+          <span translate="no" className="notranslate material-symbols-outlined text-lg">visibility</span>
+        </button>
+        {org.organizationStatus === 'ACTIVE' ? (
+          <button
+            onClick={() => handleSuspendOrg(org._id)}
+            className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
+            title={tr('Suspend')}
+          >
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">block</span>
+          </button>
+        ) : (
+          <button
+            onClick={() => handleActivateOrg(org._id)}
+            className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+            title={tr('Activate')}
+          >
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">check_circle</span>
+          </button>
+        )}
+      </div>
+    </td>
+  );
+}
+
+type OrganizationRowCellsProps = Pick<OrganizationsTableProps, 'formatDate' | 'setSelectedOrg' | 'handleSuspendOrg' | 'handleActivateOrg'>
+  & { org: any };
+
+function OrganizationRowCells({ org, formatDate, setSelectedOrg, handleSuspendOrg, handleActivateOrg }: OrganizationRowCellsProps) {
+  return (
+    <tr key={org._id} className="hover:bg-slate-50 transition-colors">
+      <td className="px-6 py-4">
+        <div>
+          <p className="text-sm font-semibold text-slate-900">{org.organizationName} <DemoBadge show={org.isDemo} /></p>
+          <p className="text-xs text-slate-500">{org.organizationIndustry && tr(org.organizationIndustry)}</p>
+        </div>
+      </td>
+      <td className="px-6 py-4 whitespace-nowrap">
+        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                  isBuyerOrgType(org.organizationType) ? 'bg-blue-100 text-blue-700' :
+                  isProviderOrgType(org.organizationType) ? 'bg-emerald-100 text-emerald-700' :
+                  'bg-slate-100 text-slate-700'
+                }`}>
+          {isBuyerOrgType(org.organizationType) ? tr('role|Buyer') : isProviderOrgType(org.organizationType) ? tr('role|Provider') : org.organizationType}
+        </span>
+      </td>
+      <td className="px-6 py-4 whitespace-nowrap">
+        <span className="text-sm text-slate-600">{org.organizationCountry}</span>
+      </td>
+      <td className="px-6 py-4 whitespace-nowrap">
+        <div className="flex items-center gap-2">
+          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                    org.organizationStatus === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+                  }`}>
+            {codeLabel('account', org.organizationStatus)}
+          </span>
+        </div>
+      </td>
+      <td className="px-6 py-4">
+        <div className="max-w-[14rem] text-sm font-medium leading-snug text-slate-700">
+          {formatOrgActivity(org)}
+        </div>
+      </td>
+      <td className="px-6 py-4 whitespace-nowrap">
+        <span className="text-sm text-slate-500">{formatDate(org.createdAt)}</span>
+      </td>
+      <OrganizationRowActions setSelectedOrg={setSelectedOrg} org={org} handleSuspendOrg={handleSuspendOrg} handleActivateOrg={handleActivateOrg} />
+    </tr>
+  );
+}
+
 export function OrganizationsTable({ orgsLoading, orgsError, organizations, formatDate, setSelectedOrg, handleSuspendOrg, handleActivateOrg }: OrganizationsTableProps) {
   return (
     <div className="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
@@ -45,71 +127,7 @@ export function OrganizationsTable({ orgsLoading, orgsError, organizations, form
               </tr>
             ) : (
               organizations.map((org: any) => (
-              <tr key={org._id} className="hover:bg-slate-50 transition-colors">
-                <td className="px-6 py-4">
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">{org.organizationName} <DemoBadge show={org.isDemo} /></p>
-                    <p className="text-xs text-slate-500">{org.organizationIndustry && tr(org.organizationIndustry)}</p>
-                  </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                            isBuyerOrgType(org.organizationType) ? 'bg-blue-100 text-blue-700' :
-                            isProviderOrgType(org.organizationType) ? 'bg-emerald-100 text-emerald-700' :
-                            'bg-slate-100 text-slate-700'
-                          }`}>
-                    {isBuyerOrgType(org.organizationType) ? tr('role|Buyer') : isProviderOrgType(org.organizationType) ? tr('role|Provider') : org.organizationType}
-                  </span>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span className="text-sm text-slate-600">{org.organizationCountry}</span>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center gap-2">
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                              org.organizationStatus === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
-                            }`}>
-                      {codeLabel('account', org.organizationStatus)}
-                    </span>
-                  </div>
-                </td>
-                <td className="px-6 py-4">
-                  <div className="max-w-[14rem] text-sm font-medium leading-snug text-slate-700">
-                    {formatOrgActivity(org)}
-                  </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span className="text-sm text-slate-500">{formatDate(org.createdAt)}</span>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setSelectedOrg(org)}
-                      className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                      title={tr('View Details')}
-                    >
-                      <span translate="no" className="notranslate material-symbols-outlined text-lg">visibility</span>
-                    </button>
-                    {org.organizationStatus === 'ACTIVE' ? (
-                      <button
-                        onClick={() => handleSuspendOrg(org._id)}
-                        className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors"
-                        title={tr('Suspend')}
-                      >
-                        <span translate="no" className="notranslate material-symbols-outlined text-lg">block</span>
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() => handleActivateOrg(org._id)}
-                        className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
-                        title={tr('Activate')}
-                      >
-                        <span translate="no" className="notranslate material-symbols-outlined text-lg">check_circle</span>
-                      </button>
-                    )}
-                  </div>
-                </td>
-              </tr>
+              <OrganizationRowCells key={org._id} org={org} formatDate={formatDate} setSelectedOrg={setSelectedOrg} handleSuspendOrg={handleSuspendOrg} handleActivateOrg={handleActivateOrg} />
               ))
             )}
           </tbody>

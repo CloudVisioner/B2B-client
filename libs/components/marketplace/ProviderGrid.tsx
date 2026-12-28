@@ -13,6 +13,44 @@ type ProviderGridProps =
   & Pick<ReturnType<typeof useMarketplaceResults>, 'providers' | 'paginatedProviders' | 'totalPages'>
   & { resetAllFilters: () => void; onSelectProvider: (id: string) => void };
 
+type ProviderGridErrorProps = Pick<ProviderGridProps, 'refetch' | 'setSelectedCatId' | 'setSortBy' | 'resetAllFilters'>
+  & { error: any };
+
+function ProviderGridError({ error, refetch, setSelectedCatId, setSortBy, resetAllFilters }: ProviderGridErrorProps) {
+  return (
+    <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 mb-8">
+      <div className="flex items-center gap-3">
+        <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
+        <div className="flex-1">
+          <h3 className="font-bold text-red-900 dark:text-red-200 mb-1">{tr('Error loading provider organizations')}</h3>
+          <p className="text-sm text-red-700 dark:text-red-300 mb-2">
+            {friendlyError(error, msg('the providers'))}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-center gap-3 mt-4">
+        <button
+          onClick={() => refetch()}
+          className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-semibold"
+        >
+          {tr('Try Again')}
+        </button>
+        <button
+          onClick={() => {
+            setSelectedCatId('it-software');
+            setSortBy(msg('Newest'));
+            resetAllFilters();
+            setTimeout(() => refetch(), 100);
+          }}
+          className="px-4 py-2 bg-white border border-red-300 text-red-700 rounded-lg hover:bg-red-50 transition-colors text-sm font-semibold"
+        >
+          {tr('Reset Filters')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function ProviderGrid({ loading, providers, error, refetch, setSelectedCatId, setSortBy, resetAllFilters, paginatedProviders, onSelectProvider, getImageUrl, totalPages, setCurrentPage, currentPage }: ProviderGridProps) {
   return (
     <div className="w-full">
@@ -28,36 +66,7 @@ export function ProviderGrid({ loading, providers, error, refetch, setSelectedCa
 
       {/* Error State */}
       {error && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-6 mb-8">
-          <div className="flex items-center gap-3">
-            <AlertCircle className="w-6 h-6 text-red-600 dark:text-red-400" />
-            <div className="flex-1">
-              <h3 className="font-bold text-red-900 dark:text-red-200 mb-1">{tr('Error loading provider organizations')}</h3>
-              <p className="text-sm text-red-700 dark:text-red-300 mb-2">
-                {friendlyError(error, msg('the providers'))}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 mt-4">
-            <button
-              onClick={() => refetch()}
-              className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-semibold"
-            >
-              {tr('Try Again')}
-            </button>
-            <button
-              onClick={() => {
-                setSelectedCatId('it-software');
-                setSortBy(msg('Newest'));
-                resetAllFilters();
-                setTimeout(() => refetch(), 100);
-              }}
-              className="px-4 py-2 bg-white border border-red-300 text-red-700 rounded-lg hover:bg-red-50 transition-colors text-sm font-semibold"
-            >
-              {tr('Reset Filters')}
-            </button>
-          </div>
-        </div>
+        <ProviderGridError error={error} refetch={refetch} setSelectedCatId={setSelectedCatId} setSortBy={setSortBy} resetAllFilters={resetAllFilters} />
       )}
 
       {/* Empty state */}

@@ -8,6 +8,24 @@ import { tr, msg } from '../../i18n';
 
 const Galaxy = dynamic(() => import('./Galaxy'), { ssr: false, loading: () => null });
 
+function InteractiveSectionHeading() {
+  return (
+    <Reveal className="mx-auto w-full max-w-5xl">
+      <OrderFlowCard />
+      <ul className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        {[msg('4 categories'), msg('AI-assisted job posts'), msg('Quotes expire automatically'), msg('Every order tracked to completion')].map((fact) => (
+          <li
+            key={fact}
+            className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-800 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            {tr(fact)}
+          </li>
+        ))}
+      </ul>
+    </Reveal>
+  );
+}
+
 /**
  * Partner network — full-bleed WebGL Galaxy (no purple CSS blobs).
  * Neutral veil for text contrast only.
@@ -62,19 +80,7 @@ const HomePremiumInteractive: React.FC = () => {
           </p>
         </div>
 
-        <Reveal className="mx-auto w-full max-w-5xl">
-          <OrderFlowCard />
-          <ul className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            {[msg('4 categories'), msg('AI-assisted job posts'), msg('Quotes expire automatically'), msg('Every order tracked to completion')].map((fact) => (
-              <li
-                key={fact}
-                className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-800 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                {tr(fact)}
-              </li>
-            ))}
-          </ul>
-        </Reveal>
+        <InteractiveSectionHeading />
       </div>
     </section>
   );

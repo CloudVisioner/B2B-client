@@ -9,6 +9,56 @@ type TitleAndCategoryProps =
   Pick<ReturnType<typeof useJobFormState>, 'form' | 'setForm'>
   & Record<'hl' | 'update' | 'clearHighlight', any>;
 
+function CategoryPills({ update, form }: Pick<TitleAndCategoryProps, 'update' | 'form'>) {
+  return (
+    Object.values(Urgency).map((u) => (
+      <button
+        key={u}
+        onClick={() => update('urgency', u)}
+        className={`flex-1 py-3 rounded-lg text-sm font-bold capitalize transition-all border ${
+                          form.urgency === u
+                            ? u === Urgency.CRITICAL ? 'bg-red-50 text-red-700 border-red-200'
+                              : u === Urgency.URGENT ? 'bg-amber-50 text-amber-700 border-amber-200'
+                              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-white text-slate-400 border-slate-200 hover:border-slate-300'
+                        }`}
+      >
+        {codeLabel('urgency', u)}
+      </button>
+    ))
+  );
+}
+
+function SubcategoryPills({ form, hl, update }: Pick<TitleAndCategoryProps, 'form' | 'hl' | 'update'>) {
+  return (
+    form.category && (
+      <div className={hl('subcategory')}>
+        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
+          {tr('Subcategory')}{' '}<span className="text-red-400">*</span>
+        </label>
+        <div className="flex flex-wrap gap-2">
+          {subOptions(form.category).map(({ value: sub, label }) => {
+            const isActive = form.subcategory === sub;
+            return (
+              <button
+                key={sub}
+                onClick={() => update('subcategory', isActive ? '' : sub)}
+                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all border ${
+                                  isActive
+                                    ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-sm'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'
+                                }`}
+              >
+                {tr(label)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    )
+  );
+}
+
 export function TitleAndCategory({ hl, form, update, clearHighlight, setForm }: TitleAndCategoryProps) {
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-8">
@@ -36,31 +86,7 @@ export function TitleAndCategory({ hl, form, update, clearHighlight, setForm }: 
         <CategoryPicker hl={hl} form={form} clearHighlight={clearHighlight} setForm={setForm} />
 
         {/* Subcategory Pills */}
-        {form.category && (
-          <div className={hl('subcategory')}>
-            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
-              {tr('Subcategory')}{' '}<span className="text-red-400">*</span>
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {subOptions(form.category).map(({ value: sub, label }) => {
-                const isActive = form.subcategory === sub;
-                return (
-                  <button
-                    key={sub}
-                    onClick={() => update('subcategory', isActive ? '' : sub)}
-                    className={`px-4 py-2 rounded-full text-sm font-semibold transition-all border ${
-                                      isActive
-                                        ? 'bg-[var(--primary)] text-white border-[var(--primary)] shadow-sm'
-                                        : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'
-                                    }`}
-                  >
-                    {tr(label)}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        <SubcategoryPills form={form} hl={hl} update={update} />
 
         {/* Urgency */}
         <div className={hl('urgency')}>
@@ -68,21 +94,7 @@ export function TitleAndCategory({ hl, form, update, clearHighlight, setForm }: 
             {tr('Urgency')}
           </label>
           <div className="flex gap-2">
-            {Object.values(Urgency).map((u) => (
-              <button
-                key={u}
-                onClick={() => update('urgency', u)}
-                className={`flex-1 py-3 rounded-lg text-sm font-bold capitalize transition-all border ${
-                                  form.urgency === u
-                                    ? u === Urgency.CRITICAL ? 'bg-red-50 text-red-700 border-red-200'
-                                      : u === Urgency.URGENT ? 'bg-amber-50 text-amber-700 border-amber-200'
-                                      : 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                    : 'bg-white text-slate-400 border-slate-200 hover:border-slate-300'
-                                }`}
-              >
-                {codeLabel('urgency', u)}
-              </button>
-            ))}
+            <CategoryPills update={update} form={form} />
           </div>
         </div>
 

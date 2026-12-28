@@ -9,6 +9,58 @@ const CHOICES: Array<[Locale, string, string]> = [
   ['en', 'English', 'us'],
 ];
 
+function LanguageToggleButton({ button, toggle, open, current }: Record<'button' | 'current', any> & { toggle: () => void; open: boolean }) {
+  return (
+    <button
+      ref={button}
+      type="button"
+      onClick={toggle}
+      aria-haspopup="menu"
+      aria-expanded={open}
+      aria-label={`${tr('Language')}: ${current[1]}`}
+      title={tr('Language')}
+      className="inline-flex items-center gap-1 rounded-lg p-1 text-slate-500 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-slate-800"
+    >
+      <Flag code={current[2]} className="!h-[21px] !w-8" />
+      <ChevronDown aria-hidden className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+    </button>
+  );
+}
+
+function LanguageMenu({ open, menu, place, current, change }: Record<'menu' | 'current' | 'change', any> & { open: boolean; place: string }) {
+  return (
+    open && (
+      <div
+        ref={menu}
+        role="menu"
+        aria-label={tr('Language')}
+        className={`absolute z-[120] w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900 ${place}`}
+      >
+        {CHOICES.map(([locale, label, flag]) => {
+          const active = locale === current[0];
+          return (
+            <button
+              key={locale}
+              type="button"
+              role="menuitemradio"
+              aria-checked={active}
+              lang={locale}
+              tabIndex={-1}
+              onClick={() => change(locale)}
+              className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 ${
+                active ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+              }`}
+            >
+              <Flag code={flag} className="!h-[27px] !w-10" />
+              {label}
+            </button>
+          );
+        })}
+      </div>
+    )
+  );
+}
+
 /** A button with the current flag; its menu lists both languages. The choice is saved in a cookie for the next visit. */
 export default function LanguageSwitch({ className = '' }: { className?: string }) {
   const router = useRouter();
@@ -76,48 +128,8 @@ export default function LanguageSwitch({ className = '' }: { className?: string 
 
   return (
     <div ref={root} onKeyDown={onKeyDown} className={`relative inline-flex ${className}`}>
-      <button
-        ref={button}
-        type="button"
-        onClick={toggle}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={`${tr('Language')}: ${current[1]}`}
-        title={tr('Language')}
-        className="inline-flex items-center gap-1 rounded-lg p-1 text-slate-500 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-slate-800"
-      >
-        <Flag code={current[2]} className="!h-[21px] !w-8" />
-        <ChevronDown aria-hidden className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && (
-        <div
-          ref={menu}
-          role="menu"
-          aria-label={tr('Language')}
-          className={`absolute z-[120] w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900 ${place}`}
-        >
-          {CHOICES.map(([locale, label, flag]) => {
-            const active = locale === current[0];
-            return (
-              <button
-                key={locale}
-                type="button"
-                role="menuitemradio"
-                aria-checked={active}
-                lang={locale}
-                tabIndex={-1}
-                onClick={() => change(locale)}
-                className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 ${
-                  active ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
-                }`}
-              >
-                <Flag code={flag} className="!h-[27px] !w-10" />
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      <LanguageToggleButton button={button} toggle={toggle} open={open} current={current} />
+      <LanguageMenu open={open} menu={menu} place={place} current={current} change={change} />
     </div>
   );
 }

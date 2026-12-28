@@ -7,22 +7,28 @@ type OrganizationFormFieldsProps =
     handleInputChange: (field: string, value: string) => void; isEditMode: boolean;
   };
 
+function OrganizationNameField({ formData, handleInputChange, isEditMode }: Pick<OrganizationFormFieldsProps, 'formData' | 'handleInputChange' | 'isEditMode'>) {
+  return (
+    <div>
+      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+        {tr('Organization Name')}{' '}<span className="text-red-400">*</span>
+      </label>
+      <NameInput
+        type="text"
+        value={formData.orgName}
+        onChange={(e) => handleInputChange('orgName', e.target.value)}
+        placeholder={tr('Enter your organization name')}
+        disabled={!isEditMode}
+        className="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 disabled:bg-white disabled:cursor-not-allowed disabled:text-slate-600"
+      />
+    </div>
+  );
+}
+
 export function OrganizationFormFields({ formData, handleInputChange, isEditMode }: OrganizationFormFieldsProps) {
   return (
     <div className="flex-1 grid grid-cols-2 gap-6">
-      <div>
-        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-          {tr('Organization Name')}{' '}<span className="text-red-400">*</span>
-        </label>
-        <NameInput
-          type="text"
-          value={formData.orgName}
-          onChange={(e) => handleInputChange('orgName', e.target.value)}
-          placeholder={tr('Enter your organization name')}
-          disabled={!isEditMode}
-          className="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 disabled:bg-white disabled:cursor-not-allowed disabled:text-slate-600"
-        />
-      </div>
+      <OrganizationNameField formData={formData} handleInputChange={handleInputChange} isEditMode={isEditMode} />
       <div>
         <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
           {tr('Industry')}{' '}<span className="text-red-400">*</span>

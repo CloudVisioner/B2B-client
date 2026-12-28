@@ -7,22 +7,28 @@ type BuyerOrgFieldsProps =
   Pick<ReturnType<typeof useBuyerOrgForm>, 'formData' | 'isEditMode'>
   & { handleInputChange: ReturnType<typeof useBuyerOrgMutation>['handleInputChange'] };
 
+function BuyerCompanyNameField({ formData, handleInputChange, isEditMode }: Pick<BuyerOrgFieldsProps, 'formData' | 'handleInputChange' | 'isEditMode'>) {
+  return (
+    <div>
+      <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+        {tr('Company Name')}{' '}<span className="text-red-400">*</span>
+      </label>
+      <NameInput
+        type="text"
+        value={formData.orgName}
+        onChange={(e) => handleInputChange('orgName', e.target.value)}
+        placeholder={tr('ABC Corporation')}
+        disabled={!isEditMode}
+        className="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 disabled:bg-white disabled:cursor-not-allowed"
+      />
+    </div>
+  );
+}
+
 export function BuyerOrgFields({ formData, handleInputChange, isEditMode }: BuyerOrgFieldsProps) {
   return (
     <div className="flex-1 grid grid-cols-2 gap-6">
-      <div>
-        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-          {tr('Company Name')}{' '}<span className="text-red-400">*</span>
-        </label>
-        <NameInput
-          type="text"
-          value={formData.orgName}
-          onChange={(e) => handleInputChange('orgName', e.target.value)}
-          placeholder={tr('ABC Corporation')}
-          disabled={!isEditMode}
-          className="w-full border border-slate-200 rounded-lg px-4 py-3 text-sm font-medium text-slate-900 focus:ring-[var(--primary)] focus:border-[var(--primary)] bg-slate-50/50 disabled:bg-white disabled:cursor-not-allowed"
-        />
-      </div>
+      <BuyerCompanyNameField formData={formData} handleInputChange={handleInputChange} isEditMode={isEditMode} />
       <div>
         <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
           {tr('Industry/Category')}{' '}<span className="text-red-400">*</span>

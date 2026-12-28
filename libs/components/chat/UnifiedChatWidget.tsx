@@ -63,6 +63,118 @@ function useChatSignals(token: string | null) {
   }, [token, client]);
 }
 
+type ChatConversationListProps = { quoteId: string | null; setQuoteId: React.Dispatch<React.SetStateAction<string | null>>; setIsOpen: React.Dispatch<React.SetStateAction<boolean>>; conversation: any };
+
+function ChatConversationList({ quoteId, setQuoteId, conversation, setIsOpen }: ChatConversationListProps) {
+  return (
+    <div className="px-5 py-4 flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700">
+      <div className="flex min-w-0 items-center gap-2">
+        {quoteId && (
+          <button onClick={() => setQuoteId(null)} aria-label={tr('All conversations')} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+            <span translate="no" className="notranslate material-symbols-outlined text-xl">arrow_back</span>
+          </button>
+        )}
+        <div className="min-w-0">
+          <h2 className="truncate font-bold text-slate-900 dark:text-white text-lg">{quoteId ? conversation?.otherName || tr('Messages') : tr('Messages')}</h2>
+          <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+            {quoteId ? conversation?.title || '' : tr('Private: only you and the other company')}
+          </p>
+        </div>
+      </div>
+      <button
+        onClick={() => setIsOpen(false)}
+        className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+        aria-label={tr('Close chat')}
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-xl">close</span>
+      </button>
+    </div>
+  );
+}
+
+type ChatMessageInputProps = Record<'conversation' | 'submit', any>
+  & { token: string | null; quoteId: string | null; text: string; setText: React.Dispatch<React.SetStateAction<string>>; sending: boolean };
+
+function ChatMessageInput({ token, quoteId, conversation, text, setText, submit, sending }: ChatMessageInputProps) {
+  return (
+    token && quoteId && conversation && (
+      conversation.canSend ? (
+        <div className="flex items-center gap-2 border-t border-slate-200 dark:border-slate-700 p-3">
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit();
+            }}
+            maxLength={1000}
+            placeholder={tr('Type a message...')}
+            aria-label={tr('Message')}
+            className="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white text-sm"
+          />
+          <button onClick={submit} disabled={!text.trim() || sending} aria-label={tr('Send')} className="rounded-xl bg-indigo-600 p-2.5 text-white disabled:opacity-50">
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">send</span>
+          </button>
+        </div>
+      ) : (
+        <p className="border-t border-slate-200 dark:border-slate-700 p-3 text-center text-xs text-slate-500">
+          {tr('This conversation is closed: the quote is no longer active.')}
+        </p>
+      )
+    )
+  );
+}
+
+type ChatMessageAreaProps = Record<'note' | 'list' | 'threads' | 'chat' | 'conversation' | 'messages' | 'endRef', any>
+  & { token: string | null; quoteId: string | null; setQuoteId: React.Dispatch<React.SetStateAction<string | null>> };
+
+function ChatMessageArea({ token, note, quoteId, list, threads, setQuoteId, chat, conversation, messages, endRef }: ChatMessageAreaProps) {
+  return (
+    <div className="flex-1 overflow-y-auto bg-[#f6f6f8] dark:bg-slate-900">
+      {!token ? (
+        note(tr('Log in to see your messages.'))
+      ) : !quoteId ? (
+        list.error ? note(tr('Could not load your messages.'))
+        : !list.data ? note('Loading...')
+        : threads.length === 0 ? note(tr('No messages yet. Use the "Message" button on a quote or an order.'))
+        : (
+          <ul>
+            {threads.map((t) => (
+              <li key={t.quoteId}>
+                <button onClick={() => setQuoteId(t.quoteId)} className="w-full border-b border-slate-200 dark:border-slate-800 px-5 py-3 text-left hover:bg-white dark:hover:bg-slate-800">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-sm font-bold text-slate-900 dark:text-white">{t.otherName}</span>
+                    {t.unread > 0 && <span className="min-w-[20px] rounded-full bg-red-500 px-1.5 text-center text-xs font-bold text-white">{t.unread}</span>}
+                  </div>
+                  <p className="truncate text-xs text-slate-500">{t.title}</p>
+                  <p className="truncate text-sm text-slate-600 dark:text-slate-300">{t.lastText}</p>
+                  <p className="text-[11px] text-slate-400">{time(t.lastAt)}</p>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )
+      ) : chat.error && !conversation ? (
+        note(tr('Could not open this conversation.'))
+      ) : !conversation ? (
+        note('Loading...')
+      ) : (
+        <div className="space-y-2 p-4">
+          {messages.length === 0 && note(tr('Write the first message.'))}
+          {messages.map((m) => (
+            <div key={m._id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
+              <div className={`max-w-[80%] rounded-2xl px-4 py-2 ${m.mine ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700'}`}>
+                <p className="whitespace-pre-wrap break-words text-sm">{m.text}</p>
+                <p className={`mt-1 text-[10px] ${m.mine ? 'text-indigo-200' : 'text-slate-400'}`}>{time(m.createdAt)}</p>
+              </div>
+            </div>
+          ))}
+          <div ref={endRef} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
  * Private messages between the buyer and the provider of one quote (and of the order made from it).
  * Opened by openChat() from the header, the navbar and the "Message" buttons.
@@ -165,97 +277,11 @@ export const UnifiedChatWidget: React.FC = () => {
       transition={{ type: 'spring', damping: 24, stiffness: 260 }}
       className="fixed bottom-24 right-6 z-[999999] w-[380px] max-w-[calc(100vw-3rem)] h-[600px] max-h-[calc(100vh-8rem)] bg-white dark:bg-slate-900 rounded-3xl shadow-2xl flex flex-col border border-slate-200 dark:border-slate-700 overflow-hidden backdrop-blur-xl"
     >
-      <div className="px-5 py-4 flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-700">
-        <div className="flex min-w-0 items-center gap-2">
-          {quoteId && (
-            <button onClick={() => setQuoteId(null)} aria-label={tr('All conversations')} className="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
-              <span translate="no" className="notranslate material-symbols-outlined text-xl">arrow_back</span>
-            </button>
-          )}
-          <div className="min-w-0">
-            <h2 className="truncate font-bold text-slate-900 dark:text-white text-lg">{quoteId ? conversation?.otherName || tr('Messages') : tr('Messages')}</h2>
-            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-              {quoteId ? conversation?.title || '' : tr('Private: only you and the other company')}
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={() => setIsOpen(false)}
-          className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
-          aria-label={tr('Close chat')}
-        >
-          <span translate="no" className="notranslate material-symbols-outlined text-xl">close</span>
-        </button>
-      </div>
+      <ChatConversationList quoteId={quoteId} setQuoteId={setQuoteId} conversation={conversation} setIsOpen={setIsOpen} />
 
-      <div className="flex-1 overflow-y-auto bg-[#f6f6f8] dark:bg-slate-900">
-        {!token ? (
-          note(tr('Log in to see your messages.'))
-        ) : !quoteId ? (
-          list.error ? note(tr('Could not load your messages.'))
-          : !list.data ? note('Loading...')
-          : threads.length === 0 ? note(tr('No messages yet. Use the "Message" button on a quote or an order.'))
-          : (
-            <ul>
-              {threads.map((t) => (
-                <li key={t.quoteId}>
-                  <button onClick={() => setQuoteId(t.quoteId)} className="w-full border-b border-slate-200 dark:border-slate-800 px-5 py-3 text-left hover:bg-white dark:hover:bg-slate-800">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="truncate text-sm font-bold text-slate-900 dark:text-white">{t.otherName}</span>
-                      {t.unread > 0 && <span className="min-w-[20px] rounded-full bg-red-500 px-1.5 text-center text-xs font-bold text-white">{t.unread}</span>}
-                    </div>
-                    <p className="truncate text-xs text-slate-500">{t.title}</p>
-                    <p className="truncate text-sm text-slate-600 dark:text-slate-300">{t.lastText}</p>
-                    <p className="text-[11px] text-slate-400">{time(t.lastAt)}</p>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )
-        ) : chat.error && !conversation ? (
-          note(tr('Could not open this conversation.'))
-        ) : !conversation ? (
-          note('Loading...')
-        ) : (
-          <div className="space-y-2 p-4">
-            {messages.length === 0 && note(tr('Write the first message.'))}
-            {messages.map((m) => (
-              <div key={m._id} className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[80%] rounded-2xl px-4 py-2 ${m.mine ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700'}`}>
-                  <p className="whitespace-pre-wrap break-words text-sm">{m.text}</p>
-                  <p className={`mt-1 text-[10px] ${m.mine ? 'text-indigo-200' : 'text-slate-400'}`}>{time(m.createdAt)}</p>
-                </div>
-              </div>
-            ))}
-            <div ref={endRef} />
-          </div>
-        )}
-      </div>
+      <ChatMessageArea token={token} note={note} quoteId={quoteId} list={list} threads={threads} setQuoteId={setQuoteId} chat={chat} conversation={conversation} messages={messages} endRef={endRef} />
 
-      {token && quoteId && conversation && (
-        conversation.canSend ? (
-          <div className="flex items-center gap-2 border-t border-slate-200 dark:border-slate-700 p-3">
-            <input
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.nativeEvent.isComposing) submit();
-              }}
-              maxLength={1000}
-              placeholder={tr('Type a message...')}
-              aria-label={tr('Message')}
-              className="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white text-sm"
-            />
-            <button onClick={submit} disabled={!text.trim() || sending} aria-label={tr('Send')} className="rounded-xl bg-indigo-600 p-2.5 text-white disabled:opacity-50">
-              <span translate="no" className="notranslate material-symbols-outlined text-lg">send</span>
-            </button>
-          </div>
-        ) : (
-          <p className="border-t border-slate-200 dark:border-slate-700 p-3 text-center text-xs text-slate-500">
-            {tr('This conversation is closed: the quote is no longer active.')}
-          </p>
-        )
-      )}
+      <ChatMessageInput token={token} quoteId={quoteId} conversation={conversation} text={text} setText={setText} submit={submit} sending={sending} />
     </motion.div>
   );
 };

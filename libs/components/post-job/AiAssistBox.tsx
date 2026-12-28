@@ -45,6 +45,107 @@ interface BoxProps {
   focus?: boolean;
 }
 
+type AiAssistHeaderProps = Pick<BoxProps, 'loading' | 'onTextChange'>
+  & { setHint: React.Dispatch<React.SetStateAction<boolean>> };
+
+function AiAssistHeader({ loading, setHint, onTextChange }: AiAssistHeaderProps) {
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      {EXAMPLES.map((ex) => (
+        <button
+          key={ex.label}
+          type="button"
+          disabled={loading}
+          onClick={() => {
+            setHint(false);
+            onTextChange(tr(ex.text));
+          }}
+          className="rounded-full border border-violet-200 bg-white px-3 py-1.5 text-xs font-semibold text-violet-700 hover:border-violet-400 transition-colors disabled:opacity-60"
+        >
+          {tr(ex.label)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+type AiAssistInputProps = Pick<BoxProps, 'result' | 'text' | 'loading' | 'onClear'>
+  & { left: number; send: () => void };
+
+function AiAssistInput({ left, result, text, loading, onClear, send }: AiAssistInputProps) {
+  return (
+    <div className="mt-3 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
+      <span className={`text-xs ${left < 100 ? 'text-amber-600' : 'text-slate-400'}`}>{tr('{left} characters left', { left: left })}</span>
+      <div className="flex items-center gap-2">
+        {(result || text) && !loading && (
+          <button
+            type="button"
+            onClick={onClear}
+            className="px-4 py-2.5 rounded-lg text-sm font-bold text-slate-500 hover:bg-white/70 transition-colors"
+          >
+            {tr('Clear')}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={send}
+          aria-busy={loading}
+          className="flex-1 sm:flex-none bg-violet-600 hover:bg-violet-700 text-white px-5 py-2.5 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-sm"
+        >
+          {loading ? (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">progress_activity</span>
+              {tr('Reading your request…')}
+            </>
+          ) : (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">auto_awesome</span>
+              {result ? tr('Fill again') : tr('Fill with AI')}
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function AiAssistResult({ result, error, filledCount, onUndo }: Pick<BoxProps, 'result' | 'error' | 'filledCount' | 'onUndo'>) {
+  return (
+    result && !error && (
+      <div className="mt-4 space-y-3" aria-live="polite">
+        <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <span translate="no" className="notranslate material-symbols-outlined text-lg">check_circle</span>
+          <span>
+            {filledCount > 0
+              ? tr('AI filled {filledCount} field{s} (outlined below). Please check them and edit anything you like.', { filledCount: filledCount, s: filledCount === 1 ? '' : 's' })
+              : tr('AI could not find details to fill in yet. Add more detail and try again, or fill the form yourself.')}
+          </span>
+          {filledCount > 0 && (
+            <button type="button" onClick={onUndo} className="ml-auto shrink-0 font-bold underline hover:no-underline">
+              {tr('Undo')}
+            </button>
+          )}
+        </div>
+
+        {result.questions.length > 0 && (
+          <div className="rounded-lg border border-violet-200 bg-white px-4 py-3">
+            <p className="text-xs font-bold text-violet-700 uppercase tracking-wider mb-2">{tr('To fill the rest, tell us')}</p>
+            <ul className="space-y-1.5">
+              {result.questions.map((q) => (
+                <li key={q} className="flex items-start gap-2 text-sm text-slate-700">
+                  <span translate="no" className="notranslate material-symbols-outlined text-base text-violet-500">help</span>
+                  {q}
+                </li>
+              ))}
+            </ul>
+            <p className="text-xs text-slate-400 mt-2">{tr('Answer in the box above and click "Fill again". Or fill these fields yourself.')}</p>
+          </div>
+        )}
+      </div>
+    )
+  );
+}
+
 /** "Describe what you need" box at the top of the post-job page. AI only suggests: the buyer posts. */
 export function AiAssistBox({ text, onTextChange, onSubmit, onClear, onUndo, loading, error, result, filledCount, focus }: BoxProps) {
   const left = AI_MAX_CHARS - text.length;
@@ -98,56 +199,10 @@ export function AiAssistBox({ text, onTextChange, onSubmit, onClear, onUndo, loa
         </p>
       )}
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        {EXAMPLES.map((ex) => (
-          <button
-            key={ex.label}
-            type="button"
-            disabled={loading}
-            onClick={() => {
-              setHint(false);
-              onTextChange(tr(ex.text));
-            }}
-            className="rounded-full border border-violet-200 bg-white px-3 py-1.5 text-xs font-semibold text-violet-700 hover:border-violet-400 transition-colors disabled:opacity-60"
-          >
-            {tr(ex.label)}
-          </button>
-        ))}
-      </div>
+      <AiAssistHeader loading={loading} setHint={setHint} onTextChange={onTextChange} />
       <p className="mt-2 text-xs text-slate-500">{tr('AI fills: title, category, budget, deadline, description')}</p>
 
-      <div className="mt-3 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
-        <span className={`text-xs ${left < 100 ? 'text-amber-600' : 'text-slate-400'}`}>{tr('{left} characters left', { left: left })}</span>
-        <div className="flex items-center gap-2">
-          {(result || text) && !loading && (
-            <button
-              type="button"
-              onClick={onClear}
-              className="px-4 py-2.5 rounded-lg text-sm font-bold text-slate-500 hover:bg-white/70 transition-colors"
-            >
-              {tr('Clear')}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={send}
-            aria-busy={loading}
-            className="flex-1 sm:flex-none bg-violet-600 hover:bg-violet-700 text-white px-5 py-2.5 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-sm"
-          >
-            {loading ? (
-              <>
-                <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">progress_activity</span>
-                {tr('Reading your request…')}
-              </>
-            ) : (
-              <>
-                <span translate="no" className="notranslate material-symbols-outlined text-lg">auto_awesome</span>
-                {result ? tr('Fill again') : tr('Fill with AI')}
-              </>
-            )}
-          </button>
-        </div>
-      </div>
+      <AiAssistInput left={left} result={result} text={text} loading={loading} onClear={onClear} send={send} />
 
       {error && (
         <div role="alert" className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -156,38 +211,28 @@ export function AiAssistBox({ text, onTextChange, onSubmit, onClear, onUndo, loa
         </div>
       )}
 
-      {result && !error && (
-        <div className="mt-4 space-y-3" aria-live="polite">
-          <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            <span translate="no" className="notranslate material-symbols-outlined text-lg">check_circle</span>
-            <span>
-              {filledCount > 0
-                ? tr('AI filled {filledCount} field{s} (outlined below). Please check them and edit anything you like.', { filledCount: filledCount, s: filledCount === 1 ? '' : 's' })
-                : tr('AI could not find details to fill in yet. Add more detail and try again, or fill the form yourself.')}
-            </span>
-            {filledCount > 0 && (
-              <button type="button" onClick={onUndo} className="ml-auto shrink-0 font-bold underline hover:no-underline">
-                {tr('Undo')}
-              </button>
-            )}
-          </div>
+      <AiAssistResult result={result} error={error} filledCount={filledCount} onUndo={onUndo} />
+    </div>
+  );
+}
 
-          {result.questions.length > 0 && (
-            <div className="rounded-lg border border-violet-200 bg-white px-4 py-3">
-              <p className="text-xs font-bold text-violet-700 uppercase tracking-wider mb-2">{tr('To fill the rest, tell us')}</p>
-              <ul className="space-y-1.5">
-                {result.questions.map((q) => (
-                  <li key={q} className="flex items-start gap-2 text-sm text-slate-700">
-                    <span translate="no" className="notranslate material-symbols-outlined text-base text-violet-500">help</span>
-                    {q}
-                  </li>
-                ))}
-              </ul>
-              <p className="text-xs text-slate-400 mt-2">{tr('Answer in the box above and click "Fill again". Or fill these fields yourself.')}</p>
-            </div>
-          )}
-        </div>
-      )}
+function AiProviderItem({ p, place }: { place: string; p: any }) {
+  return (
+    <div className="flex items-center gap-3 mb-3 min-w-0">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={p.avatar ? getImageUrl(p.avatar) : initialsAvatarUrl(p.name, 80)}
+        onError={(e) => showInitialsOnError(e, p.name)}
+        alt=""
+        className="h-10 w-10 rounded-lg object-cover flex-shrink-0"
+      />
+      <div className="min-w-0">
+        <p className="text-sm font-bold text-slate-900 truncate">{p.name}</p>
+        <p className="text-xs text-slate-400 truncate">
+          {place || p.serviceTitle || tr('Service provider')}
+          {p.rating ? ` · ★ ${p.rating.toFixed(1)}` : ''}
+        </p>
+      </div>
     </div>
   );
 }
@@ -233,22 +278,7 @@ export function AiProviders({ result, loading }: { result: AiResult | null; load
                 href={`/provider/${p.orgId}`}
                 className="flex flex-col rounded-xl border border-slate-200 p-4 hover:border-violet-300 hover:shadow-sm transition-all min-w-0"
               >
-                <div className="flex items-center gap-3 mb-3 min-w-0">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={p.avatar ? getImageUrl(p.avatar) : initialsAvatarUrl(p.name, 80)}
-                    onError={(e) => showInitialsOnError(e, p.name)}
-                    alt=""
-                    className="h-10 w-10 rounded-lg object-cover flex-shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-slate-900 truncate">{p.name}</p>
-                    <p className="text-xs text-slate-400 truncate">
-                      {place || p.serviceTitle || tr('Service provider')}
-                      {p.rating ? ` · ★ ${p.rating.toFixed(1)}` : ''}
-                    </p>
-                  </div>
-                </div>
+                <AiProviderItem p={p} place={place} />
                 <p className="text-xs text-slate-600 leading-relaxed flex-1">
                   {p.reason || tr('Matches your category and budget.')}
                 </p>

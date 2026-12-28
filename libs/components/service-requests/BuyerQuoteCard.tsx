@@ -9,6 +9,74 @@ type BuyerQuoteCardProps =
     isAccepting: boolean | undefined;
   };
 
+type BuyerQuoteActionsProps = Pick<BuyerQuoteCardProps, 'quote' | 'handleReject' | 'rejectingQuote' | 'acceptingQuote' | 'isRejecting' | 'isAccepting' | 'handleAccept'>;
+
+function BuyerQuoteActions({ quote, handleReject, rejectingQuote, acceptingQuote, isRejecting, isAccepting, handleAccept }: BuyerQuoteActionsProps) {
+  return (
+    quote.quoteStatus === 'PENDING' && (
+      <>
+        <button
+          onClick={() => handleReject(quote._id)}
+          disabled={rejectingQuote === quote._id || acceptingQuote === quote._id || isRejecting || isAccepting}
+          className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-all flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {(rejectingQuote === quote._id || isRejecting) ? (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-sm animate-spin">sync</span>
+              {tr('Rejecting...')}
+            </>
+          ) : (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-sm">close</span>
+              {tr('Reject')}
+            </>
+          )}
+        </button>
+        <button
+          onClick={() => handleAccept(quote._id)}
+          disabled={acceptingQuote === quote._id || rejectingQuote === quote._id || isAccepting || isRejecting}
+          className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition-all flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {(acceptingQuote === quote._id || isAccepting) ? (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-sm animate-spin">sync</span>
+              {tr('Accepting...')}
+            </>
+          ) : (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-sm">check_circle</span>
+              {tr('Accept')}
+            </>
+          )}
+        </button>
+      </>
+    )
+  );
+}
+
+type BuyerQuoteMessageProps = Pick<BuyerQuoteCardProps, 'quote' | 'handleReject' | 'rejectingQuote' | 'acceptingQuote' | 'isRejecting' | 'isAccepting' | 'handleAccept'>;
+
+function BuyerQuoteMessage({ quote, handleReject, rejectingQuote, acceptingQuote, isRejecting, isAccepting, handleAccept }: BuyerQuoteMessageProps) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className={`px-2 py-1 text-xs font-medium rounded ${
+                    quote.quoteStatus === 'ACCEPTED' 
+                      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                      : quote.quoteStatus === 'REJECTED'
+                      ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                      : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                  }`}>
+        {codeLabel('quote', quote.quoteStatus)}
+      </span>
+      <button type="button" onClick={() => openChat(quote._id)} className="px-3 py-1.5 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
+        <span translate="no" className="notranslate material-symbols-outlined text-sm">chat</span>
+        {tr('Message')}
+      </button>
+      <BuyerQuoteActions quote={quote} handleReject={handleReject} rejectingQuote={rejectingQuote} acceptingQuote={acceptingQuote} isRejecting={isRejecting} isAccepting={isAccepting} handleAccept={handleAccept} />
+    </div>
+  );
+}
+
 export function BuyerQuoteCard({ quote, handleReject, rejectingQuote, acceptingQuote, isRejecting, isAccepting, handleAccept }: BuyerQuoteCardProps) {
   return (
     <div
@@ -50,59 +118,7 @@ export function BuyerQuoteCard({ quote, handleReject, rejectingQuote, acceptingQ
             </>
           )}
         </div>
-        <div className="flex items-center gap-2">
-          <span className={`px-2 py-1 text-xs font-medium rounded ${
-                        quote.quoteStatus === 'ACCEPTED' 
-                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-                          : quote.quoteStatus === 'REJECTED'
-                          ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-                          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
-                      }`}>
-            {codeLabel('quote', quote.quoteStatus)}
-          </span>
-          <button type="button" onClick={() => openChat(quote._id)} className="px-3 py-1.5 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
-            <span translate="no" className="notranslate material-symbols-outlined text-sm">chat</span>
-            {tr('Message')}
-          </button>
-          {quote.quoteStatus === 'PENDING' && (
-            <>
-              <button
-                onClick={() => handleReject(quote._id)}
-                disabled={rejectingQuote === quote._id || acceptingQuote === quote._id || isRejecting || isAccepting}
-                className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition-all flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {(rejectingQuote === quote._id || isRejecting) ? (
-                  <>
-                    <span translate="no" className="notranslate material-symbols-outlined text-sm animate-spin">sync</span>
-                    {tr('Rejecting...')}
-                  </>
-                ) : (
-                  <>
-                    <span translate="no" className="notranslate material-symbols-outlined text-sm">close</span>
-                    {tr('Reject')}
-                  </>
-                )}
-              </button>
-              <button
-                onClick={() => handleAccept(quote._id)}
-                disabled={acceptingQuote === quote._id || rejectingQuote === quote._id || isAccepting || isRejecting}
-                className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition-all flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {(acceptingQuote === quote._id || isAccepting) ? (
-                  <>
-                    <span translate="no" className="notranslate material-symbols-outlined text-sm animate-spin">sync</span>
-                    {tr('Accepting...')}
-                  </>
-                ) : (
-                  <>
-                    <span translate="no" className="notranslate material-symbols-outlined text-sm">check_circle</span>
-                    {tr('Accept')}
-                  </>
-                )}
-              </button>
-            </>
-          )}
-        </div>
+        <BuyerQuoteMessage quote={quote} handleReject={handleReject} rejectingQuote={rejectingQuote} acceptingQuote={acceptingQuote} isRejecting={isRejecting} isAccepting={isAccepting} handleAccept={handleAccept} />
       </div>
     </div>
   );

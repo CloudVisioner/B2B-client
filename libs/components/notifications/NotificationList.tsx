@@ -6,6 +6,76 @@ type NotificationListProps =
     formatTime: (dateString: string) => string; handleDeleteNotification: (notificationId: string) => Promise<void>;
   };
 
+function NotificationDeleteButton({ handleDeleteNotification, notification }: Pick<NotificationListProps, 'handleDeleteNotification'> & { notification: any }) {
+  return (
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        if (confirm(tr('Are you sure you want to delete this notification?'))) {
+          handleDeleteNotification(notification._id);
+        }
+      }}
+      className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300"
+      title={tr('Delete notification')}
+    >
+      <span translate="no" className="notranslate material-symbols-outlined text-lg">delete</span>
+    </button>
+  );
+}
+
+function NotificationStatusIcon({ notification }: { notification: any }) {
+  return (
+    <div className={`flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm transition-transform group-hover:scale-110 ${
+                notification.type === 'QUOTE_ACCEPTED'
+                  ? 'bg-gradient-to-br from-emerald-100 to-emerald-200 dark:from-emerald-900/40 dark:to-emerald-800/40'
+                    : notification.type === 'QUOTE_REJECTED'
+                    ? 'bg-gradient-to-br from-red-100 to-red-200 dark:from-red-900/40 dark:to-red-800/40'
+                    : notification.type === 'QUOTE_SENT'
+                    ? 'bg-gradient-to-br from-amber-100 to-amber-200 dark:from-amber-900/40 dark:to-amber-800/40'
+                    : 'bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-900/40 dark:to-slate-800/40'
+              }`}>
+      <span translate="no" className={`notranslate material-symbols-outlined text-lg ${
+                  notification.type === 'QUOTE_ACCEPTED'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                      : notification.type === 'QUOTE_REJECTED'
+                      ? 'text-red-600 dark:text-red-400'
+                      : notification.type === 'QUOTE_SENT'
+                      ? 'text-amber-600 dark:text-amber-400'
+                      : 'text-slate-600 dark:text-slate-400'
+                }`}>
+          {notification.type === 'QUOTE_ACCEPTED' ? 'check_circle' : notification.type === 'QUOTE_REJECTED' ? 'cancel' : notification.type === 'QUOTE_SENT' ? 'request_quote' : 'notifications'}
+      </span>
+    </div>
+  );
+}
+
+function NotificationListContent({ notification, formatTime }: Pick<NotificationListProps, 'formatTime'> & { notification: any }) {
+  return (
+    <div className="flex-1 min-w-0">
+      <p className={`text-sm leading-relaxed mb-2 ${
+                  notification.read
+                    ? 'text-slate-600 dark:text-slate-400'
+                    : 'text-slate-900 dark:text-white font-semibold'
+                }`}>
+        {notification.message}
+      </p>
+      <div className="flex items-center gap-2">
+        <p className="text-xs text-slate-400 dark:text-slate-500">
+          {formatTime(notification.createdAt)}
+        </p>
+        {notification.senderUserData?.userNick && (
+          <>
+            <span className="text-slate-300 dark:text-slate-600">•</span>
+            <p className="text-xs text-slate-400 dark:text-slate-500">
+              {notification.senderUserData.userNick}
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function NotificationList({ filteredNotifications, handleNotificationClick, formatTime, handleDeleteNotification }: NotificationListProps) {
   return (
     <div className="space-y-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
@@ -32,65 +102,13 @@ export function NotificationList({ filteredNotifications, handleNotificationClic
 
           <div className="flex items-start gap-4">
             {/* Modern Status Icon */}
-            <div className={`flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm transition-transform group-hover:scale-110 ${
-                        notification.type === 'QUOTE_ACCEPTED'
-                          ? 'bg-gradient-to-br from-emerald-100 to-emerald-200 dark:from-emerald-900/40 dark:to-emerald-800/40'
-                            : notification.type === 'QUOTE_REJECTED'
-                            ? 'bg-gradient-to-br from-red-100 to-red-200 dark:from-red-900/40 dark:to-red-800/40'
-                            : notification.type === 'QUOTE_SENT'
-                            ? 'bg-gradient-to-br from-amber-100 to-amber-200 dark:from-amber-900/40 dark:to-amber-800/40'
-                            : 'bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-900/40 dark:to-slate-800/40'
-                      }`}>
-              <span translate="no" className={`notranslate material-symbols-outlined text-lg ${
-                          notification.type === 'QUOTE_ACCEPTED'
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                              : notification.type === 'QUOTE_REJECTED'
-                              ? 'text-red-600 dark:text-red-400'
-                              : notification.type === 'QUOTE_SENT'
-                              ? 'text-amber-600 dark:text-amber-400'
-                              : 'text-slate-600 dark:text-slate-400'
-                        }`}>
-                  {notification.type === 'QUOTE_ACCEPTED' ? 'check_circle' : notification.type === 'QUOTE_REJECTED' ? 'cancel' : notification.type === 'QUOTE_SENT' ? 'request_quote' : 'notifications'}
-              </span>
-            </div>
+            <NotificationStatusIcon notification={notification} />
 
             {/* Content */}
-            <div className="flex-1 min-w-0">
-              <p className={`text-sm leading-relaxed mb-2 ${
-                          notification.read
-                            ? 'text-slate-600 dark:text-slate-400'
-                            : 'text-slate-900 dark:text-white font-semibold'
-                        }`}>
-                {notification.message}
-              </p>
-              <div className="flex items-center gap-2">
-                <p className="text-xs text-slate-400 dark:text-slate-500">
-                  {formatTime(notification.createdAt)}
-                </p>
-                {notification.senderUserData?.userNick && (
-                  <>
-                    <span className="text-slate-300 dark:text-slate-600">•</span>
-                    <p className="text-xs text-slate-400 dark:text-slate-500">
-                      {notification.senderUserData.userNick}
-                    </p>
-                  </>
-                )}
-              </div>
-            </div>
+            <NotificationListContent notification={notification} formatTime={formatTime} />
 
               {/* Delete Button - Visible on Hover */}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (confirm(tr('Are you sure you want to delete this notification?'))) {
-                    handleDeleteNotification(notification._id);
-                  }
-                }}
-                className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity p-2 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300"
-                title={tr('Delete notification')}
-              >
-                <span translate="no" className="notranslate material-symbols-outlined text-lg">delete</span>
-              </button>
+              <NotificationDeleteButton handleDeleteNotification={handleDeleteNotification} notification={notification} />
 
             {/* Modern Indicators */}
             <div className="flex-shrink-0 flex items-center gap-2">

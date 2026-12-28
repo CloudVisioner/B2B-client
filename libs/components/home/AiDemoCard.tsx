@@ -28,6 +28,30 @@ const PROVIDERS = [
   { name: 'CodeCraft Labs', note: msg('Online ordering pages') },
 ];
 
+function DemoProviderList({ t }: { t: number }) {
+  return (
+    PROVIDERS.map((p, i) => {
+      const on = t >= PROVIDERS_START + i * PROVIDER_STEP;
+      return (
+        <div
+          key={p.name}
+          className={`flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2.5 transition duration-500 dark:border-slate-700 ${
+            on ? 'translate-x-0 opacity-100' : 'translate-x-6 opacity-0'
+          }`}
+        >
+          <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 text-sm font-bold text-white">
+            {p.name[0]}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{p.name}</p>
+            <p className="truncate text-xs text-slate-500 dark:text-slate-400">{tr(p.note)}</p>
+          </div>
+        </div>
+      );
+    })
+  );
+}
+
 const AiDemoCard: React.FC = () => {
   const t = useLoop(LOOP_MS);
   const typed = Math.max(0, Math.min(1, (t - TYPE_START) / (TYPE_END - TYPE_START)));
@@ -81,25 +105,7 @@ const AiDemoCard: React.FC = () => {
       </div>
 
       <div className="mt-4 space-y-2">
-        {PROVIDERS.map((p, i) => {
-          const on = t >= PROVIDERS_START + i * PROVIDER_STEP;
-          return (
-            <div
-              key={p.name}
-              className={`flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2.5 transition duration-500 dark:border-slate-700 ${
-                on ? 'translate-x-0 opacity-100' : 'translate-x-6 opacity-0'
-              }`}
-            >
-              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 text-sm font-bold text-white">
-                {p.name[0]}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-slate-900 dark:text-white">{p.name}</p>
-                <p className="truncate text-xs text-slate-500 dark:text-slate-400">{tr(p.note)}</p>
-              </div>
-            </div>
-          );
-        })}
+        <DemoProviderList t={t} />
       </div>
     </div>
   );

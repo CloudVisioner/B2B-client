@@ -9,6 +9,53 @@ import { useProfileImagePreview } from './useProfileImagePreview';
 import { useBuyerProfileForm } from './useBuyerProfileForm';
 import { BuyerProfileCard } from './BuyerProfileCard';
 
+function BuyerProfileSavedMessage({ setShowSuccessMessage }: Pick<ReturnType<typeof useBuyerProfileForm>, 'setShowSuccessMessage'>) {
+  return (
+    <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top-5 fade-in duration-300">
+      <div className="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]">
+        <span translate="no" className="notranslate material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+        <div>
+          <p className="font-bold text-sm">{tr('Success!')}</p>
+          <p className="text-xs text-emerald-50">{tr('Profile updated successfully')}</p>
+        </div>
+        <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
+          <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+type BuyerProfilePhotoUploadProps = Pick<ReturnType<typeof useBuyerProfileForm>, 'isEditMode' | 'isUploadingImage' | 'formData'>
+  & Pick<ReturnType<typeof profileSaveActions>, 'handleSave'>
+  & Pick<ReturnType<typeof useBuyerProfileData>, 'isUpdatingProfile'>;
+
+function BuyerProfilePhotoUpload({ isEditMode, handleSave, isUpdatingProfile, isUploadingImage, formData }: BuyerProfilePhotoUploadProps) {
+  return (
+    isEditMode && (
+      <div className="flex justify-end">
+        <button
+          onClick={handleSave}
+          disabled={isUpdatingProfile || isUploadingImage || !formData.userNick || !formData.userEmail}
+          className="bg-[var(--primary)] hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2"
+        >
+          {isUpdatingProfile || isUploadingImage ? (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
+              {isUploadingImage ? tr('Uploading Image...') : tr('Saving...')}
+            </>
+          ) : (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">save</span>
+              {tr('Save Changes')}
+            </>
+          )}
+        </button>
+      </div>
+    )
+  );
+}
+
 /* ═══════════════════════════════════════════════════════════
    Profile Tab
    ═══════════════════════════════════════════════════════════ */
@@ -42,18 +89,7 @@ export function BuyerProfileTab() {
   return (
     <div className="space-y-8">
       {showSuccessMessage && (
-        <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top-5 fade-in duration-300">
-          <div className="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]">
-            <span translate="no" className="notranslate material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
-            <div>
-              <p className="font-bold text-sm">{tr('Success!')}</p>
-              <p className="text-xs text-emerald-50">{tr('Profile updated successfully')}</p>
-            </div>
-            <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
-              <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
-            </button>
-          </div>
-        </div>
+        <BuyerProfileSavedMessage setShowSuccessMessage={setShowSuccessMessage} />
       )}
 
       {/* Avatar & Personal Info */}
@@ -72,27 +108,7 @@ export function BuyerProfileTab() {
         handleInputChange={handleInputChange}
       />
 
-      {isEditMode && (
-        <div className="flex justify-end">
-          <button
-            onClick={handleSave}
-            disabled={isUpdatingProfile || isUploadingImage || !formData.userNick || !formData.userEmail}
-            className="bg-[var(--primary)] hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2"
-          >
-            {isUpdatingProfile || isUploadingImage ? (
-              <>
-                <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
-                {isUploadingImage ? tr('Uploading Image...') : tr('Saving...')}
-              </>
-            ) : (
-              <>
-                <span translate="no" className="notranslate material-symbols-outlined text-lg">save</span>
-                {tr('Save Changes')}
-              </>
-            )}
-          </button>
-        </div>
-      )}
+      <BuyerProfilePhotoUpload isEditMode={isEditMode} handleSave={handleSave} isUpdatingProfile={isUpdatingProfile} isUploadingImage={isUploadingImage} formData={formData} />
     </div>
   );
 }

@@ -12,6 +12,29 @@ type OrganizationFormCardProps =
     handleInputChange: (field: string, value: string) => void;
   };
 
+type OrganizationFormCardFooterProps = Pick<OrganizationFormCardProps, 'logoPreview' | 'formData' | 'isUploadingLogo' | 'getInitials' | 'fileInputRef' | 'handleLogoSelect' | 'isEditMode' | 'logoFile' | 'handleInputChange'>;
+
+function OrganizationFormCardFooter({ logoPreview, formData, isUploadingLogo, getInitials, fileInputRef, handleLogoSelect, isEditMode, logoFile, handleInputChange }: OrganizationFormCardFooterProps) {
+  return (
+    <div className="flex items-start gap-8">
+      {/* Logo upload */}
+      <OrganizationLogoUpload
+        logoPreview={logoPreview}
+        formData={formData}
+        isUploadingLogo={isUploadingLogo}
+        getInitials={getInitials}
+        fileInputRef={fileInputRef}
+        handleLogoSelect={handleLogoSelect}
+        isEditMode={isEditMode}
+        logoFile={logoFile}
+      />
+
+      {/* Fields */}
+      <OrganizationFormFields formData={formData} handleInputChange={handleInputChange} isEditMode={isEditMode} />
+    </div>
+  );
+}
+
 export function OrganizationFormCard({ organizationExists, isEditMode, handleEditToggle, isSaved, logoPreview, formData, isUploadingLogo, getInitials, fileInputRef, handleLogoSelect, logoFile, handleInputChange }: OrganizationFormCardProps) {
   return (
     <div className="bg-white border border-slate-200 rounded-xl p-8">
@@ -55,22 +78,7 @@ export function OrganizationFormCard({ organizationExists, isEditMode, handleEdi
       {demoCover(logoPreview) && (
         <img src={demoCover(logoPreview)} alt="" width={1600} height={600} className="mb-6 aspect-[8/3] max-h-56 w-full rounded-2xl object-cover" />
       )}
-      <div className="flex items-start gap-8">
-        {/* Logo upload */}
-        <OrganizationLogoUpload
-          logoPreview={logoPreview}
-          formData={formData}
-          isUploadingLogo={isUploadingLogo}
-          getInitials={getInitials}
-          fileInputRef={fileInputRef}
-          handleLogoSelect={handleLogoSelect}
-          isEditMode={isEditMode}
-          logoFile={logoFile}
-        />
-
-        {/* Fields */}
-        <OrganizationFormFields formData={formData} handleInputChange={handleInputChange} isEditMode={isEditMode} />
-      </div>
+      <OrganizationFormCardFooter logoPreview={logoPreview} formData={formData} isUploadingLogo={isUploadingLogo} getInitials={getInitials} fileInputRef={fileInputRef} handleLogoSelect={handleLogoSelect} isEditMode={isEditMode} logoFile={logoFile} handleInputChange={handleInputChange} />
     </div>
   );
 }

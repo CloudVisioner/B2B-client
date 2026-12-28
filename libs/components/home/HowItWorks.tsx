@@ -28,6 +28,37 @@ const StepCard = ({ icon: Icon, title, description, color }: StepCardProps) => (
   </div>
 );
 
+function HowItWorksSteps() {
+  return (
+    <div className="grid md:grid-cols-3 gap-8">
+      <Reveal delay={0}>
+      <StepCard 
+          icon={FileText} 
+          title={tr('Post a Request')} 
+          description={tr('Describe your project requirements, timeline, and budget in minutes.')}
+          color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+        />
+      </Reveal>
+      <Reveal delay={120}>
+      <StepCard 
+          icon={MessageSquare} 
+          title={tr('Compare Quotes')} 
+          description={tr('Compare the price and message of each quote before you choose.')}
+          color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+        />
+      </Reveal>
+      <Reveal delay={240}>
+      <StepCard 
+          icon={ShieldCheck} 
+          title={tr('Accept a Quote')} 
+          description={tr('Accepting one quote creates an order. Payment is arranged outside the app.')}
+          color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+        />
+      </Reveal>
+    </div>
+  );
+}
+
 const HowItWorks: React.FC = () => {
   return (
     <section id="how-it-works" className="bg-white py-24 transition-colors dark:bg-slate-950">
@@ -44,32 +75,7 @@ const HowItWorks: React.FC = () => {
             <span className="text-base font-bold uppercase tracking-[0.2em] text-slate-600 dark:text-slate-400">{tr('For Buyers')}</span>
             <div className="h-px flex-grow bg-slate-200 dark:bg-slate-700" />
           </div>
-          <div className="grid md:grid-cols-3 gap-8">
-            <Reveal delay={0}>
-            <StepCard 
-                icon={FileText} 
-                title={tr('Post a Request')} 
-                description={tr('Describe your project requirements, timeline, and budget in minutes.')}
-                color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-              />
-            </Reveal>
-            <Reveal delay={120}>
-            <StepCard 
-                icon={MessageSquare} 
-                title={tr('Compare Quotes')} 
-                description={tr('Compare the price and message of each quote before you choose.')}
-                color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-              />
-            </Reveal>
-            <Reveal delay={240}>
-            <StepCard 
-                icon={ShieldCheck} 
-                title={tr('Accept a Quote')} 
-                description={tr('Accepting one quote creates an order. Payment is arranged outside the app.')}
-                color="bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-              />
-            </Reveal>
-          </div>
+          <HowItWorksSteps />
         </div>
 
         {/* For Providers */}

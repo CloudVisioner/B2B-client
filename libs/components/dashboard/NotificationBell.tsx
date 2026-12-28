@@ -25,6 +25,73 @@ interface Notification {
 
 type NotificationBellProps = { userId?: string; userRole?: string };
 
+type NotificationPopupSlotProps = Record<'dropdownRef' | 'unreadCount' | 'recentNotifications' | 'markAllAsRead' | 'error' | 'refetch' | 'handleNotificationClick' | 'handleDeleteNotification' | 'router', any>
+  & { isOpen: boolean; setIsOpen: React.Dispatch<React.SetStateAction<boolean>>; hasUnread: boolean; loading: boolean };
+
+function NotificationPopupSlot({ isOpen, setIsOpen, dropdownRef, unreadCount, hasUnread, recentNotifications, markAllAsRead, loading, error, refetch, handleNotificationClick, handleDeleteNotification, router }: NotificationPopupSlotProps) {
+  return (
+    isOpen && (
+      <>
+        {/* Backdrop to prevent page interaction */}
+        <div 
+          className="fixed inset-0 z-[99998]"
+          onClick={() => setIsOpen(false)}
+        />
+        <BellPopup
+          dropdownRef={dropdownRef}
+          unreadCount={unreadCount}
+          hasUnread={hasUnread}
+          recentNotifications={recentNotifications}
+          markAllAsRead={markAllAsRead}
+          loading={loading}
+          error={error}
+          refetch={refetch}
+          handleNotificationClick={handleNotificationClick}
+          handleDeleteNotification={handleDeleteNotification}
+          setIsOpen={setIsOpen}
+          router={router}
+        />
+      </>
+    )
+  );
+}
+
+type BellButtonProps = Record<'bellRef' | 'unreadCount', any>
+  & { setIsOpen: React.Dispatch<React.SetStateAction<boolean>>; isOpen: boolean; hasUnread: boolean };
+
+function BellButton({ bellRef, setIsOpen, isOpen, hasUnread, unreadCount }: BellButtonProps) {
+  return (
+    <button
+      ref={bellRef}
+      onClick={() => {
+        // Show popup with "Ghost Notification" message
+        setIsOpen(!isOpen);
+      }}
+      className="relative p-2.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-all duration-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 rounded-xl active:scale-95"
+    >
+      <span translate="no" 
+        className={`notranslate material-symbols-outlined text-xl transition-all duration-300 ${
+          isOpen ? 'rotate-12 scale-110' : 'hover:scale-110'
+        }`}
+      >
+        notifications
+      </span>
+      
+      {/* Modern Pulsing Indicator */}
+      {hasUnread && (
+        <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-gradient-to-br from-amber-400 to-amber-600 rounded-full border-2 border-white dark:border-slate-900 shadow-lg">
+          <span className="absolute inset-0 bg-amber-500 rounded-full animate-ping opacity-75"></span>
+          {unreadCount > 0 && unreadCount <= 99 && (
+            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 border-2 border-white dark:border-slate-900">
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
+          )}
+        </span>
+      )}
+    </button>
+  );
+}
+
 export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, userRole }) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -229,59 +296,10 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
     <div className="relative flex items-center gap-1">
       <MessagesButton />
       {/* Modern Bell Button */}
-      <button
-        ref={bellRef}
-        onClick={() => {
-          // Show popup with "Ghost Notification" message
-          setIsOpen(!isOpen);
-        }}
-        className="relative p-2.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-all duration-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 rounded-xl active:scale-95"
-      >
-        <span translate="no" 
-          className={`notranslate material-symbols-outlined text-xl transition-all duration-300 ${
-            isOpen ? 'rotate-12 scale-110' : 'hover:scale-110'
-          }`}
-        >
-          notifications
-        </span>
-        
-        {/* Modern Pulsing Indicator */}
-        {hasUnread && (
-          <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-gradient-to-br from-amber-400 to-amber-600 rounded-full border-2 border-white dark:border-slate-900 shadow-lg">
-            <span className="absolute inset-0 bg-amber-500 rounded-full animate-ping opacity-75"></span>
-            {unreadCount > 0 && unreadCount <= 99 && (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 border-2 border-white dark:border-slate-900">
-                {unreadCount > 9 ? '9+' : unreadCount}
-              </span>
-            )}
-          </span>
-        )}
-      </button>
+      <BellButton bellRef={bellRef} setIsOpen={setIsOpen} isOpen={isOpen} hasUnread={hasUnread} unreadCount={unreadCount} />
 
       {/* Notification Popup */}
-      {isOpen && (
-        <>
-          {/* Backdrop to prevent page interaction */}
-          <div 
-            className="fixed inset-0 z-[99998]"
-            onClick={() => setIsOpen(false)}
-          />
-          <BellPopup
-            dropdownRef={dropdownRef}
-            unreadCount={unreadCount}
-            hasUnread={hasUnread}
-            recentNotifications={recentNotifications}
-            markAllAsRead={markAllAsRead}
-            loading={loading}
-            error={error}
-            refetch={refetch}
-            handleNotificationClick={handleNotificationClick}
-            handleDeleteNotification={handleDeleteNotification}
-            setIsOpen={setIsOpen}
-            router={router}
-          />
-        </>
-      )}
+      <NotificationPopupSlot isOpen={isOpen} setIsOpen={setIsOpen} dropdownRef={dropdownRef} unreadCount={unreadCount} hasUnread={hasUnread} recentNotifications={recentNotifications} markAllAsRead={markAllAsRead} loading={loading} error={error} refetch={refetch} handleNotificationClick={handleNotificationClick} handleDeleteNotification={handleDeleteNotification} router={router} />
     </div>
   );
 };

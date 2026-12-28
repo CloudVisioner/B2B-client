@@ -101,6 +101,166 @@ function StepLine({ status }: { status: OrderStatus }) {
   );
 }
 
+type OrderStatusTabsProps = { setFilter: React.Dispatch<React.SetStateAction<string>>; setPage: React.Dispatch<React.SetStateAction<number>>; filter: string };
+
+function OrderStatusTabs({ setFilter, setPage, filter }: OrderStatusTabsProps) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {FILTERS.map((f) => (
+        <button
+          key={f}
+          onClick={() => {
+            setFilter(f);
+            setPage(1);
+          }}
+          className={
+            'px-3 py-1.5 rounded-full text-xs font-semibold border ' +
+            (filter === f ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50')
+          }
+        >
+          {f === 'ALL' ? tr('All') : tr(STATUS_LABEL[f])}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+type OrdersPaginationProps = { totalPages: number; page: number; setPage: React.Dispatch<React.SetStateAction<number>> };
+
+function OrdersPagination({ totalPages, page, setPage }: OrdersPaginationProps) {
+  return (
+    totalPages > 1 && (
+      <div className="flex items-center justify-between pt-2">
+        <button
+          disabled={page <= 1}
+          onClick={() => setPage((p) => p - 1)}
+          className="px-3 py-1.5 rounded border border-slate-200 bg-white text-sm disabled:opacity-40"
+        >
+          {tr('Previous')}
+        </button>
+        <span className="text-sm text-slate-500">{tr('Page {page} of {totalPages}', { page: page, totalPages: totalPages })}</span>
+        <button
+          disabled={page >= totalPages}
+          onClick={() => setPage((p) => p + 1)}
+          className="px-3 py-1.5 rounded border border-slate-200 bg-white text-sm disabled:opacity-40"
+        >
+          {tr('Next')}
+        </button>
+      </div>
+    )
+  );
+}
+
+type OrderCardProps = Record<'o' | 'other' | 'action' | 'run' | 'setRating' | 'rateTarget', any>
+  & { isProvider: boolean; busyId: string | null; canCancel: boolean; waiting: string };
+
+function OrderCard({ o, isProvider, other, action, busyId, run, setRating, rateTarget, canCancel, waiting }: OrderCardProps) {
+  return (
+    <div key={o._id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-base font-bold text-slate-900 truncate">{o.orderServiceReqData?.reqTitle || tr('Service request')}</h3>
+          <p className="text-sm text-slate-500">{tr('{value}: {value2} · Order #{value3} · {value4}', { value: isProvider ? tr('Buyer') : tr('Provider'), value2: other || tr('Unknown'), value3: String(o._id).slice(-6), value4: day(o.createdAt) })}</p>
+        </div>
+        <div className="text-right">
+          <div className="text-lg font-bold text-slate-900">{money(o.orderAmount)}</div>
+          <StatusBadge status={o.orderStatus} />
+        </div>
+      </div>
+
+      <div className="mt-4">
+        <StepLine status={o.orderStatus} />
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        {action && (
+          <button
+            disabled={busyId === o._id}
+            onClick={() => run(action.kind, o._id)}
+            className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50"
+          >
+            {busyId === o._id ? tr('Please wait…') : action.label}
+          </button>
+        )}
+        {o.canRate && (
+          <button type="button" onClick={() => setRating(rateTarget(o))} className="px-4 py-2 rounded-lg bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600 flex items-center gap-1.5">
+            <span translate="no" className="notranslate material-symbols-outlined text-sm">star</span>
+            {tr('Rate this provider')}
+          </button>
+        )}
+        {o.orderQuoteData?._id && (
+          <button type="button" onClick={() => openChat(o.orderQuoteData!._id)} className="px-3 py-1.5 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
+            <span translate="no" className="notranslate material-symbols-outlined text-sm">chat</span>
+            {tr('Message')}
+          </button>
+        )}
+        {canCancel && (
+          <button
+            disabled={busyId === o._id}
+            onClick={() => run('cancel', o._id)}
+            className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50"
+          >
+            {tr('Cancel order')}
+          </button>
+        )}
+        {!action && !canCancel && waiting && <span className="text-sm text-slate-500">{waiting}</span>}
+        {canCancel && <span className="text-xs text-slate-400">{tr('You can cancel until the provider starts.')}</span>}
+      </div>
+    </div>
+  );
+}
+
+type OrdersBodyProps = Record<'data' | 'error' | 'orders' | 'run' | 'setRating' | 'rateTarget', any>
+  & { isProvider: boolean; setFilter: React.Dispatch<React.SetStateAction<string>>; setPage: React.Dispatch<React.SetStateAction<number>>; filter: string; loading: boolean; role: string; busyId: string | null; totalPages: number; page: number };
+
+function OrdersBody({ isProvider, setFilter, setPage, filter, loading, data, error, orders, role, busyId, run, setRating, rateTarget, totalPages, page }: OrdersBodyProps) {
+  return (
+    <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+      {isProvider ? (
+        <ProviderHeader title={tr('Orders')} />
+      ) : (
+        <Header title={tr('My Orders')} subtitle={tr('Follow the work from accepted quote to completed')} />
+      )}
+      <main className="flex-1 overflow-y-auto">
+        <div className="max-w-5xl mx-auto px-6 py-8 space-y-6">
+          <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
+            {tr('Payment is arranged outside the app. Orders only track the status of the work.')}
+          </div>
+
+          <OrderStatusTabs setFilter={setFilter} setPage={setPage} filter={filter} />
+
+          {loading && !data && <p className="text-sm text-slate-500">{tr('Loading orders…')}</p>}
+          {error && !data && <p className="text-sm text-red-600">{tr('Could not load your orders. Please try again later.')}</p>}
+
+          {!loading && !error && orders.length === 0 && (
+            <div className="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-500">
+              {filter === 'ALL'
+                ? isProvider
+                  ? tr('No orders yet. An order appears here when a buyer accepts your quote.')
+                  : tr('No orders yet. An order is created when you accept a quote on one of your jobs.')
+                : tr('No orders with this status.')}
+            </div>
+          )}
+
+          <div className="space-y-4">
+            {orders.map((o) => {
+              const action = actionFor(role, o.orderStatus);
+              const canCancel = role === 'BUYER' && o.orderStatus === 'NEW';
+              const waiting = waitingText(role, o.orderStatus);
+              const other = isProvider ? o.orderBuyerOrgData?.organizationName : o.orderProviderOrgData?.organizationName;
+              return (
+                <OrderCard key={o._id} o={o} isProvider={isProvider} other={other} action={action} busyId={busyId} run={run} setRating={setRating} rateTarget={rateTarget} canCancel={canCancel} waiting={waiting} />
+              );
+            })}
+          </div>
+
+          <OrdersPagination totalPages={totalPages} page={page} setPage={setPage} />
+        </div>
+      </main>
+    </div>
+  );
+}
+
 export default function OrdersPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
@@ -173,133 +333,7 @@ export default function OrdersPage() {
   return (
     <div className="flex h-screen w-full bg-[#F9FAFB] overflow-hidden antialiased">
       <Side />
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {isProvider ? (
-          <ProviderHeader title={tr('Orders')} />
-        ) : (
-          <Header title={tr('My Orders')} subtitle={tr('Follow the work from accepted quote to completed')} />
-        )}
-        <main className="flex-1 overflow-y-auto">
-          <div className="max-w-5xl mx-auto px-6 py-8 space-y-6">
-            <div className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
-              {tr('Payment is arranged outside the app. Orders only track the status of the work.')}
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {FILTERS.map((f) => (
-                <button
-                  key={f}
-                  onClick={() => {
-                    setFilter(f);
-                    setPage(1);
-                  }}
-                  className={
-                    'px-3 py-1.5 rounded-full text-xs font-semibold border ' +
-                    (filter === f ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50')
-                  }
-                >
-                  {f === 'ALL' ? tr('All') : tr(STATUS_LABEL[f])}
-                </button>
-              ))}
-            </div>
-
-            {loading && !data && <p className="text-sm text-slate-500">{tr('Loading orders…')}</p>}
-            {error && !data && <p className="text-sm text-red-600">{tr('Could not load your orders. Please try again later.')}</p>}
-
-            {!loading && !error && orders.length === 0 && (
-              <div className="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-sm text-slate-500">
-                {filter === 'ALL'
-                  ? isProvider
-                    ? tr('No orders yet. An order appears here when a buyer accepts your quote.')
-                    : tr('No orders yet. An order is created when you accept a quote on one of your jobs.')
-                  : tr('No orders with this status.')}
-              </div>
-            )}
-
-            <div className="space-y-4">
-              {orders.map((o) => {
-                const action = actionFor(role, o.orderStatus);
-                const canCancel = role === 'BUYER' && o.orderStatus === 'NEW';
-                const waiting = waitingText(role, o.orderStatus);
-                const other = isProvider ? o.orderBuyerOrgData?.organizationName : o.orderProviderOrgData?.organizationName;
-                return (
-                  <div key={o._id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <h3 className="text-base font-bold text-slate-900 truncate">{o.orderServiceReqData?.reqTitle || tr('Service request')}</h3>
-                        <p className="text-sm text-slate-500">{tr('{value}: {value2} · Order #{value3} · {value4}', { value: isProvider ? tr('Buyer') : tr('Provider'), value2: other || tr('Unknown'), value3: String(o._id).slice(-6), value4: day(o.createdAt) })}</p>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-lg font-bold text-slate-900">{money(o.orderAmount)}</div>
-                        <StatusBadge status={o.orderStatus} />
-                      </div>
-                    </div>
-
-                    <div className="mt-4">
-                      <StepLine status={o.orderStatus} />
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap items-center gap-3">
-                      {action && (
-                        <button
-                          disabled={busyId === o._id}
-                          onClick={() => run(action.kind, o._id)}
-                          className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50"
-                        >
-                          {busyId === o._id ? tr('Please wait…') : action.label}
-                        </button>
-                      )}
-                      {o.canRate && (
-                        <button type="button" onClick={() => setRating(rateTarget(o))} className="px-4 py-2 rounded-lg bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600 flex items-center gap-1.5">
-                          <span translate="no" className="notranslate material-symbols-outlined text-sm">star</span>
-                          {tr('Rate this provider')}
-                        </button>
-                      )}
-                      {o.orderQuoteData?._id && (
-                        <button type="button" onClick={() => openChat(o.orderQuoteData!._id)} className="px-3 py-1.5 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-sm font-medium rounded-lg transition-all flex items-center gap-1.5">
-                          <span translate="no" className="notranslate material-symbols-outlined text-sm">chat</span>
-                          {tr('Message')}
-                        </button>
-                      )}
-                      {canCancel && (
-                        <button
-                          disabled={busyId === o._id}
-                          onClick={() => run('cancel', o._id)}
-                          className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50"
-                        >
-                          {tr('Cancel order')}
-                        </button>
-                      )}
-                      {!action && !canCancel && waiting && <span className="text-sm text-slate-500">{waiting}</span>}
-                      {canCancel && <span className="text-xs text-slate-400">{tr('You can cancel until the provider starts.')}</span>}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between pt-2">
-                <button
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => p - 1)}
-                  className="px-3 py-1.5 rounded border border-slate-200 bg-white text-sm disabled:opacity-40"
-                >
-                  {tr('Previous')}
-                </button>
-                <span className="text-sm text-slate-500">{tr('Page {page} of {totalPages}', { page: page, totalPages: totalPages })}</span>
-                <button
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                  className="px-3 py-1.5 rounded border border-slate-200 bg-white text-sm disabled:opacity-40"
-                >
-                  {tr('Next')}
-                </button>
-              </div>
-            )}
-          </div>
-        </main>
-      </div>
+      <OrdersBody isProvider={isProvider} setFilter={setFilter} setPage={setPage} filter={filter} loading={loading} data={data} error={error} orders={orders} role={role} busyId={busyId} run={run} setRating={setRating} rateTarget={rateTarget} totalPages={totalPages} page={page} />
       {rating && <RateProvider target={rating} onClose={() => setRating(null)} />}
     </div>
   );

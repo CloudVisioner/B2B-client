@@ -9,6 +9,24 @@ type OrderDetailModalProps =
     handleChangeStatus: () => Promise<void>;
   };
 
+function OrderStatusChanger({ newStatus, selectedOrder, setNewStatus }: Pick<OrderDetailModalProps, 'newStatus' | 'selectedOrder' | 'setNewStatus'>) {
+  return (
+    <div>
+      <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Change Status')}</label>
+      <select
+        value={newStatus}
+        disabled={isFinished(selectedOrder.orderStatus)}
+        onChange={(e) => setNewStatus(e.target.value)}
+        className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+      >
+        {!ORDER_STATUSES.includes(selectedOrder.orderStatus) && <option value={selectedOrder.orderStatus}>{codeLabel('order', selectedOrder.orderStatus)}</option>}
+        {ORDER_STATUSES.map((s) => <option key={s} value={s}>{codeLabel('order', s)}</option>)}
+      </select>
+      {isFinished(selectedOrder.orderStatus) && <p className="mt-2 text-sm text-slate-500">{tr('A completed or cancelled order cannot be changed.')}</p>}
+    </div>
+  );
+}
+
 export function OrderDetailModal({ setSelectedOrder, setNewStatus, setAdminNotes, selectedOrder, newStatus, adminNotes, handleAddNotes, handleChangeStatus }: OrderDetailModalProps) {
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -38,19 +56,7 @@ export function OrderDetailModal({ setSelectedOrder, setNewStatus, setAdminNotes
               <p className="text-sm text-slate-900">{selectedOrder.orderProviderOrgData?.organizationName || 'N/A'}</p>
             </div>
           </div>
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Change Status')}</label>
-            <select
-              value={newStatus}
-              disabled={isFinished(selectedOrder.orderStatus)}
-              onChange={(e) => setNewStatus(e.target.value)}
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
-            >
-              {!ORDER_STATUSES.includes(selectedOrder.orderStatus) && <option value={selectedOrder.orderStatus}>{codeLabel('order', selectedOrder.orderStatus)}</option>}
-              {ORDER_STATUSES.map((s) => <option key={s} value={s}>{codeLabel('order', s)}</option>)}
-            </select>
-            {isFinished(selectedOrder.orderStatus) && <p className="mt-2 text-sm text-slate-500">{tr('A completed or cancelled order cannot be changed.')}</p>}
-          </div>
+          <OrderStatusChanger newStatus={newStatus} selectedOrder={selectedOrder} setNewStatus={setNewStatus} />
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Admin Notes')}</label>
             <textarea

@@ -19,6 +19,52 @@ type RequestListProps =
     metaCounter: ReturnType<typeof useRequestQuotes>['metaCounter'];
   };
 
+function RequestListNoServiceRequestsYet({ router }: Pick<RequestListProps, 'router'>) {
+  return (
+    <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
+      <span translate="no" className="notranslate material-symbols-outlined text-6xl text-slate-300 mb-4">description</span>
+      <h3 className="text-lg font-bold text-slate-900 mb-2">{tr('No Service Requests Yet')}</h3>
+      <p className="text-sm text-slate-500 mb-6">{tr('Create your first service request to get started')}</p>
+      <button
+        onClick={() => router.push('/post-job')}
+        className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2 mx-auto"
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-lg">add</span>
+        {tr('Post New Service Request')}
+      </button>
+    </div>
+  );
+}
+
+type RequestCardsProps = Pick<RequestListProps, 'serviceRequests' | 'setSelectedRequest' | 'setIsModalOpen' | 'messageProvider' | 'handlePrimaryAction' | 'isUpdatingStatus'>;
+
+function RequestCards({ serviceRequests, setSelectedRequest, setIsModalOpen, messageProvider, handlePrimaryAction, isUpdatingStatus }: RequestCardsProps) {
+  return (
+    <div className="space-y-4">
+      {serviceRequests.map((req: ServiceRequest) => {
+        const isOpen = req.reqStatus === 'OPEN';
+        const isDraft = req.reqStatus === 'DRAFT';
+        const isActive = req.reqStatus === 'ACTIVE';
+
+        return (
+          <RequestCard
+            key={req._id}
+            req={req}
+            isOpen={isOpen}
+            isDraft={isDraft}
+            isActive={isActive}
+            setSelectedRequest={setSelectedRequest}
+            setIsModalOpen={setIsModalOpen}
+            messageProvider={messageProvider}
+            handlePrimaryAction={handlePrimaryAction}
+            isUpdatingStatus={isUpdatingStatus}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 export function RequestList({ metaCounter, loading, error, serviceRequests, router, setSelectedRequest, setIsModalOpen, messageProvider, handlePrimaryAction, isUpdatingStatus }: RequestListProps) {
   return (
     <main className="flex-1 overflow-y-auto bg-[#F9FAFB] p-8">
@@ -47,41 +93,9 @@ export function RequestList({ metaCounter, loading, error, serviceRequests, rout
             <p className="text-sm text-red-500 mt-2">{friendlyError(error, msg('your service requests'))}</p>
           </div>
         ) : serviceRequests.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-lg p-12 text-center">
-            <span translate="no" className="notranslate material-symbols-outlined text-6xl text-slate-300 mb-4">description</span>
-            <h3 className="text-lg font-bold text-slate-900 mb-2">{tr('No Service Requests Yet')}</h3>
-            <p className="text-sm text-slate-500 mb-6">{tr('Create your first service request to get started')}</p>
-            <button
-              onClick={() => router.push('/post-job')}
-              className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2 mx-auto"
-            >
-              <span translate="no" className="notranslate material-symbols-outlined text-lg">add</span>
-              {tr('Post New Service Request')}
-            </button>
-          </div>
+          <RequestListNoServiceRequestsYet router={router} />
         ) : (
-          <div className="space-y-4">
-            {serviceRequests.map((req: ServiceRequest) => {
-              const isOpen = req.reqStatus === 'OPEN';
-              const isDraft = req.reqStatus === 'DRAFT';
-              const isActive = req.reqStatus === 'ACTIVE';
-
-              return (
-                <RequestCard
-                  key={req._id}
-                  req={req}
-                  isOpen={isOpen}
-                  isDraft={isDraft}
-                  isActive={isActive}
-                  setSelectedRequest={setSelectedRequest}
-                  setIsModalOpen={setIsModalOpen}
-                  messageProvider={messageProvider}
-                  handlePrimaryAction={handlePrimaryAction}
-                  isUpdatingStatus={isUpdatingStatus}
-                />
-              );
-            })}
-          </div>
+          <RequestCards serviceRequests={serviceRequests} setSelectedRequest={setSelectedRequest} setIsModalOpen={setIsModalOpen} messageProvider={messageProvider} handlePrimaryAction={handlePrimaryAction} isUpdatingStatus={isUpdatingStatus} />
         )}
 
         {/* Pagination - Show only if there are requests */}

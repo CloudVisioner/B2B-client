@@ -10,6 +10,42 @@ const MARKETPLACE_FOOTER_CATEGORIES = [
   { id: 'design-creative', name: msg('Design & Creative') },
 ] as const;
 
+function FooterCompany() {
+  return (
+    <div className="lg:col-span-3">
+      <h4 className="mb-5 text-xs font-black uppercase tracking-[0.2em] text-slate-900 dark:text-white">
+        {tr('Company')}
+      </h4>
+      <ul className="space-y-3.5">
+        <li>
+          <Link
+            href="/about"
+            className="text-base font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
+          >
+            {tr('About Us')}
+          </Link>
+        </li>
+        <li>
+          <Link
+            href="/articles"
+            className="text-base font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
+          >
+            {tr('Articles')}
+          </Link>
+        </li>
+        <li>
+          <Link
+            href="/customer-support"
+            className="text-base font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
+          >
+            {tr('Support')}
+          </Link>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
 const Footer: React.FC = () => {
   return (
     <footer
@@ -50,37 +86,7 @@ const Footer: React.FC = () => {
           </div>
 
           {/* Company */}
-          <div className="lg:col-span-3">
-            <h4 className="mb-5 text-xs font-black uppercase tracking-[0.2em] text-slate-900 dark:text-white">
-              {tr('Company')}
-            </h4>
-            <ul className="space-y-3.5">
-              <li>
-                <Link
-                  href="/about"
-                  className="text-base font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
-                >
-                  {tr('About Us')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/articles"
-                  className="text-base font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
-                >
-                  {tr('Articles')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/customer-support"
-                  className="text-base font-medium text-slate-500 transition-colors hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
-                >
-                  {tr('Support')}
-                </Link>
-              </li>
-            </ul>
-          </div>
+          <FooterCompany />
         </div>
 
         <div className="flex flex-col items-center justify-between gap-6 border-t border-slate-200 pt-8 dark:border-slate-800 md:flex-row">

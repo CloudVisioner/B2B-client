@@ -13,6 +13,52 @@ import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
 type HeaderProps = { title?: string; subtitle?: string };
 
+function HeaderActions({ router, currentUser, userImage, displayName }: Record<'router' | 'currentUser', any> & { userImage: string | null; displayName: string }) {
+  return (
+    <div className="flex items-center gap-1 sm:gap-4">
+      <button
+        onClick={() => router.push('/post-job')}
+        className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-2 sm:px-5 py-2 sm:py-2.5 rounded-lg font-bold text-sm flex items-center gap-2 shadow-sm transition-all"
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-[20px]">add</span>
+        <span className="hidden sm:inline">{tr('Post a request')}</span>
+      </button>
+
+      <div className="hidden sm:block h-8 w-px bg-slate-200 mx-2" />
+
+      <LanguageSwitch />
+
+      <NotificationBell userId={currentUser?._id} userRole={currentUser?.userRole} />
+
+      <button
+        type="button"
+        className="flex items-center gap-2 rounded-full border border-slate-200/80 p-1 sm:pr-2 leading-none transition-colors hover:bg-slate-50"
+      >
+        <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/80">
+          {userImage ? (
+            <img
+              alt={tr('Profile')}
+              className="block h-full w-full min-h-0 object-cover object-center"
+              src={userImage}
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                target.onerror = null;
+                target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=4F46E5&color=fff`;
+              }}
+            />
+          ) : (
+            <img
+              alt={tr('Profile')}
+              className="block h-full w-full min-h-0 object-cover object-center"
+              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=4F46E5&color=fff`}
+            />
+          )}
+        </span>
+      </button>
+    </div>
+  );
+}
+
 export const Header: React.FC<HeaderProps> = ({ title, subtitle }) => {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
@@ -122,47 +168,7 @@ export const Header: React.FC<HeaderProps> = ({ title, subtitle }) => {
         )}
       </div>
 
-      <div className="flex items-center gap-1 sm:gap-4">
-        <button
-          onClick={() => router.push('/post-job')}
-          className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-2 sm:px-5 py-2 sm:py-2.5 rounded-lg font-bold text-sm flex items-center gap-2 shadow-sm transition-all"
-        >
-          <span translate="no" className="notranslate material-symbols-outlined text-[20px]">add</span>
-          <span className="hidden sm:inline">{tr('Post a request')}</span>
-        </button>
-
-        <div className="hidden sm:block h-8 w-px bg-slate-200 mx-2" />
-
-        <LanguageSwitch />
-
-        <NotificationBell userId={currentUser?._id} userRole={currentUser?.userRole} />
-
-        <button
-          type="button"
-          className="flex items-center gap-2 rounded-full border border-slate-200/80 p-1 sm:pr-2 leading-none transition-colors hover:bg-slate-50"
-        >
-          <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-slate-100 ring-1 ring-slate-200/80">
-            {userImage ? (
-              <img
-                alt={tr('Profile')}
-                className="block h-full w-full min-h-0 object-cover object-center"
-                src={userImage}
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  target.onerror = null;
-                  target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=4F46E5&color=fff`;
-                }}
-              />
-            ) : (
-              <img
-                alt={tr('Profile')}
-                className="block h-full w-full min-h-0 object-cover object-center"
-                src={`https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=4F46E5&color=fff`}
-              />
-            )}
-          </span>
-        </button>
-      </div>
+      <HeaderActions router={router} currentUser={currentUser} userImage={userImage} displayName={displayName} />
     </header>
   );
 };

@@ -2,6 +2,47 @@ import { tr } from '../../../i18n';
 import { isBuyerOrgType, isProviderOrgType, formatOrgActivity } from './orgDisplay';
 import { codeLabel } from '../../../i18n/labels';
 
+function OrganizationDetailFields({ selectedOrg }: Pick<Record<'setSelectedOrg' | 'selectedOrg', any>, 'selectedOrg'>) {
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      <div>
+        <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Organization Name')}</label>
+        <p className="text-sm text-slate-900">{selectedOrg.organizationName}</p>
+      </div>
+      <div>
+        <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Type')}</label>
+        <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
+                    isBuyerOrgType(selectedOrg.organizationType) ? 'bg-blue-100 text-blue-700' :
+                    isProviderOrgType(selectedOrg.organizationType) ? 'bg-emerald-100 text-emerald-700' :
+                    'bg-slate-100 text-slate-700'
+                  }`}>
+          {isBuyerOrgType(selectedOrg.organizationType) ? tr('role|Buyer') : isProviderOrgType(selectedOrg.organizationType) ? tr('role|Provider') : selectedOrg.organizationType}
+        </span>
+      </div>
+      <div>
+        <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Country')}</label>
+        <p className="text-sm text-slate-900">{selectedOrg.organizationCountry}</p>
+      </div>
+      <div>
+        <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Status')}</label>
+        <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
+                    selectedOrg.organizationStatus === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+                  }`}>
+          {codeLabel('account', selectedOrg.organizationStatus)}
+        </span>
+      </div>
+      <div>
+        <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Industry')}</label>
+        <p className="text-sm text-slate-900">{selectedOrg.organizationIndustry && tr(selectedOrg.organizationIndustry)}</p>
+      </div>
+      <div>
+        <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Members')}</label>
+        <p className="text-sm text-slate-900">{selectedOrg.memberCount}</p>
+      </div>
+    </div>
+  );
+}
+
 export function OrganizationDetailModal({ setSelectedOrg, selectedOrg }: Record<'setSelectedOrg' | 'selectedOrg', any>) {
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -16,42 +57,7 @@ export function OrganizationDetailModal({ setSelectedOrg, selectedOrg }: Record<
           </button>
         </div>
         <div className="p-6 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Organization Name')}</label>
-              <p className="text-sm text-slate-900">{selectedOrg.organizationName}</p>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Type')}</label>
-              <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                          isBuyerOrgType(selectedOrg.organizationType) ? 'bg-blue-100 text-blue-700' :
-                          isProviderOrgType(selectedOrg.organizationType) ? 'bg-emerald-100 text-emerald-700' :
-                          'bg-slate-100 text-slate-700'
-                        }`}>
-                {isBuyerOrgType(selectedOrg.organizationType) ? tr('role|Buyer') : isProviderOrgType(selectedOrg.organizationType) ? tr('role|Provider') : selectedOrg.organizationType}
-              </span>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Country')}</label>
-              <p className="text-sm text-slate-900">{selectedOrg.organizationCountry}</p>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Status')}</label>
-              <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                          selectedOrg.organizationStatus === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
-                        }`}>
-                {codeLabel('account', selectedOrg.organizationStatus)}
-              </span>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Industry')}</label>
-              <p className="text-sm text-slate-900">{selectedOrg.organizationIndustry && tr(selectedOrg.organizationIndustry)}</p>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-600 mb-1">{tr('Members')}</label>
-              <p className="text-sm text-slate-900">{selectedOrg.memberCount}</p>
-            </div>
-          </div>
+          <OrganizationDetailFields selectedOrg={selectedOrg} />
           <div className="pt-4 border-t border-slate-200">
             <h4 className="text-sm font-semibold text-slate-900 mb-2">{tr('Activity')}</h4>
             <p className="text-sm text-slate-700">{formatOrgActivity(selectedOrg)}</p>

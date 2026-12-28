@@ -9,6 +9,26 @@ type JobFiltersProps =
   & Pick<ReturnType<typeof jobCategoryMaps>, 'CATEGORY_MAP' | 'SUBCATEGORY_LABELS'>
   & { categories: string[]; availableSubcategories: string[] };
 
+function JobFiltersSearchByTitleOr({ searchQuery, setSearchQuery, setCurrentPage }: Pick<JobFiltersProps, 'searchQuery' | 'setSearchQuery' | 'setCurrentPage'>) {
+  return (
+    <div className="relative">
+      <span translate="no" className="notranslate material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg">
+        search
+      </span>
+      <input
+        type="text"
+        value={searchQuery}
+        onChange={(e) => {
+          setSearchQuery(e.target.value);
+          setCurrentPage(1); // Reset to first page
+        }}
+        placeholder={tr('Search by title or description...')}
+        className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+      />
+    </div>
+  );
+}
+
 export function JobFilters({ searchQuery, setSearchQuery, setCurrentPage, selectedCategory, setSelectedCategory, setSelectedSubcategory, categories, CATEGORY_MAP, selectedSubcategory, availableSubcategories, SUBCATEGORY_LABELS }: JobFiltersProps) {
   return (
     <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6">
@@ -17,21 +37,7 @@ export function JobFilters({ searchQuery, setSearchQuery, setCurrentPage, select
           <label className="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
             {tr('Search Jobs')}
           </label>
-          <div className="relative">
-            <span translate="no" className="notranslate material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 text-lg">
-              search
-            </span>
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setCurrentPage(1); // Reset to first page
-              }}
-              placeholder={tr('Search by title or description...')}
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
-            />
-          </div>
+          <JobFiltersSearchByTitleOr searchQuery={searchQuery} setSearchQuery={setSearchQuery} setCurrentPage={setCurrentPage} />
         </div>
 
         <div>

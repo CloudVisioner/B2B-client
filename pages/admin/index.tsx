@@ -16,6 +16,26 @@ function Tile({ label, value, note, href }: { label: string; value: number; note
   );
 }
 
+function AdminDashboardRecentRequests({ stats, day }: { day: (value: string) => string; stats: any }) {
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 className="mb-4 text-lg font-bold text-slate-900">{tr('Recent requests')}</h2>
+      {stats.recentServiceRequests.length === 0 && <p className="text-sm text-slate-500">{tr('Nothing yet.')}</p>}
+      <ul className="divide-y divide-slate-100">
+        {stats.recentServiceRequests.map((r: any) => (
+          <li key={r._id} className="flex items-center justify-between gap-3 py-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-slate-900">{r.reqTitle}</p>
+              <p className="truncate text-xs text-slate-500">{r.reqBuyerOrgData?.organizationName} · {day(r.createdAt)}</p>
+            </div>
+            <span className="whitespace-nowrap rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{codeLabel('request', r.reqStatus)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function AdminDashboardPage() {
   const ready = useAdminPage();
   const { data, loading, error } = useQuery(GET_DASHBOARD_STATISTICS, { skip: !ready, pollInterval: 30000, fetchPolicy: 'network-only' });
@@ -42,21 +62,7 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
-            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="mb-4 text-lg font-bold text-slate-900">{tr('Recent requests')}</h2>
-              {stats.recentServiceRequests.length === 0 && <p className="text-sm text-slate-500">{tr('Nothing yet.')}</p>}
-              <ul className="divide-y divide-slate-100">
-                {stats.recentServiceRequests.map((r: any) => (
-                  <li key={r._id} className="flex items-center justify-between gap-3 py-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-slate-900">{r.reqTitle}</p>
-                      <p className="truncate text-xs text-slate-500">{r.reqBuyerOrgData?.organizationName} · {day(r.createdAt)}</p>
-                    </div>
-                    <span className="whitespace-nowrap rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{codeLabel('request', r.reqStatus)}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <AdminDashboardRecentRequests stats={stats} day={day} />
             <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 className="mb-4 text-lg font-bold text-slate-900">{tr('Recent orders')}</h2>
               {stats.recentOrders.length === 0 && <p className="text-sm text-slate-500">{tr('Nothing yet.')}</p>}

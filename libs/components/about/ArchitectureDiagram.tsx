@@ -133,6 +133,120 @@ function Logos({ n }: { n: NodeDef }) {
   );
 }
 
+type DiagramMobileLayersProps = Record<'id' | 'style' | 'setActive' | 'setPinned' | 'pinned' | 'dim' | 'n', any>
+  & { extra: string; sel: boolean };
+
+function DiagramMobileLayers({ id, style, setActive, setPinned, pinned, extra, sel, dim, n }: DiagramMobileLayersProps) {
+  return (
+    <button
+      key={id}
+      type="button"
+      style={style}
+      onMouseEnter={() => setActive(id)}
+      onMouseLeave={() => setActive(null)}
+      onFocus={() => setActive(id)}
+      onBlur={() => setActive(null)}
+      onClick={() => setPinned((p) => (p === id ? null : id))}
+      aria-pressed={pinned === id}
+      className={`${extra.includes('absolute') ? '' : 'relative'} flex items-center gap-2 rounded-xl border px-3 text-left transition-[opacity,border-color,box-shadow] duration-300 ${extra} ${
+        sel
+            ? 'border-transparent bg-white text-slate-900 shadow-lg ring-2 ring-purple-500 dark:bg-slate-800 dark:text-white'
+            : 'border-slate-200 bg-white text-slate-800 hover:border-purple-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
+      } ${dim(id) ? 'opacity-35' : ''}`}
+    >
+      <Logos n={n} />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5">
+          <span className="font-bold leading-tight" style={{ fontSize: 'clamp(11px, 1.2cqw, 15px)' }}>{tr(n.title)}</span>
+
+        </span>
+        <span className="block leading-tight text-slate-500 dark:text-slate-400" style={{ fontSize: 'clamp(10px, 1.05cqw, 13px)' }}>{tr(n.role)}</span>
+      </span>
+    </button>
+  );
+}
+
+function DiagramDesktopCanvas({ edgeOn, focus, reduced }: Record<'edgeOn' | 'focus', any> & { reduced: boolean }) {
+  return (
+    <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${VB_W} ${VB_H}`} aria-hidden="true">
+      <defs>
+        <linearGradient id="arch-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={VB_W} y2="0">
+          <stop offset="0" stopColor="#6366f1" />
+          <stop offset="0.5" stopColor="#a855f7" />
+          <stop offset="1" stopColor="#ec4899" />
+        </linearGradient>
+        <marker id="arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" className="fill-slate-400 dark:fill-slate-500" />
+        </marker>
+        <marker id="arch-arrow-on" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#a855f7" />
+        </marker>
+      </defs>
+
+      {GROUPS.map((g) => (
+        <g key={g.id}>
+          <rect x={g.x} y={g.y} width={g.w} height={g.h} rx="18" className="fill-slate-50/70 stroke-slate-200 dark:fill-slate-900/40 dark:stroke-slate-700" strokeWidth="1.5" />
+          <text x={g.right ? g.x + 160 : g.x + 18} y={g.y + 22} className="fill-slate-400 dark:fill-slate-500" style={{ fontSize: 13, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            {tr(g.label)}
+          </text>
+        </g>
+      ))}
+
+      {EDGES.map((e, i) => {
+        const on = edgeOn(e);
+        const faded = focus !== null && !on;
+        const solidStroke = on ? 'url(#arch-grad)' : undefined;
+        return (
+          <g key={i} className={`transition-opacity duration-300 ${faded ? 'opacity-25' : ''}`}>
+            <path
+              d={d(e.pts)}
+              fill="none"
+              strokeWidth={on ? 3 : 2}
+              strokeLinejoin="round"
+              stroke={solidStroke}
+              className={on ? '' : 'stroke-slate-400 dark:stroke-slate-500'}
+              markerEnd={e.both ? undefined : `url(#arch-arrow${on ? '-on' : ''})`}
+            />
+            {!reduced
+              ? (e.both ? [e.pts, rev(e.pts)] : [e.pts]).map((pts, k) => (
+                  <circle key={k} r={on ? 4.5 : 3.5} fill={on ? '#a855f7' : '#6366f1'}>
+                    <animateMotion dur={`${e.pts.length > 3 ? 3.2 : 1.8}s`} begin={`${k * 0.9}s`} repeatCount="indefinite" path={d(pts)} />
+                  </circle>
+                ))
+              : null}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function DiagramArrows({ edgeOn, focus, reduced, nodeButton }: Record<'edgeOn' | 'focus' | 'nodeButton', any> & { reduced: boolean }) {
+  return (
+    <div className="hidden lg:block">
+      <div className="relative w-full" style={{ containerType: 'inline-size', aspectRatio: `${VB_W} / ${VB_H}` }}>
+        <DiagramDesktopCanvas edgeOn={edgeOn} focus={focus} reduced={reduced} />
+
+        {ids.map((id) => {
+          const n = NODES[id];
+          return nodeButton(id, 'absolute', {
+            left: `${(n.x / VB_W) * 100}%`,
+            top: `${(n.y / VB_H) * 100}%`,
+            width: `${(n.w / VB_W) * 100}%`,
+            height: `${(H / VB_H) * 100}%`,
+          });
+        })}
+
+        {/* legend */}
+        <div className="absolute left-[2.5%] top-[53%] flex flex-col gap-1.5 text-slate-500 dark:text-slate-400" style={{ fontSize: 'clamp(10px, 1.05cqw, 13px)' }}>
+          <span className="flex items-center gap-2"><span className="inline-block w-6 border-t-2 border-slate-400" />{' '}{tr('Built and working')}</span>
+          <span className="flex items-center gap-2"><span className="inline-block h-2 w-2 rounded-full bg-indigo-500" />{' '}{tr('A request moving')}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const ArchitectureDiagram: React.FC = () => {
   const reduced = useReducedMotion();
   const [active, setActive] = useState<NodeId | null>(null);
@@ -149,31 +263,7 @@ const ArchitectureDiagram: React.FC = () => {
     const n = NODES[id];
     const sel = focus === id;
     return (
-      <button
-        key={id}
-        type="button"
-        style={style}
-        onMouseEnter={() => setActive(id)}
-        onMouseLeave={() => setActive(null)}
-        onFocus={() => setActive(id)}
-        onBlur={() => setActive(null)}
-        onClick={() => setPinned((p) => (p === id ? null : id))}
-        aria-pressed={pinned === id}
-        className={`${extra.includes('absolute') ? '' : 'relative'} flex items-center gap-2 rounded-xl border px-3 text-left transition-[opacity,border-color,box-shadow] duration-300 ${extra} ${
-          sel
-              ? 'border-transparent bg-white text-slate-900 shadow-lg ring-2 ring-purple-500 dark:bg-slate-800 dark:text-white'
-              : 'border-slate-200 bg-white text-slate-800 hover:border-purple-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100'
-        } ${dim(id) ? 'opacity-35' : ''}`}
-      >
-        <Logos n={n} />
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-1.5">
-            <span className="font-bold leading-tight" style={{ fontSize: 'clamp(11px, 1.2cqw, 15px)' }}>{tr(n.title)}</span>
-
-          </span>
-          <span className="block leading-tight text-slate-500 dark:text-slate-400" style={{ fontSize: 'clamp(10px, 1.05cqw, 13px)' }}>{tr(n.role)}</span>
-        </span>
-      </button>
+      <DiagramMobileLayers key={id} id={id} style={style} setActive={setActive} setPinned={setPinned} pinned={pinned} extra={extra} sel={sel} dim={dim} n={n} />
     );
   };
 
@@ -182,76 +272,7 @@ const ArchitectureDiagram: React.FC = () => {
   return (
     <div>
       {/* Desktop: one SVG for groups and lines, buttons on top */}
-      <div className="hidden lg:block">
-        <div className="relative w-full" style={{ containerType: 'inline-size', aspectRatio: `${VB_W} / ${VB_H}` }}>
-          <svg className="absolute inset-0 h-full w-full" viewBox={`0 0 ${VB_W} ${VB_H}`} aria-hidden="true">
-            <defs>
-              <linearGradient id="arch-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={VB_W} y2="0">
-                <stop offset="0" stopColor="#6366f1" />
-                <stop offset="0.5" stopColor="#a855f7" />
-                <stop offset="1" stopColor="#ec4899" />
-              </linearGradient>
-              <marker id="arch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0 0 L10 5 L0 10 z" className="fill-slate-400 dark:fill-slate-500" />
-              </marker>
-              <marker id="arch-arrow-on" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0 0 L10 5 L0 10 z" fill="#a855f7" />
-              </marker>
-            </defs>
-
-            {GROUPS.map((g) => (
-              <g key={g.id}>
-                <rect x={g.x} y={g.y} width={g.w} height={g.h} rx="18" className="fill-slate-50/70 stroke-slate-200 dark:fill-slate-900/40 dark:stroke-slate-700" strokeWidth="1.5" />
-                <text x={g.right ? g.x + 160 : g.x + 18} y={g.y + 22} className="fill-slate-400 dark:fill-slate-500" style={{ fontSize: 13, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                  {tr(g.label)}
-                </text>
-              </g>
-            ))}
-
-            {EDGES.map((e, i) => {
-              const on = edgeOn(e);
-              const faded = focus !== null && !on;
-              const solidStroke = on ? 'url(#arch-grad)' : undefined;
-              return (
-                <g key={i} className={`transition-opacity duration-300 ${faded ? 'opacity-25' : ''}`}>
-                  <path
-                    d={d(e.pts)}
-                    fill="none"
-                    strokeWidth={on ? 3 : 2}
-                    strokeLinejoin="round"
-                    stroke={solidStroke}
-                    className={on ? '' : 'stroke-slate-400 dark:stroke-slate-500'}
-                    markerEnd={e.both ? undefined : `url(#arch-arrow${on ? '-on' : ''})`}
-                  />
-                  {!reduced
-                    ? (e.both ? [e.pts, rev(e.pts)] : [e.pts]).map((pts, k) => (
-                        <circle key={k} r={on ? 4.5 : 3.5} fill={on ? '#a855f7' : '#6366f1'}>
-                          <animateMotion dur={`${e.pts.length > 3 ? 3.2 : 1.8}s`} begin={`${k * 0.9}s`} repeatCount="indefinite" path={d(pts)} />
-                        </circle>
-                      ))
-                    : null}
-                </g>
-              );
-            })}
-          </svg>
-
-          {ids.map((id) => {
-            const n = NODES[id];
-            return nodeButton(id, 'absolute', {
-              left: `${(n.x / VB_W) * 100}%`,
-              top: `${(n.y / VB_H) * 100}%`,
-              width: `${(n.w / VB_W) * 100}%`,
-              height: `${(H / VB_H) * 100}%`,
-            });
-          })}
-
-          {/* legend */}
-          <div className="absolute left-[2.5%] top-[53%] flex flex-col gap-1.5 text-slate-500 dark:text-slate-400" style={{ fontSize: 'clamp(10px, 1.05cqw, 13px)' }}>
-            <span className="flex items-center gap-2"><span className="inline-block w-6 border-t-2 border-slate-400" />{' '}{tr('Built and working')}</span>
-            <span className="flex items-center gap-2"><span className="inline-block h-2 w-2 rounded-full bg-indigo-500" />{' '}{tr('A request moving')}</span>
-          </div>
-        </div>
-      </div>
+      <DiagramArrows edgeOn={edgeOn} focus={focus} reduced={reduced} nodeButton={nodeButton} />
 
       {/* Phones and tablets: vertical stack, same boxes and same info */}
       <div id="arch-mobile" className="space-y-4 lg:hidden" style={{ containerType: 'inline-size' }}>

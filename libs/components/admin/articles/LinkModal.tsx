@@ -1,5 +1,35 @@
 import { tr } from '../../../i18n';
 
+function LinkUrlField({ linkUrl, setLinkUrl, editor, setShowLinkModal }: Record<'setLinkUrl' | 'editor' | 'setShowLinkModal', any> & { linkUrl: string }) {
+  return (
+    <div>
+      <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('URL')}</label>
+      <input
+        type="url"
+        value={linkUrl}
+        onChange={(e) => setLinkUrl(e.target.value)}
+        placeholder="https://example.com"
+        className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        autoFocus
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (linkUrl) {
+              editor.chain().focus().setLink({ href: linkUrl }).run();
+              setShowLinkModal(false);
+              setLinkUrl('');
+            }
+          }
+          if (e.key === 'Escape') {
+            setShowLinkModal(false);
+            setLinkUrl('');
+          }
+        }}
+      />
+    </div>
+  );
+}
+
 export function LinkModal({ setShowLinkModal, setLinkUrl, linkUrl, editor }: Record<'setShowLinkModal' | 'setLinkUrl' | 'editor', any> & { linkUrl: string }) {
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -17,31 +47,7 @@ export function LinkModal({ setShowLinkModal, setLinkUrl, linkUrl, editor }: Rec
           </button>
         </div>
         <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('URL')}</label>
-            <input
-              type="url"
-              value={linkUrl}
-              onChange={(e) => setLinkUrl(e.target.value)}
-              placeholder="https://example.com"
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              autoFocus
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  if (linkUrl) {
-                    editor.chain().focus().setLink({ href: linkUrl }).run();
-                    setShowLinkModal(false);
-                    setLinkUrl('');
-                  }
-                }
-                if (e.key === 'Escape') {
-                  setShowLinkModal(false);
-                  setLinkUrl('');
-                }
-              }}
-            />
-          </div>
+          <LinkUrlField linkUrl={linkUrl} setLinkUrl={setLinkUrl} editor={editor} setShowLinkModal={setShowLinkModal} />
           <div className="flex items-center justify-end gap-3">
             <button
               onClick={() => {

@@ -14,6 +14,36 @@ type ArticleFormFieldsProps =
   & Record<'handleCoverImageFileChange' | 'handleTagInputKeyDown', any>
   & { handleAddTag: () => void; handleRemoveTag: (tagToRemove: string) => void };
 
+type ArticleThumbnailFieldProps = Pick<ArticleFormFieldsProps, 'articleThumbnail' | 'setArticleThumbnail' | 'articleStatus' | 'editingArticle' | 'setArticleStatus'>;
+
+function ArticleThumbnailField({ articleThumbnail, setArticleThumbnail, articleStatus, editingArticle, setArticleStatus }: ArticleThumbnailFieldProps) {
+  return (
+    <div className="grid grid-cols-2 gap-4">
+      <div>
+        <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Thumbnail URL')}</label>
+        <input
+          type="url"
+          value={articleThumbnail}
+          onChange={(e) => setArticleThumbnail(e.target.value)}
+          className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          placeholder="https://example.com/image.jpg"
+        />
+      </div>
+      <div>
+        <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Status')}</label>
+        <select
+          value={articleStatus || editingArticle?.status || 'DRAFT'}
+          onChange={(e) => setArticleStatus(e.target.value)}
+          className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          <option value="DRAFT">{tr('Draft')}</option>
+          <option value="PUBLISHED">{tr('Published')}</option>
+        </select>
+      </div>
+    </div>
+  );
+}
+
 export function ArticleFormFields({ articleTitle, setArticleTitle, articleSlug, setArticleSlug, articleDescription, setArticleDescription, articleContent, setArticleContent, articleThumbnail, setArticleThumbnail, articleStatus, editingArticle, setArticleStatus, articleCoverImage, setArticleCoverImage, setArticleCoverImageFile, handleCoverImageFileChange, isUploadingCoverImage, tagInput, setTagInput, handleTagInputKeyDown, handleAddTag, tagsList, handleRemoveTag }: ArticleFormFieldsProps) {
   return (
     <div className="p-6 space-y-4">
@@ -54,29 +84,7 @@ export function ArticleFormFields({ articleTitle, setArticleTitle, articleSlug, 
           onChange={setArticleContent}
         />
       </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Thumbnail URL')}</label>
-          <input
-            type="url"
-            value={articleThumbnail}
-            onChange={(e) => setArticleThumbnail(e.target.value)}
-            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            placeholder="https://example.com/image.jpg"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-semibold text-slate-700 mb-2">{tr('Status')}</label>
-          <select
-            value={articleStatus || editingArticle?.status || 'DRAFT'}
-            onChange={(e) => setArticleStatus(e.target.value)}
-            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          >
-            <option value="DRAFT">{tr('Draft')}</option>
-            <option value="PUBLISHED">{tr('Published')}</option>
-          </select>
-        </div>
-      </div>
+      <ArticleThumbnailField articleThumbnail={articleThumbnail} setArticleThumbnail={setArticleThumbnail} articleStatus={articleStatus} editingArticle={editingArticle} setArticleStatus={setArticleStatus} />
       <ArticleCoverField
         articleCoverImage={articleCoverImage}
         setArticleCoverImage={setArticleCoverImage}

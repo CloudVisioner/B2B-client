@@ -9,6 +9,26 @@ import { tr, dateLocale } from '../../libs/i18n';
 
 const LIMIT = 20;
 
+function ReviewVisibilityButton({ r, toggle }: Record<'r' | 'toggle', any>) {
+  return (
+    <article key={r._id} className={`rounded-xl border bg-white p-4 shadow-sm ${r.isHidden ? 'border-red-300' : 'border-slate-200'}`}>
+      <div className="flex flex-wrap items-center gap-2">
+        <p className="font-bold text-slate-900">{r.organizationName}</p>
+        <span className="text-amber-500" aria-label={`${r.rating}/5`}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
+        <HiddenBadge show={r.isHidden} />
+        <DemoBadge show={r.isDemo} />
+        <span className="ml-auto text-sm text-slate-500">{r.authorNick} · {new Date(r.createdAt).toLocaleDateString(dateLocale())}</span>
+      </div>
+      {r.comment && <p className="mt-2 whitespace-pre-wrap text-slate-700">{r.comment}</p>}
+      <div className="mt-3 flex justify-end">
+        <button type="button" onClick={() => toggle(r._id, !r.isHidden)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+          {r.isHidden ? tr('Unhide') : tr('Hide')}
+        </button>
+      </div>
+    </article>
+  );
+}
+
 export default function AdminReviewsPage() {
   const ready = useAdminPage();
   const [text, setText] = useState('');
@@ -52,21 +72,7 @@ export default function AdminReviewsPage() {
       {!loading && !error && reviews.length === 0 && <p className="text-slate-500">{tr('No reviews found')}</p>}
       <div className="space-y-3">
         {reviews.map((r) => (
-          <article key={r._id} className={`rounded-xl border bg-white p-4 shadow-sm ${r.isHidden ? 'border-red-300' : 'border-slate-200'}`}>
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="font-bold text-slate-900">{r.organizationName}</p>
-              <span className="text-amber-500" aria-label={`${r.rating}/5`}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
-              <HiddenBadge show={r.isHidden} />
-              <DemoBadge show={r.isDemo} />
-              <span className="ml-auto text-sm text-slate-500">{r.authorNick} · {new Date(r.createdAt).toLocaleDateString(dateLocale())}</span>
-            </div>
-            {r.comment && <p className="mt-2 whitespace-pre-wrap text-slate-700">{r.comment}</p>}
-            <div className="mt-3 flex justify-end">
-              <button type="button" onClick={() => toggle(r._id, !r.isHidden)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100">
-                {r.isHidden ? tr('Unhide') : tr('Hide')}
-              </button>
-            </div>
-          </article>
+          <ReviewVisibilityButton key={r._id} r={r} toggle={toggle} />
         ))}
       </div>
       {total > LIMIT && (

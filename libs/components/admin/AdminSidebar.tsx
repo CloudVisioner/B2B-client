@@ -17,6 +17,37 @@ const NAV_ITEMS = [
   { icon: 'history', label: msg('Activity Log'), href: '/admin/activity' },
 ];
 
+function AdminNavItems({ router }: { router: any }) {
+  return (
+    NAV_ITEMS.map((item) => {
+      // `/admin` must not match every `/admin/*` route — only exact match for Dashboard
+      const isActive =
+        item.href === '/admin'
+          ? router.pathname === '/admin'
+          : router.pathname === item.href || router.pathname.startsWith(`${item.href}/`);
+      return (
+        <Link
+          key={item.href}
+          href={item.href}
+          className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-colors ${
+            isActive
+              ? 'bg-indigo-50 text-indigo-600 font-semibold'
+              : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
+          }`}
+        >
+          <span translate="no"
+            className="notranslate material-symbols-outlined text-[22px]"
+            style={isActive ? { fontVariationSettings: "'FILL' 1", color: 'var(--primary)' } : undefined}
+          >
+            {item.icon}
+          </span>
+          <span>{tr(item.label)}</span>
+        </Link>
+      );
+    })
+  );
+}
+
 export const AdminSidebar: React.FC = () => {
   const router = useRouter();
   // Phones: the menu is closed until asked for, so the page gets the full width.
@@ -56,32 +87,7 @@ export const AdminSidebar: React.FC = () => {
 
       {/* Navigation */}
       <div className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
-        {NAV_ITEMS.map((item) => {
-          // `/admin` must not match every `/admin/*` route — only exact match for Dashboard
-          const isActive =
-            item.href === '/admin'
-              ? router.pathname === '/admin'
-              : router.pathname === item.href || router.pathname.startsWith(`${item.href}/`);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-colors ${
-                isActive
-                  ? 'bg-indigo-50 text-indigo-600 font-semibold'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
-              }`}
-            >
-              <span translate="no"
-                className="notranslate material-symbols-outlined text-[22px]"
-                style={isActive ? { fontVariationSettings: "'FILL' 1", color: 'var(--primary)' } : undefined}
-              >
-                {item.icon}
-              </span>
-              <span>{tr(item.label)}</span>
-            </Link>
-          );
-        })}
+        <AdminNavItems router={router} />
       </div>
 
       {/* Footer */}

@@ -22,6 +22,149 @@ import { useProviderOrgState } from '../../libs/components/provider-organization
 import { ProviderCategoriesCard } from '../../libs/components/provider-organizations/ProviderCategoriesCard';
 import { ProviderOrgProfileCard } from '../../libs/components/provider-organizations/ProviderOrgProfileCard';
 
+type OrganizationSavedNoticeProps = Pick<ReturnType<typeof useProviderOrgState>, 'showSuccessMessage' | 'setShowSuccessMessage'>
+  & Pick<ReturnType<typeof useProviderOrgSync>, 'organizationExists'>;
+
+function OrganizationSavedNotice({ showSuccessMessage, organizationExists, setShowSuccessMessage }: OrganizationSavedNoticeProps) {
+  return (
+    showSuccessMessage && (
+      <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top-5 fade-in duration-300">
+        <div className="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]">
+          <span translate="no" className="notranslate material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+          <div>
+            <p className="font-bold text-sm">{tr('Success!')}</p>
+            <p className="text-xs text-emerald-50">
+              {organizationExists ? tr('Organization updated successfully') : tr('Organization created successfully')}
+            </p>
+          </div>
+          <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
+            <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+      </div>
+    )
+  );
+}
+
+type OrganizationImageUploadProps = Pick<ReturnType<typeof useProviderOrgState>, 'isEditMode' | 'isUploadingImage' | 'formData'>
+  & Pick<ReturnType<typeof providerOrgSave>, 'handleSave'>
+  & Pick<ReturnType<typeof useProviderOrgMutations>, 'isSaving'>
+  & Pick<ReturnType<typeof useProviderOrgSync>, 'organizationExists'>
+  & { orgLoading: boolean };
+
+function OrganizationImageUpload({ isEditMode, handleSave, isSaving, isUploadingImage, orgLoading, formData, organizationExists }: OrganizationImageUploadProps) {
+  return (
+    isEditMode && (
+      <div className="flex justify-end">
+        <button
+          onClick={handleSave}
+          disabled={isSaving || isUploadingImage || orgLoading || !formData.organizationName.trim()}
+          className="bg-[var(--primary)] hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2"
+        >
+          {isSaving || isUploadingImage ? (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
+              {isUploadingImage ? tr('Uploading Image...') : tr('Saving...')}
+            </>
+          ) : (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">save</span>
+              {organizationExists ? tr('Save Changes') : tr('Create Organization')}
+            </>
+          )}
+        </button>
+      </div>
+    )
+  );
+}
+
+function OrganizationsFooter({ router }: { router: any }) {
+  return (
+    <div className="flex flex-wrap items-center gap-4 pt-8 border-t border-[var(--border)]">
+      <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">{tr('Management')}</p>
+      <button
+        onClick={() => router.push('/provider/jobs')}
+        className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-lg">work</span>
+        {tr('Find Jobs')}
+      </button>
+      <button
+        onClick={() => router.push('/provider/organizations')}
+        className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-lg">settings_suggest</span>
+        {tr('Manage Organizations')}
+      </button>
+      <button 
+        onClick={() => router.push('/provider/help-support')}
+        className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+      >
+        <span translate="no" className="notranslate material-symbols-outlined text-lg">help</span>
+        {tr('Help & Support')}
+      </button>
+    </div>
+  );
+}
+
+type OrganizationContentProps = Pick<ReturnType<typeof useProviderOrgState>, 'showSuccessMessage' | 'setShowSuccessMessage' | 'isEditMode' | 'setIsEditMode' | 'formData' | 'imagePreview' | 'isUploadingImage' | 'fileInputRef' | 'imageFile'>
+  & Pick<ReturnType<typeof useProviderOrgSync>, 'organizationExists'>
+  & Pick<ReturnType<typeof providerOrgInputs>, 'getImageUrl' | 'handleImageSelect' | 'handleCategoryToggle' | 'handleSubCategoryToggle'>
+  & Pick<ReturnType<typeof providerOrgSave>, 'handleSave'>
+  & Pick<ReturnType<typeof useProviderOrgMutations>, 'isSaving'>
+  & Record<'orgData' | 'router' | 'refetch', any>
+  & { orgLoading: boolean; userName: string; handleInputChange: (field: string, value: string | string[]) => void };
+
+function OrganizationContent({ orgLoading, orgData, showSuccessMessage, organizationExists, setShowSuccessMessage, router, isEditMode, setIsEditMode, refetch, formData, imagePreview, getImageUrl, isUploadingImage, userName, fileInputRef, handleImageSelect, imageFile, handleInputChange, handleCategoryToggle, handleSubCategoryToggle, handleSave, isSaving }: OrganizationContentProps) {
+  return (
+    <div className="max-w-7xl mx-auto space-y-8">
+      {/* Loading State */}
+      {orgLoading && !orgData && (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center">
+          <p className="text-slate-600 dark:text-slate-400">{tr('Loading organization data...')}</p>
+        </div>
+      )}
+
+      <OrganizationSavedNotice showSuccessMessage={showSuccessMessage} organizationExists={organizationExists} setShowSuccessMessage={setShowSuccessMessage} />
+
+      {/* Top card: Organization profile shared pattern */}
+      <ProviderOrgProfileCard
+        organizationExists={organizationExists}
+        orgLoading={orgLoading}
+        router={router}
+        isEditMode={isEditMode}
+        setIsEditMode={setIsEditMode}
+        refetch={refetch}
+        formData={formData}
+        imagePreview={imagePreview}
+        getImageUrl={getImageUrl}
+        isUploadingImage={isUploadingImage}
+        userName={userName}
+        fileInputRef={fileInputRef}
+        handleImageSelect={handleImageSelect}
+        imageFile={imageFile}
+        handleInputChange={handleInputChange}
+      />
+
+      {/* Categories and Subcategories Section */}
+      <ProviderCategoriesCard
+        handleCategoryToggle={handleCategoryToggle}
+        isEditMode={isEditMode}
+        formData={formData}
+        handleSubCategoryToggle={handleSubCategoryToggle}
+      />
+
+      <OrganizationImageUpload isEditMode={isEditMode} handleSave={handleSave} isSaving={isSaving} isUploadingImage={isUploadingImage} orgLoading={orgLoading} formData={formData} organizationExists={organizationExists} />
+
+    {/* Footer - Matching Buyer Dashboard Style */}
+    <OrganizationsFooter router={router} />
+    <div className="pb-8">
+      <p className="text-xs text-slate-400 font-medium">{tr('© {value} SME Connect. All rights reserved.', { value: new Date().getFullYear() })}</p>
+    </div>
+    </div>
+  );
+}
+
 export default function ProviderOrganizationsPage() {
   const router = useRouter();
   const currentUser = useReactiveVar(userVar);
@@ -101,109 +244,7 @@ export default function ProviderOrganizationsPage() {
         <ProviderHeader title={tr('Organizations')} />
 
         <main className="flex-1 overflow-y-auto p-8">
-          <div className="max-w-7xl mx-auto space-y-8">
-            {/* Loading State */}
-            {orgLoading && !orgData && (
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center">
-                <p className="text-slate-600 dark:text-slate-400">{tr('Loading organization data...')}</p>
-              </div>
-            )}
-
-            {showSuccessMessage && (
-              <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top-5 fade-in duration-300">
-                <div className="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]">
-                  <span translate="no" className="notranslate material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
-                  <div>
-                    <p className="font-bold text-sm">{tr('Success!')}</p>
-                    <p className="text-xs text-emerald-50">
-                      {organizationExists ? tr('Organization updated successfully') : tr('Organization created successfully')}
-                    </p>
-                  </div>
-                  <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
-                    <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Top card: Organization profile shared pattern */}
-            <ProviderOrgProfileCard
-              organizationExists={organizationExists}
-              orgLoading={orgLoading}
-              router={router}
-              isEditMode={isEditMode}
-              setIsEditMode={setIsEditMode}
-              refetch={refetch}
-              formData={formData}
-              imagePreview={imagePreview}
-              getImageUrl={getImageUrl}
-              isUploadingImage={isUploadingImage}
-              userName={userName}
-              fileInputRef={fileInputRef}
-              handleImageSelect={handleImageSelect}
-              imageFile={imageFile}
-              handleInputChange={handleInputChange}
-            />
-
-            {/* Categories and Subcategories Section */}
-            <ProviderCategoriesCard
-              handleCategoryToggle={handleCategoryToggle}
-              isEditMode={isEditMode}
-              formData={formData}
-              handleSubCategoryToggle={handleSubCategoryToggle}
-            />
-
-            {isEditMode && (
-              <div className="flex justify-end">
-                <button
-                  onClick={handleSave}
-                  disabled={isSaving || isUploadingImage || orgLoading || !formData.organizationName.trim()}
-                  className="bg-[var(--primary)] hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2"
-                >
-                  {isSaving || isUploadingImage ? (
-                    <>
-                      <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
-                      {isUploadingImage ? tr('Uploading Image...') : tr('Saving...')}
-                    </>
-                  ) : (
-                    <>
-                      <span translate="no" className="notranslate material-symbols-outlined text-lg">save</span>
-                      {organizationExists ? tr('Save Changes') : tr('Create Organization')}
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
-
-          {/* Footer - Matching Buyer Dashboard Style */}
-          <div className="flex flex-wrap items-center gap-4 pt-8 border-t border-[var(--border)]">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mr-4">{tr('Management')}</p>
-            <button
-              onClick={() => router.push('/provider/jobs')}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
-            >
-              <span translate="no" className="notranslate material-symbols-outlined text-lg">work</span>
-              {tr('Find Jobs')}
-            </button>
-            <button
-              onClick={() => router.push('/provider/organizations')}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
-            >
-              <span translate="no" className="notranslate material-symbols-outlined text-lg">settings_suggest</span>
-              {tr('Manage Organizations')}
-            </button>
-            <button 
-              onClick={() => router.push('/provider/help-support')}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
-            >
-              <span translate="no" className="notranslate material-symbols-outlined text-lg">help</span>
-              {tr('Help & Support')}
-            </button>
-          </div>
-          <div className="pb-8">
-            <p className="text-xs text-slate-400 font-medium">{tr('© {value} SME Connect. All rights reserved.', { value: new Date().getFullYear() })}</p>
-          </div>
-          </div>
+          <OrganizationContent orgLoading={orgLoading} orgData={orgData} showSuccessMessage={showSuccessMessage} organizationExists={organizationExists} setShowSuccessMessage={setShowSuccessMessage} router={router} isEditMode={isEditMode} setIsEditMode={setIsEditMode} refetch={refetch} formData={formData} imagePreview={imagePreview} getImageUrl={getImageUrl} isUploadingImage={isUploadingImage} userName={userName} fileInputRef={fileInputRef} handleImageSelect={handleImageSelect} imageFile={imageFile} handleInputChange={handleInputChange} handleCategoryToggle={handleCategoryToggle} handleSubCategoryToggle={handleSubCategoryToggle} handleSave={handleSave} isSaving={isSaving} />
         </main>
       </div>
     </div>

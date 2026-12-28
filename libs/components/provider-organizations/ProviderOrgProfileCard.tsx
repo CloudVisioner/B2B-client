@@ -16,6 +16,30 @@ type ProviderOrgProfileCardProps =
     handleInputChange: (field: string, value: string | string[]) => void;
   };
 
+type ProviderOrgCardFooterProps = Pick<ProviderOrgProfileCardProps, 'imagePreview' | 'formData' | 'getImageUrl' | 'isUploadingImage' | 'userName' | 'isEditMode' | 'fileInputRef' | 'handleImageSelect' | 'imageFile' | 'handleInputChange'>;
+
+function ProviderOrgCardFooter({ imagePreview, formData, getImageUrl, isUploadingImage, userName, isEditMode, fileInputRef, handleImageSelect, imageFile, handleInputChange }: ProviderOrgCardFooterProps) {
+  return (
+    <div className="flex items-start gap-8">
+      {/* Logo */}
+      <ProviderOrgLogo
+        imagePreview={imagePreview}
+        formData={formData}
+        getImageUrl={getImageUrl}
+        isUploadingImage={isUploadingImage}
+        userName={userName}
+        isEditMode={isEditMode}
+        fileInputRef={fileInputRef}
+        handleImageSelect={handleImageSelect}
+        imageFile={imageFile}
+      />
+
+      {/* Fields – provider flavored */}
+      <ProviderOrgFields formData={formData} handleInputChange={handleInputChange} isEditMode={isEditMode} />
+    </div>
+  );
+}
+
 export function ProviderOrgProfileCard({ organizationExists, orgLoading, router, isEditMode, setIsEditMode, refetch, formData, imagePreview, getImageUrl, isUploadingImage, userName, fileInputRef, handleImageSelect, imageFile, handleInputChange }: ProviderOrgProfileCardProps) {
   return (
     <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-8">
@@ -66,23 +90,7 @@ export function ProviderOrgProfileCard({ organizationExists, orgLoading, router,
       {demoCover(formData.organizationImage) && (
         <img src={demoCover(formData.organizationImage)} alt="" width={1600} height={600} className="mb-6 aspect-[8/3] max-h-56 w-full rounded-2xl object-cover" />
       )}
-      <div className="flex items-start gap-8">
-        {/* Logo */}
-        <ProviderOrgLogo
-          imagePreview={imagePreview}
-          formData={formData}
-          getImageUrl={getImageUrl}
-          isUploadingImage={isUploadingImage}
-          userName={userName}
-          isEditMode={isEditMode}
-          fileInputRef={fileInputRef}
-          handleImageSelect={handleImageSelect}
-          imageFile={imageFile}
-        />
-
-        {/* Fields – provider flavored */}
-        <ProviderOrgFields formData={formData} handleInputChange={handleInputChange} isEditMode={isEditMode} />
-      </div>
+      <ProviderOrgCardFooter imagePreview={imagePreview} formData={formData} getImageUrl={getImageUrl} isUploadingImage={isUploadingImage} userName={userName} isEditMode={isEditMode} fileInputRef={fileInputRef} handleImageSelect={handleImageSelect} imageFile={imageFile} handleInputChange={handleInputChange} />
     </section>
   );
 }

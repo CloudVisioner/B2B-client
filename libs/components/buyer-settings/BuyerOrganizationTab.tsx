@@ -7,6 +7,63 @@ import { useBuyerOrgData } from './useBuyerOrgData';
 import { useBuyerOrgForm } from './useBuyerOrgForm';
 import { BuyerOrgCard } from './BuyerOrgCard';
 
+function BuyerOrgSavedMessage({ isCreated, setShowSuccessMessage }: Pick<ReturnType<typeof useBuyerOrgForm>, 'isCreated' | 'setShowSuccessMessage'>) {
+  return (
+    <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top-5 fade-in duration-300">
+      <div className="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]">
+        <span translate="no" className="notranslate material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
+        <div>
+          <p className="font-bold text-sm">{tr('Success!')}</p>
+          <p className="text-xs text-emerald-50">
+            {isCreated ? tr('Organization created successfully') : tr('Organization updated successfully')}
+          </p>
+        </div>
+        <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
+          <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+type BuyerOrgLogoUploadProps = Pick<ReturnType<typeof useBuyerOrgForm>, 'isEditMode' | 'isUploadingLogo' | 'formData'>
+  & Pick<ReturnType<typeof buyerOrgSave>, 'handleSave'>
+  & Pick<ReturnType<typeof useBuyerOrgMutation>, 'isCreating'>
+  & Pick<ReturnType<typeof useBuyerOrgData>, 'orgLoading'>;
+
+function BuyerOrgLogoUpload({ isEditMode, handleSave, isCreating, isUploadingLogo, orgLoading, formData }: BuyerOrgLogoUploadProps) {
+  return (
+    isEditMode && (
+      <div className="flex justify-end">
+        <button
+          onClick={handleSave}
+          disabled={
+            isCreating ||
+            isUploadingLogo ||
+            orgLoading ||
+            !formData.orgName ||
+            !formData.industry ||
+            !formData.location
+          }
+          className="bg-[var(--primary)] hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2"
+        >
+          {isCreating || isUploadingLogo ? (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
+              {isUploadingLogo ? tr('Uploading Logo...') : tr('Saving...')}
+            </>
+          ) : (
+            <>
+              <span translate="no" className="notranslate material-symbols-outlined text-lg">save</span>
+              {tr('Save Changes')}
+            </>
+          )}
+        </button>
+      </div>
+    )
+  );
+}
+
 /* ═══════════════════════════════════════════════════════════
    Organization Tab (Edit Only)
    ═══════════════════════════════════════════════════════════ */
@@ -45,20 +102,7 @@ export function BuyerOrganizationTab() {
   return (
     <div className="space-y-8">
       {showSuccessMessage && (
-        <div className="fixed top-4 right-4 z-50 animate-in slide-in-from-top-5 fade-in duration-300">
-          <div className="bg-emerald-500 text-white px-6 py-4 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px]">
-            <span translate="no" className="notranslate material-symbols-outlined text-2xl" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
-            <div>
-              <p className="font-bold text-sm">{tr('Success!')}</p>
-              <p className="text-xs text-emerald-50">
-                {isCreated ? tr('Organization created successfully') : tr('Organization updated successfully')}
-              </p>
-            </div>
-            <button onClick={() => setShowSuccessMessage(false)} className="ml-auto text-white/80 hover:text-white">
-              <span translate="no" className="notranslate material-symbols-outlined text-lg">close</span>
-            </button>
-          </div>
-        </div>
+        <BuyerOrgSavedMessage isCreated={isCreated} setShowSuccessMessage={setShowSuccessMessage} />
       )}
 
       <BuyerOrgCard
@@ -75,34 +119,7 @@ export function BuyerOrganizationTab() {
         handleInputChange={handleInputChange}
       />
 
-      {isEditMode && (
-        <div className="flex justify-end">
-          <button
-            onClick={handleSave}
-            disabled={
-              isCreating ||
-              isUploadingLogo ||
-              orgLoading ||
-              !formData.orgName ||
-              !formData.industry ||
-              !formData.location
-            }
-            className="bg-[var(--primary)] hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-lg font-bold text-sm transition-all shadow-sm flex items-center gap-2"
-          >
-            {isCreating || isUploadingLogo ? (
-              <>
-                <span translate="no" className="notranslate material-symbols-outlined text-lg animate-spin">sync</span>
-                {isUploadingLogo ? tr('Uploading Logo...') : tr('Saving...')}
-              </>
-            ) : (
-              <>
-                <span translate="no" className="notranslate material-symbols-outlined text-lg">save</span>
-                {tr('Save Changes')}
-              </>
-            )}
-          </button>
-        </div>
-      )}
+      <BuyerOrgLogoUpload isEditMode={isEditMode} handleSave={handleSave} isCreating={isCreating} isUploadingLogo={isUploadingLogo} orgLoading={orgLoading} formData={formData} />
     </div>
   );
 }
