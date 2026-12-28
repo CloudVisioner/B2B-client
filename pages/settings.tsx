@@ -1,3 +1,4 @@
+/** Buyer settings: company profile and personal profile. */
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar } from '@apollo/client';

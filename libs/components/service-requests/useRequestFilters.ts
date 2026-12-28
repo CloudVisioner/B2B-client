@@ -1,3 +1,4 @@
+/** Screen state of the request page: search, filters and which popup is open. */
 import { useState, useEffect } from 'react';
 import { ServiceRequest } from './types';
 

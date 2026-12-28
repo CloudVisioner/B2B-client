@@ -1,3 +1,4 @@
+/** Connects the quote form to the page: one quote per company, edit it while it is pending. */
 import { ProposeQuoteModal } from './ProposeQuoteModal';
 import { validUntilToIso, validUntilError } from '../../utils/quoteDate';
 import { showToast } from '../../utils/toast';

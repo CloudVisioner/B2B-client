@@ -1,3 +1,4 @@
+/** Loads notifications and the unread count. */
 import { useQuery, useMutation } from '@apollo/client';
 import { GET_NOTIFICATIONS, GET_UNREAD_NOTIFICATION_COUNT, MARK_NOTIFICATION_AS_READ, MARK_ALL_NOTIFICATIONS_AS_READ } from '../../../apollo/user/notification';
 import { isLoggedIn } from '../../auth';

@@ -1,3 +1,4 @@
+/** Loads open requests and the provider's company. */
 import { useQuery } from '@apollo/client';
 import { GET_SERVICE_REQUESTS, GET_PROVIDER_ORGANIZATION } from '../../../apollo/user/query';
 import { isLoggedIn } from '../../auth';

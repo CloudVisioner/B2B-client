@@ -1,3 +1,4 @@
+/** Admin list of all requests, with close and hide. */
 import { ServiceRequestStatus, HideableContent } from '../../libs/graphql/schema.generated';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';

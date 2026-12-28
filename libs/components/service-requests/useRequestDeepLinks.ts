@@ -1,3 +1,4 @@
+/** Opens the right popup when the page is reached from a link (notification, email or demo switch). */
 import { useQuery } from '@apollo/client';
 import { GET_QUOTE_BY_ID } from '../../../apollo/user/query';
 import { isLoggedIn } from '../../auth';

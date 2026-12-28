@@ -1,3 +1,4 @@
+/** Send, change and withdraw a quote. */
 import { useMutation } from '@apollo/client';
 import { CREATE_QUOTE, UPDATE_QUOTE, DELETE_QUOTE } from '../../../apollo/user/mutation';
 import { isLoggedIn } from '../../auth';

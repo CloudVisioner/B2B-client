@@ -1,3 +1,4 @@
+/** Admin list of all orders, with status changes and notes. */
 import { oneOf } from '../../libs/graphql/oneOf';
 import { OrderStatus } from '../../libs/graphql/schema.generated';
 import React, { useState, useEffect } from 'react';

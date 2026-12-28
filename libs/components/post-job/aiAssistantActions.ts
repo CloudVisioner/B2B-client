@@ -1,9 +1,14 @@
+/** The AI helper on the post-job form. */
 import { FormData } from './jobFormModel';
 import { oneOf } from '../../graphql/oneOf';
 import { Category, Urgency } from '../../graphql/schema.generated';
 import { subOptions } from '../../utils/categories';
 import { aiErrorText } from './aiText';
 
+/**
+ * Fills the form from the AI answer. It never overwrites what the buyer typed, and Undo puts the old values back.
+ * The server limits how often it can be used.
+ */
 export function aiAssistantActions({ aiText, aiLoading, setAiError, aiFillForm, stopFilling, formRef, aiFilled, beforeAi, setAiFilled, fillTimers, setForm, setAiResult, setAiText }: {
   aiText: string;
   aiLoading: boolean;

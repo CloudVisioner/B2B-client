@@ -1,3 +1,4 @@
+/** Changing a form field and clearing its "filled by AI" highlight. */
 import { FormData } from './jobFormModel';
 
 export function jobFormFields({ setAiFilled, setForm, aiFilled }: {

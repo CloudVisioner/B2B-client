@@ -1,9 +1,11 @@
+/** Checking and sending the post-job form. */
 import { showToast } from '../../utils/toast';
 import { tr } from '../../i18n';
 import { deadlineError } from '../../utils/deadline';
 import { ServiceRequestStatus, ServiceRequestInput } from '../../graphql/schema.generated';
 import { FormData } from './jobFormModel';
 
+/** Validates the form, then creates the request as a draft or published. */
 export function jobSubmitActions({ organizationId, router, form, setIsSubmitting, createServiceRequest }: {
   organizationId: any;
   router: any;

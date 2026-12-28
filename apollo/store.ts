@@ -1,3 +1,4 @@
+/** The logged-in user, shared by all pages. */
 import { makeVar } from '@apollo/client';
 
 export interface UserOrganization {

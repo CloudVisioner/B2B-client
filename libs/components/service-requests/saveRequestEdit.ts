@@ -1,8 +1,10 @@
+/** Builds the update from the edit form. */
 import { ServiceRequestUpdate } from '../../graphql/schema.generated';
 import { deadlineError } from '../../utils/deadline';
 import { showToast } from '../../utils/toast';
 import { firstAmount } from './requestDisplay';
 
+/** Sends only what should change: a saved budget range or deadline is not rewritten unless edited. */
 export async function saveRequestEdit(formData: any, editingRequest: any, updateServiceRequest: (options: any) => Promise<any>) {
   try {
     const input: ServiceRequestUpdate = {

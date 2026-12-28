@@ -1,3 +1,4 @@
+/** Login check of the post-job page and its two server calls. */
 import { useMutation } from '@apollo/client';
 import { CREATE_SERVICE_REQUEST, AI_FILL_JOB_FORM } from '../../../apollo/user/mutation';
 import { isLoggedIn, getTokenRole } from '../../auth';

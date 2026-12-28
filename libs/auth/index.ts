@@ -1,3 +1,4 @@
+/** Login, sign-up, logout and reading the saved token. */
 import decode from 'jwt-decode';
 import { userVar } from '../../apollo/store';
 import { initializeApollo } from '../../apollo/client';
@@ -36,7 +37,7 @@ export function isValidRole(role: string): boolean {
   );
 }
 
-/** Admin UI (Nestar API): `ADMIN` or bootstrap `SUPER_ADMIN`. */
+/** Which roles may open the admin pages. */
 export function isAdminPortalRole(role: string | undefined | null): boolean {
   const r = normalizeRole(role);
   return r === 'ADMIN' || r === 'SUPER_ADMIN' || r === 'CONTENT_ADMIN';
@@ -70,6 +71,7 @@ function applyAdminAuthPayload(loginData: {
   });
 }
 
+/** Fills the shared user from the token, so a reload keeps you logged in. */
 export function updateUserInfo(token: string): void {
   const claims = decodeJWT<Record<string, unknown>>(token);
   if (!claims) return;

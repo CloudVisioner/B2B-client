@@ -1,3 +1,4 @@
+/** Orders of both sides, with the one button each role may press at each step. */
 import { oneOf } from '../libs/graphql/oneOf';
 import { OrderStatus as ApiOrderStatus } from '../libs/graphql/schema.generated';
 import React, { useEffect, useState } from 'react';

@@ -1,3 +1,4 @@
+/** Admin list of users, with suspend, activate and admin role. */
 import { UserRole, UserStatus } from '../../libs/graphql/schema.generated';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';

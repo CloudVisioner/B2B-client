@@ -1,3 +1,4 @@
+/** Accept and reject a quote, then reload the request list and the open quotes. */
 import { useMutation } from '@apollo/client';
 import { ACCEPT_QUOTE, REJECT_QUOTE } from '../../../apollo/user/mutation';
 import { isLoggedIn } from '../../auth';

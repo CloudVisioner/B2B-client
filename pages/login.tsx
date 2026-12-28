@@ -1,3 +1,4 @@
+/** Login page for buyers and providers, with the demo buttons. */
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';

@@ -1,3 +1,4 @@
+/** What the buttons on a request do. */
 import { ServiceRequest } from './types';
 import { tr } from '../../i18n';
 import { ServiceRequestStatus } from '../../graphql/schema.generated';
@@ -8,6 +9,10 @@ import { openChat } from '../../utils/openChat';
 import { useRequestUpdates } from './useRequestUpdates';
 import { useRequestFilters } from './useRequestFilters';
 
+/**
+ * The main button depends on the status: publish a draft, view quotes, view progress or review.
+ * Cancelling asks first, because waiting quotes are rejected.
+ */
 export function requestActions({ updateServiceRequestStatus, setIsModalOpen, client, setQuotesForRequest, setIsQuotesOpen, setProgressRequest, setIsProgressModalOpen, router, setSelectedRequest }: {
   updateServiceRequestStatus: ReturnType<typeof useRequestUpdates>['updateServiceRequestStatus'];
   setIsModalOpen: ReturnType<typeof useRequestFilters>['setIsModalOpen'];

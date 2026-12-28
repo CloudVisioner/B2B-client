@@ -1,3 +1,4 @@
+/** Read, open and delete notifications. */
 import { Notification } from './types';
 import { useMutation } from '@apollo/client';
 import { GET_NOTIFICATIONS, GET_UNREAD_NOTIFICATION_COUNT, DELETE_ALL_NOTIFICATIONS, DELETE_NOTIFICATION } from '../../../apollo/user/notification';
@@ -5,6 +6,7 @@ import { isLoggedIn } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
 import { tr, dateLocale } from '../../i18n';
 
+/** Clicking a notification marks it read and opens the page it is about. */
 export function notificationActions({ setIsMarkingAll, markAllAsReadMutation, refetch, markAsRead, router, isProvider, getSearchFilter, filteredNotifications, setIsDeletingAll }: {
   setIsMarkingAll: any;
   markAllAsReadMutation: any;

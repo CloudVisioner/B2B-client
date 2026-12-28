@@ -1,3 +1,4 @@
+/** How every request leaves the browser: token, errors, Korean demo text, file upload. */
 import { ApolloClient, InMemoryCache, ApolloLink } from '@apollo/client';
 import { getMainDefinition } from '@apollo/client/utilities';
 import { onError } from '@apollo/client/link/error';

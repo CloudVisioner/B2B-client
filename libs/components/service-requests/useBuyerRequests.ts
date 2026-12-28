@@ -1,3 +1,4 @@
+/** Loads the buyer's requests (filter, search, sort) and company. */
 import { useQuery } from '@apollo/client';
 import { GET_BUYER_SERVICE_REQUESTS, GET_BUYER_ORGANIZATION } from '../../../apollo/user/query';
 import { isLoggedIn } from '../../auth';

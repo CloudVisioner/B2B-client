@@ -1,3 +1,4 @@
+/** Sign-up page: create a buyer or provider account. */
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';

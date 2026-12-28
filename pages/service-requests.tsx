@@ -1,3 +1,4 @@
+/** The buyer's requests: list, quotes, accept or reject, edit, cancel and progress. */
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useApolloClient } from '@apollo/client';

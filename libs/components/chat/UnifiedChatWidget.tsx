@@ -18,7 +18,11 @@ const FALLBACK_POLL_MS = 15000;
 
 const time = (value: string) => new Date(value).toLocaleString(dateLocale(), { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-/** Live "something new in a chat" signals. The socket carries no text: the queries read it, with their access check. */
+/**
+ * Listens on the WebSocket for "new message" and reloads the chat queries.
+ * The socket carries no text: the queries read it, with their access check.
+ * The token is sent as the first message, never in the address; it reconnects with a growing delay.
+ */
 function useChatSignals(token: string | null) {
   const client = useApolloClient();
 

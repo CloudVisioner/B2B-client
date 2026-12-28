@@ -1,3 +1,4 @@
+/** Admin list of companies, with suspend and activate. */
 import { OrganizationType, OrganizationStatus } from '../../libs/graphql/schema.generated';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';

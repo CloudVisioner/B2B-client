@@ -1,3 +1,4 @@
+/** Provider finds open requests and sends, edits or withdraws quotes. */
 import React from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';

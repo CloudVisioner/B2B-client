@@ -1,3 +1,4 @@
+/** Loads the quotes of the selected job, and a quote named in the link. */
 import { useQuery } from '@apollo/client';
 import { GET_QUOTES_BY_REQUEST, GET_QUOTE_BY_ID } from '../../../apollo/user/query';
 import { isLoggedIn } from '../../auth';

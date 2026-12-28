@@ -1,3 +1,4 @@
+/** Numbers and accepted quote shown in the progress popup. */
 import { useQuery } from '@apollo/client';
 import { GET_QUOTES_BY_REQUEST } from '../../../apollo/user/query';
 import { isLoggedIn } from '../../auth';

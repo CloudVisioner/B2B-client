@@ -1,3 +1,4 @@
+/** Search, category filter and sort of the job list, done in the browser. */
 import { ServiceRequest } from './types';
 
 export function filterAndSortJobs({ openRequests, searchQuery, selectedCategory, selectedSubcategory, sortBy }: {

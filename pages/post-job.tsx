@@ -1,3 +1,4 @@
+/** Buyer posts a request: fill the form (with optional AI help), review it, then publish or save a draft. */
 
 
 import React from 'react';

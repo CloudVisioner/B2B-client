@@ -1,3 +1,4 @@
+/** Admin writes, publishes and deletes articles. */
 import { oneOf } from '../../libs/graphql/oneOf';
 import { ArticleStatus } from '../../libs/graphql/schema.generated';
 import React from 'react';

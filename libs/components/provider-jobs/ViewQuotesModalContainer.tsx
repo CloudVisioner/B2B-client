@@ -1,3 +1,4 @@
+/** Connects the quote list popup to the page. */
 import { ViewQuotesModal } from './ViewQuotesModal';
 import { toDateTimeValue } from '@/libs/utils/dateInput';
 import { tr } from '../../i18n';

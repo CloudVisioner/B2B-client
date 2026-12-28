@@ -1,3 +1,4 @@
+/** Saving an edited request and changing its status. */
 import { useMutation } from '@apollo/client';
 import { UPDATE_SERVICE_REQUEST, UPDATE_SERVICE_REQUEST_STATUS } from '../../../apollo/user/mutation';
 import { isLoggedIn } from '../../auth';

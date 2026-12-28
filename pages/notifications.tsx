@@ -1,3 +1,4 @@
+/** All notifications, with filters, mark as read and delete. */
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar } from '@apollo/client';

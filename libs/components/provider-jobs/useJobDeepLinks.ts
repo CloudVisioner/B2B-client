@@ -1,3 +1,4 @@
+/** Opens or highlights the job a link points to. */
 import { ServiceRequest } from './types';
 import { useEffect } from 'react';
 import { useDemoFocus } from '../../utils/demoFocus';

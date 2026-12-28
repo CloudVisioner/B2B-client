@@ -1,3 +1,4 @@
+/** The provider's company page. */
 import React, { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery } from '@apollo/client';
