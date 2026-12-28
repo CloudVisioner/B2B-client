@@ -1,7 +1,7 @@
 /** Admin list of all orders, with status changes and notes. */
 import { oneOf } from '../../libs/graphql/oneOf';
 import { OrderStatus } from '../../libs/graphql/schema.generated';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
 import { userVar } from '../../apollo/store';
@@ -11,11 +11,13 @@ import { AdminHeader } from '../../libs/components/admin/AdminHeader';
 import { GET_ALL_ORDERS } from '../../apollo/admin/query';
 import { CHANGE_ORDER_STATUS, ADD_ORDER_ADMIN_NOTES } from '../../apollo/admin/mutation';
 import { filterDateToIso } from '@/libs/utils/filterDate';
-import { tr, dateLocale } from '../../libs/i18n';
+import { tr } from '../../libs/i18n';
 
 import { OrderDetailModal } from '../../libs/components/admin/orders/OrderDetailModal';
 import { OrdersTable } from '../../libs/components/admin/orders/OrdersTable';
 import { OrderFilters } from '../../libs/components/admin/orders/OrderFilters';
+import { formatAdminDate as formatDate } from '@/libs/utils/formatAdminDate';
+import { useAdminPageGuard } from '@/libs/components/admin/useAdminPageGuard';
 
 export default function AdminOrdersPage() {
   const router = useRouter();
@@ -66,18 +68,7 @@ export default function AdminOrdersPage() {
   const [changeOrderStatus] = useMutation(CHANGE_ORDER_STATUS);
   const [addOrderNotes] = useMutation(ADD_ORDER_ADMIN_NOTES);
 
-  useEffect(() => {
-    setMounted(true);
-    if (!isLoggedIn()) {
-      router.push('/admin/login');
-      return;
-    }
-    const role = getTokenRole();
-    if (role && !isAdminPortalRole(role)) {
-      router.push(role === 'PROVIDER' ? '/provider/dashboard' : '/dashboard');
-      return;
-    }
-  }, [router, currentUser]);
+  useAdminPageGuard(router, currentUser, setMounted);
 
   const orders = ordersData?.getAllOrders?.list || [];
   const totalOrders = ordersData?.getAllOrders?.metaCounter?.[0]?.total || 0;
@@ -109,10 +100,6 @@ export default function AdminOrdersPage() {
     } catch (error: any) {
       alert(tr('Error: {value}', { value: error.message || tr('Failed to add admin notes') }));
     }
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString(dateLocale(), { year: 'numeric', month: 'short', day: 'numeric' });
   };
 
   if (!mounted) {

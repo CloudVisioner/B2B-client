@@ -4,11 +4,10 @@ import { ACCEPT_QUOTE, REJECT_QUOTE } from '../../../apollo/user/mutation';
 import { isLoggedIn } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
 import { GET_BUYER_SERVICE_REQUESTS, GET_QUOTES_BY_REQUEST } from '../../../apollo/user/query';
-import { oneOf } from '../../graphql/oneOf';
-import { ServiceRequestStatus, SortOrder } from '../../graphql/schema.generated';
 import { toastError } from '../../utils/toast';
 import { tr } from '../../i18n';
 import { useRequestFilters } from './useRequestFilters';
+import { buyerRequestsVariables } from './buyerRequestsVariables';
 
 export function useQuoteDecisions({ statusFilter, debouncedSearch, sortBy, isQuotesOpen, quotesForRequest, setNotificationToast }: {
   statusFilter: ReturnType<typeof useRequestFilters>['statusFilter'];
@@ -18,33 +17,22 @@ export function useQuoteDecisions({ statusFilter, debouncedSearch, sortBy, isQuo
   quotesForRequest: ReturnType<typeof useRequestFilters>['quotesForRequest'];
   setNotificationToast: ReturnType<typeof useRequestFilters>['setNotificationToast'];
 }) {
+  // Both decisions change the request list, and the quote list if it is open
+  const reloadListAndQuotes = () => {
+    const queries: any[] = [{ query: GET_BUYER_SERVICE_REQUESTS, variables: buyerRequestsVariables(statusFilter, debouncedSearch, sortBy) }];
+    if (isQuotesOpen && quotesForRequest?._id) {
+      queries.push({
+        query: GET_QUOTES_BY_REQUEST,
+        variables: { requestId: quotesForRequest._id },
+      });
+    }
+    return queries;
+  };
+
   // Accept/Reject Quote mutations
   const [acceptQuote, { loading: isAcceptingQuote }] = useMutation(ACCEPT_QUOTE, {
     context: { headers: isLoggedIn() ? getHeaders() : {} },
-    refetchQueries: () => {
-      const queries: any[] = [
-        {
-          query: GET_BUYER_SERVICE_REQUESTS,
-          variables: {
-            input: {
-              status: oneOf(ServiceRequestStatus, statusFilter.toUpperCase(), undefined),
-              search: debouncedSearch || undefined,
-              sortBy: sortBy === 'newest' ? 'createdAt' : sortBy === 'deadline' ? 'reqDeadline' : 'reqBudgetRange',
-              sortOrder: SortOrder.desc,
-              page: 1,
-              limit: 50,
-            },
-          },
-        },
-      ];
-      if (isQuotesOpen && quotesForRequest?._id) {
-        queries.push({
-          query: GET_QUOTES_BY_REQUEST,
-          variables: { requestId: quotesForRequest._id },
-        });
-      }
-      return queries;
-    },
+    refetchQueries: reloadListAndQuotes,
     awaitRefetchQueries: true,
     onCompleted: () => {
       // Success message could go here
@@ -56,30 +44,7 @@ export function useQuoteDecisions({ statusFilter, debouncedSearch, sortBy, isQuo
 
   const [rejectQuote, { loading: isRejectingQuote }] = useMutation(REJECT_QUOTE, {
     context: { headers: isLoggedIn() ? getHeaders() : {} },
-    refetchQueries: () => {
-      const queries: any[] = [
-        {
-          query: GET_BUYER_SERVICE_REQUESTS,
-          variables: {
-            input: {
-              status: oneOf(ServiceRequestStatus, statusFilter.toUpperCase(), undefined),
-              search: debouncedSearch || undefined,
-              sortBy: sortBy === 'newest' ? 'createdAt' : sortBy === 'deadline' ? 'reqDeadline' : 'reqBudgetRange',
-              sortOrder: SortOrder.desc,
-              page: 1,
-              limit: 50,
-            },
-          },
-        },
-      ];
-      if (isQuotesOpen && quotesForRequest?._id) {
-        queries.push({
-          query: GET_QUOTES_BY_REQUEST,
-          variables: { requestId: quotesForRequest._id },
-        });
-      }
-      return queries;
-    },
+    refetchQueries: reloadListAndQuotes,
     awaitRefetchQueries: true,
     onError: (error) => {
       setNotificationToast({

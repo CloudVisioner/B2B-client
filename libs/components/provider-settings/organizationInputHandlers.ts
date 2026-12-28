@@ -2,7 +2,7 @@ import { Category, SubCategory } from '../../graphql/schema.generated';
 import { SUBCATEGORIES } from './subcategories';
 import React from 'react';
 import { tr } from '../../i18n';
-import { GRAPHQL_URL } from '@/config/urls';
+import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
 export function organizationInputHandlers({ isEditMode, setFormData, formData, selectedCategory, setSelectedCategory, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef }: {
   isEditMode: boolean;
@@ -75,18 +75,6 @@ export function organizationInputHandlers({ isEditMode, setFormData, formData, s
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
-  };
-
-  // ========== UTILITIES ==========
-  const getImageUrl = (imagePath: string | null | undefined): string => {
-    if (!imagePath) return '';
-    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-      return imagePath;
-    }
-    const apiUrl = GRAPHQL_URL;
-    const baseUrl = apiUrl.replace('/graphql', '');
-    const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
-    return `${baseUrl}/${cleanPath}`;
   };
 
   return {

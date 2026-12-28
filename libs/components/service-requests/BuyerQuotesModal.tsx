@@ -1,8 +1,6 @@
 import { ServiceRequest } from './types';
 import { useState } from 'react';
-import { tr, dateLocale, currency } from '../../i18n';
-import { codeLabel } from '../../i18n/labels';
-import { openChat } from '../../utils/openChat';
+import { tr } from '../../i18n';
 import { BuyerQuoteCard } from './BuyerQuoteCard';
 
 /* ═══════════════════════════════════════════════════════════

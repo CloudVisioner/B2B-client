@@ -1,22 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { GRAPHQL_URL } from '@/config/urls';
-import { useMutation, useQuery } from '@apollo/client';
-import { GET_BUYER_ORGANIZATION } from '../../../apollo/user/query';
-import { isLoggedIn } from '../../auth';
-import { getHeaders } from '../../../apollo/utils';
-import { CREATE_ORGANIZATION } from '../../../apollo/user/mutation';
-import { nameProblem } from '../../utils/name';
-import { uploadOrganizationImage } from '../../utils/uploadOrganizationImage';
-import { localePath, tr, msg } from '../../i18n';
-import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
-import NameInput from '../common/NameInput';
+import React from 'react';
+import { localePath, tr } from '../../i18n';
 import { buyerOrgInputs } from './buyerOrgInputs';
 import { buyerOrgSave } from './buyerOrgSave';
 import { useBuyerOrgMutation } from './useBuyerOrgMutation';
 import { useBuyerOrgData } from './useBuyerOrgData';
 import { useBuyerOrgForm } from './useBuyerOrgForm';
-import { BuyerOrgFields } from './BuyerOrgFields';
-import { BuyerOrgLogo } from './BuyerOrgLogo';
 import { BuyerOrgCard } from './BuyerOrgCard';
 
 /* ═══════════════════════════════════════════════════════════

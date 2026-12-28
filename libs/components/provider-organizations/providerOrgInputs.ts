@@ -2,7 +2,7 @@ import { Category, SubCategory } from '../../graphql/schema.generated';
 import { SUBCATEGORIES } from '../provider-settings/subcategories';
 import React from 'react';
 import { tr } from '../../i18n';
-import { GRAPHQL_URL } from '@/config/urls';
+import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
 export function providerOrgInputs({ isEditMode, formData, handleInputChange, selectedCategory, setSelectedCategory, imageBlobUrlRef, setImageFile, setImagePreview, fileInputRef }: {
   isEditMode: boolean;
@@ -69,21 +69,6 @@ export function providerOrgInputs({ isEditMode, formData, handleInputChange, sel
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
-  };
-
-  // Helper function to convert relative image paths to full URLs
-  const getImageUrl = (imagePath: string | null | undefined): string => {
-    if (!imagePath) return '';
-    // If it's already a full URL (starts with http:// or https://), return as is
-    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-      return imagePath;
-    }
-    // If it's a relative path, prepend the base URL
-    const apiUrl = GRAPHQL_URL;
-    const baseUrl = apiUrl.replace('/graphql', '');
-    // Remove leading slash from imagePath if present to avoid double slashes
-    const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
-    return `${baseUrl}/${cleanPath}`;
   };
 
   return {

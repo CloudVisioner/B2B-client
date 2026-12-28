@@ -4,11 +4,10 @@ import { UPDATE_SERVICE_REQUEST, UPDATE_SERVICE_REQUEST_STATUS } from '../../../
 import { isLoggedIn } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
 import { GET_BUYER_SERVICE_REQUESTS } from '../../../apollo/user/query';
-import { oneOf } from '../../graphql/oneOf';
-import { ServiceRequestStatus, SortOrder } from '../../graphql/schema.generated';
 import { toastError } from '../../utils/toast';
 import { tr } from '../../i18n';
 import { useRequestFilters } from './useRequestFilters';
+import { buyerRequestsVariables } from './buyerRequestsVariables';
 
 export function useRequestUpdates({ statusFilter, debouncedSearch, sortBy, setIsEditModalOpen, setEditingRequest }: {
   statusFilter: ReturnType<typeof useRequestFilters>['statusFilter'];
@@ -25,16 +24,7 @@ export function useRequestUpdates({ statusFilter, debouncedSearch, sortBy, setIs
     refetchQueries: [
       {
         query: GET_BUYER_SERVICE_REQUESTS,
-        variables: {
-          input: {
-            status: oneOf(ServiceRequestStatus, statusFilter.toUpperCase(), undefined),
-            search: debouncedSearch || undefined,
-            sortBy: sortBy === 'newest' ? 'createdAt' : sortBy === 'deadline' ? 'reqDeadline' : 'reqBudgetRange',
-            sortOrder: SortOrder.desc,
-            page: 1,
-            limit: 50,
-          },
-        },
+        variables: buyerRequestsVariables(statusFilter, debouncedSearch, sortBy),
       },
     ],
     awaitRefetchQueries: true,
@@ -55,16 +45,7 @@ export function useRequestUpdates({ statusFilter, debouncedSearch, sortBy, setIs
     refetchQueries: [
       {
         query: GET_BUYER_SERVICE_REQUESTS,
-        variables: {
-          input: {
-            status: oneOf(ServiceRequestStatus, statusFilter.toUpperCase(), undefined),
-            search: debouncedSearch || undefined,
-            sortBy: sortBy === 'newest' ? 'createdAt' : sortBy === 'deadline' ? 'reqDeadline' : 'reqBudgetRange',
-            sortOrder: SortOrder.desc,
-            page: 1,
-            limit: 50,
-          },
-        },
+        variables: buyerRequestsVariables(statusFilter, debouncedSearch, sortBy),
       },
     ],
     awaitRefetchQueries: true,

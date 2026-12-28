@@ -1,6 +1,6 @@
 /** Admin list of users, with suspend, activate and admin role. */
 import { UserRole, UserStatus } from '../../libs/graphql/schema.generated';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
 import { userVar } from '../../apollo/store';
@@ -9,10 +9,12 @@ import { AdminSidebar } from '../../libs/components/admin/AdminSidebar';
 import { AdminHeader } from '../../libs/components/admin/AdminHeader';
 import { GET_ALL_USERS } from '../../apollo/admin/query';
 import { SUSPEND_USER, ACTIVATE_USER, SET_USER_ADMIN } from '../../apollo/admin/mutation';
-import { tr, dateLocale } from '../../libs/i18n';
+import { tr } from '../../libs/i18n';
 import { UserDetailModal } from '../../libs/components/admin/users/UserDetailModal';
 import { UsersTable } from '../../libs/components/admin/users/UsersTable';
 import { UserFilters } from '../../libs/components/admin/users/UserFilters';
+import { formatAdminDate as formatDate } from '@/libs/utils/formatAdminDate';
+import { useAdminPageGuard } from '@/libs/components/admin/useAdminPageGuard';
 
 export default function AdminUsersPage() {
   const router = useRouter();
@@ -45,18 +47,7 @@ export default function AdminUsersPage() {
   const [activateUser] = useMutation(ACTIVATE_USER);
   const [setUserAdmin] = useMutation(SET_USER_ADMIN);
 
-  useEffect(() => {
-    setMounted(true);
-    if (!isLoggedIn()) {
-      router.push('/admin/login');
-      return;
-    }
-    const role = getTokenRole();
-    if (role && !isAdminPortalRole(role)) {
-      router.push(role === 'PROVIDER' ? '/provider/dashboard' : '/dashboard');
-      return;
-    }
-  }, [router, currentUser]);
+  useAdminPageGuard(router, currentUser, setMounted);
 
   const users = usersData?.getAllUsers?.list || [];
   const totalUsers = usersData?.getAllUsers?.metaCounter?.[0]?.total || 0;
@@ -93,14 +84,6 @@ export default function AdminUsersPage() {
     } catch (error: any) {
       alert(tr('Error: {value}', { value: error.message || tr('Failed to change the role') }));
     }
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString(dateLocale(), {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
   };
 
   if (!mounted) {

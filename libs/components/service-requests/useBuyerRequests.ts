@@ -3,10 +3,9 @@ import { useQuery } from '@apollo/client';
 import { GET_BUYER_SERVICE_REQUESTS, GET_BUYER_ORGANIZATION } from '../../../apollo/user/query';
 import { isLoggedIn } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
-import { oneOf } from '../../graphql/oneOf';
-import { ServiceRequestStatus, SortOrder } from '../../graphql/schema.generated';
 import { useEffect } from 'react';
 import { useRequestFilters } from './useRequestFilters';
+import { buyerRequestsVariables } from './buyerRequestsVariables';
 
 export function useBuyerRequests({ statusFilter, debouncedSearch, sortBy, router, setStatusFilter }: {
   statusFilter: ReturnType<typeof useRequestFilters>['statusFilter'];
@@ -24,16 +23,7 @@ export function useBuyerRequests({ statusFilter, debouncedSearch, sortBy, router
     context: {
       headers: isLoggedIn() ? getHeaders() : {},
     },
-    variables: {
-      input: {
-        status: oneOf(ServiceRequestStatus, statusFilter.toUpperCase(), undefined),
-        search: debouncedSearch || undefined,
-        sortBy: sortBy === 'newest' ? 'createdAt' : sortBy === 'deadline' ? 'reqDeadline' : 'reqBudgetRange',
-        sortOrder: SortOrder.desc,
-        page: 1,
-        limit: 50,
-      },
-    },
+    variables: buyerRequestsVariables(statusFilter, debouncedSearch, sortBy),
   });
 
   const serviceRequests = data?.getBuyerServiceRequests?.list || [];

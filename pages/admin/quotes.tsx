@@ -1,6 +1,6 @@
 import { oneOf } from '../../libs/graphql/oneOf';
 import { QuoteStatus, HideableContent } from '../../libs/graphql/schema.generated';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
 import { userVar } from '../../apollo/store';
@@ -11,8 +11,10 @@ import { GET_ALL_QUOTES } from '../../apollo/admin/query';
 import { SET_CONTENT_HIDDEN } from '../../apollo/admin/mutation';
 import { DemoBadge, HiddenBadge } from '../../libs/components/admin/Badges';
 import { filterDateToIso, filterDateBounds, filterDateError } from '@/libs/utils/filterDate';
-import { tr, dateLocale, currency } from '../../libs/i18n';
+import { tr, currency } from '../../libs/i18n';
 import { codeLabel } from '../../libs/i18n/labels';
+import { formatAdminDate as formatDate } from '@/libs/utils/formatAdminDate';
+import { useAdminPageGuard } from '@/libs/components/admin/useAdminPageGuard';
 
 export default function AdminQuotesPage() {
   const router = useRouter();
@@ -54,18 +56,7 @@ export default function AdminQuotesPage() {
   });
 
 
-  useEffect(() => {
-    setMounted(true);
-    if (!isLoggedIn()) {
-      router.push('/admin/login');
-      return;
-    }
-    const role = getTokenRole();
-    if (role && !isAdminPortalRole(role)) {
-      router.push(role === 'PROVIDER' ? '/provider/dashboard' : '/dashboard');
-      return;
-    }
-  }, [router, currentUser]);
+  useAdminPageGuard(router, currentUser, setMounted);
 
   const quotes = quotesData?.getAllQuotes?.list || [];
   const totalQuotes = quotesData?.getAllQuotes?.metaCounter?.[0]?.total || 0;
@@ -79,10 +70,6 @@ export default function AdminQuotesPage() {
     } catch (error: any) {
       alert(tr('Error: {value}', { value: error.message }));
     }
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString(dateLocale(), { year: 'numeric', month: 'short', day: 'numeric' });
   };
 
   if (!mounted) {

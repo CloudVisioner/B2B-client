@@ -1,6 +1,6 @@
 import { tr } from '../../i18n';
 import { clampUserDescription, clampUserNick, getUserNickValidationError } from '../../utils/profileLimits';
-import { getJwtToken, decodeJWT } from '../../auth';
+import { getUserIdFromToken } from '@/libs/utils/userIdFromToken';
 
 export function profileSaveActions({ formData, profileData, currentUser, imageFile, setIsUploadingImage, uploadImageToBackend, updateProfile, isEditMode, imageBlobUrlRef, setImageFile, setImagePreview, setFormData }: {
   formData: { userNick: string; userEmail: string; userPhone: string; userDescription: string; userImage: string; };
@@ -29,18 +29,6 @@ export function profileSaveActions({ formData, profileData, currentUser, imageFi
     }
 
     // Get user ID from multiple sources as fallback
-    const getUserIdFromToken = (): string | null => {
-      const token = getJwtToken();
-      if (token) {
-        try {
-          const claims = decodeJWT(token);
-          return claims?._id || claims?.userId || null;
-        } catch (e) {
-          return null;
-        }
-      }
-      return null;
-    };
 
     const userIdToSave = profileData?.getUser?._id || 
                          currentUser?._id || 

@@ -1,9 +1,9 @@
 import { FormData } from './jobFormModel';
-import { GRAPHQL_URL } from '@/config/urls';
 import { tr, dateLocale, currency, msg } from '../../i18n';
 import { categoryLabel, subCategoryLabel } from '../../utils/categories';
 import { Urgency } from '../../graphql/schema.generated';
 import { codeLabel } from '../../i18n/labels';
+import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
 /* ═══════════════════════════════════════════════════════════
    Preview Card
@@ -16,21 +16,6 @@ export function PreviewCard({ form, userOrganization }: { form: FormData; userOr
       .join('')
       .toUpperCase()
       .slice(0, 2);
-  };
-
-  // Helper function to convert relative image paths to full URLs
-  const getImageUrl = (imagePath: string | null | undefined): string => {
-    if (!imagePath) return '';
-    // If it's already a full URL (starts with http:// or https://), return as is
-    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-      return imagePath;
-    }
-    // If it's a relative path, prepend the base URL
-    const apiUrl = GRAPHQL_URL;
-    const baseUrl = apiUrl.replace('/graphql', '');
-    // Remove leading slash from imagePath if present to avoid double slashes
-    const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
-    return `${baseUrl}/${cleanPath}`;
   };
 
   return (

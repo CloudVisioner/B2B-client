@@ -10,9 +10,9 @@ import { GET_PROVIDER_ORGANIZATION, GET_QUOTES_BY_ORGANIZATION, GET_SERVICE_REQU
 import { getHeaders } from '../../../apollo/utils';
 import { isLoggedIn, getJwtToken, decodeJWT } from '../../auth';
 import { NotificationBell } from './NotificationBell';
-import { GRAPHQL_URL } from '@/config/urls';
 import { tr } from '../../i18n';
 import LanguageSwitch from '../common/LanguageSwitch';
+import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
 interface ProviderHeaderProps {
   title?: string;
@@ -68,21 +68,6 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
 
   // Note: Profile refetch is handled by refetchQueries in the mutation
   // This component will automatically update when the cache is invalidated
-
-  // Helper function to convert relative image paths to full URLs
-  const getImageUrl = (imagePath: string | null | undefined): string => {
-    if (!imagePath) return '';
-    // If it's already a full URL (starts with http:// or https://), return as is
-    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-      return imagePath;
-    }
-    // If it's a relative path, prepend the base URL
-    const apiUrl = GRAPHQL_URL;
-    const baseUrl = apiUrl.replace('/graphql', '');
-    // Remove leading slash from imagePath if present to avoid double slashes
-    const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
-    return `${baseUrl}/${cleanPath}`;
-  };
 
   // Use profile image if available, otherwise use currentUser image or token claims
   const rawUserImage = profileData?.getMyProfile?.userImage || currentUser?.userImage || (() => {

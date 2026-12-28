@@ -1,4 +1,4 @@
-import { tr, dateLocale, msg } from '../../../i18n';
+import { tr, msg } from '../../../i18n';
 
 export function isBuyerOrgType(t: string | undefined) {
   return t === 'BUYER';

@@ -1,16 +1,7 @@
-import { useReactiveVar, useMutation, useQuery } from '@apollo/client';
+import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
-import React, { useState, useEffect, useRef } from 'react';
-import { isLoggedIn, getJwtToken, updateUserInfo, decodeJWT } from '../../auth';
-import { GRAPHQL_URL } from '@/config/urls';
-import { GET_MY_PROFILE_SELF } from '../../../apollo/user/query';
-import { getHeaders } from '../../../apollo/utils';
-import { clampUserDescription, clampUserNick, getUserNickValidationError, PROFILE_USER_DESCRIPTION_MAX, PROFILE_USER_NICK_MAX } from '../../utils/profileLimits';
-import { UPDATE_PROVIDER_PROFILE, UPDATE_MY_PROFILE } from '../../../apollo/user/mutation';
+import React from 'react';
 import { tr } from '../../i18n';
-import { getUploadErrorMessage } from '@/libs/utils/uploadError';
-import NameInput from '../common/NameInput';
-import NumericInput from '../common/NumericInput';
 import { profileSave } from './profileSave';
 import { profileInputHandlers } from './profileInputHandlers';
 import { useProfileData } from './useProfileData';

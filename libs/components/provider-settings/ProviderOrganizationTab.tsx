@@ -1,29 +1,12 @@
 import { useRouter } from 'next/router';
-import React, { useState, useEffect, useRef } from 'react';
-import { Category, SubCategory, ProviderOrganizationInput, UpdateProviderOrganizationInput } from '../../graphql/schema.generated';
-import { useMutation, useQuery } from '@apollo/client';
-import { GET_PROVIDER_ORGANIZATION } from '../../../apollo/user/query';
-import { isLoggedIn, getJwtToken } from '../../auth';
-import { getHeaders } from '../../../apollo/utils';
-import { CREATE_PROVIDER_ORG_PROF, UPDATE_PROVIDER_ORG_PROF } from '../../../apollo/user/mutation';
+import React from 'react';
 import { tr } from '../../i18n';
-import { oneOf } from '../../graphql/oneOf';
-import { SUBCATEGORIES } from './subcategories';
-import { GRAPHQL_URL } from '@/config/urls';
-import { getUploadErrorMessage } from '@/libs/utils/uploadError';
-import { nameProblem } from '../../utils/name';
-import { showInitialsOnError } from '@/libs/utils/initialsAvatar';
-import NameInput from '../common/NameInput';
-import NumericInput from '../common/NumericInput';
-import { CATEGORIES } from '../../utils/categories';
 import { organizationSave } from './organizationSave';
 import { organizationInputHandlers } from './organizationInputHandlers';
 import { useOrganizationSync } from './useOrganizationSync';
 import { useOrganizationApi } from './useOrganizationApi';
 import { useOrganizationForm } from './useOrganizationForm';
 import { OrganizationCategoriesCard } from './OrganizationCategoriesCard';
-import { OrganizationFields } from './OrganizationFields';
-import { OrganizationLogo } from './OrganizationLogo';
 import { OrganizationProfileCard } from './OrganizationProfileCard';
 
 /* ═══════════════════════════════════════════════════════════

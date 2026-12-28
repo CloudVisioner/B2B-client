@@ -1,10 +1,11 @@
 import { useQuery, useMutation } from '@apollo/client';
 import { GET_ALL_ARTICLES } from '../../../../apollo/admin/query';
-import { isLoggedIn, getTokenRole, isAdminPortalRole } from '../../../auth';
+import { isLoggedIn } from '../../../auth';
 import { CREATE_ARTICLE, UPDATE_ARTICLE, PUBLISH_ARTICLE, UNPUBLISH_ARTICLE, DELETE_ARTICLE } from '../../../../apollo/admin/mutation';
 import { UPLOAD_PROFILE_IMAGE } from '../../../../apollo/user/mutation';
 import { useEffect } from 'react';
 import { ArticleStatus } from '../../../graphql/schema.generated';
+import { useAdminPageGuard } from '@/libs/components/admin/useAdminPageGuard';
 
 export function useArticlesData({ mounted, page, limit, statusFilter, searchTerm, setMounted, router, currentUser, editingArticle, setTagsList, setArticleTags, setArticleCoverImage, setArticleCoverImageFile, isCreating, setTagInput }: {
   mounted: boolean;
@@ -45,18 +46,7 @@ export function useArticlesData({ mounted, page, limit, statusFilter, searchTerm
   const [deleteArticle] = useMutation(DELETE_ARTICLE);
   const [uploadImage] = useMutation(UPLOAD_PROFILE_IMAGE);
 
-  useEffect(() => {
-    setMounted(true);
-    if (!isLoggedIn()) {
-      router.push('/admin/login');
-      return;
-    }
-    const role = getTokenRole();
-    if (role && !isAdminPortalRole(role)) {
-      router.push(role === 'PROVIDER' ? '/provider/dashboard' : '/dashboard');
-      return;
-    }
-  }, [router, currentUser]);
+  useAdminPageGuard(router, currentUser, setMounted);
 
   // Initialize tags when editing
   useEffect(() => {

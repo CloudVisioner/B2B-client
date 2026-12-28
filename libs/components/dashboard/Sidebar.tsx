@@ -6,9 +6,9 @@ import { userVar } from '../../../apollo/store';
 import { logOut, isLoggedIn, getTokenRole } from '../../auth';
 import { getHeaders } from '../../../apollo/utils';
 import { GET_BUYER_ORGANIZATION } from '../../../apollo/user/query';
-import { GRAPHQL_URL } from '@/config/urls';
 import { useMobileSidebar } from './mobileMenu';
 import { tr, msg } from '../../i18n';
+import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
 const NAV_ITEMS = [
   { icon: 'dashboard', label: msg('Dashboard'), href: '/dashboard' },
@@ -34,21 +34,6 @@ export const Sidebar: React.FC = () => {
       headers: isLoggedIn() ? getHeaders() : {},
     },
   });
-
-  // Helper function to convert relative image paths to full URLs
-  const getImageUrl = (imagePath: string | null | undefined): string => {
-    if (!imagePath) return '';
-    // If it's already a full URL (starts with http:// or https://), return as is
-    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-      return imagePath;
-    }
-    // If it's a relative path, prepend the base URL
-    const apiUrl = GRAPHQL_URL;
-    const baseUrl = apiUrl.replace('/graphql', '');
-    // Remove leading slash from imagePath if present to avoid double slashes
-    const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
-    return `${baseUrl}/${cleanPath}`;
-  };
 
   const organization = orgData?.getBuyerOrganization;
   const organizationImage = organization?.organizationImage;

@@ -1,5 +1,5 @@
 import { Category, SubCategory, Urgency } from '../../graphql/schema.generated';
-import { tr, currency, msg } from '../../i18n';
+import { tr, currency } from '../../i18n';
 import { ServiceRequest } from './types';
 import React, { useState, useEffect } from 'react';
 import { oneOf } from '../../graphql/oneOf';
@@ -9,7 +9,6 @@ import { CATEGORIES, subOptions } from '../../utils/categories';
 import NumericInput from '../common/NumericInput';
 import { deadlineBounds } from '../../utils/deadline';
 import { codeLabel } from '../../i18n/labels';
-import { CATEGORY_SKILLS } from './categorySkills';
 import { SkillsField } from './SkillsField';
 
 /* ═══════════════════════════════════════════════════════════

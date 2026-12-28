@@ -1,5 +1,6 @@
-import { tr, dateLocale } from '../../../i18n';
+import { tr } from '../../../i18n';
 import { ArticleStatus } from '../../../graphql/schema.generated';
+import { formatAdminDate as formatDate } from '@/libs/utils/formatAdminDate';
 
 export function articleActions({ articleTitle, articleContent, articleSlug, articleDescription, editingArticle, articleThumbnail, articleCoverImage, tagsList, updateArticle, createArticle, setIsCreating, setEditingArticle, setArticleContent, setArticleTitle, setArticleSlug, setArticleDescription, setArticleThumbnail, setArticleCoverImage, setArticleCoverImageFile, setArticleStatus, setArticleTags, setTagsList, setTagInput, refetchArticles, publishArticle, unpublishArticle, deleteArticle }: {
   articleTitle: string;
@@ -124,10 +125,6 @@ export function articleActions({ articleTitle, articleContent, articleSlug, arti
     } catch (error: any) {
       alert(tr('Error: {value}', { value: error.message || tr('Failed to delete article') }));
     }
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString(dateLocale(), { year: 'numeric', month: 'short', day: 'numeric' });
   };
 
   return {

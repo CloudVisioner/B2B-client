@@ -3,12 +3,12 @@ import { CategoryId } from '../../types/index';
 import { msg } from '../../i18n';
 import { BUDGET_MAX } from './providerDisplay';
 import { CATEGORIES } from './marketplaceCategories';
-import { GRAPHQL_URL } from '@/config/urls';
 import { mapSortOption, mapCategoryToBackend, mapSubCategoryToBackend } from '../../utils/providerMapper';
 import { Category, SubCategory, ProviderSortInput } from '../../graphql/schema.generated';
 import { useQuery } from '@apollo/client';
 import { GET_PROVIDERS_SORTED } from '../../../apollo/user/query';
 import { MarketplaceFilters } from './types';
+import { getApiImageUrl as getImageUrl } from '@/libs/utils/apiImageUrl';
 
 export function useMarketplaceSearch({ initialCategory, initialFilters }: {
   initialCategory: CategoryId;
@@ -33,18 +33,6 @@ export function useMarketplaceSearch({ initialCategory, initialFilters }: {
   const lastFiltersRef = useRef<string>('');
 
   const currentCategory = CATEGORIES.find(c => c.id === selectedCatId)!;
-
-  // Helper function to convert relative image paths to full URLs
-  const getImageUrl = (imagePath: string | null | undefined): string => {
-    if (!imagePath) return '';
-    if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
-      return imagePath;
-    }
-    const apiUrl = GRAPHQL_URL;
-    const baseUrl = apiUrl.replace('/graphql', '');
-    const cleanPath = imagePath.startsWith('/') ? imagePath.slice(1) : imagePath;
-    return `${baseUrl}/${cleanPath}`;
-  };
 
   const backendCategoryId = mapCategoryToBackend(selectedCatId);
   const backendSortBy = mapSortOption(sortBy);

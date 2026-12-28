@@ -1,6 +1,6 @@
 /** Admin list of companies, with suspend and activate. */
 import { OrganizationType, OrganizationStatus } from '../../libs/graphql/schema.generated';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
 import { userVar } from '../../apollo/store';
@@ -9,11 +9,13 @@ import { AdminSidebar } from '../../libs/components/admin/AdminSidebar';
 import { AdminHeader } from '../../libs/components/admin/AdminHeader';
 import { GET_ALL_ORGANIZATIONS } from '../../apollo/admin/query';
 import { SUSPEND_ORGANIZATION, ACTIVATE_ORGANIZATION } from '../../apollo/admin/mutation';
-import { tr, dateLocale } from '../../libs/i18n';
+import { tr } from '../../libs/i18n';
 
 import { OrganizationDetailModal } from '../../libs/components/admin/organizations/OrganizationDetailModal';
 import { OrganizationsTable } from '../../libs/components/admin/organizations/OrganizationsTable';
 import { OrganizationFilters } from '../../libs/components/admin/organizations/OrganizationFilters';
+import { formatAdminDate as formatDate } from '@/libs/utils/formatAdminDate';
+import { useAdminPageGuard } from '@/libs/components/admin/useAdminPageGuard';
 
 export default function AdminOrganizationsPage() {
   const router = useRouter();
@@ -46,18 +48,7 @@ export default function AdminOrganizationsPage() {
   const [activateOrg] = useMutation(ACTIVATE_ORGANIZATION);
   const organizations = orgsData?.getAllOrganizations?.list || [];
 
-  useEffect(() => {
-    setMounted(true);
-    if (!isLoggedIn()) {
-      router.push('/admin/login');
-      return;
-    }
-    const role = getTokenRole();
-    if (role && !isAdminPortalRole(role)) {
-      router.push(role === 'PROVIDER' ? '/provider/dashboard' : '/dashboard');
-      return;
-    }
-  }, [router, currentUser]);
+  useAdminPageGuard(router, currentUser, setMounted);
 
   const totalOrgs = orgsData?.getAllOrganizations?.metaCounter?.[0]?.total || 0;
 
@@ -82,14 +73,6 @@ export default function AdminOrganizationsPage() {
     } catch (error: any) {
       alert(tr('Error: {value}', { value: error.message || tr('Failed to activate organization') }));
     }
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString(dateLocale(), {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
   };
 
   if (!mounted) {

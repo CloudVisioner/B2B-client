@@ -1,6 +1,6 @@
 /** Admin list of all requests, with close and hide. */
 import { ServiceRequestStatus, HideableContent } from '../../libs/graphql/schema.generated';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
 import { userVar } from '../../apollo/store';
@@ -10,10 +10,12 @@ import { AdminHeader } from '../../libs/components/admin/AdminHeader';
 import { GET_ALL_SERVICE_REQUESTS } from '../../apollo/admin/query';
 import { CLOSE_SERVICE_REQUEST, SET_CONTENT_HIDDEN } from '../../apollo/admin/mutation';
 import { filterDateToIso } from '@/libs/utils/filterDate';
-import { tr, dateLocale } from '../../libs/i18n';
+import { tr } from '../../libs/i18n';
 import { codeLabel } from '../../libs/i18n/labels';
 import { RequestsTable } from '../../libs/components/admin/service-requests/RequestsTable';
 import { RequestFilters } from '../../libs/components/admin/service-requests/RequestFilters';
+import { formatAdminDate as formatDate } from '@/libs/utils/formatAdminDate';
+import { useAdminPageGuard } from '@/libs/components/admin/useAdminPageGuard';
 
 export default function AdminServiceRequestsPage() {
   const router = useRouter();
@@ -57,18 +59,7 @@ export default function AdminServiceRequestsPage() {
 
   const [closeRequest] = useMutation(CLOSE_SERVICE_REQUEST);
 
-  useEffect(() => {
-    setMounted(true);
-    if (!isLoggedIn()) {
-      router.push('/admin/login');
-      return;
-    }
-    const role = getTokenRole();
-    if (role && !isAdminPortalRole(role)) {
-      router.push(role === 'PROVIDER' ? '/provider/dashboard' : '/dashboard');
-      return;
-    }
-  }, [router, currentUser]);
+  useAdminPageGuard(router, currentUser, setMounted);
 
   const requests = requestsData?.getAllServiceRequests?.list || [];
   const totalRequests = requestsData?.getAllServiceRequests?.metaCounter?.[0]?.total || 0;
@@ -93,14 +84,6 @@ export default function AdminServiceRequestsPage() {
     } catch (error: any) {
       alert(tr('Error: {value}', { value: error.message }));
     }
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString(dateLocale(), {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
   };
 
   if (!mounted) {
