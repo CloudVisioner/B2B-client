@@ -18,24 +18,32 @@ import { tr } from '../../libs/i18n';
    ═══════════════════════════════════════════════════════════ */
 import { useRequestMatches, ProviderDashboardHeader } from '@/libs/components/dashboard/ProviderDashboardSections';
 
-export default function ProviderDashboardPage() {
-  const router = useRouter();
-  const client = useApolloClient();
-  const currentUser = useReactiveVar(userVar);
-  const [mounted, setMounted] = useState(false);
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const ctx = { headers: isLoggedIn() ? getHeaders() : {} };
+type UseNextStepArgs = Record<'startOrder' | 'deliverOrder' | 'refetchOrders', any>
+  & { setBusyId: React.Dispatch<React.SetStateAction<string | null>> };
 
-  useEffect(() => {
-    setMounted(true);
-    if (!isLoggedIn()) {
-      router.push('/login?reason=login');
-      return;
+function useNextStep({ setBusyId, startOrder, deliverOrder, refetchOrders }: UseNextStepArgs) {
+  const nextStep = async (o: any) => {
+    setBusyId(o._id);
+    try {
+      if (o.orderStatus === 'NEW') {
+        await startOrder({ variables: { orderId: o._id } });
+        showToast(tr('Work started. The buyer can see the new status.'), 'success');
+      } else if (o.orderStatus === 'IN_PROGRESS') {
+        await deliverOrder({ variables: { orderId: o._id } });
+        showToast(tr('Marked as delivered. The buyer will confirm it.'), 'success');
+      }
+      await refetchOrders();
+    } catch (e) {
+      toastError(e, tr('Could not change the order status.'));
+    } finally {
+      setBusyId(null);
     }
-    const role = currentUser?.userRole;
-    if (role && role !== 'PROVIDER' && role !== 'provider') router.push('/dashboard');
-  }, [router, currentUser]);
+  };
 
+  return { nextStep };
+}
+
+function useProviderDashboardData({ ctx, mounted, client }: Record<'ctx' | 'client', any> & { mounted: boolean }) {
   const { data: orgData } = useQuery(GET_PROVIDER_ORGANIZATION, { skip: !isLoggedIn(), fetchPolicy: 'cache-first', context: ctx });
   const org = orgData?.getProviderOrganization;
   const orgId: string | undefined = org?._id;
@@ -72,23 +80,30 @@ export default function ProviderDashboardPage() {
   const freshMatch = useFreshIds(newMatches.map((r) => r._id), matchReady && !loadingQuotes);
   const freshOrd = useFreshIds(activeOrders.map((o) => o._id), !loadingOrders);
 
-  const nextStep = async (o: any) => {
-    setBusyId(o._id);
-    try {
-      if (o.orderStatus === 'NEW') {
-        await startOrder({ variables: { orderId: o._id } });
-        showToast(tr('Work started. The buyer can see the new status.'), 'success');
-      } else if (o.orderStatus === 'IN_PROGRESS') {
-        await deliverOrder({ variables: { orderId: o._id } });
-        showToast(tr('Marked as delivered. The buyer will confirm it.'), 'success');
-      }
-      await refetchOrders();
-    } catch (e) {
-      toastError(e, tr('Could not change the order status.'));
-    } finally {
-      setBusyId(null);
+  return { startOrder, deliverOrder, refetchOrders, org, matchReady, categories, loadingQuotes, newMatches, activeOrders, loadingOrders, pending, earned, freshMatch, freshOrd, quotes, accepted, rejected };
+}
+
+export default function ProviderDashboardPage() {
+  const router = useRouter();
+  const client = useApolloClient();
+  const currentUser = useReactiveVar(userVar);
+  const [mounted, setMounted] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const ctx = { headers: isLoggedIn() ? getHeaders() : {} };
+
+  useEffect(() => {
+    setMounted(true);
+    if (!isLoggedIn()) {
+      router.push('/login?reason=login');
+      return;
     }
-  };
+    const role = currentUser?.userRole;
+    if (role && role !== 'PROVIDER' && role !== 'provider') router.push('/dashboard');
+  }, [router, currentUser]);
+
+  const { startOrder, deliverOrder, refetchOrders, org, matchReady, categories, loadingQuotes, newMatches, activeOrders, loadingOrders, pending, earned, freshMatch, freshOrd, quotes, accepted, rejected } = useProviderDashboardData({ ctx, mounted, client });
+
+  const { nextStep } = useNextStep({ setBusyId, startOrder, deliverOrder, refetchOrders });
 
   if (!mounted) {
     return (

@@ -144,90 +144,10 @@ function useBellNotifications({ data }: { data: any }) {
   return { calculatedUnreadCount, deleteNotificationMutation, markAllAsReadMutation, notifications };
 }
 
-export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, userRole }) => {
-  const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-  const bellRef = useRef<HTMLButtonElement>(null);
+type UseBellActionsArgs = Record<'dropdownRef' | 'bellRef' | 'markAsRead' | 'router' | 'deleteNotificationMutation' | 'markAllAsReadMutation' | 'refetch', any>
+  & { setIsOpen: React.Dispatch<React.SetStateAction<boolean>>; isOpen: boolean; userRole: string | undefined };
 
-  // Get userId from props or JWT token
-  const getUserId = (): string | null => {
-    if (userId && userId.trim() && userId.length === 24) return userId;
-    const token = getJwtToken();
-    if (token) {
-      try {
-        const claims = decodeJWT(token);
-        const id = claims?._id || claims?.userId;
-        if (id && id.trim() && id.length === 24) return id;
-      } catch (e) {
-        // Ignore
-      }
-    }
-    return null;
-  };
-
-  const validUserId = getUserId();
-
-  // Fetch unread count for badge
-  const { data: countData } = useQuery(GET_UNREAD_NOTIFICATION_COUNT, {
-    skip: !isLoggedIn() || !validUserId,
-    variables: {
-      input: {
-        page: 1,
-        limit: 1,
-        search: {
-          read: false,
-          type: null,
-        },
-      },
-    },
-    fetchPolicy: 'cache-and-network',
-    pollInterval: 30000, // Poll every 30 seconds
-    context: { headers: isLoggedIn() ? getHeaders() : {} },
-    errorPolicy: 'all',
-  });
-
-  // Fetch recent notifications for dropdown - always fetch ALL notifications (read: null) to show both unread and read
-  const { data, loading, error, refetch } = useQuery(GET_NOTIFICATIONS, {
-    skip: !isLoggedIn() || !validUserId,
-    variables: {
-      input: {
-        page: 1,
-        limit: 50, // Increased limit to show more notifications
-        search: {
-          read: null, // Fetch ALL notifications (both read and unread)
-          type: null,
-        },
-      },
-    },
-    fetchPolicy: 'network-only', // Always fetch from network to ensure fresh data
-    pollInterval: 30000, // Poll every 30 seconds
-    context: { headers: isLoggedIn() ? getHeaders() : {} },
-    errorPolicy: 'all', // Allow partial data even if some fields fail
-    notifyOnNetworkStatusChange: true,
-  });
-
-  // Handle errors using useEffect instead of onError callback (Apollo best practice)
-  useEffect(() => {
-    if (error) {
-      console.warn(tr('Notification query error (handled gracefully):'), error);
-      // Don't throw - let errorPolicy: 'all' handle it
-    }
-  }, [error]);
-
-  const [markAsRead] = useMutation(MARK_NOTIFICATION_AS_READ, {
-    context: { headers: isLoggedIn() ? getHeaders() : {} },
-    refetchQueries: [
-      { query: GET_NOTIFICATIONS, variables: { input: { page: 1, limit: 50, search: { read: null, type: null } } } },
-      { query: GET_UNREAD_NOTIFICATION_COUNT, variables: { input: { page: 1, limit: 1, search: { read: false, type: null } } } },
-    ],
-    awaitRefetchQueries: true,
-  });
-
-  const { calculatedUnreadCount, deleteNotificationMutation, markAllAsReadMutation, notifications } = useBellNotifications({ data });
-  const unreadCount = countData?.getUnreadNotificationCount ?? calculatedUnreadCount;
-
-  // Close dropdown when clicking outside
+function useCloseOnOutsideClick({ dropdownRef, bellRef, setIsOpen, isOpen }: Pick<UseBellActionsArgs, 'dropdownRef' | 'bellRef' | 'setIsOpen' | 'isOpen'>) {
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -245,6 +165,10 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }
   }, [isOpen]);
+}
+
+function useBellActions({ dropdownRef, bellRef, setIsOpen, isOpen, markAsRead, router, userRole, deleteNotificationMutation, markAllAsReadMutation, refetch }: UseBellActionsArgs) {
+  useCloseOnOutsideClick({ dropdownRef, bellRef, setIsOpen, isOpen });
 
   const handleNotificationClick = async (notification: Notification) => {
     // Mark as read if not already read
@@ -292,6 +216,107 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, user
       console.error(tr('Failed to mark all as read:'), error);
     }
   };
+
+  return { markAllAsRead, handleNotificationClick, handleDeleteNotification };
+}
+
+function useUnreadCountQuery({ userId }: { userId: string | undefined }) {
+  const getUserId = (): string | null => {
+    if (userId && userId.trim() && userId.length === 24) return userId;
+    const token = getJwtToken();
+    if (token) {
+      try {
+        const claims = decodeJWT(token);
+        const id = claims?._id || claims?.userId;
+        if (id && id.trim() && id.length === 24) return id;
+      } catch (e) {
+        // Ignore
+      }
+    }
+    return null;
+  };
+
+  const validUserId = getUserId();
+
+  // Fetch unread count for badge
+  const { data: countData } = useQuery(GET_UNREAD_NOTIFICATION_COUNT, {
+    skip: !isLoggedIn() || !validUserId,
+    variables: {
+      input: {
+        page: 1,
+        limit: 1,
+        search: {
+          read: false,
+          type: null,
+        },
+      },
+    },
+    fetchPolicy: 'cache-and-network',
+    pollInterval: 30000, // Poll every 30 seconds
+    context: { headers: isLoggedIn() ? getHeaders() : {} },
+    errorPolicy: 'all',
+  });
+
+  return { validUserId, countData };
+}
+
+function useBellQueries({ userId }: { userId: string | undefined }) {
+  const { validUserId, countData } = useUnreadCountQuery({ userId });
+
+  // Fetch recent notifications for dropdown - always fetch ALL notifications (read: null) to show both unread and read
+  const { data, loading, error, refetch } = useQuery(GET_NOTIFICATIONS, {
+    skip: !isLoggedIn() || !validUserId,
+    variables: {
+      input: {
+        page: 1,
+        limit: 50, // Increased limit to show more notifications
+        search: {
+          read: null, // Fetch ALL notifications (both read and unread)
+          type: null,
+        },
+      },
+    },
+    fetchPolicy: 'network-only', // Always fetch from network to ensure fresh data
+    pollInterval: 30000, // Poll every 30 seconds
+    context: { headers: isLoggedIn() ? getHeaders() : {} },
+    errorPolicy: 'all', // Allow partial data even if some fields fail
+    notifyOnNetworkStatusChange: true,
+  });
+
+  // Handle errors using useEffect instead of onError callback (Apollo best practice)
+  useEffect(() => {
+    if (error) {
+      console.warn(tr('Notification query error (handled gracefully):'), error);
+      // Don't throw - let errorPolicy: 'all' handle it
+    }
+  }, [error]);
+
+  const [markAsRead] = useMutation(MARK_NOTIFICATION_AS_READ, {
+    context: { headers: isLoggedIn() ? getHeaders() : {} },
+    refetchQueries: [
+      { query: GET_NOTIFICATIONS, variables: { input: { page: 1, limit: 50, search: { read: null, type: null } } } },
+      { query: GET_UNREAD_NOTIFICATION_COUNT, variables: { input: { page: 1, limit: 1, search: { read: false, type: null } } } },
+    ],
+    awaitRefetchQueries: true,
+  });
+
+  return { data, countData, markAsRead, refetch, loading, error };
+}
+
+export const NotificationBell: React.FC<NotificationBellProps> = ({ userId, userRole }) => {
+  const router = useRouter();
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const bellRef = useRef<HTMLButtonElement>(null);
+
+  // Get userId from props or JWT token
+  const { data, countData, markAsRead, refetch, loading, error } = useBellQueries({ userId });
+
+  const { calculatedUnreadCount, deleteNotificationMutation, markAllAsReadMutation, notifications } = useBellNotifications({ data });
+  const unreadCount = countData?.getUnreadNotificationCount ?? calculatedUnreadCount;
+
+  // Close dropdown when clicking outside
+  const { markAllAsRead, handleNotificationClick, handleDeleteNotification } = useBellActions({ dropdownRef, bellRef, setIsOpen, isOpen, markAsRead, router, userRole, deleteNotificationMutation, markAllAsReadMutation, refetch });
 
   // Show only unread notifications in the dropdown
   const unreadNotifications = notifications.filter(n => !n.read);

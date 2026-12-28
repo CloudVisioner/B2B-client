@@ -165,6 +165,41 @@ function MarketplaceToolbar({ filtersPanel, searchInput, setSearchInput, setFilt
 }
 
 
+function MarketplaceIntro({ currentCategory }: { currentCategory: any }) {
+  return (
+    <>
+      <div role="navigation" aria-label={tr('Breadcrumb')} className="flex items-center gap-2 text-sm font-medium text-slate-400 dark:text-slate-500 mb-6">
+        <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400">{tr('Home')}</Link>
+        <span>/</span>
+        <Link href="/marketplace" className="hover:text-indigo-600 dark:hover:text-indigo-400">{tr('Marketplace')}</Link>
+        <span>/</span>
+        <span className="text-slate-600 dark:text-slate-300">{tr(currentCategory.name)}</span>
+      </div>
+
+      <div className="mb-8">
+        <h2 className="text-4xl font-bold text-slate-900 dark:text-white mb-4">{tr(currentCategory.name)}</h2>
+        <p className="text-slate-500 dark:text-slate-400 max-w-3xl leading-relaxed">
+          {tr(currentCategory.description)}
+        </p>
+      </div>
+
+      {/* Slim AI banner (our gradient) */}
+      <div className="mb-10 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg shadow-indigo-500/20">
+        <p className="flex items-center gap-2.5 text-white font-semibold text-base">
+          <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
+          {tr('Not sure who to pick? Describe your job and we\'ll match you.')}
+        </p>
+        <AiLink
+          className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#ffffff] px-5 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-50 hover:-translate-y-0.5 transition-all"
+        >
+          {tr('Try AI match')}
+          <ArrowRight className="w-4 h-4" />
+        </AiLink>
+      </div>
+    </>
+  );
+}
+
 const Marketplace: React.FC<MarketplaceProps> = ({ initialCategory, initialFilters = {}, onSelectProvider, onFilterChange }) => {
   const {
     error, queryVariables, setSelectedCatId, isInitialMount, setSortBy, setMaxBudget, setActiveSubCats,
@@ -202,34 +237,7 @@ const Marketplace: React.FC<MarketplaceProps> = ({ initialCategory, initialFilte
   return (
     <div className="bg-slate-50 dark:bg-slate-800 min-h-screen py-10 transition-colors">
       <div className="max-w-7xl mx-auto px-4">
-        <div role="navigation" aria-label={tr('Breadcrumb')} className="flex items-center gap-2 text-sm font-medium text-slate-400 dark:text-slate-500 mb-6">
-          <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400">{tr('Home')}</Link>
-          <span>/</span>
-          <Link href="/marketplace" className="hover:text-indigo-600 dark:hover:text-indigo-400">{tr('Marketplace')}</Link>
-          <span>/</span>
-          <span className="text-slate-600 dark:text-slate-300">{tr(currentCategory.name)}</span>
-        </div>
-
-        <div className="mb-8">
-          <h2 className="text-4xl font-bold text-slate-900 dark:text-white mb-4">{tr(currentCategory.name)}</h2>
-          <p className="text-slate-500 dark:text-slate-400 max-w-3xl leading-relaxed">
-            {tr(currentCategory.description)}
-          </p>
-        </div>
-
-        {/* Slim AI banner (our gradient) */}
-        <div className="mb-10 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg shadow-indigo-500/20">
-          <p className="flex items-center gap-2.5 text-white font-semibold text-base">
-            <Sparkles className="w-5 h-5 shrink-0" aria-hidden="true" />
-            {tr('Not sure who to pick? Describe your job and we\'ll match you.')}
-          </p>
-          <AiLink
-            className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-[#ffffff] px-5 py-2 text-sm font-bold text-indigo-700 hover:bg-indigo-50 hover:-translate-y-0.5 transition-all"
-          >
-            {tr('Try AI match')}
-            <ArrowRight className="w-4 h-4" />
-          </AiLink>
-        </div>
+        <MarketplaceIntro currentCategory={currentCategory} />
 
         <MarketplaceToolbar filtersPanel={filtersPanel} searchInput={searchInput} setSearchInput={setSearchInput} setFiltersOpen={setFiltersOpen} activeFilterCount={activeFilterCount} resultsRef={resultsRef} loading={loading} data={data} totalCount={totalCount} setIsSortOpen={setIsSortOpen} isSortOpen={isSortOpen} sortBy={sortBy} handleSortChange={handleSortChange} providers={providers} error={error} refetch={refetch} setSelectedCatId={setSelectedCatId} setSortBy={setSortBy} resetAllFilters={resetAllFilters} paginatedProviders={paginatedProviders} onSelectProvider={onSelectProvider} getImageUrl={getImageUrl} totalPages={totalPages} setCurrentPage={setCurrentPage} currentPage={currentPage} />
       </div>

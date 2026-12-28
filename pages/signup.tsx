@@ -6,78 +6,77 @@ import { tr } from '../libs/i18n';
 import { nameProblem } from '../libs/utils/name';
 import { useSignupForm, SignupLoginLink, SignupIntro } from '@/libs/components/auth/SignupSections';
 
-export default function SignupPage() {
-  const { setError, setLoading, formData, selectedRole, router, setSelectedRole, error, handleInputChange, loading } = useSignupForm();
+/** The first thing wrong with the form, or an empty string. */
+function signupProblem(formData: any): string {
+  if (!formData.userNick || !formData.email || !formData.password) return tr('Please fill in all fields');
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
+  const nameErr = nameProblem(formData.userNick);
+  if (nameErr) return nameErr;
 
-    // Validation
-    if (!formData.userNick || !formData.email || !formData.password) {
-      setError(tr('Please fill in all fields'));
-      setLoading(false);
-      return;
-    }
+  if (!/^\S+@\S+\.\S+$/.test(formData.email.trim())) return tr('Please enter a valid email address.');
 
-    const nameErr = nameProblem(formData.userNick);
-    if (nameErr) {
-      setError(nameErr);
-      setLoading(false);
-      return;
-    }
+  // Note: Backend may have different password requirements
+  // Remove this validation if backend allows shorter passwords
+  if (formData.password.length < 6) return tr('Password must be at least 6 characters');
+  return '';
+}
 
-    if (!/^\S+@\S+\.\S+$/.test(formData.email.trim())) {
-      setError(tr('Please enter a valid email address.'));
-      setLoading(false);
-      return;
-    }
+/** Submit handler of the sign-up form: check, create the account, open the right page. */
+function signupSubmit({ formData, selectedRole, router, setError, setLoading }: Record<'formData' | 'selectedRole' | 'router' | 'setError' | 'setLoading', any>) {
+  return async (e: React.FormEvent) => {
+      e.preventDefault();
+      setError('');
+      setLoading(true);
 
-    // Note: Backend may have different password requirements
-    // Remove this validation if backend allows shorter passwords
-    if (formData.password.length < 6) {
-      setError(tr('Password must be at least 6 characters'));
-      setLoading(false);
-      return;
-    }
-
-    try {
-      await signUpNew({
-        userNick: formData.userNick?.trim() || '',
-        email: formData.email?.trim().toLowerCase() || '',
-        password: formData.password,
-        memberType: selectedRole,
-      });
-
-      await new Promise(resolve => setTimeout(resolve, 200));
-
-      const actualUser = userVar();
-      const userRole = normalizeRole(actualUser?.userRole);
-
-      if (!userRole || !isValidRole(userRole)) {
-        setError(tr('Account created but unable to determine role. Please try logging in.'));
+      const problem = signupProblem(formData);
+      if (problem) {
+        setError(problem);
         setLoading(false);
         return;
       }
 
-      if (userRole === 'PROVIDER') {
-        router.push('/provider/dashboard');
-      } else {
-        router.push('/dashboard');
+      try {
+        await signUpNew({
+          userNick: formData.userNick?.trim() || '',
+          email: formData.email?.trim().toLowerCase() || '',
+          password: formData.password,
+          memberType: selectedRole,
+        });
+
+        await new Promise(resolve => setTimeout(resolve, 200));
+
+        const actualUser = userVar();
+        const userRole = normalizeRole(actualUser?.userRole);
+
+        if (!userRole || !isValidRole(userRole)) {
+          setError(tr('Account created but unable to determine role. Please try logging in.'));
+          setLoading(false);
+          return;
+        }
+
+        if (userRole === 'PROVIDER') {
+          router.push('/provider/dashboard');
+        } else {
+          router.push('/dashboard');
+        }
+      } catch (err: any) {
+        const errorMessage = err?.message || 'Signup failed. Please try again.';
+        setError(errorMessage);
+        console.warn('Signup error:', {
+          message: err?.message,
+          graphQLErrors: err?.graphQLErrors,
+          networkError: err?.networkError,
+          fullError: err,
+        });
+        setLoading(false);
       }
-    } catch (err: any) {
-      const errorMessage = err?.message || 'Signup failed. Please try again.';
-      setError(errorMessage);
-      console.warn('Signup error:', {
-        message: err?.message,
-        graphQLErrors: err?.graphQLErrors,
-        networkError: err?.networkError,
-        fullError: err,
-      });
-      setLoading(false);
-    }
   };
+}
+
+export default function SignupPage() {
+  const { setError, setLoading, formData, selectedRole, router, setSelectedRole, error, handleInputChange, loading } = useSignupForm();
+
+  const handleSubmit = signupSubmit({ formData, selectedRole, router, setError, setLoading });
 
   return (
     <div className="signup-page">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useAdminPageGuard } from '@/libs/components/admin/useAdminPageGuard';
 import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery, useMutation } from '@apollo/client';
 import { userVar } from '../../apollo/store';
@@ -20,17 +21,7 @@ interface FAQ {
 
 type FAQFormFields = Pick<FAQ, 'question' | 'answer' | 'category'>;
 
-export default function AdminCustomerSupportPage() {
-  const router = useRouter();
-  const currentUser = useReactiveVar(userVar);
-  const [mounted, setMounted] = useState(false);
-
-  // FAQs State
-  const [faqs, setFaqs] = useState<FAQ[]>([]);
-  const [editingFaq, setEditingFaq] = useState<FAQ | null>(null);
-  const [faqForm, setFaqForm] = useState<FAQFormFields>({ question: '', answer: '', category: 'general' });
-  const [toast, setToast] = useState({ isOpen: false, type: 'info' as 'success' | 'error' | 'warning' | 'info', title: '', message: '' });
-
+function useSupportCenterData({ mounted }: { mounted: boolean }) {
   const { data: csData, loading: csLoading, refetch: refetchCS } = useQuery(GET_CS_CENTER_CONTENT, {
     skip: !mounted || !isLoggedIn(),
     fetchPolicy: 'network-only',
@@ -56,31 +47,10 @@ export default function AdminCustomerSupportPage() {
     }
   };
 
-  useEffect(() => {
-    setMounted(true);
-    if (!isLoggedIn()) {
-      router.push('/admin/login');
-      return;
-    }
-    const role = getTokenRole();
-    if (role && !isAdminPortalRole(role)) {
-      router.push(role === 'PROVIDER' ? '/provider/dashboard' : '/dashboard');
-    }
-  }, [router, currentUser]);
+  return { csData, updateFAQ, createFAQ, refetchCS, deleteFAQ, supportLoading, supportRequests, handleDone, creatingFAQ, updatingFAQ, csLoading };
+}
 
-  useEffect(() => {
-    if (csData?.getCSCenterContent) {
-      const content = csData.getCSCenterContent;
-      if (content.faqs) {
-        setFaqs(
-          [...content.faqs].sort((a: FAQ, b: FAQ) => (a.order || 0) - (b.order || 0)),
-        );
-      }
-    }
-  }, [csData]);
-
-  const { showToast, handleSaveFAQ } = faqHandlers({ setToast, faqForm, editingFaq, updateFAQ, createFAQ, faqs, setEditingFaq, setFaqForm, refetchCS });
-
+function faqDeleteHandler({ deleteFAQ, showToast, refetchCS }: Record<'deleteFAQ' | 'showToast' | 'refetchCS', any>) {
   const handleDeleteFAQ = async (faqId: string) => {
     if (!window.confirm(tr('Are you sure you want to delete this FAQ?'))) return;
 
@@ -94,6 +64,43 @@ export default function AdminCustomerSupportPage() {
       showToast('error', tr('Error'), error.message || tr('Failed to delete FAQ'));
     }
   };
+
+  return { handleDeleteFAQ };
+}
+
+function useSortedFaqs({ csData, setFaqs }: Record<'csData' | 'setFaqs', any>) {
+  useEffect(() => {
+    if (csData?.getCSCenterContent) {
+      const content = csData.getCSCenterContent;
+      if (content.faqs) {
+        setFaqs(
+          [...content.faqs].sort((a: FAQ, b: FAQ) => (a.order || 0) - (b.order || 0)),
+        );
+      }
+    }
+  }, [csData]);
+}
+
+export default function AdminCustomerSupportPage() {
+  const router = useRouter();
+  const currentUser = useReactiveVar(userVar);
+  const [mounted, setMounted] = useState(false);
+
+  // FAQs State
+  const [faqs, setFaqs] = useState<FAQ[]>([]);
+  const [editingFaq, setEditingFaq] = useState<FAQ | null>(null);
+  const [faqForm, setFaqForm] = useState<FAQFormFields>({ question: '', answer: '', category: 'general' });
+  const [toast, setToast] = useState({ isOpen: false, type: 'info' as 'success' | 'error' | 'warning' | 'info', title: '', message: '' });
+
+  const { csData, updateFAQ, createFAQ, refetchCS, deleteFAQ, supportLoading, supportRequests, handleDone, creatingFAQ, updatingFAQ, csLoading } = useSupportCenterData({ mounted });
+
+  useAdminPageGuard(router, currentUser, setMounted);
+
+  useSortedFaqs({ csData, setFaqs });
+
+  const { showToast, handleSaveFAQ } = faqHandlers({ setToast, faqForm, editingFaq, updateFAQ, createFAQ, faqs, setEditingFaq, setFaqForm, refetchCS });
+
+  const { handleDeleteFAQ } = faqDeleteHandler({ deleteFAQ, showToast, refetchCS });
 
   if (!mounted || !isLoggedIn()) {
     return (

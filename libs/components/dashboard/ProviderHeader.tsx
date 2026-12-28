@@ -224,13 +224,7 @@ function ProviderTopBarSlot({ displayTitle, organization, title, currentUser, ro
   );
 }
 
-export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
-  const router = useRouter();
-  const currentUser = useReactiveVar(userVar);
-  const userName = currentUser?.userNick || tr('Provider');
-  const greeting = useGreeting();
-
-  // Initialize userVar from JWT token on mount if not already set
+function useProviderHeaderProfile({ currentUser }: { currentUser: any }) {
   useEffect(() => {
     if (!currentUser?._id && isLoggedIn()) {
       const token = getJwtToken();
@@ -271,6 +265,18 @@ export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
       userVar({ ...userVar(), userImage: latestUserImage });
     }
   }, [latestUserImage]);
+
+  return { profileData };
+}
+
+export const ProviderHeader: React.FC<ProviderHeaderProps> = ({ title }) => {
+  const router = useRouter();
+  const currentUser = useReactiveVar(userVar);
+  const userName = currentUser?.userNick || tr('Provider');
+  const greeting = useGreeting();
+
+  // Initialize userVar from JWT token on mount if not already set
+  const { profileData } = useProviderHeaderProfile({ currentUser });
 
   // Note: Profile refetch is handled by refetchQueries in the mutation
   // This component will automatically update when the cache is invalidated

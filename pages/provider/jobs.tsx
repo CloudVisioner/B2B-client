@@ -19,18 +19,8 @@ import { ViewQuotesModalContainer } from '../../libs/components/provider-jobs/Vi
 import { ProposeQuoteModalContainer } from '../../libs/components/provider-jobs/ProposeQuoteModalContainer';
 import { FindJobsContent } from '@/libs/components/provider-jobs/FindJobsContent';
 
-export default function ProviderJobsPage() {
-  // ========== HOOKS & STATE ==========
-  const router = useRouter();
-  const currentUser = useReactiveVar(userVar);
-  const {
-    sortBy, mounted, selectedCategory, setIsQuoteOpen, setQuoteTarget, setQuoteAmount, setQuoteMessage,
-    setQuoteValidUntil, quotesTarget, quoteTarget, isQuotesViewOpen, isQuoteOpen, setMounted, setQuotesTarget,
-    setIsQuotesViewOpen, cardsPerPage, currentPage, setCurrentPage, searchQuery, selectedSubcategory, setSearchQuery,
-    setSelectedCategory, setSelectedSubcategory, setSortBy, setEditingQuote, editingQuote, quoteAmount, quoteMessage,
-    quoteValidUntil,
-  } = useJobBoardState();
-
+function useJobBoardData(props: ReturnType<typeof useJobBoardState> & { router: any; currentUser: any }) {
+  const { sortBy, mounted, selectedCategory, setIsQuoteOpen, setQuoteTarget, setQuoteAmount, setQuoteMessage, setQuoteValidUntil, router, quotesTarget, quoteTarget, isQuotesViewOpen, isQuoteOpen, setMounted, currentUser, searchQuery, selectedSubcategory, setQuotesTarget, setIsQuotesViewOpen, cardsPerPage, currentPage, setCurrentPage } = props;
   const { refetch, data, loading, error, providerOrgId } = useOpenRequests({ sortBy, mounted, selectedCategory });
 
   const { creatingQuote, updatingQuote, updateQuote, createQuote, deleteQuote, deletingQuote } = useQuoteMutations({ setIsQuoteOpen, setQuoteTarget, setQuoteAmount, setQuoteMessage, setQuoteValidUntil, refetch });
@@ -67,6 +57,24 @@ export default function ProviderJobsPage() {
     return 'NORMAL';
   };
 
+  return { categories, CATEGORY_MAP, availableSubcategories, SUBCATEGORY_LABELS, filteredJobs, loading, error, refetch, getUrgencyLabel, creatingQuote, updatingQuote, providerOrgId, quotesData, updateQuote, createQuote, quotesLoading, deleteQuote, deletingQuote };
+}
+
+export default function ProviderJobsPage() {
+  // ========== HOOKS & STATE ==========
+  const router = useRouter();
+  const currentUser = useReactiveVar(userVar);
+  const board = useJobBoardState();
+  const {
+    sortBy, mounted, selectedCategory, setIsQuoteOpen, setQuoteTarget, setQuoteAmount, setQuoteMessage,
+    setQuoteValidUntil, quotesTarget, quoteTarget, isQuotesViewOpen, isQuoteOpen, setMounted, setQuotesTarget,
+    setIsQuotesViewOpen, cardsPerPage, currentPage, setCurrentPage, searchQuery, selectedSubcategory, setSearchQuery,
+    setSelectedCategory, setSelectedSubcategory, setSortBy, setEditingQuote, editingQuote, quoteAmount, quoteMessage,
+    quoteValidUntil,
+  } = board;
+
+  const { categories, CATEGORY_MAP, availableSubcategories, SUBCATEGORY_LABELS, filteredJobs, loading, error, refetch, getUrgencyLabel, creatingQuote, updatingQuote, providerOrgId, quotesData, updateQuote, createQuote, quotesLoading, deleteQuote, deletingQuote } = useJobBoardData({ ...board, router, currentUser });
+
   // ========== CONDITIONAL RENDERING ==========
   if (!mounted) {
     return (
@@ -91,44 +99,21 @@ export default function ProviderJobsPage() {
         <FindJobsContent searchQuery={searchQuery} setSearchQuery={setSearchQuery} setCurrentPage={setCurrentPage} selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory} setSelectedSubcategory={setSelectedSubcategory} categories={categories} CATEGORY_MAP={CATEGORY_MAP} selectedSubcategory={selectedSubcategory} availableSubcategories={availableSubcategories} SUBCATEGORY_LABELS={SUBCATEGORY_LABELS} filteredJobs={filteredJobs} sortBy={sortBy} setSortBy={setSortBy} loading={loading} error={error} refetch={refetch} currentPage={currentPage} cardsPerPage={cardsPerPage} getUrgencyLabel={getUrgencyLabel} setQuotesTarget={setQuotesTarget} setIsQuotesViewOpen={setIsQuotesViewOpen} setQuoteTarget={setQuoteTarget} setIsQuoteOpen={setIsQuoteOpen} router={router} />
         {/* Propose Quote Modal Mount */}
         <ProposeQuoteModalContainer
-          isQuoteOpen={isQuoteOpen}
-          setIsQuoteOpen={setIsQuoteOpen}
-          setQuoteTarget={setQuoteTarget}
-          setQuoteAmount={setQuoteAmount}
-          setQuoteMessage={setQuoteMessage}
-          setQuoteValidUntil={setQuoteValidUntil}
-          setEditingQuote={setEditingQuote}
-          quoteTarget={quoteTarget}
-          creatingQuote={creatingQuote}
-          updatingQuote={updatingQuote}
-          providerOrgId={providerOrgId}
-          editingQuote={editingQuote}
-          quotesData={quotesData}
-          currentUser={currentUser}
-          quoteAmount={quoteAmount}
-          quoteMessage={quoteMessage}
-          quoteValidUntil={quoteValidUntil}
-          updateQuote={updateQuote}
-          createQuote={createQuote}
+          isQuoteOpen={isQuoteOpen} setIsQuoteOpen={setIsQuoteOpen} setQuoteTarget={setQuoteTarget}
+          setQuoteAmount={setQuoteAmount} setQuoteMessage={setQuoteMessage} setQuoteValidUntil={setQuoteValidUntil}
+          setEditingQuote={setEditingQuote} quoteTarget={quoteTarget} creatingQuote={creatingQuote}
+          updatingQuote={updatingQuote} providerOrgId={providerOrgId} editingQuote={editingQuote}
+          quotesData={quotesData} currentUser={currentUser} quoteAmount={quoteAmount} quoteMessage={quoteMessage}
+          quoteValidUntil={quoteValidUntil} updateQuote={updateQuote} createQuote={createQuote}
         />
         {/* View Quotes Modal */}
         <ViewQuotesModalContainer
-          isQuotesViewOpen={isQuotesViewOpen}
-          setIsQuotesViewOpen={setIsQuotesViewOpen}
-          setQuotesTarget={setQuotesTarget}
-          quotesTarget={quotesTarget}
-          quotesData={quotesData}
-          quotesLoading={quotesLoading}
-          providerOrgId={providerOrgId}
-          currentUser={currentUser}
-          setEditingQuote={setEditingQuote}
-          setQuoteTarget={setQuoteTarget}
-          setQuoteAmount={setQuoteAmount}
-          setQuoteMessage={setQuoteMessage}
-          setQuoteValidUntil={setQuoteValidUntil}
-          setIsQuoteOpen={setIsQuoteOpen}
-          deleteQuote={deleteQuote}
-          deletingQuote={deletingQuote}
+          isQuotesViewOpen={isQuotesViewOpen} setIsQuotesViewOpen={setIsQuotesViewOpen}
+          setQuotesTarget={setQuotesTarget} quotesTarget={quotesTarget} quotesData={quotesData}
+          quotesLoading={quotesLoading} providerOrgId={providerOrgId} currentUser={currentUser}
+          setEditingQuote={setEditingQuote} setQuoteTarget={setQuoteTarget} setQuoteAmount={setQuoteAmount}
+          setQuoteMessage={setQuoteMessage} setQuoteValidUntil={setQuoteValidUntil} setIsQuoteOpen={setIsQuoteOpen}
+          deleteQuote={deleteQuote} deletingQuote={deletingQuote}
         />
       </div>
     </div>

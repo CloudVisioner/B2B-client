@@ -70,19 +70,42 @@ function useDashboardSummary({ requests, reqData, client, ctx }: Record<'request
   return { pendingQuotes, quotesReady, openRequests, chart };
 }
 
-export default function DashboardPage() {
-  const router = useRouter();
-  const client = useApolloClient();
-  const currentUser = useReactiveVar(userVar);
-  const [mounted, setMounted] = useState(false);
-  const ctx = { headers: isLoggedIn() ? getHeaders() : {} };
+function dashboardActions({ loadingMain, pendingQuotes, deliveries, meta }: Record<'pendingQuotes' | 'deliveries' | 'meta', any> & { loadingMain: boolean }) {
+  const statusLine = loadingMain
+    ? ''
+    : pendingQuotes.length > 0
+    ? deliveries.length
+      ? tr('Quotes waiting for you: {quotes}. Deliveries to approve: {deliveries}.', { quotes: pendingQuotes.length, deliveries: deliveries.length })
+      : tr('Quotes waiting for you: {quotes}.', { quotes: pendingQuotes.length })
+    : deliveries.length > 0
+    ? tr('Deliveries to approve: {deliveries}.', { deliveries: deliveries.length })
+    : (meta?.open || 0) > 0
+    ? tr('Open requests waiting for quotes: {n}. Nothing needs your action right now.', { n: meta.open })
+    : tr('Post a request to start receiving quotes.');
 
-  useEffect(() => {
-    setMounted(true);
-    if (!isLoggedIn()) router.push('/login');
-    else if (getTokenRole() === 'PROVIDER') router.replace('/provider/dashboard'); // buyer pages only
-  }, [router]);
+  const actionItems = [
+    ...pendingQuotes.map((q) => ({
+      id: q._id,
+      icon: 'request_quote',
+      text: tr('{value} quoted {value2}', { value: q.quoteProviderOrgData?.organizationName || tr('A provider'), value2: money(q.quoteAmount) }),
+      sub: q.req?.reqTitle,
+      href: `/service-requests?quoteId=${q._id}`,
+      label: tr('Review quote'),
+    })),
+    ...deliveries.map((o) => ({
+      id: o._id,
+      icon: 'inventory_2',
+      text: tr('{value} delivered the work', { value: o.orderProviderOrgData?.organizationName || tr('Your provider') }),
+      sub: o.orderServiceReqData?.reqTitle,
+      href: '/orders?status=DELIVERED',
+      label: tr('Approve delivery'),
+    })),
+  ];
 
+  return { statusLine, actionItems };
+}
+
+function useBuyerDashboardData({ ctx, client }: Record<'ctx' | 'client', any>) {
   const { data: orgData } = useQuery(GET_BUYER_ORGANIZATION, { skip: !isLoggedIn(), fetchPolicy: 'cache-first', errorPolicy: 'all', context: ctx });
   const { data: reqData, loading: reqLoading } = useQuery(GET_BUYER_SERVICE_REQUESTS, {
     skip: !isLoggedIn(),
@@ -118,6 +141,24 @@ export default function DashboardPage() {
   const freshOrd = useFreshIds(activeOrders.map((o) => o._id), !loadingOrders);
   const freshQuote = useFreshIds(pendingQuotes.map((q) => q._id), quotesReady);
 
+  return { orgData, pendingQuotes, deliveries, loadingMain, meta, freshQuote, unrated, setRating, openRequests, quotesReady, activeOrders, loadingOrders, completedOrders, requests, freshReq, freshOrd, chart, rating };
+}
+
+export default function DashboardPage() {
+  const router = useRouter();
+  const client = useApolloClient();
+  const currentUser = useReactiveVar(userVar);
+  const [mounted, setMounted] = useState(false);
+  const ctx = { headers: isLoggedIn() ? getHeaders() : {} };
+
+  useEffect(() => {
+    setMounted(true);
+    if (!isLoggedIn()) router.push('/login');
+    else if (getTokenRole() === 'PROVIDER') router.replace('/provider/dashboard'); // buyer pages only
+  }, [router]);
+
+  const { orgData, pendingQuotes, deliveries, loadingMain, meta, freshQuote, unrated, setRating, openRequests, quotesReady, activeOrders, loadingOrders, completedOrders, requests, freshReq, freshOrd, chart, rating } = useBuyerDashboardData({ ctx, client });
+
   if (!mounted) {
     return (
       <div className="flex h-screen w-full bg-slate-50 overflow-hidden">
@@ -133,36 +174,7 @@ export default function DashboardPage() {
 
   const company = orgData?.getBuyerOrganization?.organizationName || currentUser?.userNick || tr('there');
   const actionCount = pendingQuotes.length + deliveries.length;
-  const statusLine = loadingMain
-    ? ''
-    : pendingQuotes.length > 0
-    ? deliveries.length
-      ? tr('Quotes waiting for you: {quotes}. Deliveries to approve: {deliveries}.', { quotes: pendingQuotes.length, deliveries: deliveries.length })
-      : tr('Quotes waiting for you: {quotes}.', { quotes: pendingQuotes.length })
-    : deliveries.length > 0
-    ? tr('Deliveries to approve: {deliveries}.', { deliveries: deliveries.length })
-    : (meta?.open || 0) > 0
-    ? tr('Open requests waiting for quotes: {n}. Nothing needs your action right now.', { n: meta.open })
-    : tr('Post a request to start receiving quotes.');
-
-  const actionItems = [
-    ...pendingQuotes.map((q) => ({
-      id: q._id,
-      icon: 'request_quote',
-      text: tr('{value} quoted {value2}', { value: q.quoteProviderOrgData?.organizationName || tr('A provider'), value2: money(q.quoteAmount) }),
-      sub: q.req?.reqTitle,
-      href: `/service-requests?quoteId=${q._id}`,
-      label: tr('Review quote'),
-    })),
-    ...deliveries.map((o) => ({
-      id: o._id,
-      icon: 'inventory_2',
-      text: tr('{value} delivered the work', { value: o.orderProviderOrgData?.organizationName || tr('Your provider') }),
-      sub: o.orderServiceReqData?.reqTitle,
-      href: '/orders?status=DELIVERED',
-      label: tr('Approve delivery'),
-    })),
-  ];
+  const { statusLine, actionItems } = dashboardActions({ loadingMain, pendingQuotes, deliveries, meta });
 
   return (
     <div className="flex h-screen w-full bg-[#F9FAFB] overflow-hidden antialiased">
