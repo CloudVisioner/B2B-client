@@ -3,6 +3,7 @@ import Head from 'next/head';
 import { useMutation, useQuery } from '@apollo/client';
 import { CheckCircle, ChevronDown, HelpCircle, Mail, MessageCircle, Search, Send, Sparkles } from 'lucide-react';
 import Footer from '../libs/components/layout/Footer';
+import { SupportBanner } from '../libs/components/common/pageBanners';
 import { GET_CS_CENTER_CONTENT } from '../apollo/admin/query';
 import { CREATE_SUPPORT_REQUEST } from '../apollo/user/mutation';
 import { PAGE_CONTAINER } from '../libs/components/articles/articleDisplay';
@@ -23,57 +24,6 @@ interface Faq {
 
 const fieldCls =
   'w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white';
-
-/** A soft purple picture made of shapes: a help bubble, a chat bubble and a mail card. No photo needed. */
-const SupportIllustration: React.FC = () => (
-  <div
-    aria-hidden="true"
-    className="relative mx-auto hidden aspect-[5/4] w-full max-w-[460px] overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100 dark:from-indigo-500/20 dark:via-purple-500/15 dark:to-pink-500/10 lg:block"
-  >
-    <div className="absolute -left-10 -top-10 h-44 w-44 rounded-full bg-indigo-300/40 blur-2xl dark:bg-indigo-400/20" />
-    <div className="absolute -bottom-12 -right-8 h-52 w-52 rounded-full bg-pink-300/40 blur-2xl dark:bg-pink-400/15" />
-    <div className="support-float absolute left-[10%] top-[14%] flex items-center gap-3 rounded-2xl bg-[#ffffff] px-5 py-4 shadow-lg shadow-indigo-500/10 dark:!bg-slate-800">
-      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-600 text-white">
-        <HelpCircle className="h-6 w-6" />
-      </span>
-      <span>
-        <span className="block h-2.5 w-28 rounded-full bg-slate-200 dark:bg-slate-600" />
-        <span className="mt-2 block h-2.5 w-20 rounded-full bg-slate-100 dark:bg-slate-700" />
-      </span>
-    </div>
-    <div className="support-float-slow absolute right-[8%] top-[40%] flex items-center gap-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 px-5 py-4 text-white shadow-lg shadow-purple-500/20">
-      <MessageCircle className="h-6 w-6" />
-      <span>
-        <span className="block h-2.5 w-24 rounded-full bg-white/70" />
-        <span className="mt-2 block h-2.5 w-16 rounded-full bg-white/40" />
-      </span>
-    </div>
-    <div className="support-float absolute bottom-[12%] left-[16%] flex items-center gap-3 rounded-2xl bg-[#ffffff] px-5 py-4 shadow-lg shadow-indigo-500/10 dark:!bg-slate-800">
-      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-purple-100 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300">
-        <Mail className="h-6 w-6" />
-      </span>
-      <span>
-        <span className="block h-2.5 w-24 rounded-full bg-slate-200 dark:bg-slate-600" />
-        <span className="mt-2 block h-2.5 w-14 rounded-full bg-slate-100 dark:bg-slate-700" />
-      </span>
-    </div>
-    <style jsx global>{`
-      .support-float {
-        animation: support-float 6s ease-in-out infinite;
-      }
-      .support-float-slow {
-        animation: support-float 8s ease-in-out infinite reverse;
-      }
-      @keyframes support-float {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-8px); }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .support-float, .support-float-slow { animation: none; }
-      }
-    `}</style>
-  </div>
-);
 
 export default function CustomerSupportPage() {
   const faqRef = useRef<HTMLElement>(null);
@@ -147,15 +97,10 @@ export default function CustomerSupportPage() {
         <title>{tr('Support | SME Connect')}</title>
       </Head>
       <main className="main-content min-h-screen bg-slate-50 dark:bg-slate-900">
-        <div className={`${PAGE_CONTAINER} space-y-20 pb-24 pt-32 sm:pt-36`}>
-          {/* Hero */}
-          <section className="grid items-center gap-12 lg:grid-cols-2">
-            <div>
-              <p className="mb-3 text-base font-bold text-indigo-600 dark:text-indigo-400">{tr('Support')}</p>
-              <h1 className="mb-4 text-4xl font-bold text-slate-900 dark:text-white sm:text-5xl">{tr('How can we help?')}</h1>
-              <p className="mb-8 max-w-xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">
-                {tr('Search the answers to common questions, or contact us if you cannot find what you need.')}
-              </p>
+        <SupportBanner container={PAGE_CONTAINER} />
+        <div className={`${PAGE_CONTAINER} space-y-20 pb-24 pt-10 sm:pt-12`}>
+          {/* Search */}
+          <section>
               <form
                 role="search"
                 onSubmit={(e) => {
@@ -180,8 +125,6 @@ export default function CustomerSupportPage() {
               {query.trim() && (
                 <p className="mt-3 text-base text-slate-500 dark:text-slate-400" aria-live="polite">{tr('{count} {value} found below', { count: shown.length, value: shown.length === 1 ? tr('answer') : tr('answers') })}</p>
               )}
-            </div>
-            <SupportIllustration />
           </section>
 
           {/* Contact options */}

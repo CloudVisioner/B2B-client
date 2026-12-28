@@ -1398,5 +1398,11 @@
  "You can rate after a completed order with this company.": "이 회사와 거래를 완료하면 평가할 수 있어요.",
  "invalid value in \"{field}\"": "\"{field}\" 값이 올바르지 않아요",
  "The name has unfinished Korean letters (such as ㄱ or ㅏ). Please type full syllables.": "이름에 완성되지 않은 글자(ㄱ, ㅏ 등)가 있어요. 완성된 글자로 입력해 주세요.",
- "The name must have at least 2 letters or numbers.": "이름은 글자나 숫자를 2자 이상 입력해 주세요."
+ "The name must have at least 2 letters or numbers.": "이름은 글자나 숫자를 2자 이상 입력해 주세요.",
+ "Why SME Connect exists and how it works.": "SME Connect를 만든 이유와 작동 방식을 소개해요.",
+ "Compare providers by category, country and budget.": "분야, 국가, 예산으로 파트너를 비교해 보세요.",
+ "Find answers, or send us a message.": "답을 찾아보거나 메시지를 보내 주세요.",
+ "A bright open office with rows of desks and glass meeting rooms": "책상이 줄지어 있고 유리 회의실이 있는 밝은 사무실",
+ "A coworking space with long desks, plants and a lounge corner": "긴 책상과 화분, 휴게 공간이 있는 공유 오피스",
+ "Glass office buildings around a garden square": "정원 광장을 둘러싼 유리 사무용 건물"
 }

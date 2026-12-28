@@ -2,11 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import Marketplace from '../libs/components/marketplace/Marketplace';
 import Footer from '../libs/components/layout/Footer';
+import { MarketplaceBanner } from '../libs/components/common/pageBanners';
 import { CategoryId } from '../libs/types';
 import { BUDGET_MAX } from '../libs/components/marketplace/providerDisplay';
 import { msg } from '../libs/i18n';
 
 const MARKETPLACE_SORT_OPTIONS = [msg('Newest'), msg('Cheapest'), msg('Highest Rated')] as const;
+
+/** The same as the content in Marketplace.tsx. */
+const BANNER_CONTAINER = 'mx-auto w-full max-w-7xl px-4';
 
 export default function MarketplacePage() {
   // ========== HOOKS & STATE ==========
@@ -77,12 +81,19 @@ export default function MarketplacePage() {
   // Wait until the URL is read, so filters in the address survive a refresh
   // `mounted` keeps the first browser render equal to the server render (no hydration error)
   if (!mounted || !router.isReady) {
-    return <div className="app-container" style={{ minHeight: '100vh' }} />;
+    return (
+      <div className="app-container" style={{ minHeight: '100vh' }}>
+        <main className="main-content">
+          <MarketplaceBanner container={BANNER_CONTAINER} />
+        </main>
+      </div>
+    );
   }
 
   return (
     <div className="app-container">
       <main className="main-content">
+        <MarketplaceBanner container={BANNER_CONTAINER} />
         <Marketplace 
           initialCategory={getInitialCategory()}
           initialFilters={{

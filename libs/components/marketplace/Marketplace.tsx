@@ -498,7 +498,7 @@ const Marketplace: React.FC<MarketplaceProps> = ({
         </div>
 
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-slate-900 dark:text-white mb-4">{tr(currentCategory.name)}</h1>
+          <h2 className="text-4xl font-bold text-slate-900 dark:text-white mb-4">{tr(currentCategory.name)}</h2>
           <p className="text-slate-500 dark:text-slate-400 max-w-3xl leading-relaxed">
             {tr(currentCategory.description)}
           </p>

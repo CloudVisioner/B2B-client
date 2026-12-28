@@ -4,6 +4,7 @@ import Footer from '../../libs/components/layout/Footer';
 import Reveal from '../../libs/components/home/Reveal';
 import FlowDiagram from '../../libs/components/about/FlowDiagram';
 import ArchitectureDiagram from '../../libs/components/about/ArchitectureDiagram';
+import { AboutBanner } from '../../libs/components/common/pageBanners';
 import { tr, msg } from '../../libs/i18n';
 
 // Facts come from the code and from docs/ai-eval.md. Nothing here is a marketing number.
@@ -28,14 +29,18 @@ export default function AboutPage() {
         <title>{tr('About Us | SME Connect')}</title>
       </Head>
 
-      <main className="mx-auto max-w-6xl space-y-24 px-4 pb-20 pt-32 sm:pt-36">
+      <div className="pt-20">
+        <AboutBanner container="mx-auto w-full max-w-6xl px-4" />
+      </div>
+
+      <main className="mx-auto max-w-6xl space-y-24 px-4 pb-20 pt-12 sm:pt-16">
         {/* 1. Hero */}
         <section>
           <p className="mb-4 text-base font-bold text-indigo-600 dark:text-indigo-400">{tr('About SME Connect')}</p>
-          <h1 className="mb-6 max-w-4xl text-4xl font-bold leading-tight text-slate-900 dark:text-white sm:text-6xl">
+          <h2 className="mb-6 max-w-4xl text-4xl font-bold leading-tight text-slate-900 dark:text-white sm:text-6xl">
             {tr('Hiring a provider should be')}{' '}
             <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 bg-clip-text text-transparent">{tr('simple.')}</span>
-          </h1>
+          </h2>
           <p className="max-w-3xl text-xl leading-relaxed text-slate-600 dark:text-slate-300">
             {tr('A small business that needs a designer, a developer or a marketer often does not know who to trust. Offers arrive in emails and chats, answers take days, and nobody knows where the work stands. SME Connect puts the job, the quotes and the order in one place, so the buyer can compare clearly and both sides can see the progress.')}
           </p>
